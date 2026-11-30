@@ -951,7 +951,13 @@
     "markCompleted": "Marcar como completado",
     "markReopen": "Reabrir ticket",
     "addProperty": "Añadir propiedad",
-    "removeProperty": "Quitar {name}"
+    "removeProperty": "Quitar {name}",
+    "streamFilter": "Filtrar la actividad",
+    "streamAll": "Todo",
+    "streamComments": "Comentarios",
+    "streamHistory": "Historial",
+    "streamHistoryEmpty": "Aún no hay historial.",
+    "streamEarlier": "Ver historial anterior"
   },
   "members": {
     "title": "Miembros del tablero",

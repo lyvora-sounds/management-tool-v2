@@ -113,6 +113,7 @@ const MIGRATED: Route[] = [
   { method: "PATCH", pattern: /^\/api\/tasks\/[^/]+\/custom-values$/, to: sameUnderV1 },
   ...["GET", "POST", "DELETE"].map((method) => ({ method, pattern: /^\/api\/tasks\/[^/]+\/share$/, to: sameUnderV1 })),
   { method: "GET", pattern: /^\/api\/tasks\/[^/]+\/comments$/, to: sameUnderV1 },
+  { method: "GET", pattern: /^\/api\/tasks\/[^/]+\/activity$/, to: sameUnderV1 },
   { method: "DELETE", pattern: /^\/api\/tasks\/[^/]+\/comments\/[^/]+$/, to: sameUnderV1 },
 
   // Attachments: the file itself is read through the API (it holds the storage token), so a link cannot be used
