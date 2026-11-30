@@ -908,6 +908,7 @@
     "generatePublicLink": "Generate public link",
     "developmentHint": "Create this branch with the command. When the organization has a repository, matching branches appear here as links the next time you open the ticket.",
     "developmentConnect": "Connect a GitHub repository in Organizations to link branches to this ticket.",
+    "developmentBranch": "Branch",
     "developmentCopy": "Copy command",
     "developmentCopied": "Branch command copied",
     "developmentCopyError": "Could not copy the command",

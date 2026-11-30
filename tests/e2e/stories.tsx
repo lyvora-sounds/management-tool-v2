@@ -13,6 +13,7 @@ import { PRIORITIES } from "@/app/(routes)/(dashboard)/board/[boardId]/component
 import { useCallback, useState } from "react";
 import { AddPropertyMenu } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/AddPropertyMenu";
 import { TaskCustomFields, type EmptyCustomField } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCustomFields/TaskCustomFields";
+import { TaskDevelopment } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskDevelopment";
 import en from "@/messages/en.json";
 
 export function ShareStory() {
@@ -142,6 +143,16 @@ export function CustomFieldsMenuStory() {
           />
         </div>
       </BoardAccessProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+export function TaskBranchStory() {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div style={{ padding: 24, display: "flex", justifyContent: "flex-end" }}>
+        <TaskDevelopment taskId="task-1" />
+      </div>
     </NextIntlClientProvider>
   );
 }

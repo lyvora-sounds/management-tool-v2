@@ -908,6 +908,7 @@
     "generatePublicLink": "Generar enlace público",
     "developmentHint": "Crea esta rama con el comando. Cuando la organización tiene un repositorio, las ramas que coinciden aparecen aquí como enlaces la próxima vez que abras el ticket.",
     "developmentConnect": "Conecta un repositorio de GitHub en Organizaciones para vincular ramas a este ticket.",
+    "developmentBranch": "Rama",
     "developmentCopy": "Copiar comando",
     "developmentCopied": "Comando de rama copiado",
     "developmentCopyError": "No se pudo copiar el comando",

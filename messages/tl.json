@@ -908,6 +908,7 @@
     "generatePublicLink": "Gumawa ng public link",
     "developmentHint": "Gawin ang branch gamit ang command. Kapag may repository ang organisasyon, lalabas dito ang mga tumutugmang branch bilang mga link sa susunod na buksan mo ang ticket.",
     "developmentConnect": "Ikonekta ang isang GitHub repository sa Mga organisasyon para iugnay ang mga branch sa ticket na ito.",
+    "developmentBranch": "Branch",
     "developmentCopy": "Kopyahin ang command",
     "developmentCopied": "Nakopya ang command ng branch",
     "developmentCopyError": "Hindi makopya ang command",
