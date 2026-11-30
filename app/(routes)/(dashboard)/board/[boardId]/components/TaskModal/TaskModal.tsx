@@ -95,10 +95,32 @@ import {
 type DescriptionLanguage = "en" | "es" | "tl";
 
 /** Marks a control so the "Add property" menu can focus it once it is on screen; it adds no box of its own. */
-function Prop({ k, children }: { k: string; children: React.ReactNode }) {
+function Prop({
+  k,
+  children,
+  onRemove,
+  removeLabel,
+}: {
+  k: string;
+  children: React.ReactNode;
+  /** Takes the property off the ticket (clears its value) and puts it back in the "Add property" menu. */
+  onRemove?: () => void;
+  removeLabel?: string;
+}) {
   return (
     <div data-prop={k} className="contents">
       {children}
+      {onRemove && (
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={removeLabel}
+          title={removeLabel}
+          className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:size-11"
+        >
+          <X size={13} aria-hidden />
+        </button>
+      )}
     </div>
   );
 }
@@ -299,6 +321,53 @@ export function TaskModal({
       target?.focus();
       if (target && (target.tagName === "BUTTON" || target.getAttribute("role") === "combobox")) target.click();
     }, 150);
+  };
+
+  const removeProperty = async (key: string) => {
+    setAdded((prev) => ({
+      id: currentTask.id,
+      keys: (prev.id === currentTask.id ? prev.keys : []).filter((k) => k !== key),
+    }));
+    const post = (path: string, body: object) =>
+      apiFetch(`/api/tasks/${currentTask.id}/${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    if (key === "epic") {
+      if (currentEpicId) await saveEpic(null);
+    } else if (key === "quarter") {
+      if (currentQuarter) await saveQuarter("none");
+    } else if (key === "dates") {
+      if (!currentStartDate && !currentDueDate) return;
+      setCurrentStartDate(null);
+      setCurrentDueDate(null);
+      updateTask(currentListId, currentTask.id, { startDate: null, dueDate: null });
+      await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ startDate: null, dueDate: null }),
+      });
+    } else if (key === "labels") {
+      const ids = activeLabels.map(({ label }) => label.id);
+      setActiveLabels([]);
+      updateTask(currentListId, currentTask.id, { labels: [] });
+      // The labels endpoint toggles one label at a time.
+      for (const labelId of ids) await post("labels", { labelId });
+    } else if (key === "reporter") {
+      setReporter(null);
+      updateTask(currentListId, currentTask.id, { reporter: null, reporterId: null });
+      await post("reporter", { reporterId: null });
+    } else if (key === "qa") {
+      setQa(null);
+      updateTask(currentListId, currentTask.id, { qa: null, qaId: null });
+      await post("qa", { qaId: null });
+    } else if (key === "collaborators") {
+      const ids = collaborators.map((collaborator) => collaborator.user.id);
+      setCollaborators([]);
+      updateTask(currentListId, currentTask.id, { collaborators: [] });
+      for (const collaboratorId of ids) await post("collaborators", { collaboratorId });
+    }
   };
 
   // Load board Epics
@@ -988,7 +1057,7 @@ export function TaskModal({
 
                     {/* Epic Selector */}
                     {epics.length > 0 && (Boolean(currentEpicId) || isShown("epic")) && (
-                      <Prop k="epic">
+                      <Prop k="epic" onRemove={canEdit ? () => void removeProperty("epic") : undefined} removeLabel={t("removeProperty", { name: tBoard("epicFilter") })}>
                       <Select
                         // sin `items`, base-ui muestra el id de la épica en el botón en lugar de su nombre
                         items={epicItems}
@@ -1019,7 +1088,7 @@ export function TaskModal({
                     )}
 
                     {canEdit ? (currentQuarter || isShown("quarter")) ? (
-                      <Prop k="quarter">
+                      <Prop k="quarter" onRemove={canEdit ? () => void removeProperty("quarter") : undefined} removeLabel={t("removeProperty", { name: t("quarterLabel") })}>
                       <Select
                         value={currentQuarter || "none"}
                         onValueChange={(value) => void saveQuarter(value ?? "none")}
@@ -1050,7 +1119,7 @@ export function TaskModal({
                       </Badge>
                     ) : null}
                     {!currentStartDate && !currentDueDate && isShown("dates") && (
-                      <Prop k="dates">
+                      <Prop k="dates" onRemove={canEdit ? () => void removeProperty("dates") : undefined} removeLabel={t("removeProperty", { name: t("dates") })}>
                       <TaskDatePicker
                         taskId={currentTask.id}
                         listId={currentListId}
@@ -1106,7 +1175,7 @@ export function TaskModal({
                   </div>
                   <div className="flex gap-2 flex-wrap items-center">
                     {(activeLabels.length > 0 || isShown("labels")) && (
-                    <Prop k="labels">
+                    <Prop k="labels" onRemove={canEdit ? () => void removeProperty("labels") : undefined} removeLabel={t("removeProperty", { name: tLabels("title") })}>
                     <TaskLabels
                       taskId={currentTask.id}
                       boardId={boardId}
@@ -1164,7 +1233,7 @@ export function TaskModal({
                     </div>
                     <div className="flex gap-2 flex-wrap items-center">
                       {(reporter || isShown("reporter")) && (
-                      <Prop k="reporter">
+                      <Prop k="reporter" onRemove={canEdit && canAssignPeople ? () => void removeProperty("reporter") : undefined} removeLabel={t("removeProperty", { name: t("reporterLabel") })}>
                       <TaskReporter
                         taskId={currentTask.id}
                         boardUsers={boardUsers}
@@ -1196,7 +1265,7 @@ export function TaskModal({
                         }}
                       />
                       {(collaborators.length > 0 || isShown("collaborators")) && (
-                      <Prop k="collaborators">
+                      <Prop k="collaborators" onRemove={canEdit && canAssignPeople ? () => void removeProperty("collaborators") : undefined} removeLabel={t("removeProperty", { name: t("collaborators") })}>
                       <TaskCollaborators
                         taskId={currentTask.id}
                         boardUsers={boardUsers}
@@ -1213,7 +1282,7 @@ export function TaskModal({
                       </Prop>
                       )}
                       {(qa || isShown("qa")) && (
-                      <Prop k="qa">
+                      <Prop k="qa" onRemove={canEdit && canAssignPeople ? () => void removeProperty("qa") : undefined} removeLabel={t("removeProperty", { name: t("qaLabel") })}>
                       <TaskQa
                         taskId={currentTask.id}
                         boardUsers={boardUsers}
@@ -1254,6 +1323,12 @@ export function TaskModal({
                 onTicketLinkChange={() => router.refresh()}
                 revealedFieldIds={addedKeys.filter((key) => key.startsWith("cf:")).map((key) => key.slice(3))}
                 onEmptyFieldsChange={handleEmptyCustom}
+                onDismiss={(fieldId) =>
+                  setAdded((prev) => ({
+                    id: currentTask.id,
+                    keys: (prev.id === currentTask.id ? prev.keys : []).filter((k) => k !== `cf:${fieldId}`),
+                  }))
+                }
               />
 
               <div className="flex flex-col gap-3 rounded-xl border bg-background p-3.5">

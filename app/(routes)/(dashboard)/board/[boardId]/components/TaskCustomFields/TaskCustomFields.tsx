@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { SlidersHorizontal, Loader2, Check } from "lucide-react";
+import { SlidersHorizontal, Loader2, Check, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -40,6 +40,8 @@ interface TaskCustomFieldsProps {
   onTicketLinkChange?: () => void;
   /** Fields the person chose to add from the "Add property" menu: drawn even while they are still empty. */
   revealedFieldIds?: string[];
+  /** A field was taken off the ticket: it is no longer "added" and goes back to the menu. */
+  onDismiss?: (fieldId: string) => void;
   /** The fields with no value, which are not drawn: the ticket offers them in its "Add property" menu. */
   onEmptyFieldsChange?: (fields: EmptyCustomField[]) => void;
 }
@@ -63,6 +65,7 @@ export function TaskCustomFields({
   onTicketLinkChange,
   revealedFieldIds,
   onEmptyFieldsChange,
+  onDismiss,
 }: TaskCustomFieldsProps) {
   const t = useTranslations("task");
   const tCommon = useTranslations("common");
@@ -140,6 +143,13 @@ export function TaskCustomFields({
     fetchTaskCustomValues();
   }, [taskId]);
 
+  // Takes a field off the ticket: its value is cleared and it goes back to the "Add property" menu.
+  const handleDismiss = async (customFieldId: string) => {
+    onDismiss?.(customFieldId);
+    await handleSaveValue(customFieldId, "");
+    setTouched((prev) => prev.filter((id) => id !== customFieldId));
+  };
+
   const handleSaveValue = async (customFieldId: string, newValue: string) => {
     if (!canEdit) return;
     const previous = savedValues[customFieldId] ?? "";
@@ -215,6 +225,17 @@ export function TaskCustomFields({
                 ) : isSuccess ? (
                   <Check size={12} className="text-emerald-500 shrink-0" />
                 ) : null}
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => void handleDismiss(field.id)}
+                    aria-label={t("removeProperty", { name: field.name })}
+                    title={t("removeProperty", { name: field.name })}
+                    className="ml-auto inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:size-9"
+                  >
+                    <X size={12} aria-hidden />
+                  </button>
+                )}
               </div>
 
               {!canEdit ? (

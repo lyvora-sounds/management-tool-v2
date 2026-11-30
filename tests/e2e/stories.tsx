@@ -10,7 +10,9 @@ import { TaskComments } from "@/app/(routes)/(dashboard)/board/[boardId]/compone
 import { BoardAccessProvider } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardAccess";
 import { PriorityMark } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskPriority/PriorityMark";
 import { PRIORITIES } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskPriority/TaskPriority.constants";
+import { useCallback, useState } from "react";
 import { AddPropertyMenu } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/AddPropertyMenu";
+import { TaskCustomFields, type EmptyCustomField } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCustomFields/TaskCustomFields";
 import en from "@/messages/en.json";
 
 export function ShareStory() {
@@ -112,6 +114,34 @@ export function AddPropertyStory({ items = true, onSelect }: { items?: boolean; 
           onSelect={(key) => onSelect?.(key)}
         />
       </div>
+    </NextIntlClientProvider>
+  );
+}
+
+/** The ticket's custom fields wired to the menu the way the ticket dialog does it. */
+export function CustomFieldsMenuStory() {
+  const [empty, setEmpty] = useState<EmptyCustomField[]>([]);
+  const [added, setAdded] = useState<string[]>([]);
+  const handleEmpty = useCallback((fields: EmptyCustomField[]) => setEmpty(fields), []);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardAccessProvider canEdit>
+        <div style={{ padding: 24, width: 600 }}>
+          <TaskCustomFields
+            taskId="task-1"
+            boardId="board-1"
+            revealedFieldIds={added}
+            onEmptyFieldsChange={handleEmpty}
+            onDismiss={(id) => setAdded((prev) => prev.filter((key) => key !== id))}
+          />
+          <AddPropertyMenu
+            items={empty
+              .filter((field) => !added.includes(field.id))
+              .map((field) => ({ key: field.id, label: field.name, icon: null, group: "custom" as const }))}
+            onSelect={(key) => setAdded((prev) => [...prev, key])}
+          />
+        </div>
+      </BoardAccessProvider>
     </NextIntlClientProvider>
   );
 }
