@@ -13,6 +13,7 @@ import { buildStream, mergeHistoryPage, STREAM_FILTERS, type StreamFilter } from
 import { TYPE_ICON } from "../BoardActivity/BoardActivity.constants";
 import { mentionHandle } from "@/lib/mentions";
 import { CommentItem, TaskCommentsProps } from "./TaskComments.types";
+import { ASK_KIKI_EVENT } from "./TaskComments.constants";
 import { CommentsSkeleton } from "@/components/skeletons";
 import { useBoardAccess } from "../BoardAccess";
 import { FieldGroupInfoHint } from "../FieldGroupInfoHint/FieldGroupInfoHint";
@@ -266,6 +267,14 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
     const inserted = `@${candidate.handle} `;
     setText(`${before}${inserted}${after}`, before.length + inserted.length);
   };
+
+  // "Ask Kiki" from the command palette.
+  useEffect(() => {
+    const onAsk = () => setText(value && !/\s$/.test(value) ? `${value} @Kiki ` : `${value}@Kiki `);
+    window.addEventListener(ASK_KIKI_EVENT, onAsk);
+    return () => window.removeEventListener(ASK_KIKI_EVENT, onAsk);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setText only sets state and focuses the field
+  }, [value]);
 
   const openMentionPicker = () => {
     const needsSpace = value && !/\s$/.test(value);

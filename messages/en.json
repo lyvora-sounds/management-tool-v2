@@ -500,7 +500,9 @@
     "completedOf": "{done} of {total} tickets completed",
     "plusThisWeek": "+{count} this week",
     "recentActivity": "Recent activity",
-    "noActivity": "No recent activity"
+    "noActivity": "No recent activity",
+    "searchActions": "This ticket",
+    "searchPlaceholderTicket": "Search tickets or run an action..."
   },
   "organizations": {
     "title": "Organizations",
@@ -971,7 +973,15 @@
     "shortcutNavigate": "Previous / next ticket",
     "shortcutPalette": "Command palette",
     "shortcutPeek": "Peek a ticket on the board",
-    "shortcutsOffNote": "You can turn the single-letter shortcuts off in Settings > Appearance."
+    "shortcutsOffNote": "You can turn the single-letter shortcuts off in Settings > Appearance.",
+    "commandAssignMe": "Assign to me",
+    "commandAssignMeError": "Could not assign the ticket to you",
+    "commandMoveTo": "Move to {list}",
+    "commandPriority": "Priority: {label}",
+    "commandCopyBranch": "Copy branch command",
+    "commandCopyLink": "Copy link to this ticket",
+    "commandLinkCopied": "Link copied",
+    "commandAskKiki": "Ask Kiki"
   },
   "members": {
     "title": "Board members",

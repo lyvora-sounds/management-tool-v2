@@ -500,7 +500,9 @@
     "completedOf": "{done} sa {total} tickets ang natapos",
     "plusThisWeek": "+{count} ngayong linggo",
     "recentActivity": "Kamakailang aktibidad",
-    "noActivity": "Walang kamakailang aktibidad"
+    "noActivity": "Walang kamakailang aktibidad",
+    "searchActions": "Ang ticket na ito",
+    "searchPlaceholderTicket": "Maghanap ng mga tickets o magpatakbo ng aksyon..."
   },
   "organizations": {
     "title": "Mga organization",
@@ -971,7 +973,15 @@
     "shortcutNavigate": "Nakaraan / susunod na ticket",
     "shortcutPalette": "Command palette",
     "shortcutPeek": "Sulyap sa ticket sa board",
-    "shortcutsOffNote": "Maaari mong patayin ang mga single-letter shortcut sa Settings > Appearance."
+    "shortcutsOffNote": "Maaari mong patayin ang mga single-letter shortcut sa Settings > Appearance.",
+    "commandAssignMe": "I-assign sa akin",
+    "commandAssignMeError": "Hindi ma-assign sa iyo ang ticket",
+    "commandMoveTo": "Ilipat sa {list}",
+    "commandPriority": "Priyoridad: {label}",
+    "commandCopyBranch": "Kopyahin ang branch command",
+    "commandCopyLink": "Kopyahin ang link ng ticket na ito",
+    "commandLinkCopied": "Nakopya ang link",
+    "commandAskKiki": "Tanungin si Kiki"
   },
   "members": {
     "title": "Mga member ng board",

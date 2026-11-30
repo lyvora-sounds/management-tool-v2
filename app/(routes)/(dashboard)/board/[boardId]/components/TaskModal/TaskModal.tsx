@@ -43,6 +43,11 @@ import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Keyboard, Maximize2, Minimize2 } from "lucide-react";
 import { ShortcutsHelp } from "./ShortcutsHelp";
+import { useTicketCommands, type TicketCommand } from "@/store/useTicketCommands";
+import { useBoardsStore } from "@/store/useBoardsStore";
+import { copyToClipboard } from "@/lib/copyText";
+import { ASK_KIKI_EVENT } from "../TaskComments/TaskComments.constants";
+import { PRIORITIES } from "../TaskPriority/TaskPriority.constants";
 import { isTypingTarget, ticketShortcutFor, TICKET_SHORTCUT_KEYS, type TicketShortcut } from "@/lib/shortcuts";
 import { useShortcutsEnabled } from "@/lib/useShortcutsEnabled";
 import { readCommentsPanel, resolveCommentsOpen, writeCommentsPanel } from "@/lib/commentsPanel";
@@ -150,6 +155,7 @@ export function TaskModal({
   const tBoard = useTranslations("board");
   const tCommon = useTranslations("common");
   const tLabels = useTranslations("labels");
+  const tPriority = useTranslations("priority");
   const tQuarters = useTranslations("quarters");
   const lists = useBoardStore((s) => s.lists);
   const updateTask = useBoardStore((s) => s.updateTask);
@@ -464,6 +470,122 @@ export function TaskModal({
     else if (shortcut === "dueDate") showProperty("dates", Boolean(currentStartDate || currentDueDate));
     return true;
   };
+  // What the command palette (Cmd/Ctrl+K) can do to this ticket. The palette asks for the list when it draws, so the
+  // commands always reflect the ticket as it is; the saving is the same the controls do.
+  const ownUserId = useBoardsStore((state) => state.ownUserId);
+  const buildCommands = (): TicketCommand[] => {
+    const commands: TicketCommand[] = [];
+    const me = boardUsers.find((user) => user.id === ownUserId);
+    if (canEdit && me && (canManage || memberCanAssign) && assignee?.id !== me.id) {
+      commands.push({
+        id: "assign-me",
+        label: t("commandAssignMe"),
+        keywords: "assign assignee me asignar yo",
+        run: async () => {
+          const previous = assignee;
+          setAssignee(me);
+          updateTask(currentListId, currentTask.id, { assignee: me, assigneeId: me.id });
+          const res = await apiFetch(`/api/tasks/${currentTask.id}/assignee`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ assigneeId: me.id }),
+          });
+          if (!res.ok) {
+            setAssignee(previous ?? null);
+            updateTask(currentListId, currentTask.id, { assignee: previous ?? null, assigneeId: previous?.id ?? null });
+            toast.error(t("commandAssignMeError"));
+          }
+        },
+      });
+    }
+    if (canEdit) {
+      for (const list of lists) {
+        if (list.id === currentListId) continue;
+        commands.push({
+          id: `move:${list.id}`,
+          label: t("commandMoveTo", { list: list.title }),
+          keywords: "move status column mover estado",
+          run: () => handleMoveToList(list.id),
+        });
+      }
+      for (const option of [...PRIORITIES, null]) {
+        if ((option?.value ?? null) === priority) continue;
+        const label = option ? tPriority(option.value) : tPriority("none");
+        commands.push({
+          id: `priority:${option?.value ?? "none"}`,
+          label: t("commandPriority", { label }),
+          keywords: "priority prioridad",
+          run: async () => {
+            const previous = priority;
+            const next = option?.value ?? null;
+            setPriority(next);
+            updateTask(currentListId, currentTask.id, { priority: next });
+            const res = await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ priority: next }),
+            });
+            if (res.ok) {
+              toast.success(next ? tPriority("set", { label: tPriority(next) }) : tPriority("removed"));
+            } else {
+              setPriority(previous);
+              updateTask(currentListId, currentTask.id, { priority: previous });
+              toast.error(t("priorityError"));
+            }
+          },
+        });
+      }
+    }
+    commands.push({
+      id: "copy-branch",
+      label: t("commandCopyBranch"),
+      keywords: "branch git rama",
+      run: async () => {
+        const res = await apiFetch(`/api/tasks/${currentTask.id}/development`);
+        const body: { command?: string | null } | null = res.ok ? await res.json() : null;
+        if (body?.command && (await copyToClipboard(body.command))) toast.success(t("developmentCopied"));
+        else toast.error(t("developmentCopyError"));
+      },
+    });
+    commands.push({
+      id: "copy-link",
+      label: t("commandCopyLink"),
+      keywords: "link url enlace",
+      run: async () => {
+        const url = `${window.location.origin}/board/${boardId}?taskId=${currentTask.id}`;
+        if (await copyToClipboard(url)) toast.success(t("commandLinkCopied"));
+        else toast.error(t("developmentCopyError"));
+      },
+    });
+    commands.push({
+      id: "ask-kiki",
+      label: t("commandAskKiki"),
+      keywords: "kiki ai ia ask preguntar",
+      run: () => {
+        setFocusMode(false);
+        if (window.matchMedia("(min-width: 640px)").matches) {
+          if (!commentsOpen) toggleComments();
+        } else {
+          setMobileTab("comments");
+        }
+        // The composer is in the panel that may only now be drawn.
+        window.setTimeout(() => window.dispatchEvent(new Event(ASK_KIKI_EVENT)), 150);
+      },
+    });
+    return commands;
+  };
+  const buildCommandsRef = useRef(buildCommands);
+  useEffect(() => {
+    buildCommandsRef.current = buildCommands;
+  });
+  useEffect(() => {
+    if (!open) return;
+    const commands = () => buildCommandsRef.current();
+    useTicketCommands.getState().provide({ title: savedTitle, commands });
+    return () => useTicketCommands.getState().release(commands);
+    // Re-provided when the ticket changes (its title is what the palette shows); the commands themselves are live.
+  }, [open, currentTask.id, savedTitle]);
+
   // The key listener below is set up once per ticket; it calls the latest version of the shortcut logic.
   const runShortcutRef = useRef(runShortcut);
   useEffect(() => {

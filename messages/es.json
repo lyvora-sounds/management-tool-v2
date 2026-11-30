@@ -500,7 +500,9 @@
     "completedOf": "{done} de {total} tickets completados",
     "plusThisWeek": "+{count} esta semana",
     "recentActivity": "Actividad reciente",
-    "noActivity": "Sin actividad reciente"
+    "noActivity": "Sin actividad reciente",
+    "searchActions": "Este ticket",
+    "searchPlaceholderTicket": "Busca tickets o ejecuta una acción..."
   },
   "organizations": {
     "title": "Organizaciones",
@@ -971,7 +973,15 @@
     "shortcutNavigate": "Ticket anterior / siguiente",
     "shortcutPalette": "Paleta de comandos",
     "shortcutPeek": "Vista rápida de un ticket en el tablero",
-    "shortcutsOffNote": "Puedes desactivar los atajos de una sola letra en Ajustes > Apariencia."
+    "shortcutsOffNote": "Puedes desactivar los atajos de una sola letra en Ajustes > Apariencia.",
+    "commandAssignMe": "Asignármelo",
+    "commandAssignMeError": "No se pudo asignarte el ticket",
+    "commandMoveTo": "Mover a {list}",
+    "commandPriority": "Prioridad: {label}",
+    "commandCopyBranch": "Copiar comando de la rama",
+    "commandCopyLink": "Copiar enlace a este ticket",
+    "commandLinkCopied": "Enlace copiado",
+    "commandAskKiki": "Preguntar a Kiki"
   },
   "members": {
     "title": "Miembros del tablero",
