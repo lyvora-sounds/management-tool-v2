@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { Trash2, FileText, ImageIcon } from "lucide-react";
+import { Trash2, FileText, ImageIcon, Paperclip, X } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { apiFetch } from "@/lib/apiClient";
@@ -29,8 +29,18 @@ export type TaskAttachmentsHandle = {
   uploading: boolean;
 };
 
-export const TaskAttachments = forwardRef<TaskAttachmentsHandle, { taskId: string }>(
-  function TaskAttachments({ taskId }, ref) {
+type TaskAttachmentsProps = {
+  taskId: string;
+  /** The person added Attachments from the "Add property" menu: the section is drawn even while it is empty. */
+  revealed?: boolean;
+  /** How many files the ticket has, once they are loaded. */
+  onCountChange?: (count: number) => void;
+  /** The empty section was taken off the ticket again. */
+  onDismiss?: () => void;
+};
+
+export const TaskAttachments = forwardRef<TaskAttachmentsHandle, TaskAttachmentsProps>(
+  function TaskAttachments({ taskId, revealed = false, onCountChange, onDismiss }, ref) {
     const t = useTranslations("task");
     const [attachments, setAttachments] = useState<ApiAttachment[]>([]);
     const [uploading, setUploading] = useState(false);
@@ -54,6 +64,10 @@ export const TaskAttachments = forwardRef<TaskAttachmentsHandle, { taskId: strin
         })
         .catch(() => setFetching(false));
     }, [taskId]);
+
+    useEffect(() => {
+      if (!fetching) onCountChange?.(attachments.length);
+    }, [fetching, attachments.length, onCountChange]);
 
     const uploadFile = async (file: File) => {
       if (!canEdit) return;
@@ -121,6 +135,30 @@ export const TaskAttachments = forwardRef<TaskAttachmentsHandle, { taskId: strin
           className="hidden"
           onChange={(e) => handleFiles(e.target.files)}
         />}
+        {canEdit && !fetching && (attachments.length > 0 || revealed) && (
+          <div data-prop="attach" className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              disabled={uploading}
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border bg-background px-2.5 text-sm font-bold text-foreground shadow-2xs transition-colors hover:bg-muted disabled:cursor-wait disabled:opacity-60 pointer-coarse:h-11"
+            >
+              <Paperclip size={13} className="text-muted-foreground" aria-hidden />
+              {t("attach")}
+            </button>
+            {attachments.length === 0 && onDismiss && (
+              <button
+                type="button"
+                onClick={onDismiss}
+                aria-label={t("removeProperty", { name: t("attach") })}
+                title={t("removeProperty", { name: t("attach") })}
+                className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:size-11"
+              >
+                <X size={13} aria-hidden />
+              </button>
+            )}
+          </div>
+        )}
         {fetching && <AttachmentsSkeleton count={2} />}
         {!fetching && attachments.map((attachment) => (
           <div

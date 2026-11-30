@@ -13,6 +13,8 @@ import { PRIORITIES } from "@/app/(routes)/(dashboard)/board/[boardId]/component
 import { useCallback, useState } from "react";
 import { AddPropertyMenu } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/AddPropertyMenu";
 import { TaskCustomFields, type EmptyCustomField } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCustomFields/TaskCustomFields";
+import { TaskDevelopment } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskDevelopment";
+import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAttachments/TaskAttachments";
 import en from "@/messages/en.json";
 
 export function ShareStory() {
@@ -140,6 +142,28 @@ export function CustomFieldsMenuStory() {
               .map((field) => ({ key: field.id, label: field.name, icon: null, group: "custom" as const }))}
             onSelect={(key) => setAdded((prev) => [...prev, key])}
           />
+        </div>
+      </BoardAccessProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+export function TaskBranchStory() {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div style={{ padding: 24, display: "flex", justifyContent: "flex-end" }}>
+        <TaskDevelopment taskId="task-1" />
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function TaskAttachmentsStory({ revealed = false, onDismiss }: { revealed?: boolean; onDismiss?: () => void }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardAccessProvider canEdit>
+        <div style={{ padding: 24, width: 420 }}>
+          <TaskAttachments taskId="task-1" revealed={revealed} onDismiss={onDismiss} />
         </div>
       </BoardAccessProvider>
     </NextIntlClientProvider>

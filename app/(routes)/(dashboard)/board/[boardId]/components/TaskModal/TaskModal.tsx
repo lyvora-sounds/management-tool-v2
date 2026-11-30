@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiFetch } from "@/lib/apiClient";
 import { useRouter } from "next/navigation";
 import {
@@ -59,7 +59,6 @@ import { TaskLabels } from "../TaskLabels/TaskLabels";
 import { TaskComments } from "../TaskComments/TaskComments";
 import {
   TaskAttachments,
-  type TaskAttachmentsHandle,
 } from "../TaskAttachments/TaskAttachments";
 import { TaskDescriptionEditor } from "../TaskDescriptionEditor/TaskDescriptionEditor";
 import { TaskAssignee } from "../TaskAssignee/TaskAssignee";
@@ -155,7 +154,6 @@ export function TaskModal({
   const updateTask = useBoardStore((s) => s.updateTask);
   const addSubtask = useBoardStore((s) => s.addSubtask);
   const moveTask = useBoardStore((s) => s.moveTask);
-  const attachmentsRef = useRef<TaskAttachmentsHandle>(null);
   const router = useRouter();
   const hierarchyNodes = useMemo(() => hierarchyNodesFromLists(lists), [lists]);
 
@@ -273,6 +271,9 @@ export function TaskModal({
       ),
     [],
   );
+  // Attachments live in their own component; it reports how many files there are so the menu knows what to offer.
+  const [hasAttachments, setHasAttachments] = useState(false);
+  const handleAttachmentCount = useCallback((count: number) => setHasAttachments(count > 0), []);
   const canAssignPeople = canManage || memberCanAssign;
   const addItems: AddPropertyItem[] = !canEdit
     ? []
@@ -298,16 +299,14 @@ export function TaskModal({
         ...(canAssignPeople && !qa && !isShown("qa")
           ? [{ key: "qa", label: t("qaLabel"), icon: <ShieldCheck size={14} />, group: "ticket" as const }]
           : []),
-        { key: "attach", label: t("attach"), icon: <Paperclip size={14} />, group: "ticket" as const },
+        ...(!hasAttachments && !isShown("attach")
+          ? [{ key: "attach", label: t("attach"), icon: <Paperclip size={14} />, group: "ticket" as const }]
+          : []),
         ...emptyCustom
           .filter((field) => !isShown(`cf:${field.id}`))
           .map((field) => ({ key: `cf:${field.id}`, label: field.name, icon: <SlidersHorizontal size={14} />, group: "custom" as const })),
       ];
   const addProperty = (key: string) => {
-    if (key === "attach") {
-      attachmentsRef.current?.openFilePicker();
-      return;
-    }
     setAdded((prev) => {
       const keys = prev.id === currentTask.id ? prev.keys : [];
       return { id: currentTask.id, keys: keys.includes(key) ? keys : [...keys, key] };
@@ -319,7 +318,8 @@ export function TaskModal({
         : document.querySelector(`[data-prop="${key}"]`);
       const target = root?.querySelector<HTMLElement>("button, [role=combobox], input, select");
       target?.focus();
-      if (target && (target.tagName === "BUTTON" || target.getAttribute("role") === "combobox")) target.click();
+      // Attachments only show their button: opening the file picker is the person's next click, not ours.
+      if (key !== "attach" && target && (target.tagName === "BUTTON" || target.getAttribute("role") === "combobox")) target.click();
     }, 150);
   };
 
@@ -794,6 +794,7 @@ export function TaskModal({
 
             {/* Actions: Share + Task navigation */}
             <div className="flex items-center gap-2 shrink-0">
+              <TaskDevelopment taskId={currentTask.id} />
               {/* Collapse or expand the comments panel (wide screens; on phones comments are a tab) */}
               <Tooltip>
                 <TooltipTrigger
@@ -1007,7 +1008,6 @@ export function TaskModal({
                     />
                   </span>
                 )}
-                <TaskDevelopment taskId={currentTask.id} />
               </div>
 
               {/* Metadata grouped by subject: Placement, Details, People */}
@@ -1221,7 +1221,12 @@ export function TaskModal({
                       ))}
                     </div>
                   )}
-                  <TaskAttachments ref={attachmentsRef} taskId={currentTask.id} />
+                  <TaskAttachments
+                    taskId={currentTask.id}
+                    revealed={isShown("attach")}
+                    onCountChange={handleAttachmentCount}
+                    onDismiss={() => removeProperty("attach")}
+                  />
                 </section>
 
                 {(canManage ||

@@ -2,11 +2,18 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Copy, GitBranch } from "lucide-react";
+import { Copy, ExternalLink, GitBranch } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { apiFetch } from "@/lib/apiClient";
 import { copyToClipboard } from "@/lib/copyText";
 
@@ -21,6 +28,10 @@ export function TaskDevelopment({ taskId }: { taskId: string }) {
   return <TaskDevelopmentBody key={taskId} taskId={taskId} />;
 }
 
+/**
+ * The branch of the ticket, in its header: one button that opens a small menu with the command to create the
+ * branch, the branches already linked to it and, until a repository is connected, where to connect one.
+ */
 function TaskDevelopmentBody({ taskId }: { taskId: string }) {
   const t = useTranslations("task");
   const [data, setData] = useState<Development | null>(null);
@@ -50,63 +61,58 @@ function TaskDevelopmentBody({ taskId }: { taskId: string }) {
   };
 
   return (
-    <div className="flex w-fit max-w-full min-w-0 flex-col gap-1">
-      <div className="inline-flex h-8 max-w-full min-w-0 items-center gap-1 rounded-4xl border bg-background px-2.5 shadow-2xs">
-        <GitBranch size={13} className="shrink-0 text-muted-foreground" aria-hidden />
-        <code className="min-w-0 truncate font-mono text-xs">
-          {data.command ?? data.ticketKey}
-        </code>
-        {data.command && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-6 shrink-0"
-            aria-label={t("developmentCopy")}
-            onClick={copy}
-          >
-            <Copy size={13} />
-          </Button>
-        )}
-        <InfoBubble
-          align="end"
-          contentClassName="w-72"
-          label={
-            data.connected
-              ? t("developmentHint")
-              : `${t("developmentHint")} ${t("developmentConnect")}`
+    <DropdownMenu>
+      <Tooltip>
+        <TooltipTrigger
+          delay={200}
+          render={
+            <DropdownMenuTrigger
+              aria-label={t("developmentBranch")}
+              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground pointer-coarse:h-11 pointer-coarse:px-3"
+            />
           }
         >
-          <p>
-            {t("developmentHint")}
-            {!data.connected && (
-              <>
-                {" "}
-                {t("developmentConnect")}{" "}
-                <Link href="/dashboard/organizations" className="text-primary underline underline-offset-2">
-                  {t("developmentOpenOrganizations")}
-                </Link>
-              </>
-            )}
-          </p>
-        </InfoBubble>
-      </div>
-      {data.branches.length > 0 && (
-        <ul className="flex flex-col gap-0.5">
-          {data.branches.map((branch) => (
-            <li key={branch.name}>
-              <a
-                href={branch.url}
-                target="_blank"
-                rel="noreferrer"
-                className="truncate font-mono text-xs text-primary underline-offset-2 hover:underline"
-              >
-                {branch.name}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+          <GitBranch size={13} aria-hidden />
+          {data.branches.length > 0 && <span className="tabular-nums">{data.branches.length}</span>}
+        </TooltipTrigger>
+        <TooltipContent side="bottom">{t("developmentBranch")}</TooltipContent>
+      </Tooltip>
+      <DropdownMenuContent align="end" className="w-80">
+        <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">
+          {t("developmentBranch")}
+        </DropdownMenuLabel>
+        {data.command && (
+          <DropdownMenuItem onClick={copy} className="cursor-pointer gap-2 pointer-coarse:min-h-11">
+            <Copy size={14} className="shrink-0 text-muted-foreground" aria-hidden />
+            <span className="flex min-w-0 flex-col">
+              <span>{t("developmentCopy")}</span>
+              <code className="truncate font-mono text-[11px] text-muted-foreground">{data.command}</code>
+            </span>
+          </DropdownMenuItem>
+        )}
+        {data.branches.length > 0 && <DropdownMenuSeparator />}
+        {data.branches.map((branch) => (
+          <DropdownMenuItem
+            key={branch.name}
+            render={<a href={branch.url} target="_blank" rel="noreferrer" />}
+            className="cursor-pointer gap-2 pointer-coarse:min-h-11"
+          >
+            <ExternalLink size={14} className="shrink-0 text-muted-foreground" aria-hidden />
+            <span className="truncate font-mono text-xs">{branch.name}</span>
+          </DropdownMenuItem>
+        ))}
+        {!data.connected && (
+          <>
+            <DropdownMenuSeparator />
+            <p className="px-2 py-1.5 text-xs text-muted-foreground">
+              {t("developmentConnect")}{" "}
+              <Link href="/dashboard/organizations" className="text-primary underline underline-offset-2">
+                {t("developmentOpenOrganizations")}
+              </Link>
+            </p>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
