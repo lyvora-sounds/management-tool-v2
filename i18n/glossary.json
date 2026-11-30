@@ -15,7 +15,7 @@
   },
   "custom values": {
     "en": "custom values",
-    "es": "custom values",
+    "es": "valores personalizados",
     "tl": "custom values",
     "caseSensitive": false,
     "description": "User-configured custom metadata values on tickets"
