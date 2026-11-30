@@ -69,6 +69,7 @@ import { TaskSubtasks } from "../TaskSubtasks/TaskSubtasks";
 import { TaskPriority } from "../TaskPriority/TaskPriority";
 import { TaskAiImprove } from "../TaskAiImprove/TaskAiImprove";
 import { TaskShareModal } from "../TaskShareModal/TaskShareModal";
+import { TicketSheetBar } from "./TicketSheetBar";
 import { TaskCustomFields } from "../TaskCustomFields/TaskCustomFields";
 import { TaskHierarchy } from "../TaskHierarchy/TaskHierarchy";
 import { FieldGroupInfoHint } from "../FieldGroupInfoHint/FieldGroupInfoHint";
@@ -306,12 +307,9 @@ export function TaskModal({
           .filter((field) => !isShown(`cf:${field.id}`))
           .map((field) => ({ key: `cf:${field.id}`, label: field.name, icon: <SlidersHorizontal size={14} />, group: "custom" as const })),
       ];
-  const addProperty = (key: string) => {
-    setAdded((prev) => {
-      const keys = prev.id === currentTask.id ? prev.keys : [];
-      return { id: currentTask.id, keys: keys.includes(key) ? keys : [...keys, key] };
-    });
-    // The control appears on the next render: focus it, and open the picker of the ones that are a button or a select.
+  // Focuses a property's control once it is on screen, and opens its picker when it is a button or a select. The
+  // control may only appear on the next render (a property just added, a tab just shown), hence the short wait.
+  const focusProperty = (key: string) => {
     window.setTimeout(() => {
       const root = key.startsWith("cf:")
         ? document.querySelector(`[data-custom-field="${key.slice(3)}"]`)
@@ -321,6 +319,24 @@ export function TaskModal({
       // Attachments only show their button: opening the file picker is the person's next click, not ours.
       if (key !== "attach" && target && (target.tagName === "BUTTON" || target.getAttribute("role") === "combobox")) target.click();
     }, 150);
+  };
+
+  // The phone's bottom bar.
+  const sheetComment = () => {
+    setMobileTab("comments");
+    window.setTimeout(() => document.querySelector<HTMLTextAreaElement>("#ticket-comments-panel textarea")?.focus(), 150);
+  };
+  const sheetAssign = () => {
+    setMobileTab("details");
+    focusProperty("assignee");
+  };
+
+  const addProperty = (key: string) => {
+    setAdded((prev) => {
+      const keys = prev.id === currentTask.id ? prev.keys : [];
+      return { id: currentTask.id, keys: keys.includes(key) ? keys : [...keys, key] };
+    });
+    focusProperty(key);
   };
 
   const removeProperty = async (key: string) => {
@@ -752,12 +768,12 @@ export function TaskModal({
       >
         <DialogContent
           showCloseButton={false}
-          className="grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-[min(80rem,calc(100%-2rem))] xl:max-w-[min(88rem,calc(100%-2rem))] max-sm:pointer-coarse:top-0 max-sm:pointer-coarse:left-0 max-sm:pointer-coarse:h-dvh max-sm:pointer-coarse:w-screen max-sm:pointer-coarse:max-w-none max-sm:pointer-coarse:translate-x-0 max-sm:pointer-coarse:translate-y-0 max-sm:pointer-coarse:rounded-none max-sm:pointer-coarse:grid-rows-[auto_auto_minmax(0,1fr)] max-sm:pointer-coarse:pb-[env(safe-area-inset-bottom)]"
+          className="grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-[min(80rem,calc(100%-2rem))] xl:max-w-[min(88rem,calc(100%-2rem))] max-sm:pointer-coarse:top-0 max-sm:pointer-coarse:left-0 max-sm:pointer-coarse:h-dvh max-sm:pointer-coarse:w-screen max-sm:pointer-coarse:max-w-none max-sm:pointer-coarse:translate-x-0 max-sm:pointer-coarse:translate-y-0 max-sm:pointer-coarse:rounded-none max-sm:pointer-coarse:grid-rows-[auto_auto_minmax(0,1fr)_auto]"
         >
           <DialogHeader className="flex flex-row items-center gap-2 px-4 py-3 border-b bg-muted/50">
             <DialogTitle className="text-sm font-medium text-muted-foreground flex-1 truncate flex items-center gap-2">
               <DropdownMenu>
-                <DropdownMenuTrigger className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 pointer-coarse:py-2.5 rounded-md bg-background hover:bg-muted border transition-all cursor-pointer select-none">
+                <DropdownMenuTrigger className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 pointer-coarse:min-h-11 pointer-coarse:py-2.5 rounded-md bg-background hover:bg-muted border transition-all cursor-pointer select-none">
                   <span>{currentListTitle}</span>
                   <ChevronDown size={11} className="opacity-60" />
                 </DropdownMenuTrigger>
@@ -830,7 +846,7 @@ export function TaskModal({
                 variant="outline"
                 size="sm"
                 onClick={() => setShareModalOpen(true)}
-                className="h-7 pointer-coarse:h-10 pointer-coarse:px-3 text-xs gap-1 px-2 text-muted-foreground hover:text-foreground"
+                className="h-7 pointer-coarse:h-10 pointer-coarse:px-3 max-sm:pointer-coarse:hidden text-xs gap-1 px-2 text-muted-foreground hover:text-foreground"
                 title={t("shareTitle")}
               >
                 <Share2 size={13} />
@@ -841,20 +857,20 @@ export function TaskModal({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7 pointer-coarse:h-10 pointer-coarse:w-10"
+                  className="h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11"
                   disabled={!hasPrev}
                   onClick={() => goTo(currentIndex - 1)}
                   title={t("previous")}
                 >
                   <ChevronLeft size={15} />
                 </Button>
-                <span className="text-xs text-muted-foreground tabular-nums min-w-12 text-center">
+                <span className="text-xs text-muted-foreground tabular-nums min-w-12 text-center max-sm:pointer-coarse:hidden">
                   {currentIndex + 1} / {allTasks.length}
                 </span>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7 pointer-coarse:h-10 pointer-coarse:w-10"
+                  className="h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11"
                   disabled={!hasNext}
                   onClick={() => goTo(currentIndex + 1)}
                   title={t("next")}
@@ -868,7 +884,7 @@ export function TaskModal({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 pointer-coarse:h-10 pointer-coarse:w-10"
+                    className="h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11"
                     aria-label={tCommon("close")}
                     title={tCommon("close")}
                   />
@@ -909,7 +925,7 @@ export function TaskModal({
           >
             {/* Left — task details */}
             <div
-              className={`flex-1 overflow-y-auto px-4 pt-2 pb-6 flex flex-col gap-4 ${
+              className={`flex-1 overflow-y-auto px-4 pt-2 pb-6 flex flex-col gap-4 max-sm:pointer-coarse:[&_button:not([data-info-bubble])]:min-h-11 ${
                 mobileTab !== "details" ? "hidden sm:flex" : ""
               }`}
             >
@@ -917,7 +933,7 @@ export function TaskModal({
                 <button
                   onClick={toggleCompleted}
                   disabled={!canEdit}
-                  className="mt-4 shrink-0 text-muted-foreground hover:text-primary transition-colors disabled:hover:text-muted-foreground disabled:cursor-default"
+                  className="mt-4 shrink-0 pointer-coarse:flex pointer-coarse:min-w-11 pointer-coarse:items-center pointer-coarse:justify-center text-muted-foreground hover:text-primary transition-colors disabled:hover:text-muted-foreground disabled:cursor-default"
                 >
                   {completed ? (
                     <CheckCircle2 size={20} className="text-primary" />
@@ -979,7 +995,7 @@ export function TaskModal({
                   />
                 )}
                 {canEdit && (
-                  <span className="relative inline-flex h-8 shrink-0 items-center rounded-md border bg-background pl-2.5 pr-2 shadow-2xs">
+                  <span className="relative inline-flex h-8 shrink-0 items-center rounded-md border bg-background pl-2.5 pr-2 shadow-2xs pointer-coarse:h-11">
                     <Globe size={13} className="shrink-0 text-muted-foreground" aria-hidden />
                     <select
                       aria-label={t("descriptionLanguage")}
@@ -995,7 +1011,7 @@ export function TaskModal({
                           setDescriptionLanguage(language);
                         }
                       }}
-                      className="h-8 cursor-pointer appearance-none border-0 bg-transparent py-0 pl-1.5 pr-5 text-sm font-sans leading-8 font-bold text-foreground focus-visible:outline-none"
+                      className="h-8 cursor-pointer appearance-none border-0 bg-transparent py-0 pl-1.5 pr-5 text-sm font-sans leading-8 font-bold pointer-coarse:h-11 text-foreground focus-visible:outline-none"
                     >
                       <option value="en">English</option>
                       <option value="es">Español</option>
@@ -1267,6 +1283,7 @@ export function TaskModal({
                       />
                       </Prop>
                       )}
+                      <Prop k="assignee">
                       <TaskAssignee
                         taskId={currentTask.id}
                         boardUsers={boardUsers}
@@ -1281,6 +1298,7 @@ export function TaskModal({
                           });
                         }}
                       />
+                      </Prop>
                       {(collaborators.length > 0 || isShown("collaborators")) && (
                       <Prop k="collaborators" onRemove={canEdit && canAssignPeople ? () => void removeProperty("collaborators") : undefined} removeLabel={t("removeProperty", { name: t("collaborators") })}>
                       <TaskCollaborators
@@ -1403,6 +1421,14 @@ export function TaskModal({
               />
             </div>
           </div>
+          <TicketSheetBar
+            canEdit={canEdit}
+            completed={completed}
+            onComment={sheetComment}
+            onAssign={sheetAssign}
+            onShare={() => setShareModalOpen(true)}
+            onToggleCompleted={toggleCompleted}
+          />
         </DialogContent>
       </Dialog>
     </>

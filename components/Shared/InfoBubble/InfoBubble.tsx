@@ -48,11 +48,12 @@ export function InfoBubble({
         delay={180}
         closeDelay={120}
         aria-label={accessibleLabel}
+        data-info-bubble=""
         onClick={(event) => {
           event.stopPropagation();
         }}
         className={cn(
-          "inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground/75 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "relative inline-flex size-5 shrink-0 cursor-pointer pointer-coarse:after:absolute pointer-coarse:after:-inset-3 pointer-coarse:after:content-[''] items-center justify-center rounded-full text-muted-foreground/75 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           className,
         )}
       >
