@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
+import { esES } from "@clerk/localizations";
 import { Outfit, Figtree } from "next/font/google";
 import { Toaster } from "sonner";
 import { NextIntlClientProvider } from "next-intl";
@@ -90,7 +91,7 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT_SCRIPT }} />
       </head>
       <body className={outfit.className}>
-        <ClerkProvider>
+        <ClerkProvider localization={locale === "es" ? esES : undefined}>
           <NextIntlClientProvider key={locale} locale={locale} messages={messages}>
             {children}
             <Toaster richColors closeButton position="bottom-right" />

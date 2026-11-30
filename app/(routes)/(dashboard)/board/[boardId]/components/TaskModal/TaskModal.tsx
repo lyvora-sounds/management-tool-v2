@@ -611,6 +611,16 @@ export function TaskModal({
     return [...byKey.values()].sort((a, b) => a.key.localeCompare(b.key));
   }, [boardQuarters, currentQuarter]);
 
+  const quarterItems: Record<string, string> = {
+    none: t("noQuarter"),
+    ...Object.fromEntries(
+      quarterSelectOptions.map((quarter) => [
+        quarter.key,
+        quarter.startDate ? formatQuarterOptionLabel(quarter, locale) : quarter.key,
+      ]),
+    ),
+  };
+
   const assertQuarterDates = (
     quarterKey: string | null | undefined,
     dates: { startDate?: Date | null; dueDate?: Date | null },
@@ -1090,6 +1100,8 @@ export function TaskModal({
                     {canEdit ? (currentQuarter || isShown("quarter")) ? (
                       <Prop k="quarter" onRemove={canEdit ? () => void removeProperty("quarter") : undefined} removeLabel={t("removeProperty", { name: t("quarterLabel") })}>
                       <Select
+                        // sin `items`, base-ui muestra el valor crudo ("none") en lugar de su texto
+                        items={quarterItems}
                         value={currentQuarter || "none"}
                         onValueChange={(value) => void saveQuarter(value ?? "none")}
                       >
