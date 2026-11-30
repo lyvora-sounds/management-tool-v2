@@ -1161,7 +1161,7 @@
     "mfaTooSoon": "Espera un momento antes de enviar otro código.",
     "mfaSendFailed": "No se pudo enviar el email. Inténtalo de nuevo.",
     "tabAi": "Inteligencia artificial",
-    "tabCustomFields": "Valores personalizados",
+    "tabCustomFields": "Campos personalizados",
     "tabAppearance": "Apariencia",
     "appearanceSaveError": "No se pudo guardar la apariencia. Inténtalo de nuevo.",
     "appearanceModeTitle": "Tema",
