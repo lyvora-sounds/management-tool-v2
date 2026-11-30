@@ -10,7 +10,7 @@ export const SHEET_HEIGHTS: readonly SheetHeight[] = ["peek", "half", "full"];
 export const SHEET_FRACTION: Record<SheetHeight, number> = { peek: 0.4, half: 0.65, full: 1 };
 
 /** The height a ticket opens at. It is not remembered from one ticket to the next. */
-export const SHEET_DEFAULT: SheetHeight = "half";
+export const SHEET_DEFAULT: SheetHeight = "full";
 
 /** One step up or down; the ends stay where they are. */
 export function stepHeight(current: SheetHeight, direction: 1 | -1): SheetHeight {
