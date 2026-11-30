@@ -962,7 +962,16 @@
     "streamComments": "Comments",
     "streamHistory": "History",
     "streamHistoryEmpty": "No history yet.",
-    "streamEarlier": "Show earlier history"
+    "streamEarlier": "Show earlier history",
+    "shortcutsTitle": "Keyboard shortcuts",
+    "shortcutsIntro": "Press a letter while the ticket is open and nothing is being typed.",
+    "shortcutsGroupTicket": "In a ticket",
+    "shortcutsGroupEverywhere": "Everywhere",
+    "shortcutFocus": "Focus mode",
+    "shortcutNavigate": "Previous / next ticket",
+    "shortcutPalette": "Command palette",
+    "shortcutPeek": "Peek a ticket on the board",
+    "shortcutsOffNote": "You can turn the single-letter shortcuts off in Settings > Appearance."
   },
   "members": {
     "title": "Board members",
@@ -1353,7 +1362,10 @@
     "mcpChatGptSetup": "Your administrator must configure the OAuth client ID, secret and callback URL first. The JSON below is for clients that support bearer headers; ChatGPT uses OAuth instead.",
     "mcpWriteAccess": "Allow task edits, creation, completion and archiving",
     "mcpReadWrite": "Read/write",
-    "mcpReadOnly": "Read-only"
+    "mcpReadOnly": "Read-only",
+    "appearanceShortcutsTitle": "Keyboard shortcuts",
+    "appearanceShortcutsDesc": "One-letter shortcuts in an open ticket (A, P, S, L, D, C, Z and ?). They never act while you are typing. Saved on this device.",
+    "appearanceShortcuts": "One-letter shortcuts"
   },
   "calendar": {
     "title": "Calendar",

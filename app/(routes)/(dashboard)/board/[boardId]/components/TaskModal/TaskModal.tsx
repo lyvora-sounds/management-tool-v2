@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch } from "@/lib/apiClient";
 import { useRouter } from "next/navigation";
 import {
@@ -41,6 +41,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Keyboard, Maximize2, Minimize2 } from "lucide-react";
+import { ShortcutsHelp } from "./ShortcutsHelp";
+import { isTypingTarget, ticketShortcutFor, TICKET_SHORTCUT_KEYS, type TicketShortcut } from "@/lib/shortcuts";
+import { useShortcutsEnabled } from "@/lib/useShortcutsEnabled";
 import { readCommentsPanel, resolveCommentsOpen, writeCommentsPanel } from "@/lib/commentsPanel";
 import { AddPropertyMenu, type AddPropertyItem } from "./AddPropertyMenu";
 import type { EmptyCustomField } from "../TaskCustomFields/TaskCustomFields";
@@ -100,15 +104,18 @@ function Prop({
   children,
   onRemove,
   removeLabel,
+  hint,
 }: {
   k: string;
   children: React.ReactNode;
   /** Takes the property off the ticket (clears its value) and puts it back in the "Add property" menu. */
   onRemove?: () => void;
   removeLabel?: string;
+  /** What the shortcut for this property does, shown as the hover title of its control (e.g. "Priority (P)"). */
+  hint?: string;
 }) {
   return (
-    <div data-prop={k} className="contents">
+    <div data-prop={k} title={hint} className="contents">
       {children}
       {onRemove && (
         <button
@@ -123,13 +130,6 @@ function Prop({
       )}
     </div>
   );
-}
-
-/** True when a key press is going into a text field, so a one-letter shortcut must leave it alone. */
-function isTypingTarget(target: EventTarget | null) {
-  const el = target as HTMLElement | null;
-  if (!el) return false;
-  return el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
 }
 
 export function TaskModal({
@@ -231,6 +231,11 @@ export function TaskModal({
   const [editingDescription, setEditingDescription] = useState(false);
   const [loading, setLoading] = useState(false);
   const [mobileTab, setMobileTab] = useState<"details" | "comments">("details");
+  // Focus mode hides the properties and the comments column so only the title and the description are left.
+  const [focusMode, setFocusMode] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const shortcutsOn = useShortcutsEnabled();
+  if (!open && focusMode) setFocusMode(false);
 
   // Comments panel on wide screens. The person's explicit choice wins for every ticket; without one it is open
   // only when the ticket has comments. On phones and tablets comments are the "Comentarios" tab instead.
@@ -427,23 +432,62 @@ export function TaskModal({
     setCurrentListTitle(entry.listTitle);
   };
 
-  // Keyboard navigation (← →) when not editing text
+  // One-letter shortcuts: each opens the same picker its control opens, so there is a single way to change a value.
+  // A property that is not on the ticket yet is added first (as the "Add property" menu does).
+  const showProperty = (key: string, hasValue: boolean) => {
+    setFocusMode(false);
+    setMobileTab("details");
+    if (hasValue || isShown(key)) focusProperty(key);
+    else addProperty(key);
+  };
+  const runShortcut = (shortcut: TicketShortcut): boolean => {
+    if (shortcut === "help") {
+      setHelpOpen(true);
+      return true;
+    }
+    if (shortcut === "focus") {
+      setFocusMode((on) => !on);
+      return true;
+    }
+    if (shortcut === "comments") {
+      if (!window.matchMedia("(min-width: 640px)").matches) return false;
+      setFocusMode(false);
+      toggleComments();
+      return true;
+    }
+    // The rest change the ticket: people who can only read it have nothing to open.
+    if (!canEdit) return false;
+    if (shortcut === "assign") showProperty("assignee", true);
+    else if (shortcut === "priority") showProperty("priority", true);
+    else if (shortcut === "state") showProperty("state", true);
+    else if (shortcut === "label") showProperty("labels", activeLabels.length > 0);
+    else if (shortcut === "dueDate") showProperty("dates", Boolean(currentStartDate || currentDueDate));
+    return true;
+  };
+  // The key listener below is set up once per ticket; it calls the latest version of the shortcut logic.
+  const runShortcutRef = useRef(runShortcut);
+  useEffect(() => {
+    runShortcutRef.current = runShortcut;
+  });
+
+  // Keyboard navigation (← →) and shortcuts when not editing text
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
       if (editingTitle || editingDescription) return;
-      if (
-        (e.key === "c" || e.key === "C") &&
-        !e.metaKey &&
-        !e.ctrlKey &&
-        !e.altKey &&
-        !isTypingTarget(e.target) &&
-        window.matchMedia("(min-width: 640px)").matches
-      ) {
-        e.preventDefault();
-        toggleComments();
+      // A picker, the share dialog or this help sit on top of the ticket: the keys belong to them.
+      const layer = (e.target as HTMLElement | null)?.closest?.('[role="dialog"], [role="alertdialog"]');
+      if (layer && !layer.hasAttribute("data-ticket-modal")) return;
+      const shortcut = shortcutsOn ? ticketShortcutFor(e) : null;
+      if (shortcut) {
+        // Captured and stopped: a closed select would otherwise also take the letter as a search for an option.
+        if (runShortcutRef.current(shortcut)) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
         return;
       }
+      if (isTypingTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       if (e.key === "ArrowLeft" && hasPrev) {
         const entry = allTasks[currentIndex - 1];
         if (entry) {
@@ -461,8 +505,8 @@ export function TaskModal({
         }
       }
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    window.addEventListener("keydown", handler, true);
+    return () => window.removeEventListener("keydown", handler, true);
   }, [
     open,
     editingTitle,
@@ -471,7 +515,7 @@ export function TaskModal({
     hasNext,
     currentIndex,
     allTasks,
-    toggleComments,
+    shortcutsOn,
   ]);
 
   const handleMoveToList = async (targetListId: string) => {
@@ -768,6 +812,7 @@ export function TaskModal({
       >
         <DialogContent
           showCloseButton={false}
+          data-ticket-modal=""
           className="grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-[min(80rem,calc(100%-2rem))] xl:max-w-[min(88rem,calc(100%-2rem))] max-sm:pointer-coarse:top-0 max-sm:pointer-coarse:left-0 max-sm:pointer-coarse:h-dvh max-sm:pointer-coarse:w-screen max-sm:pointer-coarse:max-w-none max-sm:pointer-coarse:translate-x-0 max-sm:pointer-coarse:translate-y-0 max-sm:pointer-coarse:rounded-none max-sm:pointer-coarse:grid-rows-[auto_auto_minmax(0,1fr)_auto]"
         >
           <DialogHeader className="flex flex-row items-center gap-2 px-4 py-3 border-b bg-muted/50">
@@ -838,7 +883,50 @@ export function TaskModal({
                 </TooltipTrigger>
                 <TooltipContent side="bottom">
                   {commentsOpen ? t("commentsHide") : t("commentsShow")}
-                  <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-[10px]">C</kbd>
+                  {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-[10px]">{TICKET_SHORTCUT_KEYS.comments.toUpperCase()}</kbd>}
+                </TooltipContent>
+              </Tooltip>
+
+              {/* Focus mode and the shortcut list: the same things Z and ? do, for people who do not use the keyboard. */}
+              <Tooltip>
+                <TooltipTrigger
+                  delay={200}
+                  render={
+                    <button
+                      type="button"
+                      onClick={() => setFocusMode((on) => !on)}
+                      aria-pressed={focusMode}
+                      aria-label={t("shortcutFocus")}
+                      aria-keyshortcuts={shortcutsOn ? TICKET_SHORTCUT_KEYS.focus.toUpperCase() : undefined}
+                      className="hidden h-7 items-center rounded-md border px-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground sm:inline-flex"
+                    />
+                  }
+                >
+                  {focusMode ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  {t("shortcutFocus")}
+                  {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-[10px]">{TICKET_SHORTCUT_KEYS.focus.toUpperCase()}</kbd>}
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger
+                  delay={200}
+                  render={
+                    <button
+                      type="button"
+                      onClick={() => setHelpOpen(true)}
+                      aria-label={t("shortcutsTitle")}
+                      aria-keyshortcuts={shortcutsOn ? "?" : undefined}
+                      className="hidden h-7 items-center rounded-md border px-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:inline-flex"
+                    />
+                  }
+                >
+                  <Keyboard size={13} />
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  {t("shortcutsTitle")}
+                  {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-[10px]">?</kbd>}
                 </TooltipContent>
               </Tooltip>
 
@@ -1027,7 +1115,7 @@ export function TaskModal({
               </div>
 
               {/* Metadata grouped by subject: Placement, Details, People */}
-              <div className="@container flex flex-col gap-2">
+              <div className={cn("@container flex flex-col gap-2", focusMode && "hidden")}>
               <div className="grid grid-cols-1 gap-3 @min-[40rem]:grid-cols-3 [&_button]:font-bold [&_button]:font-sans [&_button]:text-sm [&_input]:font-bold [&_input]:font-sans [&_input]:text-sm">
                 <section
                   aria-labelledby="task-meta-placement"
@@ -1044,6 +1132,7 @@ export function TaskModal({
                   </div>
                   <div className="flex gap-2 flex-wrap items-center">
                     {/* Selector de Estado / Lista */}
+                    <Prop k="state" hint={canEdit ? `${t("status")} (${TICKET_SHORTCUT_KEYS.state.toUpperCase()})` : undefined}>
                     <Select
                       value={currentListId}
                       disabled={!canEdit}
@@ -1080,6 +1169,7 @@ export function TaskModal({
                         })}
                       </SelectContent>
                     </Select>
+                    </Prop>
 
                     {/* Epic Selector */}
                     {epics.length > 0 && (Boolean(currentEpicId) || isShown("epic")) && (
@@ -1147,7 +1237,7 @@ export function TaskModal({
                       </Badge>
                     ) : null}
                     {!currentStartDate && !currentDueDate && isShown("dates") && (
-                      <Prop k="dates" onRemove={canEdit ? () => void removeProperty("dates") : undefined} removeLabel={t("removeProperty", { name: t("dates") })}>
+                      <Prop k="dates" hint={`${t("dates")} (${TICKET_SHORTCUT_KEYS.dueDate.toUpperCase()})`} onRemove={canEdit ? () => void removeProperty("dates") : undefined} removeLabel={t("removeProperty", { name: t("dates") })}>
                       <TaskDatePicker
                         taskId={currentTask.id}
                         listId={currentListId}
@@ -1168,6 +1258,7 @@ export function TaskModal({
                     )}
                   </div>
                   {(currentStartDate || currentDueDate) && (
+                    <Prop k="dates" hint={canEdit ? `${t("dates")} (${TICKET_SHORTCUT_KEYS.dueDate.toUpperCase()})` : undefined}>
                     <TaskDatePicker
                       taskId={currentTask.id}
                       listId={currentListId}
@@ -1185,6 +1276,7 @@ export function TaskModal({
                         setCurrentDueDate(d);
                       }}
                     />
+                    </Prop>
                   )}
                 </section>
 
@@ -1203,7 +1295,7 @@ export function TaskModal({
                   </div>
                   <div className="flex gap-2 flex-wrap items-center">
                     {(activeLabels.length > 0 || isShown("labels")) && (
-                    <Prop k="labels" onRemove={canEdit ? () => void removeProperty("labels") : undefined} removeLabel={t("removeProperty", { name: tLabels("title") })}>
+                    <Prop k="labels" hint={canEdit ? `${tLabels("title")} (${TICKET_SHORTCUT_KEYS.label.toUpperCase()})` : undefined} onRemove={canEdit ? () => void removeProperty("labels") : undefined} removeLabel={t("removeProperty", { name: tLabels("title") })}>
                     <TaskLabels
                       taskId={currentTask.id}
                       boardId={boardId}
@@ -1215,6 +1307,7 @@ export function TaskModal({
                     />
                     </Prop>
                     )}
+                    <Prop k="priority" hint={canEdit ? `${t("priority")} (${TICKET_SHORTCUT_KEYS.priority.toUpperCase()})` : undefined}>
                     <TaskPriority
                       taskId={currentTask.id}
                       priority={priority}
@@ -1223,6 +1316,7 @@ export function TaskModal({
                         updateTask(currentListId, currentTask.id, { priority: p });
                       }}
                     />
+                    </Prop>
                   </div>
                   {activeLabels.length > 0 && (
                     <div className="flex flex-wrap gap-1">
@@ -1283,7 +1377,7 @@ export function TaskModal({
                       />
                       </Prop>
                       )}
-                      <Prop k="assignee">
+                      <Prop k="assignee" hint={canEdit ? `${t("assignee")} (${TICKET_SHORTCUT_KEYS.assign.toUpperCase()})` : undefined}>
                       <TaskAssignee
                         taskId={currentTask.id}
                         boardUsers={boardUsers}
@@ -1412,7 +1506,7 @@ export function TaskModal({
               id="ticket-comments-panel"
               className={`sm:w-96 lg:w-[28rem] sm:shrink-0 sm:border-l bg-muted/30 flex-col min-h-0 ${
                 mobileTab === "comments" ? "flex flex-1" : "hidden"
-              } ${commentsOpen ? "sm:flex" : "sm:hidden"}`}
+              } ${commentsOpen && !focusMode ? "sm:flex" : "sm:hidden"}`}
             >
               <TaskComments
                 taskId={currentTask.id}
@@ -1429,6 +1523,8 @@ export function TaskModal({
             onShare={() => setShareModalOpen(true)}
             onToggleCompleted={toggleCompleted}
           />
+          {/* Inside the ticket's dialog so Escape closes the list first and the ticket stays open. */}
+          <ShortcutsHelp open={helpOpen} onOpenChange={setHelpOpen} />
         </DialogContent>
       </Dialog>
     </>

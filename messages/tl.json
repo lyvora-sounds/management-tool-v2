@@ -962,7 +962,16 @@
     "streamComments": "Mga komento",
     "streamHistory": "History",
     "streamHistoryEmpty": "Wala pang history.",
-    "streamEarlier": "Ipakita ang mas naunang history"
+    "streamEarlier": "Ipakita ang mas naunang history",
+    "shortcutsTitle": "Mga keyboard shortcut",
+    "shortcutsIntro": "Pindutin ang isang letra habang bukas ang ticket at walang tina-type.",
+    "shortcutsGroupTicket": "Sa ticket",
+    "shortcutsGroupEverywhere": "Saanman",
+    "shortcutFocus": "Focus mode",
+    "shortcutNavigate": "Nakaraan / susunod na ticket",
+    "shortcutPalette": "Command palette",
+    "shortcutPeek": "Sulyap sa ticket sa board",
+    "shortcutsOffNote": "Maaari mong patayin ang mga single-letter shortcut sa Settings > Appearance."
   },
   "members": {
     "title": "Mga member ng board",
@@ -1353,7 +1362,10 @@
     "mcpChatGptSetup": "Dapat munang i-configure ng administrator ang OAuth client ID, secret, at callback URL. Ang JSON sa ibaba ay para sa mga client na sumusuporta sa bearer headers; gumagamit ng OAuth ang ChatGPT.",
     "mcpWriteAccess": "Payagan ang pag-edit, paggawa, pagkumpleto at pag-archive ng tasks",
     "mcpReadWrite": "Read/write",
-    "mcpReadOnly": "Read-only"
+    "mcpReadOnly": "Read-only",
+    "appearanceShortcutsTitle": "Mga keyboard shortcut",
+    "appearanceShortcutsDesc": "Mga single-letter shortcut sa bukas na ticket (A, P, S, L, D, C, Z at ?). Hindi gumagana habang nagta-type ka. Naka-save sa device na ito.",
+    "appearanceShortcuts": "Mga single-letter shortcut"
   },
   "calendar": {
     "title": "Calendar",

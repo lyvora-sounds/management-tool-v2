@@ -962,7 +962,16 @@
     "streamComments": "Comentarios",
     "streamHistory": "Historial",
     "streamHistoryEmpty": "Aún no hay historial.",
-    "streamEarlier": "Ver historial anterior"
+    "streamEarlier": "Ver historial anterior",
+    "shortcutsTitle": "Atajos de teclado",
+    "shortcutsIntro": "Pulsa una letra con el ticket abierto y sin estar escribiendo.",
+    "shortcutsGroupTicket": "En un ticket",
+    "shortcutsGroupEverywhere": "En todas partes",
+    "shortcutFocus": "Modo concentración",
+    "shortcutNavigate": "Ticket anterior / siguiente",
+    "shortcutPalette": "Paleta de comandos",
+    "shortcutPeek": "Vista rápida de un ticket en el tablero",
+    "shortcutsOffNote": "Puedes desactivar los atajos de una sola letra en Ajustes > Apariencia."
   },
   "members": {
     "title": "Miembros del tablero",
@@ -1353,7 +1362,10 @@
     "mcpChatGptSetup": "El administrador debe configurar primero el ID del cliente OAuth, su secreto y la URL de retorno. El JSON de abajo es para clientes con cabeceras bearer; ChatGPT utiliza OAuth.",
     "mcpWriteAccess": "Permitir editar, crear, completar y archivar tareas",
     "mcpReadWrite": "Lectura/escritura",
-    "mcpReadOnly": "Solo lectura"
+    "mcpReadOnly": "Solo lectura",
+    "appearanceShortcutsTitle": "Atajos de teclado",
+    "appearanceShortcutsDesc": "Atajos de una letra en un ticket abierto (A, P, S, L, D, C, Z y ?). Nunca actúan mientras escribes. Se guardan en este dispositivo.",
+    "appearanceShortcuts": "Atajos de una letra"
   },
   "calendar": {
     "title": "Calendario",
