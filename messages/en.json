@@ -981,7 +981,12 @@
     "commandCopyBranch": "Copy branch command",
     "commandCopyLink": "Copy link to this ticket",
     "commandLinkCopied": "Link copied",
-    "commandAskKiki": "Ask Kiki"
+    "commandAskKiki": "Ask Kiki",
+    "peekTitle": "Quick look",
+    "peekOpen": "Open",
+    "peekLastComment": "Last comment",
+    "peekHintOpen": "open",
+    "peekHintClose": "close"
   },
   "members": {
     "title": "Board members",

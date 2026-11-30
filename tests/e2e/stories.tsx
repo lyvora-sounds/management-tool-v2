@@ -10,12 +10,17 @@ import { TaskComments } from "@/app/(routes)/(dashboard)/board/[boardId]/compone
 import { BoardAccessProvider } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardAccess";
 import { PriorityMark } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskPriority/PriorityMark";
 import { PRIORITIES } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskPriority/TaskPriority.constants";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AddPropertyMenu } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/AddPropertyMenu";
 import { TaskCustomFields, type EmptyCustomField } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCustomFields/TaskCustomFields";
 import { TaskDevelopment } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskDevelopment";
 import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAttachments/TaskAttachments";
 import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetBar";
+import { ShortcutsHelp } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/ShortcutsHelp";
+import { TaskPeek } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCard/TaskPeek";
+import type { TaskWithLabels } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCard/TaskCard.types";
+import { GlobalSearch } from "@/app/(routes)/(dashboard)/dashboard/components/GlobalSearch/GlobalSearch";
+import { useTicketCommands } from "@/store/useTicketCommands";
 import en from "@/messages/en.json";
 
 export function ShareStory() {
@@ -186,6 +191,68 @@ export function TicketSheetStory({ canEdit = true, completed = false }: { canEdi
           onToggleCompleted={act("toggle")}
         />
         <p data-testid="log">{log.join(",")}</p>
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function ShortcutsHelpStory() {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <ShortcutsHelp open onOpenChange={() => {}} />
+    </NextIntlClientProvider>
+  );
+}
+
+/** The palette with a ticket "open": the ticket hands it two commands, as the real one does. */
+export function TicketPaletteStory({ onRun, withTicket = true }: { onRun: (id: string) => void; withTicket?: boolean }) {
+  useEffect(() => {
+    if (!withTicket) return;
+    const commands = () => [
+      { id: "assign-me", label: "Assign to me", keywords: "assign", run: () => onRun("assign-me") },
+      { id: "copy-link", label: "Copy link to this ticket", keywords: "link url", run: () => onRun("copy-link") },
+    ];
+    useTicketCommands.getState().provide({ title: "Checkout", commands });
+    return () => useTicketCommands.getState().release(commands);
+  }, [onRun, withTicket]);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <GlobalSearch />
+    </NextIntlClientProvider>
+  );
+}
+
+export function TaskPeekStory({ commentCount = 2, onOpenTicket }: { commentCount?: number; onOpenTicket?: () => void }) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(true);
+  const task = {
+    id: "task-1",
+    title: "Checkout",
+    description: "<h3>Summary</h3><p>Pay with a <strong>card</strong></p>",
+    priority: "high",
+    completed: false,
+    dueDate: null,
+    quarter: "2026-Q4",
+    epic: null,
+    labels: [],
+    assignee: { id: "u1", name: "Ana", email: "ana@example.com" },
+    _count: { comments: commentCount, attachments: 0 },
+  } as unknown as TaskWithLabels;
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div ref={cardRef} tabIndex={0} style={{ position: "relative", margin: 40, width: 240, height: 60, border: "1px solid #888" }}>
+        <span data-testid="card-state">{open ? "peeking" : "closed"}</span>
+        <TaskPeek
+          task={task}
+          listTitle="In progress"
+          open={open}
+          onOpenChange={setOpen}
+          onOpenTicket={() => {
+            setOpen(false);
+            onOpenTicket?.();
+          }}
+          cardRef={cardRef}
+        />
       </div>
     </NextIntlClientProvider>
   );

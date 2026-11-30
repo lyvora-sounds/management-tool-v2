@@ -981,7 +981,12 @@
     "commandCopyBranch": "Kopyahin ang branch command",
     "commandCopyLink": "Kopyahin ang link ng ticket na ito",
     "commandLinkCopied": "Nakopya ang link",
-    "commandAskKiki": "Tanungin si Kiki"
+    "commandAskKiki": "Tanungin si Kiki",
+    "peekTitle": "Mabilisang sulyap",
+    "peekOpen": "Buksan",
+    "peekLastComment": "Huling komento",
+    "peekHintOpen": "buksan",
+    "peekHintClose": "isara"
   },
   "members": {
     "title": "Mga member ng board",

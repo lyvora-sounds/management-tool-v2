@@ -470,6 +470,96 @@ export function TaskModal({
     else if (shortcut === "dueDate") showProperty("dates", Boolean(currentStartDate || currentDueDate));
     return true;
   };
+  // The key listener below is set up once per ticket; it calls the latest version of the shortcut logic.
+  const runShortcutRef = useRef(runShortcut);
+  useEffect(() => {
+    runShortcutRef.current = runShortcut;
+  });
+
+  // Keyboard navigation (← →) and shortcuts when not editing text
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: KeyboardEvent) => {
+      if (editingTitle || editingDescription) return;
+      // A picker, the share dialog or this help sit on top of the ticket: the keys belong to them.
+      const layer = (e.target as HTMLElement | null)?.closest?.('[role="dialog"], [role="alertdialog"]');
+      if (layer && !layer.hasAttribute("data-ticket-modal")) return;
+      const shortcut = shortcutsOn ? ticketShortcutFor(e) : null;
+      if (shortcut) {
+        // Captured and stopped: a closed select would otherwise also take the letter as a search for an option.
+        if (runShortcutRef.current(shortcut)) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        return;
+      }
+      if (isTypingTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if (e.key === "ArrowLeft" && hasPrev) {
+        const entry = allTasks[currentIndex - 1];
+        if (entry) {
+          setCurrentTask(entry.task);
+          setCurrentListId(entry.listId);
+          setCurrentListTitle(entry.listTitle);
+        }
+      }
+      if (e.key === "ArrowRight" && hasNext) {
+        const entry = allTasks[currentIndex + 1];
+        if (entry) {
+          setCurrentTask(entry.task);
+          setCurrentListId(entry.listId);
+          setCurrentListTitle(entry.listTitle);
+        }
+      }
+    };
+    window.addEventListener("keydown", handler, true);
+    return () => window.removeEventListener("keydown", handler, true);
+  }, [
+    open,
+    editingTitle,
+    editingDescription,
+    hasPrev,
+    hasNext,
+    currentIndex,
+    allTasks,
+    shortcutsOn,
+  ]);
+
+  const handleMoveToList = async (targetListId: string) => {
+    if (!canEdit) return;
+    if (targetListId === currentListId) return;
+    const targetList = lists.find((l) => l.id === targetListId);
+    if (!targetList) return;
+
+    const isDone = isDoneList(targetList.title);
+    moveTask(
+      currentTask.id,
+      currentListId,
+      targetListId,
+      targetList.tasks.length,
+    );
+    setCurrentListId(targetListId);
+    setCurrentListTitle(targetList.title);
+    if (isDone !== completed) {
+      setCompleted(isDone);
+      updateTask(targetListId, currentTask.id, { completed: isDone });
+    }
+
+    try {
+      const res = await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ listId: targetListId }),
+      });
+      if (res.ok) {
+        toast.success(t("movedTo", { title: targetList.title }));
+      } else {
+        toast.error(t("moveError"));
+      }
+    } catch {
+      toast.error(t("moveError"));
+    }
+  };
+
   // What the command palette (Cmd/Ctrl+K) can do to this ticket. The palette asks for the list when it draws, so the
   // commands always reflect the ticket as it is; the saving is the same the controls do.
   const ownUserId = useBoardsStore((state) => state.ownUserId);
@@ -586,95 +676,6 @@ export function TaskModal({
     // Re-provided when the ticket changes (its title is what the palette shows); the commands themselves are live.
   }, [open, currentTask.id, savedTitle]);
 
-  // The key listener below is set up once per ticket; it calls the latest version of the shortcut logic.
-  const runShortcutRef = useRef(runShortcut);
-  useEffect(() => {
-    runShortcutRef.current = runShortcut;
-  });
-
-  // Keyboard navigation (← →) and shortcuts when not editing text
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: KeyboardEvent) => {
-      if (editingTitle || editingDescription) return;
-      // A picker, the share dialog or this help sit on top of the ticket: the keys belong to them.
-      const layer = (e.target as HTMLElement | null)?.closest?.('[role="dialog"], [role="alertdialog"]');
-      if (layer && !layer.hasAttribute("data-ticket-modal")) return;
-      const shortcut = shortcutsOn ? ticketShortcutFor(e) : null;
-      if (shortcut) {
-        // Captured and stopped: a closed select would otherwise also take the letter as a search for an option.
-        if (runShortcutRef.current(shortcut)) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-        return;
-      }
-      if (isTypingTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-      if (e.key === "ArrowLeft" && hasPrev) {
-        const entry = allTasks[currentIndex - 1];
-        if (entry) {
-          setCurrentTask(entry.task);
-          setCurrentListId(entry.listId);
-          setCurrentListTitle(entry.listTitle);
-        }
-      }
-      if (e.key === "ArrowRight" && hasNext) {
-        const entry = allTasks[currentIndex + 1];
-        if (entry) {
-          setCurrentTask(entry.task);
-          setCurrentListId(entry.listId);
-          setCurrentListTitle(entry.listTitle);
-        }
-      }
-    };
-    window.addEventListener("keydown", handler, true);
-    return () => window.removeEventListener("keydown", handler, true);
-  }, [
-    open,
-    editingTitle,
-    editingDescription,
-    hasPrev,
-    hasNext,
-    currentIndex,
-    allTasks,
-    shortcutsOn,
-  ]);
-
-  const handleMoveToList = async (targetListId: string) => {
-    if (!canEdit) return;
-    if (targetListId === currentListId) return;
-    const targetList = lists.find((l) => l.id === targetListId);
-    if (!targetList) return;
-
-    const isDone = isDoneList(targetList.title);
-    moveTask(
-      currentTask.id,
-      currentListId,
-      targetListId,
-      targetList.tasks.length,
-    );
-    setCurrentListId(targetListId);
-    setCurrentListTitle(targetList.title);
-    if (isDone !== completed) {
-      setCompleted(isDone);
-      updateTask(targetListId, currentTask.id, { completed: isDone });
-    }
-
-    try {
-      const res = await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ listId: targetListId }),
-      });
-      if (res.ok) {
-        toast.success(t("movedTo", { title: targetList.title }));
-      } else {
-        toast.error(t("moveError"));
-      }
-    } catch {
-      toast.error(t("moveError"));
-    }
-  };
 
   const toggleCompleted = async () => {
     if (!canEdit) return;

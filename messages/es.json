@@ -981,7 +981,12 @@
     "commandCopyBranch": "Copiar comando de la rama",
     "commandCopyLink": "Copiar enlace a este ticket",
     "commandLinkCopied": "Enlace copiado",
-    "commandAskKiki": "Preguntar a Kiki"
+    "commandAskKiki": "Preguntar a Kiki",
+    "peekTitle": "Vista rápida",
+    "peekOpen": "Abrir",
+    "peekLastComment": "Último comentario",
+    "peekHintOpen": "abrir",
+    "peekHintClose": "cerrar"
   },
   "members": {
     "title": "Miembros del tablero",

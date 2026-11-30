@@ -69,6 +69,24 @@ The **Parent ticket** and **Child ticket** custom fields define the task depende
 
 Every origin of the linked tickets is a path origin (`ORIGEN`), including an archived ancestor. Origins that do not share a parent stay in the same path. Their direct children are step `01`, in the stored child list order. Parallel tasks on the same step appear side-by-side in a two-column layout, and a downstream ticket that is blocked by multiple parents is placed on the step after all of its blocking parents complete, including parents that belong to another origin. Archived tickets stay in the path and are drawn in muted type. A ticket with no parent and no children draws nothing. A cycle stops at the repeated ticket. Separate paths that never meet keep their own step counts.
 
+## Keyboard
+
+All client-side; nothing here reaches the API beyond the calls the controls already make.
+
+- **Ticket shortcuts** (`lib/shortcuts.ts`): with a ticket open, `A` assignee, `P` priority, `S` status, `L` labels,
+  `D` dates open the same picker their control opens (a property not on the ticket yet is added first), `C` toggles
+  the comments column, `Z` focus mode (hides the properties and the comments), `?` lists them. Keys are matched by
+  the character typed (`event.key`), so es and tl layouts work. They do nothing with Cmd/Ctrl/Alt held, while a
+  text field, editor, menu or open select has the key, or while another dialog is on top of the ticket. Viewers only
+  get `C`, `Z` and `?`. Turned off per device in Settings > Appearance (`kiki.shortcuts.off`, kept only if functional
+  storage is allowed).
+- **Command palette** (`GlobalSearch`, Cmd/Ctrl+K): the open ticket registers its actions in
+  `store/useTicketCommands.ts` (assign to me, move to a list, set priority, copy branch command, copy link, ask
+  Kiki); the palette shows them above the search results. The saving is the ticket's own, not the palette's.
+- **Quick look** (`TaskCard/TaskPeek.tsx`): Space (or the eye button) on a focused board card shows a read-only
+  preview: title, status, chips, the start of the description and the last comment (fetched on demand). Enter opens
+  the ticket, Escape closes it and returns focus to the card. Enter on a focused card opens the ticket.
+
 ## Dashboard and calendar reads
 
 - Dashboard aggregates pending, overdue, completed-this-week, assigned-to-me.
