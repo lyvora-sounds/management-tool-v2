@@ -3,7 +3,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
   Circle,
@@ -11,6 +11,7 @@ import {
   MessageSquare,
   Paperclip,
   Calendar,
+  Eye,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -28,6 +29,8 @@ import { dateLocale } from "@/i18n/routing";
 import { useAppearance } from "@/components/Appearance/AppearanceProvider";
 import { apiFetch } from "@/lib/apiClient";
 import { boardTaskHref } from "@/lib/boardTaskUrl";
+import { useShortcutsEnabled } from "@/lib/useShortcutsEnabled";
+import { TaskPeek } from "./TaskPeek";
 
 function getInitials(name: string | null | undefined, email: string | undefined) {
   if (name)
@@ -60,6 +63,23 @@ export function TaskCard({
 
   const openTicket = () => {
     router.replace(boardTaskHref(pathname, searchParams, task.id), { scroll: false });
+  };
+
+  // The quick look: Space on the focused card (or the eye button) shows the ticket without opening it.
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const [peekOpen, setPeekOpen] = useState(false);
+  const shortcutsOn = useShortcutsEnabled();
+  const listTitle = lists.find((list) => list.id === listId)?.title ?? "";
+  const onCardKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    // Only when the card itself has the focus: its own buttons and menus keep their keys.
+    if (e.target !== e.currentTarget || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      openTicket();
+    } else if (e.key === " " && shortcutsOn) {
+      e.preventDefault();
+      setPeekOpen(true);
+    }
   };
 
   const {
@@ -156,15 +176,30 @@ export function TaskCard({
 
   return (
     <div
-      ref={setNodeRef}
+      ref={(node) => {
+        setNodeRef(node);
+        cardRef.current = node;
+      }}
       style={style}
-      {...(canEdit ? attributes : {})}
+      {...(canEdit ? attributes : { tabIndex: 0 })}
       {...(canEdit ? listeners : {})}
+      onKeyDown={onCardKeyDown}
       className={cn(
         "group relative glass-tile bg-background rounded-lg px-(--card-px) py-(--card-py) shadow-sm border text-(length:--card-text) hover:border-primary/50 transition-colors flex flex-col gap-(--card-gap)",
         canEdit && "cursor-grab active:cursor-grabbing",
       )}
     >
+      <TaskPeek
+        task={task}
+        listTitle={listTitle}
+        open={peekOpen}
+        onOpenChange={setPeekOpen}
+        onOpenTicket={() => {
+          setPeekOpen(false);
+          openTicket();
+        }}
+        cardRef={cardRef}
+      />
       {/* Top row: title, priority and, on hover or focus, the quick actions. Nothing is reserved on the left. */}
       <div className="flex items-start gap-2">
         {hierarchyStep && (
@@ -199,6 +234,25 @@ export function TaskCard({
             onPointerDown={(e) => e.stopPropagation()}
             className="absolute right-1.5 top-1.5 z-10 flex items-center gap-0.5 rounded-md bg-background/95 opacity-0 shadow-sm ring-1 ring-border transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:static pointer-coarse:-my-3 pointer-coarse:-mr-2 pointer-coarse:bg-transparent pointer-coarse:opacity-100 pointer-coarse:shadow-none pointer-coarse:ring-0"
           >
+            <Tooltip>
+              <TooltipTrigger
+                delay={200}
+                render={
+                  <button
+                    type="button"
+                    onClick={() => setPeekOpen(true)}
+                    aria-label={t("peekTitle")}
+                    className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:hidden"
+                  />
+                }
+              >
+                <Eye size={15} />
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                {t("peekTitle")}
+                {shortcutsOn && <kbd data-slot="kbd" className="ml-1 rounded bg-background/20 px-1 font-mono text-[10px]">Space</kbd>}
+              </TooltipContent>
+            </Tooltip>
             <Tooltip>
               <TooltipTrigger
                 delay={200}

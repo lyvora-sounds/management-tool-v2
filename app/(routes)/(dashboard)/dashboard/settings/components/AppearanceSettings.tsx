@@ -8,6 +8,8 @@ import { Switch } from "@/components/ui/switch";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
 import { cn } from "@/lib/utils";
 import { useAppearance } from "@/components/Appearance/AppearanceProvider";
+import { writeShortcutsEnabled } from "@/lib/shortcuts";
+import { useShortcutsEnabled } from "@/lib/useShortcutsEnabled";
 import {
   ACCENTS,
   ACCENT_SWATCH,
@@ -120,6 +122,7 @@ function PreviewCard() {
 export function AppearanceSettings() {
   const t = useTranslations("settings");
   const { appearance, update, reset } = useAppearance();
+  const shortcutsOn = useShortcutsEnabled();
 
   return (
     <div className="space-y-8">
@@ -252,6 +255,19 @@ export function AppearanceSettings() {
           </div>
         </Section>
       )}
+
+      <Section title={t("appearanceShortcutsTitle")} description={t("appearanceShortcutsDesc")}>
+        <div className="flex items-center justify-between gap-3 rounded-lg border px-4 py-3">
+          <label htmlFor="appearance-shortcuts" className="cursor-pointer text-sm">
+            {t("appearanceShortcuts")}
+          </label>
+          <Switch
+            id="appearance-shortcuts"
+            checked={shortcutsOn}
+            onCheckedChange={(checked) => writeShortcutsEnabled(checked)}
+          />
+        </div>
+      </Section>
 
       <Section title={t("appearanceCardTitle")} description={t("appearanceCardDesc")}>
         <div className="grid gap-6 md:grid-cols-2">

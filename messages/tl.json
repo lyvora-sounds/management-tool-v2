@@ -500,7 +500,9 @@
     "completedOf": "{done} sa {total} tickets ang natapos",
     "plusThisWeek": "+{count} ngayong linggo",
     "recentActivity": "Kamakailang aktibidad",
-    "noActivity": "Walang kamakailang aktibidad"
+    "noActivity": "Walang kamakailang aktibidad",
+    "searchActions": "Ang ticket na ito",
+    "searchPlaceholderTicket": "Maghanap ng mga tickets o magpatakbo ng aksyon..."
   },
   "organizations": {
     "title": "Mga organization",
@@ -962,7 +964,29 @@
     "streamComments": "Mga komento",
     "streamHistory": "History",
     "streamHistoryEmpty": "Wala pang history.",
-    "streamEarlier": "Ipakita ang mas naunang history"
+    "streamEarlier": "Ipakita ang mas naunang history",
+    "shortcutsTitle": "Mga keyboard shortcut",
+    "shortcutsIntro": "Pindutin ang isang letra habang bukas ang ticket at walang tina-type.",
+    "shortcutsGroupTicket": "Sa ticket",
+    "shortcutsGroupEverywhere": "Saanman",
+    "shortcutFocus": "Focus mode",
+    "shortcutNavigate": "Nakaraan / susunod na ticket",
+    "shortcutPalette": "Command palette",
+    "shortcutPeek": "Sulyap sa ticket sa board",
+    "shortcutsOffNote": "Maaari mong patayin ang mga single-letter shortcut sa Settings > Appearance.",
+    "commandAssignMe": "I-assign sa akin",
+    "commandAssignMeError": "Hindi ma-assign sa iyo ang ticket",
+    "commandMoveTo": "Ilipat sa {list}",
+    "commandPriority": "Priyoridad: {label}",
+    "commandCopyBranch": "Kopyahin ang branch command",
+    "commandCopyLink": "Kopyahin ang link ng ticket na ito",
+    "commandLinkCopied": "Nakopya ang link",
+    "commandAskKiki": "Tanungin si Kiki",
+    "peekTitle": "Mabilisang sulyap",
+    "peekOpen": "Buksan",
+    "peekLastComment": "Huling komento",
+    "peekHintOpen": "buksan",
+    "peekHintClose": "isara"
   },
   "members": {
     "title": "Mga member ng board",
@@ -1353,7 +1377,10 @@
     "mcpChatGptSetup": "Dapat munang i-configure ng administrator ang OAuth client ID, secret, at callback URL. Ang JSON sa ibaba ay para sa mga client na sumusuporta sa bearer headers; gumagamit ng OAuth ang ChatGPT.",
     "mcpWriteAccess": "Payagan ang pag-edit, paggawa, pagkumpleto at pag-archive ng tasks",
     "mcpReadWrite": "Read/write",
-    "mcpReadOnly": "Read-only"
+    "mcpReadOnly": "Read-only",
+    "appearanceShortcutsTitle": "Mga keyboard shortcut",
+    "appearanceShortcutsDesc": "Mga single-letter shortcut sa bukas na ticket (A, P, S, L, D, C, Z at ?). Hindi gumagana habang nagta-type ka. Naka-save sa device na ito.",
+    "appearanceShortcuts": "Mga single-letter shortcut"
   },
   "calendar": {
     "title": "Calendar",
