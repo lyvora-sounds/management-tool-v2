@@ -122,7 +122,7 @@ export function TaskAiImprove({
           type="button"
           onClick={startImprove}
           disabled={loading}
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-violet-600 px-3 text-sm font-sans font-bold text-white hover:bg-violet-700 disabled:opacity-60"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 pointer-coarse:h-11 rounded-full bg-violet-600 px-3 text-sm font-sans font-bold text-white hover:bg-violet-700 disabled:opacity-60"
         >
           <Sparkles size={13} />
           <span>{t("improveWithAi")}</span>

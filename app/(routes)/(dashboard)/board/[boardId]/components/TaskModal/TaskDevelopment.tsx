@@ -68,7 +68,7 @@ function TaskDevelopmentBody({ taskId }: { taskId: string }) {
           render={
             <DropdownMenuTrigger
               aria-label={t("developmentBranch")}
-              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground pointer-coarse:h-11 pointer-coarse:px-3"
+              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground pointer-coarse:h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center pointer-coarse:px-3"
             />
           }
         >
