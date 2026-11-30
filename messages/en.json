@@ -949,7 +949,8 @@
     "kikiMenu": "Ask Kiki",
     "markCompleted": "Mark as completed",
     "markReopen": "Reopen ticket",
-    "addProperty": "Add property"
+    "addProperty": "Add property",
+    "removeProperty": "Remove {name}"
   },
   "members": {
     "title": "Board members",

@@ -949,7 +949,8 @@
     "kikiMenu": "Magtanong kay Kiki",
     "markCompleted": "Markahan bilang tapos",
     "markReopen": "Buksan muli ang ticket",
-    "addProperty": "Magdagdag ng katangian"
+    "addProperty": "Magdagdag ng katangian",
+    "removeProperty": "Alisin ang {name}"
   },
   "members": {
     "title": "Mga member ng board",

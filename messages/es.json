@@ -949,7 +949,8 @@
     "kikiMenu": "Pedir a Kiki",
     "markCompleted": "Marcar como completado",
     "markReopen": "Reabrir ticket",
-    "addProperty": "Añadir propiedad"
+    "addProperty": "Añadir propiedad",
+    "removeProperty": "Quitar {name}"
   },
   "members": {
     "title": "Miembros del tablero",
