@@ -951,7 +951,13 @@
     "markCompleted": "Mark as completed",
     "markReopen": "Reopen ticket",
     "addProperty": "Add property",
-    "removeProperty": "Remove {name}"
+    "removeProperty": "Remove {name}",
+    "streamFilter": "Filter the activity",
+    "streamAll": "All",
+    "streamComments": "Comments",
+    "streamHistory": "History",
+    "streamHistoryEmpty": "No history yet.",
+    "streamEarlier": "Show earlier history"
   },
   "members": {
     "title": "Board members",

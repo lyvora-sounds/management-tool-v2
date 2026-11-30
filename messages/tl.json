@@ -951,7 +951,13 @@
     "markCompleted": "Markahan bilang tapos",
     "markReopen": "Buksan muli ang ticket",
     "addProperty": "Magdagdag ng katangian",
-    "removeProperty": "Alisin ang {name}"
+    "removeProperty": "Alisin ang {name}",
+    "streamFilter": "I-filter ang aktibidad",
+    "streamAll": "Lahat",
+    "streamComments": "Mga komento",
+    "streamHistory": "History",
+    "streamHistoryEmpty": "Wala pang history.",
+    "streamEarlier": "Ipakita ang mas naunang history"
   },
   "members": {
     "title": "Mga member ng board",

@@ -7,6 +7,10 @@ import { es, enUS } from "date-fns/locale";
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { FormattedLogMessage } from "@/components/Shared/FormattedLogMessage";
+import type { ApiActivityLog } from "@/lib/api/types";
+import { buildStream, mergeHistoryPage, STREAM_FILTERS, type StreamFilter } from "@/lib/ticketActivityStream";
+import { TYPE_ICON } from "../BoardActivity/BoardActivity.constants";
 import { mentionHandle } from "@/lib/mentions";
 import { CommentItem, TaskCommentsProps } from "./TaskComments.types";
 import { CommentsSkeleton } from "@/components/skeletons";
@@ -98,6 +102,11 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
   const [fetching, setFetching] = useState(true); // true = loading until first fetch completes
   // Número de comentarios de Kiki cuando lo mencionamos: mientras no aparezca uno nuevo, está trabajando.
   const [waitingFrom, setWaitingFrom] = useState<number | null>(null);
+  // The history of the ticket joins the comments in one stream; the person can narrow it to one of the two.
+  const [history, setHistory] = useState<ApiActivityLog[]>([]);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [loadingEarlier, setLoadingEarlier] = useState(false);
+  const [filter, setFilter] = useState<StreamFilter>("all");
   const listRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -137,9 +146,41 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
   }, [taskId]);
 
   useEffect(() => {
+    let cancelled = false;
+    apiFetch(`/api/tasks/${taskId}/activity?limit=50`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { entries?: ApiActivityLog[]; nextCursor?: string | null } | null) => {
+        if (cancelled || !data || !Array.isArray(data.entries)) return;
+        setHistory(data.entries);
+        setNextCursor(data.nextCursor ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [taskId]);
+
+  const loadEarlier = async () => {
+    if (!nextCursor || loadingEarlier) return;
+    setLoadingEarlier(true);
+    try {
+      const res = await apiFetch(`/api/tasks/${taskId}/activity?limit=50&before=${encodeURIComponent(nextCursor)}`);
+      const data = res.ok ? ((await res.json()) as { entries?: ApiActivityLog[]; nextCursor?: string | null }) : null;
+      if (data && Array.isArray(data.entries)) {
+        setHistory((current) => mergeHistoryPage(current, data.entries ?? []));
+        setNextCursor(data.nextCursor ?? null);
+      }
+    } finally {
+      setLoadingEarlier(false);
+    }
+  };
+
+  const stream = useMemo(() => buildStream(comments, history, filter), [comments, history, filter]);
+
+  useEffect(() => {
     const list = listRef.current;
     if (list) list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
-  }, [comments, waitingFrom]);
+  }, [comments, waitingFrom, filter]);
 
   // Tells the ticket how many comments there are once the first fetch is done, so its header can show the count
   // even while this panel is collapsed.
@@ -291,10 +332,41 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
 
   return (
     <div className="flex h-full min-h-0 flex-col">
+      {history.length > 0 && (
+        <div role="radiogroup" aria-label={t("streamFilter")} className="flex shrink-0 gap-1 border-b px-3 py-2">
+          {STREAM_FILTERS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={filter === id}
+              onClick={() => setFilter(id)}
+              className="inline-flex h-7 cursor-pointer items-center rounded-full px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-checked:bg-muted aria-checked:text-foreground pointer-coarse:h-11 pointer-coarse:px-4"
+            >
+              {t(id === "all" ? "streamAll" : id === "comments" ? "streamComments" : "streamHistory")}
+            </button>
+          ))}
+        </div>
+      )}
       <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4 py-4">
         {fetching && <CommentsSkeleton count={3} />}
 
-        {!fetching && comments.length === 0 && (
+        {!fetching && nextCursor && filter !== "comments" && (
+          <button
+            type="button"
+            onClick={loadEarlier}
+            disabled={loadingEarlier}
+            className="mx-auto mb-2 inline-flex h-7 w-fit cursor-pointer items-center rounded-full border px-3 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-60 pointer-coarse:h-11"
+          >
+            {t("streamEarlier")}
+          </button>
+        )}
+
+        {!fetching && stream.length === 0 && filter === "history" && (
+          <p className="m-auto py-8 text-center text-sm text-muted-foreground">{t("streamHistoryEmpty")}</p>
+        )}
+
+        {!fetching && stream.length === 0 && filter !== "history" && (
           <div className="m-auto flex max-w-60 flex-col items-center gap-2 py-8 text-center">
             <span className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground">
               <MessageSquare size={22} />
@@ -305,15 +377,34 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
         )}
 
         {!fetching &&
-          comments.map((c, index) => {
-            const previous = comments[index - 1];
+          stream.map((item, index) => {
+            if (item.kind === "history") {
+              return (
+                <div key={item.key} className="mt-3 flex items-start gap-2.5 text-xs text-muted-foreground first:mt-0">
+                  <span aria-hidden className="grid w-7 shrink-0 place-items-center pt-0.5">
+                    <span className="grid size-5 place-items-center rounded-full bg-muted text-[10px]">
+                      {TYPE_ICON[item.log.type] ?? "•"}
+                    </span>
+                  </span>
+                  <p className="min-w-0 flex-1 pt-0.5 leading-snug">
+                    <FormattedLogMessage message={item.log.message} />{" "}
+                    <span className="whitespace-nowrap">
+                      · {formatDistanceToNow(new Date(item.log.createdAt), { addSuffix: true, locale: dateFnsLocale })}
+                    </span>
+                  </p>
+                </div>
+              );
+            }
+            const c = item.comment;
+            const previousItem = stream[index - 1];
+            const previous = previousItem?.kind === "comment" ? previousItem.comment : undefined;
             const name = c.user.isAgent ? "Kiki" : c.user.name || c.user.email;
             const grouped =
               previous &&
               previous.user.email === c.user.email &&
               new Date(c.createdAt).getTime() - new Date(previous.createdAt).getTime() < 5 * 60_000;
             return (
-              <div key={c.id} className={cn("group flex gap-2.5", grouped ? "mt-0" : "mt-3 first:mt-0")}>
+              <div key={item.key} className={cn("group flex gap-2.5", grouped ? "mt-0" : "mt-3 first:mt-0")}>
                 <div className="w-7 shrink-0">{!grouped && <Avatar name={name} agent={c.user.isAgent} />}</div>
                 <div className="min-w-0 flex-1">
                   {!grouped && (
