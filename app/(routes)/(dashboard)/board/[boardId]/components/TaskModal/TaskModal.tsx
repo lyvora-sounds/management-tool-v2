@@ -70,8 +70,6 @@ import { TaskPriority } from "../TaskPriority/TaskPriority";
 import { TaskAiImprove } from "../TaskAiImprove/TaskAiImprove";
 import { TaskShareModal } from "../TaskShareModal/TaskShareModal";
 import { TicketSheetBar } from "./TicketSheetBar";
-import { TicketSheetHandle } from "./TicketSheetHandle";
-import { SHEET_DEFAULT, SHEET_FRACTION, type SheetHeight } from "@/lib/ticketSheet";
 import { TaskCustomFields } from "../TaskCustomFields/TaskCustomFields";
 import { TaskHierarchy } from "../TaskHierarchy/TaskHierarchy";
 import { FieldGroupInfoHint } from "../FieldGroupInfoHint/FieldGroupInfoHint";
@@ -233,12 +231,6 @@ export function TaskModal({
   const [editingDescription, setEditingDescription] = useState(false);
   const [loading, setLoading] = useState(false);
   const [mobileTab, setMobileTab] = useState<"details" | "comments">("details");
-  // On a touch phone the ticket is a bottom sheet with three heights. It opens at half and forgets its height when
-  // the ticket changes. While a finger is on the grip, `sheetDrag` is how far it has moved (positive = down).
-  const [sheet, setSheet] = useState<{ id: string; height: SheetHeight }>({ id: currentTask.id, height: SHEET_DEFAULT });
-  const sheetHeight = sheet.id === currentTask.id ? sheet.height : SHEET_DEFAULT;
-  const setSheetHeight = useCallback((height: SheetHeight) => setSheet({ id: currentTask.id, height }), [currentTask.id]);
-  const [sheetDrag, setSheetDrag] = useState<number | null>(null);
 
   // Comments panel on wide screens. The person's explicit choice wins for every ticket; without one it is open
   // only when the ticket has comments. On phones and tablets comments are the "Comentarios" tab instead.
@@ -329,17 +321,12 @@ export function TaskModal({
     }, 150);
   };
 
-  // The sheet's bottom bar. Both actions need room: from the lowest height the sheet rises to half first.
-  const ensureRoom = () => {
-    if (sheetHeight === "peek") setSheetHeight("half");
-  };
+  // The phone's bottom bar.
   const sheetComment = () => {
-    ensureRoom();
     setMobileTab("comments");
     window.setTimeout(() => document.querySelector<HTMLTextAreaElement>("#ticket-comments-panel textarea")?.focus(), 150);
   };
   const sheetAssign = () => {
-    ensureRoom();
     setMobileTab("details");
     focusProperty("assignee");
   };
@@ -781,21 +768,8 @@ export function TaskModal({
       >
         <DialogContent
           showCloseButton={false}
-          data-sheet={sheetHeight}
-          data-dragging={sheetDrag !== null ? "" : undefined}
-          style={
-            sheetDrag !== null && typeof window !== "undefined" && window.matchMedia("(max-width: 639px) and (pointer: coarse)").matches
-              ? { height: Math.max(window.innerHeight * SHEET_FRACTION[sheetHeight] - sheetDrag, 96) }
-              : undefined
-          }
-          className="grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-[min(80rem,calc(100%-2rem))] xl:max-w-[min(88rem,calc(100%-2rem))] max-sm:pointer-coarse:top-auto max-sm:pointer-coarse:bottom-0 max-sm:pointer-coarse:left-0 max-sm:pointer-coarse:w-screen max-sm:pointer-coarse:max-w-none max-sm:pointer-coarse:translate-x-0 max-sm:pointer-coarse:translate-y-0 max-sm:pointer-coarse:rounded-b-none max-sm:pointer-coarse:rounded-t-2xl max-sm:pointer-coarse:grid-rows-[auto_auto_auto_minmax(0,1fr)_auto] max-sm:pointer-coarse:transition-[height] max-sm:pointer-coarse:duration-200 max-sm:pointer-coarse:data-[sheet=peek]:h-[40dvh] max-sm:pointer-coarse:data-[sheet=half]:h-[65dvh] max-sm:pointer-coarse:data-[sheet=full]:h-dvh max-sm:pointer-coarse:data-[dragging]:transition-none"
+          className="grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-[min(80rem,calc(100%-2rem))] xl:max-w-[min(88rem,calc(100%-2rem))] max-sm:pointer-coarse:top-0 max-sm:pointer-coarse:left-0 max-sm:pointer-coarse:h-dvh max-sm:pointer-coarse:w-screen max-sm:pointer-coarse:max-w-none max-sm:pointer-coarse:translate-x-0 max-sm:pointer-coarse:translate-y-0 max-sm:pointer-coarse:rounded-none max-sm:pointer-coarse:grid-rows-[auto_auto_minmax(0,1fr)_auto]"
         >
-          <TicketSheetHandle
-            height={sheetHeight}
-            onHeightChange={setSheetHeight}
-            onClose={onClose}
-            onDrag={setSheetDrag}
-          />
           <DialogHeader className="flex flex-row items-center gap-2 px-4 py-3 border-b bg-muted/50">
             <DialogTitle className="text-sm font-medium text-muted-foreground flex-1 truncate flex items-center gap-2">
               <DropdownMenu>

@@ -15,9 +15,7 @@ import { AddPropertyMenu } from "@/app/(routes)/(dashboard)/board/[boardId]/comp
 import { TaskCustomFields, type EmptyCustomField } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCustomFields/TaskCustomFields";
 import { TaskDevelopment } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskDevelopment";
 import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAttachments/TaskAttachments";
-import { TicketSheetHandle } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetHandle";
 import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetBar";
-import type { SheetHeight } from "@/lib/ticketSheet";
 import en from "@/messages/en.json";
 
 export function ShareStory() {
@@ -174,16 +172,11 @@ export function TaskAttachmentsStory({ revealed = false, onDismiss }: { revealed
 }
 
 export function TicketSheetStory({ canEdit = true, completed = false }: { canEdit?: boolean; completed?: boolean }) {
-  const [height, setHeight] = useState<SheetHeight>("half");
-  const [closed, setClosed] = useState(false);
   const [log, setLog] = useState<string[]>([]);
   const act = (name: string) => () => setLog((current) => [...current, name]);
   return (
     <NextIntlClientProvider locale="en" messages={en}>
       <div style={{ padding: 24 }}>
-        {/* The component tests load no Tailwind: give the grip the size it has on a phone so a pointer can find it. */}
-        <style>{"[role=slider]{display:block;height:44px;touch-action:none}"}</style>
-        <TicketSheetHandle height={height} onHeightChange={setHeight} onClose={() => setClosed(true)} onDrag={() => {}} />
         <TicketSheetBar
           canEdit={canEdit}
           completed={completed}
@@ -192,7 +185,6 @@ export function TicketSheetStory({ canEdit = true, completed = false }: { canEdi
           onShare={act("share")}
           onToggleCompleted={act("toggle")}
         />
-        <p data-testid="state">{closed ? "closed" : height}</p>
         <p data-testid="log">{log.join(",")}</p>
       </div>
     </NextIntlClientProvider>
