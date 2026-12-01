@@ -49,6 +49,7 @@ import type { BoardQuarterDto } from "@/lib/boardQuarters";
 export function BoardContent({
   lists: initialLists,
   boardId,
+  boardKey,
   canManage,
   canEdit,
   boardUsers,
@@ -326,7 +327,7 @@ export function BoardContent({
     totalTasks === 0 ? 0 : Math.round((doneTasks / totalTasks) * 100);
 
   return (
-    <BoardAccessProvider canEdit={canEdit}>
+    <BoardAccessProvider canEdit={canEdit} boardKey={boardKey}>
       <HierarchyStepsProvider lists={effectiveLists}>
     <div className="flex flex-col gap-4 h-full">
       <div className="flex items-center gap-2">

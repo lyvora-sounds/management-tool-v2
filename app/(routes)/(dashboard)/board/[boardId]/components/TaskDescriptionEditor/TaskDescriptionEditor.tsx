@@ -19,12 +19,17 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
-import { filterSlashItems, slashMatch } from "@/lib/slashMenu";
+import { filterSlashItems, triggerMatch, type Trigger } from "@/lib/slashMenu";
 import { Props, ToolbarButtonProps } from "./TaskDescriptionEditor.types";
 import { SLASH_ITEMS, type SlashItemId } from "./slashItems";
 
 /** The `/` typed at the cursor, where its text sits in the document and where to draw the menu. */
-type SlashState = { from: number; to: number; query: string; top: number; left: number };
+type SlashState = { trigger: Trigger; from: number; to: number; query: string; top: number; left: number };
+
+/** One line of the open menu: what it says, and what choosing it does once the typed text is out of the way. */
+type Entry = { id: string; label: string; apply: (editor: Editor) => void };
+
+const MAX_PICKS = 8;
 
 const SLASH_LABEL_KEYS = {
   heading2: "slashHeading2",
@@ -45,11 +50,12 @@ function readSlash(editor: Editor, box: HTMLElement | null): SlashState | null {
   if (!$from.parent.isTextblock || $from.parent.type.name === "codeBlock") return null;
   if ($from.marks().some((mark) => mark.type.name === "code")) return null;
   const before = $from.parent.textBetween(0, $from.parentOffset, undefined, "\ufffc");
-  const match = slashMatch(before);
+  const match = triggerMatch(before);
   if (!match) return null;
   const coords = editor.view.coordsAtPos(selection.from);
   const rect = box?.getBoundingClientRect();
   return {
+    trigger: match.trigger,
     from: selection.from - match.length,
     to: selection.from,
     query: match.query,
@@ -88,6 +94,8 @@ export function TaskDescriptionEditor({
   onSave,
   onCancel,
   loading,
+  tickets = [],
+  people = [],
 }: Props) {
   const t = useTranslations("task");
   const tCommon = useTranslations("common");
@@ -98,9 +106,9 @@ export function TaskDescriptionEditor({
   // Escape closes the menu for the `/` it was opened on; typing a new `/` opens it again.
   const dismissedAt = useRef<number | null>(null);
   const slashRef = useRef<SlashState | null>(null);
-  const itemsRef = useRef<{ id: SlashItemId; label: string }[]>([]);
+  const itemsRef = useRef<Entry[]>([]);
   const activeRef = useRef(0);
-  const chooseRef = useRef<(id: SlashItemId) => void>(() => {});
+  const chooseRef = useRef<(index: number) => void>(() => {});
 
   const sync = (editor: Editor) => {
     const next = readSlash(editor, boxRef.current);
@@ -138,7 +146,7 @@ export function TaskDescriptionEditor({
           return true;
         }
         if (event.key === "Enter" || event.key === "Tab") {
-          chooseRef.current(items[Math.min(activeRef.current, items.length - 1)]!.id);
+          chooseRef.current(Math.min(activeRef.current, items.length - 1));
           return true;
         }
         if (event.key === "Escape") {
@@ -151,25 +159,54 @@ export function TaskDescriptionEditor({
     },
   });
 
-  const items = slash
-    ? filterSlashItems(
-        SLASH_ITEMS.map((item) => ({ id: item.id, label: t(SLASH_LABEL_KEYS[item.id]), keywords: item.keywords })),
+  // What the open menu lists: blocks after a `/` (and the two ways into the other menus), tickets after a `#`,
+  // people after an `@`. Choosing an entry removes what was typed and puts its text in.
+  const items: Entry[] = (() => {
+    if (!slash) return [];
+    if (slash.trigger === "/") {
+      const blocks = SLASH_ITEMS.map((item) => ({
+        id: item.id,
+        label: t(SLASH_LABEL_KEYS[item.id]),
+        keywords: item.keywords,
+        apply: (editor: Editor) => item.run(editor),
+      }));
+      const more = [
+        ...(tickets.length > 0
+          ? [{ id: "ticket", label: t("slashLinkTicket"), keywords: "ticket link issue enlace", apply: (editor: Editor) => void editor.chain().focus().insertContent("#").run() }]
+          : []),
+        ...(people.length > 0
+          ? [{ id: "person", label: t("slashMention"), keywords: "mention person people mencion persona", apply: (editor: Editor) => void editor.chain().focus().insertContent("@").run() }]
+          : []),
+      ];
+      return filterSlashItems([...blocks, ...more], slash.query);
+    }
+    if (slash.trigger === "#") {
+      const found = filterSlashItems(
+        tickets.map((ticket) => ({ id: ticket.key, label: `${ticket.key} · ${ticket.title}`, keywords: ticket.key, apply: (editor: Editor) => void editor.chain().focus().insertContent(`#${ticket.key} `).run() })),
         slash.query,
-      )
-    : [];
+      ).slice(0, MAX_PICKS);
+      // A key typed out in full is already what the person wants: Enter stays a new line.
+      return found.length === 1 && found[0]!.id.toLowerCase() === slash.query.toLowerCase() ? [] : found;
+    }
+    return filterSlashItems(
+      people.map((person) => ({ id: person.id, label: person.name, keywords: "", apply: (editor: Editor) => void editor.chain().focus().insertContent(`@${person.name} `).run() })),
+      slash.query,
+    ).slice(0, MAX_PICKS);
+  })();
   const shown = slash && items.length > 0 ? slash : null;
   const current = Math.min(active, Math.max(items.length - 1, 0));
+  const listTitle = slash?.trigger === "#" ? t("pickTicketsTitle") : slash?.trigger === "@" ? t("pickPeopleTitle") : t("slashTitle");
 
   useEffect(() => {
     slashRef.current = shown;
     itemsRef.current = items;
     activeRef.current = current;
-    chooseRef.current = (id) => {
-      const item = SLASH_ITEMS.find((candidate) => candidate.id === id);
-      if (!editor || !item || !slashRef.current) return;
+    chooseRef.current = (index) => {
+      const entry = itemsRef.current[index];
+      if (!editor || !entry || !slashRef.current) return;
       const { from, to } = slashRef.current;
       editor.chain().focus().deleteRange({ from, to }).run();
-      item.run(editor);
+      entry.apply(editor);
     };
   });
 
@@ -179,7 +216,7 @@ export function TaskDescriptionEditor({
     if (!dom) return;
     if (shown) {
       dom.setAttribute("aria-controls", menuId);
-      dom.setAttribute("aria-activedescendant", `${menuId}-${items[current]!.id}`);
+      dom.setAttribute("aria-activedescendant", `${menuId}-${current}`);
     } else {
       dom.removeAttribute("aria-controls");
       dom.removeAttribute("aria-activedescendant");
@@ -287,20 +324,20 @@ export function TaskDescriptionEditor({
         <div
           id={menuId}
           role="listbox"
-          aria-label={t("slashTitle")}
+          aria-label={listTitle}
           style={{ top: shown.top, left: Math.min(shown.left, 160) }}
           className="absolute z-20 w-60 max-w-[calc(100%-1rem)] overflow-hidden rounded-lg border bg-popover p-1 text-popover-foreground shadow-md"
         >
           {items.map((item, index) => (
             <div
               key={item.id}
-              id={`${menuId}-${item.id}`}
+              id={`${menuId}-${index}`}
               role="option"
               aria-selected={index === current}
               // mousedown, not click: the editor must keep the focus and the cursor while a block is chosen.
               onMouseDown={(event) => {
                 event.preventDefault();
-                chooseRef.current(item.id);
+                chooseRef.current(index);
               }}
               onMouseEnter={() => setActive(index)}
               className={`cursor-pointer rounded-md px-2.5 py-1.5 text-sm ${index === current ? "bg-accent text-accent-foreground" : ""}`}

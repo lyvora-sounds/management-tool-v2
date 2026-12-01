@@ -93,6 +93,7 @@ import { toast } from "sonner";
 import { TaskDevelopment } from "./TaskDevelopment";
 import { formatTicketDescriptionHtml } from "@/lib/ticketDescriptionHtml";
 import { toggleTaskItem } from "@/lib/taskListHtml";
+import { formatTicketKey } from "@/lib/ticketLinks";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { getStatusTheme, isDoneList, targetListForCompletion } from "@/lib/statusTheme";
@@ -152,7 +153,7 @@ export function TaskModal({
   memberCanAssign,
   boardQuarters = [],
 }: TaskModalProps) {
-  const { canEdit } = useBoardAccess();
+  const { canEdit, boardKey } = useBoardAccess();
   const locale = useLocale();
   const t = useTranslations("task");
   const tBoard = useTranslations("board");
@@ -1625,13 +1626,28 @@ export function TaskModal({
                     loading={loading}
                     onSave={(html) => saveDescription(html)}
                     onCancel={() => setEditingDescription(false)}
+                    tickets={
+                      boardKey
+                        ? allTasks
+                            .filter((entry) => entry.task.id !== currentTask.id && entry.task.number > 0)
+                            .map((entry) => ({ key: formatTicketKey(boardKey, entry.task.number), title: entry.task.title }))
+                        : []
+                    }
+                    people={boardUsers.map((user) => ({ id: user.id, name: user.name ?? user.email }))}
                   />
                 ) : (
                   <TaskDescriptionView
                     html={savedDescription}
+                    taskId={currentTask.id}
                     canEdit={canEdit}
                     onEdit={() => setEditingDescription(true)}
                     onToggleItem={toggleChecklistItem}
+                    onOpenTicket={({ id, boardId: linkedBoard }) => {
+                      // A ticket of this board opens in place; one of another board needs its own page.
+                      const index = allTasks.findIndex((entry) => entry.task.id === id);
+                      if (index >= 0) goTo(index);
+                      else router.push(`/board/${linkedBoard}?taskId=${id}`);
+                    }}
                   />
                 )}
               </div>

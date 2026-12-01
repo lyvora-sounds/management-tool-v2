@@ -8236,6 +8236,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/tasks/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resolve ticket keys to the tickets the caller can read (the others are left out) */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Comma-separated ticket keys, at most 25 */
+                    keys: string;
+                    /** @description The ticket the keys were written in: its organization is searched */
+                    taskId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ResolvedTickets"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/boards/{boardId}/invitations": {
         parameters: {
             query?: never;
@@ -10303,6 +10371,16 @@ export interface components {
                 };
             }[];
         };
+        ResolvedTicketsInput: {
+            tickets: {
+                /** @description The ticket key as the board shows it, e.g. KI-00057 */
+                key: string;
+                id: string;
+                boardId: string;
+                title: string;
+                completed: boolean;
+            }[];
+        };
         TicketSummaryInput: {
             /** @description One or two plain sentences; null when there is none (see `reason`) */
             text: string | null;
@@ -11647,6 +11725,16 @@ export interface components {
                 user: {
                     name: string | null;
                 };
+            }[];
+        };
+        ResolvedTickets: {
+            tickets: {
+                /** @description The ticket key as the board shows it, e.g. KI-00057 */
+                key: string;
+                id: string;
+                boardId: string;
+                title: string;
+                completed: boolean;
             }[];
         };
         TicketSummary: {

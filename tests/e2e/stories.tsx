@@ -294,18 +294,38 @@ export function KikiSummarySettingStory() {
   );
 }
 
-export function DescriptionEditorStory({ content = "", onSave }: { content?: string; onSave: (html: string) => void }) {
+export function DescriptionEditorStory({
+  content = "",
+  onSave,
+  tickets,
+  people,
+}: {
+  content?: string;
+  onSave: (html: string) => void;
+  tickets?: { key: string; title: string }[];
+  people?: { id: string; name: string }[];
+}) {
   return (
     <NextIntlClientProvider locale="en" messages={en}>
       <div style={{ width: 520, padding: 16 }}>
-        <TaskDescriptionEditor content={content} onSave={onSave} onCancel={() => {}} />
+        <TaskDescriptionEditor content={content} onSave={onSave} onCancel={() => {}} tickets={tickets} people={people} />
       </div>
     </NextIntlClientProvider>
   );
 }
 
 /** The read view with a state of its own, as the ticket keeps it: ticking an item rewrites the stored HTML. */
-export function DescriptionViewStory({ html, canEdit = true }: { html: string; canEdit?: boolean }) {
+export function DescriptionViewStory({
+  html,
+  canEdit = true,
+  taskId,
+  onOpenTicket,
+}: {
+  html: string;
+  canEdit?: boolean;
+  taskId?: string;
+  onOpenTicket?: (ticket: { id: string; boardId: string }) => void;
+}) {
   const [value, setValue] = useState(html);
   const [edits, setEdits] = useState(0);
   return (
@@ -313,6 +333,8 @@ export function DescriptionViewStory({ html, canEdit = true }: { html: string; c
       <div style={{ width: 520, padding: 16 }}>
         <TaskDescriptionView
           html={value}
+          taskId={taskId}
+          onOpenTicket={onOpenTicket}
           canEdit={canEdit}
           onEdit={() => setEdits((n) => n + 1)}
           onToggleItem={(index) => setValue((current) => toggleTaskItem(current, index) ?? current)}
