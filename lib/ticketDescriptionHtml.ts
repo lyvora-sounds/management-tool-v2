@@ -150,6 +150,10 @@ export function sanitizeTicketHtml(html: string): string {
   const tagRegex = /<\/?([a-zA-Z][a-zA-Z0-9:-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;
   let result = "";
   let lastIndex = 0;
+  // One entry per open <li>: the pieces of a task list (checkbox, label, wrapper) are kept only inside a task item,
+  // so a description that has a stray <div> or <input> outside one renders exactly as it did.
+  const items: { task: boolean; checked: boolean }[] = [];
+  const insideTaskItem = () => items.some((item) => item.task);
 
   while (true) {
     tagRegex.lastIndex = lastIndex;
@@ -178,6 +182,43 @@ export function sanitizeTicketHtml(html: string): string {
           break;
         }
       }
+      continue;
+    }
+
+    if (tag === "li" && isClosing) items.pop();
+
+    // Task lists (the editor's checklist): the type and the checked state survive, nothing else about the markup.
+    if (!isClosing) {
+      if (tag === "ul" || tag === "li") {
+        const attrs = parseAttributes(rawAttrs);
+        if (tag === "ul" && attrs["data-type"] === "taskList") {
+          result += '<ul data-type="taskList">';
+          continue;
+        }
+        if (tag === "li") {
+          const task = attrs["data-type"] === "taskItem";
+          const checked = task && attrs["data-checked"] === "true";
+          items.push({ task, checked });
+          result += task ? `<li data-type="taskItem" data-checked="${checked}">` : "<li>";
+          continue;
+        }
+      }
+      if (insideTaskItem()) {
+        if (tag === "input") {
+          const attrs = parseAttributes(rawAttrs);
+          if ((attrs.type ?? "").toLowerCase() === "checkbox") {
+            const task = [...items].reverse().find((item) => item.task);
+            result += `<input type="checkbox"${task?.checked ? " checked" : ""} />`;
+          }
+          continue;
+        }
+        if (tag === "label" || tag === "div") {
+          result += `<${tag}>`;
+          continue;
+        }
+      }
+    } else if (insideTaskItem() && (tag === "label" || tag === "div")) {
+      result += `</${tag}>`;
       continue;
     }
 
