@@ -785,6 +785,12 @@
     "kikiPromptSubtasks": "@Kiki propón subtareas para hacerlo paso a paso.",
     "kikiChipPriority": "Sugerir prioridad",
     "kikiPromptPriority": "@Kiki ¿qué prioridad le pondrías y por qué?",
+    "kikiChipReply": "Responder a alguien",
+    "kikiPromptReply": "@Kiki redacta una respuesta al último comentario.",
+    "summaryLabel": "Resumen de Kiki de este ticket",
+    "summaryStale": "(un resumen anterior)",
+    "summaryRefresh": "Actualizar el resumen",
+    "summaryDismiss": "Ocultar el resumen de este ticket",
     "kikiApply": "Aplicar sugerencias",
     "kikiApplied": "Sugerencias aplicadas",
     "kikiApplyError": "No se pudieron aplicar las sugerencias",
@@ -1380,7 +1386,10 @@
     "mcpReadOnly": "Solo lectura",
     "appearanceShortcutsTitle": "Atajos de teclado",
     "appearanceShortcutsDesc": "Atajos de una letra en un ticket abierto (A, P, S, L, D, C, Z y ?). Nunca actúan mientras escribes. Se guardan en este dispositivo.",
-    "appearanceShortcuts": "Atajos de una letra"
+    "appearanceShortcuts": "Atajos de una letra",
+    "summaryTitle": "Resumen de Kiki",
+    "summaryDesc": "Una frase breve bajo las propiedades del ticket sobre cómo va, con pasos que puedes enviar a Kiki. Usa tu clave de IA y nunca cambia el ticket por sí sola. Se guarda en este dispositivo.",
+    "summaryToggle": "Mostrar el resumen de Kiki en los tickets"
   },
   "calendar": {
     "title": "Calendario",

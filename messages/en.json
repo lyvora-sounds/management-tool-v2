@@ -785,6 +785,12 @@
     "kikiPromptSubtasks": "@Kiki suggest subtasks to do this step by step.",
     "kikiChipPriority": "Suggest priority",
     "kikiPromptPriority": "@Kiki what priority would you give this and why?",
+    "kikiChipReply": "Reply to a person",
+    "kikiPromptReply": "@Kiki draft a reply to the last comment.",
+    "summaryLabel": "Kiki's summary of this ticket",
+    "summaryStale": "(an earlier summary)",
+    "summaryRefresh": "Refresh the summary",
+    "summaryDismiss": "Hide the summary for this ticket",
     "kikiApply": "Apply suggestions",
     "kikiApplied": "Suggestions applied",
     "kikiApplyError": "Could not apply the suggestions",
@@ -1380,7 +1386,10 @@
     "mcpReadOnly": "Read-only",
     "appearanceShortcutsTitle": "Keyboard shortcuts",
     "appearanceShortcutsDesc": "One-letter shortcuts in an open ticket (A, P, S, L, D, C, Z and ?). They never act while you are typing. Saved on this device.",
-    "appearanceShortcuts": "One-letter shortcuts"
+    "appearanceShortcuts": "One-letter shortcuts",
+    "summaryTitle": "Kiki's summary",
+    "summaryDesc": "A short sentence under the ticket's properties about where it stands, with next steps you can send to Kiki. It uses your AI key and never changes the ticket by itself. Saved on this device.",
+    "summaryToggle": "Show Kiki's summary on tickets"
   },
   "calendar": {
     "title": "Calendar",

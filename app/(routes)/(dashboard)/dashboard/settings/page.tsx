@@ -39,6 +39,7 @@ import {
 import { CustomFieldsSettings } from "./components/CustomFieldsSettings";
 import { McpSettings } from "./components/McpSettings";
 import { AppearanceSettings } from "./components/AppearanceSettings";
+import { KikiSummarySetting } from "./components/KikiSummarySetting";
 import { TwoFactorSettings } from "./components/TwoFactorSettings";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
 
@@ -310,6 +311,7 @@ export default function SettingsPage() {
       )}
 
       {activeTab === "ai" && !loading && (
+      <div className="space-y-6">
       <form onSubmit={handleSave} className="space-y-6">
         {/* AI Configuration Card */}
         <div className="rounded-xl border bg-card p-6 space-y-6 shadow-sm">
@@ -476,6 +478,8 @@ export default function SettingsPage() {
           </Button>
         </div>
       </form>
+      <KikiSummarySetting />
+      </div>
       )}
     </div>
   );

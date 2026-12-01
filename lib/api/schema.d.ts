@@ -8171,6 +8171,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/tasks/{taskId}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A short summary of a ticket from Kiki, with the caller's own AI key; anyone who can read the ticket */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    taskId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketSummary"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/boards/{boardId}/invitations": {
         parameters: {
             query?: never;
@@ -10238,6 +10303,25 @@ export interface components {
                 };
             }[];
         };
+        TicketSummaryInput: {
+            /** @description One or two plain sentences; null when there is none (see `reason`) */
+            text: string | null;
+            /** @description A closed list of things Kiki could do; nothing is applied by this route */
+            suggestions: {
+                /** @enum {string} */
+                kind: "propose_subtasks" | "answer_comment" | "suggest_priority";
+                label: string;
+            }[];
+            /** @description When `text` was written; null when there is none */
+            generatedAt: string | null;
+            /** @description True when `text` is the last summary because a new one could not be made (slow or failed model, rate limit) */
+            stale: boolean;
+            /**
+             * @description Why there is no `text`: the person has no AI key, or the model did not answer
+             * @enum {string}
+             */
+            reason?: "no_key" | "unavailable";
+        };
         BoardQuarterInput: {
             id: string;
             /** @description Quarter label, e.g. "2026-Q1" */
@@ -11564,6 +11648,25 @@ export interface components {
                     name: string | null;
                 };
             }[];
+        };
+        TicketSummary: {
+            /** @description One or two plain sentences; null when there is none (see `reason`) */
+            text: string | null;
+            /** @description A closed list of things Kiki could do; nothing is applied by this route */
+            suggestions: {
+                /** @enum {string} */
+                kind: "propose_subtasks" | "answer_comment" | "suggest_priority";
+                label: string;
+            }[];
+            /** @description When `text` was written; null when there is none */
+            generatedAt: string | null;
+            /** @description True when `text` is the last summary because a new one could not be made (slow or failed model, rate limit) */
+            stale: boolean;
+            /**
+             * @description Why there is no `text`: the person has no AI key, or the model did not answer
+             * @enum {string}
+             */
+            reason?: "no_key" | "unavailable";
         };
         BoardQuarter: {
             id: string;

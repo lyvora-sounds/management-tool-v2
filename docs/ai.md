@@ -47,6 +47,17 @@ description and suggested subtasks follow the original task language. Title beha
 
 `improveTask` rewrites copy; the client patches the task if the user accepts.
 
+## Kiki's summary of a ticket
+
+`GET /api/tasks/:taskId/summary` (served by `kiki-api`, `GET /v1/tasks/:taskId/summary`) returns `{ text, suggestions, generatedAt, stale, reason? }`, written with the key of the person who asks. The model call, the cache, the per-person limit and the 20 s timeout live in the API (`kiki-api` `docs/ai.md`).
+
+`KikiSummaryCard` shows it under the property chips of an open ticket:
+
+- It loads after the ticket is drawn. No key (`reason: "no_key"`), an error or an empty text hides the card without a message; a stale text is dimmed and has a refresh button.
+- Each suggestion kind is a chip (`propose_subtasks`, `answer_comment`, `suggest_priority`) that fills the comment box with the matching Kiki prompt through `ASK_KIKI_EVENT` (the same texts as the Ask Kiki menu) and focuses it. Nothing changes the ticket from the card. Viewers who cannot comment see the sentence without chips.
+- The card is a labelled region. The close button hides it for that ticket; Settings > AI turns it off for every ticket.
+- Both choices are kept on the device (`kiki.summary.off`, `kiki.summary.dismissed`, only with functional storage consent, otherwise until the page is reloaded), not in the account.
+
 ## MCP
 
 `POST /api/mcp` is a stateless Streamable HTTP MCP endpoint for ChatGPT,
