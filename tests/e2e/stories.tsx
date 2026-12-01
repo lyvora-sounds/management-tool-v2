@@ -32,6 +32,7 @@ import { TaskPeek } from "@/app/(routes)/(dashboard)/board/[boardId]/components/
 import type { TaskWithLabels } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCard/TaskCard.types";
 import { GlobalSearch } from "@/app/(routes)/(dashboard)/dashboard/components/GlobalSearch/GlobalSearch";
 import { useTicketCommands } from "@/store/useTicketCommands";
+import { BoardRoadmap } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardRoadmap/BoardRoadmap";
 import en from "@/messages/en.json";
 
 export function ShareStory() {
@@ -415,5 +416,52 @@ export function BoardRelationsStory() {
     <BoardRelationsProvider boardId="b1">
       <BlockedReadout />
     </BoardRelationsProvider>
+  );
+}
+
+/** The roadmap over a store with four tickets: a, b and c have dates, d has none. */
+export function RoadmapStory({ canEdit = true, quarters = [], quarterOfC = null }: { canEdit?: boolean; quarterOfC?: string | null; quarters?: { key: string; startDate: string; endDate: string }[] }) {
+  const task = (id: string, number: number, patch: Record<string, unknown>) => ({
+    id,
+    number,
+    title: `Ticket ${id}`,
+    completed: false,
+    labels: [],
+    startDate: null,
+    dueDate: null,
+    quarter: null,
+    epicId: "e1",
+    assigneeId: null,
+    ...patch,
+  });
+  const lists = [
+    {
+      id: "l1",
+      title: "Todo",
+      tasks: [
+        task("a", 1, { startDate: new Date("2027-02-01T12:00:00"), dueDate: new Date("2027-02-10T12:00:00") }),
+        task("b", 2, { startDate: new Date("2027-02-05T12:00:00"), dueDate: new Date("2027-02-20T12:00:00") }),
+        task("c", 3, { startDate: new Date("2027-03-01T12:00:00"), dueDate: new Date("2027-03-05T12:00:00"), quarter: quarterOfC }),
+        task("d", 4, {}),
+      ],
+    },
+  ] as unknown as ListWithTasks[];
+  useBoardStore.setState({ lists });
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardAccessProvider canEdit={canEdit} boardKey="KI">
+        <BoardRelationsProvider boardId="b1">
+          <div style={{ height: 600, width: "100%", display: "flex", flexDirection: "column" }}>
+            <BoardRoadmap
+              lists={useBoardStore.getState().lists}
+              boardUsers={[]}
+              epics={[{ id: "e1", title: "Launch", color: "#7c3aed" }]}
+              boardQuarters={quarters}
+            />
+          </div>
+          <Toaster />
+        </BoardRelationsProvider>
+      </BoardAccessProvider>
+    </NextIntlClientProvider>
   );
 }

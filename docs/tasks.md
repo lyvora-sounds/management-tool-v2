@@ -80,6 +80,19 @@ A ticket can be linked to other tickets of its board (`kiki-api` `docs/relations
 - The Parent ticket and Child ticket custom fields work as before and are not migrated.
 - The history entries (`activity.relationAdded` / `activity.relationRemoved`) are translated in en, es and tl.
 
+## Roadmap view
+
+The board has a fourth view next to Kanban, List and Observability: the roadmap (`BoardRoadmap`, pure logic in `lib/roadmap.ts`). It uses what the board already loaded (the lists with their tickets, the epics, the quarters) and `BoardRelationsProvider`'s relations, so it makes **no per-ticket requests** and no new API.
+
+- **Where a ticket sits:** from its start to its due date; a ticket with only one of them is a single day; a ticket with neither takes the range of its quarter (drawn dashed and not draggable); a ticket with nothing is listed under "Without dates". Days are whole calendar days, so the time of day never moves a bar.
+- **Lines:** only `blocks` relations are drawn, from the end of the blocker to the start of the blocked ticket, in right angles with rounded corners (`edgePath`). Related and duplicates say nothing about order and are not drawn. Hovering or focusing a ticket lights its whole chain and dims the rest.
+- **Conflicts:** a blocked ticket that starts before its blocker ends is flagged with a red dashed line, a red ring on the bar and an entry in the list on top ("N conflicts"). A blocker that is done, a ticket that is done and two tickets that only share a quarter are not conflicts. Starting the day the blocker ends is accepted.
+- **Critical path:** among the tickets that are not done and sit in a chain, the one that ends last, followed back through the blocker that ends last each time. It is drawn in amber and its length (tickets and days) is shown on top. It is not a full critical-path calculation (no durations or slack), only the chain that sets the last date.
+- **Dragging:** a bar with dates can be dragged by whole days (only by someone who can edit). It saves start and due date through `PATCH /api/tasks/updateTask/:id`, the same route as the date picker, after the quarter check `assignmentMismatch` (a move out of the ticket's quarter is refused with the same message and nothing is sent). A failed save puts the dates back.
+- **Keyboard and screen readers:** every bar is a button (Enter opens the ticket); the right arrow goes to a ticket it blocks and the left arrow to one that blocks it. The lines are also written out as a list ("KI-00001 blocks KI-00002") and each bar's label says its dates, whether it is done, in conflict or on the critical path.
+- **Phone:** below 768 px the view is a list by week with each ticket's dependencies written out, not a squeezed canvas.
+- **Known limits:** relations stay inside one board; there is no zoom below "Month" or above "Quarter"; dragging moves a ticket as a whole (no resizing of one end); lines can cross the bars of rows between two tickets.
+
 ## Description as blocks
 
 The description editor (`TaskDescriptionEditor`, Tiptap) has a slash menu: typing `/` at the start of a line or after a space lists heading, subheading, bulleted, numbered and task lists, quote, code block and divider. It filters as you type, moves with the arrow keys, inserts with Enter or Tab (or a tap) and closes with Escape. A `/` inside a word, an address or a code block is just a character. The menu is a labelled `listbox`; the field points at the highlighted option with `aria-activedescendant` and a polite live region announces it.
