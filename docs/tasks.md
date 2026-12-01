@@ -69,6 +69,15 @@ The **Parent ticket** and **Child ticket** custom fields define the task depende
 
 Every origin of the linked tickets is a path origin (`ORIGEN`), including an archived ancestor. Origins that do not share a parent stay in the same path. Their direct children are step `01`, in the stored child list order. Parallel tasks on the same step appear side-by-side in a two-column layout, and a downstream ticket that is blocked by multiple parents is placed on the step after all of its blocking parents complete, including parents that belong to another origin. Archived tickets stay in the path and are drawn in muted type. A ticket with no parent and no children draws nothing. A cycle stops at the repeated ticket. Separate paths that never meet keep their own step counts.
 
+## Description as blocks
+
+The description editor (`TaskDescriptionEditor`, Tiptap) has a slash menu: typing `/` at the start of a line or after a space lists heading, subheading, bulleted, numbered and task lists, quote, code block and divider. It filters as you type, moves with the arrow keys, inserts with Enter or Tab (or a tap) and closes with Escape. A `/` inside a word, an address or a code block is just a character. The menu is a labelled `listbox`; the field points at the highlighted option with `aria-activedescendant` and a polite live region announces it.
+
+- **Task lists** are stored as the editor writes them (`<ul data-type="taskList"><li data-type="taskItem" data-checked="…">`), in the same `description` field: no new column and no change to what the API or MCP store. `sanitizeTicketHtml` keeps the task list type and each item's checked state, and lets a checkbox, its label and its wrapper through **only inside a task item**, so every other description renders exactly as before.
+- In the read view (`TaskDescriptionView`) a checkbox is ticked in place: `toggleTaskItem` rewrites only that item in the stored HTML and the ticket saves it like any edit, without opening the editor. People who cannot edit see the boxes but cannot tick them; the public share page shows them read-only.
+- An MCP or API write that normalizes the description with `kiki-api`'s sanitizer may flatten a task list to a plain list, because that sanitizer does not know the task markup yet.
+- Not done yet: `#KI-XXXXX` ticket links and `@person` mentions in the description. The links need a `kiki-api` route that resolves keys only for tickets the caller can read.
+
 ## Keyboard
 
 All client-side; nothing here reaches the API beyond the calls the controls already make.

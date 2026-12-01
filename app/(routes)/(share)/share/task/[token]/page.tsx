@@ -159,7 +159,7 @@ export default async function PublicTaskSharePage({ params }: Props) {
                 {tTask("description")}
               </h3>
               <div
-                className="prose prose-sm dark:prose-invert max-w-none text-foreground leading-relaxed prose-headings:mt-3 prose-headings:mb-1.5 prose-headings:font-semibold prose-p:my-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-blockquote:border-l-primary/40 prose-pre:rounded-lg prose-pre:bg-muted prose-pre:text-foreground prose-code:before:content-none prose-code:after:content-none"
+                className="kiki-readonly-checklist prose prose-sm dark:prose-invert max-w-none text-foreground leading-relaxed prose-headings:mt-3 prose-headings:mb-1.5 prose-headings:font-semibold prose-p:my-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-blockquote:border-l-primary/40 prose-pre:rounded-lg prose-pre:bg-muted prose-pre:text-foreground prose-code:before:content-none prose-code:after:content-none"
                 dangerouslySetInnerHTML={{
                   __html: formatTicketDescriptionHtml(task.description),
                 }}

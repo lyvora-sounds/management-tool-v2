@@ -53,6 +53,7 @@ import { useShortcutsEnabled } from "@/lib/useShortcutsEnabled";
 import { readCommentsPanel, resolveCommentsOpen, writeCommentsPanel } from "@/lib/commentsPanel";
 import { AddPropertyMenu, type AddPropertyItem } from "./AddPropertyMenu";
 import { KikiSummaryCard } from "./KikiSummaryCard";
+import { TaskDescriptionView } from "./TaskDescriptionView";
 import type { EmptyCustomField } from "../TaskCustomFields/TaskCustomFields";
 import { Button } from "@/components/ui/button";
 import {
@@ -91,6 +92,7 @@ import { TaskModalProps } from "./TaskModal.types";
 import { toast } from "sonner";
 import { TaskDevelopment } from "./TaskDevelopment";
 import { formatTicketDescriptionHtml } from "@/lib/ticketDescriptionHtml";
+import { toggleTaskItem } from "@/lib/taskListHtml";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { getStatusTheme, isDoneList, targetListForCompletion } from "@/lib/statusTheme";
@@ -748,6 +750,26 @@ export function TaskModal({
       toast.error(t("titleUpdateError"));
     }
     setLoading(false);
+  };
+
+  /** Ticks or unticks the nth checkbox of the description from the read view. It saves like any edit, without leaving the page. */
+  const toggleChecklistItem = async (index: number) => {
+    if (!canEdit) return;
+    const next = toggleTaskItem(savedDescription, index);
+    if (next === null) return;
+    const previous = savedDescription;
+    setSavedDescription(next);
+    const res = await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ description: next }),
+    });
+    if (res.ok) {
+      updateTask(currentListId, currentTask.id, { description: next });
+    } else {
+      setSavedDescription(previous);
+      toast.error(t("descriptionSaveError"));
+    }
   };
 
   const saveDescription = async (html: string) => {
@@ -1605,27 +1627,12 @@ export function TaskModal({
                     onCancel={() => setEditingDescription(false)}
                   />
                 ) : (
-                  <div
-                    onClick={() => {
-                      if (canEdit) setEditingDescription(true);
-                    }}
-                    className={`min-h-16 w-full rounded-md px-3 py-2 text-sm transition-colors ${
-                      canEdit ? "cursor-pointer hover:bg-muted" : ""
-                    }`}
-                  >
-                    {savedDescription ? (
-                      <div
-                        className="prose prose-sm dark:prose-invert max-w-none prose-headings:mt-3 prose-headings:mb-1.5 prose-headings:font-semibold prose-p:my-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-blockquote:border-l-primary/40 prose-pre:rounded-lg prose-pre:bg-muted prose-pre:text-foreground prose-code:before:content-none prose-code:after:content-none"
-                        dangerouslySetInnerHTML={{
-                          __html: formatTicketDescriptionHtml(savedDescription),
-                        }}
-                      />
-                    ) : (
-                      <span className="text-muted-foreground">
-                        {t("descriptionPlaceholder")}
-                      </span>
-                    )}
-                  </div>
+                  <TaskDescriptionView
+                    html={savedDescription}
+                    canEdit={canEdit}
+                    onEdit={() => setEditingDescription(true)}
+                    onToggleItem={toggleChecklistItem}
+                  />
                 )}
               </div>
 

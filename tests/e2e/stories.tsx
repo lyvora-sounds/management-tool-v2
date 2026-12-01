@@ -17,6 +17,9 @@ import { TaskDevelopment } from "@/app/(routes)/(dashboard)/board/[boardId]/comp
 import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAttachments/TaskAttachments";
 import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetBar";
 import { ShortcutsHelp } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/ShortcutsHelp";
+import { TaskDescriptionEditor } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskDescriptionEditor/TaskDescriptionEditor";
+import { TaskDescriptionView } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskDescriptionView";
+import { toggleTaskItem } from "@/lib/taskListHtml";
 import { KikiSummaryCard } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/KikiSummaryCard";
 import { ASK_KIKI_EVENT } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskComments/TaskComments.constants";
 import { KikiSummarySetting } from "@/app/(routes)/(dashboard)/dashboard/settings/components/KikiSummarySetting";
@@ -287,6 +290,36 @@ export function KikiSummarySettingStory() {
   return (
     <NextIntlClientProvider locale="en" messages={en}>
       <KikiSummarySetting />
+    </NextIntlClientProvider>
+  );
+}
+
+export function DescriptionEditorStory({ content = "", onSave }: { content?: string; onSave: (html: string) => void }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div style={{ width: 520, padding: 16 }}>
+        <TaskDescriptionEditor content={content} onSave={onSave} onCancel={() => {}} />
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+/** The read view with a state of its own, as the ticket keeps it: ticking an item rewrites the stored HTML. */
+export function DescriptionViewStory({ html, canEdit = true }: { html: string; canEdit?: boolean }) {
+  const [value, setValue] = useState(html);
+  const [edits, setEdits] = useState(0);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div style={{ width: 520, padding: 16 }}>
+        <TaskDescriptionView
+          html={value}
+          canEdit={canEdit}
+          onEdit={() => setEdits((n) => n + 1)}
+          onToggleItem={(index) => setValue((current) => toggleTaskItem(current, index) ?? current)}
+        />
+        <output data-testid="edits">{edits}</output>
+        <output data-testid="stored">{value}</output>
+      </div>
     </NextIntlClientProvider>
   );
 }
