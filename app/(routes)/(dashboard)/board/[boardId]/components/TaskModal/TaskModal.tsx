@@ -52,6 +52,7 @@ import { isTypingTarget, ticketShortcutFor, TICKET_SHORTCUT_KEYS, type TicketSho
 import { useShortcutsEnabled } from "@/lib/useShortcutsEnabled";
 import { readCommentsPanel, resolveCommentsOpen, writeCommentsPanel } from "@/lib/commentsPanel";
 import { AddPropertyMenu, type AddPropertyItem } from "./AddPropertyMenu";
+import { KikiSummaryCard } from "./KikiSummaryCard";
 import type { EmptyCustomField } from "../TaskCustomFields/TaskCustomFields";
 import { Button } from "@/components/ui/button";
 import {
@@ -563,6 +564,20 @@ export function TaskModal({
   // What the command palette (Cmd/Ctrl+K) can do to this ticket. The palette asks for the list when it draws, so the
   // commands always reflect the ticket as it is; the saving is the same the controls do.
   const ownUserId = useBoardsStore((state) => state.ownUserId);
+  /** Opens the comment box (it may be hidden by focus mode, a closed panel or the phone's tabs) and starts a message to Kiki. */
+  const askKiki = (prompt?: string) => {
+    setFocusMode(false);
+    if (window.matchMedia("(min-width: 640px)").matches) {
+      if (!commentsOpen) toggleComments();
+    } else {
+      setMobileTab("comments");
+    }
+    // The composer is in the panel that may only now be drawn.
+    window.setTimeout(() => window.dispatchEvent(new CustomEvent(ASK_KIKI_EVENT, { detail: { prompt } })), 150);
+  };
+  const askKikiFor = (kind: "propose_subtasks" | "answer_comment" | "suggest_priority") =>
+    askKiki(t(kind === "propose_subtasks" ? "kikiPromptSubtasks" : kind === "answer_comment" ? "kikiPromptReply" : "kikiPromptPriority"));
+
   const buildCommands = (): TicketCommand[] => {
     const commands: TicketCommand[] = [];
     const me = boardUsers.find((user) => user.id === ownUserId);
@@ -651,16 +666,7 @@ export function TaskModal({
       id: "ask-kiki",
       label: t("commandAskKiki"),
       keywords: "kiki ai ia ask preguntar",
-      run: () => {
-        setFocusMode(false);
-        if (window.matchMedia("(min-width: 640px)").matches) {
-          if (!commentsOpen) toggleComments();
-        } else {
-          setMobileTab("comments");
-        }
-        // The composer is in the panel that may only now be drawn.
-        window.setTimeout(() => window.dispatchEvent(new Event(ASK_KIKI_EVENT)), 150);
-      },
+      run: () => askKiki(),
     });
     return commands;
   };
@@ -1557,6 +1563,8 @@ export function TaskModal({
               </div>
               <AddPropertyMenu items={addItems} onSelect={addProperty} />
               </div>
+
+              <KikiSummaryCard taskId={currentTask.id} canAsk={canEdit} onAsk={askKikiFor} />
 
               <TaskHierarchy
                 focusId={currentTask.id}

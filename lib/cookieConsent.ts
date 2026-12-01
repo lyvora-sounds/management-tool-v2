@@ -16,6 +16,8 @@ export const OPTIONAL_LOCAL_STORAGE_KEYS = [
   "kiki.hierarchy.open",
   "kiki.comments.open",
   "kiki.shortcuts.off",
+  "kiki.summary.off",
+  "kiki.summary.dismissed",
 ] as const;
 
 export const OPTIONAL_COOKIE_NAMES = [

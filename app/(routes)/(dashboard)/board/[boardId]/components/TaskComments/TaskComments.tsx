@@ -270,7 +270,12 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
 
   // "Ask Kiki" from the command palette.
   useEffect(() => {
-    const onAsk = () => setText(value && !/\s$/.test(value) ? `${value} @Kiki ` : `${value}@Kiki `);
+    // A prompt (from the summary card's chips) is written as it is; without one only the mention is.
+    const onAsk = (event: Event) => {
+      const prompt = (event as CustomEvent<{ prompt?: string } | undefined>).detail?.prompt;
+      const text = prompt ?? "@Kiki ";
+      setText(value && !/\s$/.test(value) ? `${value} ${text}` : `${value}${text}`);
+    };
     window.addEventListener(ASK_KIKI_EVENT, onAsk);
     return () => window.removeEventListener(ASK_KIKI_EVENT, onAsk);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- setText only sets state and focuses the field

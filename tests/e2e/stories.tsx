@@ -17,6 +17,9 @@ import { TaskDevelopment } from "@/app/(routes)/(dashboard)/board/[boardId]/comp
 import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAttachments/TaskAttachments";
 import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetBar";
 import { ShortcutsHelp } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/ShortcutsHelp";
+import { KikiSummaryCard } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/KikiSummaryCard";
+import { ASK_KIKI_EVENT } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskComments/TaskComments.constants";
+import { KikiSummarySetting } from "@/app/(routes)/(dashboard)/dashboard/settings/components/KikiSummarySetting";
 import { TaskPeek } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCard/TaskPeek";
 import type { TaskWithLabels } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCard/TaskCard.types";
 import { GlobalSearch } from "@/app/(routes)/(dashboard)/dashboard/components/GlobalSearch/GlobalSearch";
@@ -254,6 +257,36 @@ export function TaskPeekStory({ commentCount = 2, onOpenTicket }: { commentCount
           cardRef={cardRef}
         />
       </div>
+    </NextIntlClientProvider>
+  );
+}
+
+const SUMMARY_PROMPTS = { propose_subtasks: "kikiPromptSubtasks", answer_comment: "kikiPromptReply", suggest_priority: "kikiPromptPriority" } as const;
+
+/** The summary card above the real comment box, wired as the ticket does: a chip sends its prompt to the box. */
+export function KikiSummaryStory({ taskId = "task-1", canAsk = true }: { taskId?: string; canAsk?: boolean }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardAccessProvider canEdit>
+        <div style={{ width: 460, display: "flex", flexDirection: "column", gap: 12 }}>
+          <KikiSummaryCard
+            taskId={taskId}
+            canAsk={canAsk}
+            onAsk={(kind) => window.dispatchEvent(new CustomEvent(ASK_KIKI_EVENT, { detail: { prompt: en.task[SUMMARY_PROMPTS[kind]] } }))}
+          />
+          <div style={{ height: 360, display: "flex", flexDirection: "column" }}>
+            <TaskComments taskId={taskId} members={[]} />
+          </div>
+        </div>
+      </BoardAccessProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+export function KikiSummarySettingStory() {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <KikiSummarySetting />
     </NextIntlClientProvider>
   );
 }

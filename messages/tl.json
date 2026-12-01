@@ -785,6 +785,12 @@
     "kikiPromptSubtasks": "@Kiki magmungkahi ng subtasks para gawin ito nang paunti-unti.",
     "kikiChipPriority": "Magmungkahi ng priority",
     "kikiPromptPriority": "@Kiki anong priority ang ibibigay mo rito at bakit?",
+    "kikiChipReply": "Sumagot sa isang tao",
+    "kikiPromptReply": "@Kiki sumulat ng sagot sa huling komento.",
+    "summaryLabel": "Buod ni Kiki sa ticket na ito",
+    "summaryStale": "(naunang buod)",
+    "summaryRefresh": "I-refresh ang buod",
+    "summaryDismiss": "Itago ang buod para sa ticket na ito",
     "kikiApply": "Ilapat ang mga mungkahi",
     "kikiApplied": "Nailapat ang mga mungkahi",
     "kikiApplyError": "Hindi nailapat ang mga mungkahi",
@@ -1380,7 +1386,10 @@
     "mcpReadOnly": "Read-only",
     "appearanceShortcutsTitle": "Mga keyboard shortcut",
     "appearanceShortcutsDesc": "Mga single-letter shortcut sa bukas na ticket (A, P, S, L, D, C, Z at ?). Hindi gumagana habang nagta-type ka. Naka-save sa device na ito.",
-    "appearanceShortcuts": "Mga single-letter shortcut"
+    "appearanceShortcuts": "Mga single-letter shortcut",
+    "summaryTitle": "Buod ni Kiki",
+    "summaryDesc": "Isang maikling pangungusap sa ilalim ng mga property ng ticket tungkol sa kalagayan nito, may mga susunod na hakbang na maaari mong ipadala kay Kiki. Gumagamit ito ng iyong AI key at hindi kailanman nagbabago ng ticket nang mag-isa. Naka-save sa device na ito.",
+    "summaryToggle": "Ipakita ang buod ni Kiki sa mga tickets"
   },
   "calendar": {
     "title": "Calendar",
