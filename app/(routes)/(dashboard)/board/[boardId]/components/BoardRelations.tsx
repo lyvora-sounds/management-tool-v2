@@ -8,11 +8,13 @@ import { useBoardStore } from "../store/useBoardStore";
 type BoardRelationsValue = {
   /** Tickets that are waiting for another one that is not done yet. */
   blockedIds: ReadonlySet<string>;
+  /** Every relation of the board, for the roadmap's lines. */
+  relations: readonly BoardRelation[];
   /** Reads the board's relations again, after one was added or removed. */
   refresh: () => void;
 };
 
-const empty: BoardRelationsValue = { blockedIds: new Set(), refresh: () => {} };
+const empty: BoardRelationsValue = { blockedIds: new Set(), relations: [], refresh: () => {} };
 const BoardRelationsContext = createContext<BoardRelationsValue>(empty);
 
 /**
@@ -43,7 +45,7 @@ export function BoardRelationsProvider({ boardId, children }: { boardId: string;
     () => blockedTaskIds(relations, new Map(lists.flatMap((list) => list.tasks.map((task) => [task.id, task] as const)))),
     [relations, lists],
   );
-  const value = useMemo(() => ({ blockedIds, refresh }), [blockedIds, refresh]);
+  const value = useMemo(() => ({ blockedIds, relations, refresh }), [blockedIds, relations, refresh]);
   return <BoardRelationsContext.Provider value={value}>{children}</BoardRelationsContext.Provider>;
 }
 
