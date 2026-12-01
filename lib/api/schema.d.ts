@@ -8304,6 +8304,252 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/tasks/{taskId}/relations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A ticket's relations, in both directions, with the other ticket's key, title and state; anyone who can read its board */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    taskId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            relations: components["schemas"]["TicketRelation"][];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Link this ticket to another ticket of its board (editors of the board) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    taskId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description `depends_on` is `blocks` from the other ticket to this one
+                         * @enum {string}
+                         */
+                        type: "blocks" | "depends_on" | "relates_to" | "duplicates";
+                        /** @description The other ticket */
+                        taskId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketRelation"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tasks/{taskId}/relations/{relationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take a relation off the ticket (editors of the board) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    taskId: string;
+                    relationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/boards/{boardId}/relations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every relation of a board, for the roadmap; anyone who can read it */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    boardId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            relations: components["schemas"]["BoardTicketRelation"][];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/boards/{boardId}/invitations": {
         parameters: {
             query?: never;
@@ -10381,6 +10627,36 @@ export interface components {
                 completed: boolean;
             }[];
         };
+        TicketRelationInput: {
+            id: string;
+            /**
+             * @description As stored. `blocks` read from the other end is "depends on" (see `direction`)
+             * @enum {string}
+             */
+            type: "blocks" | "relates_to" | "duplicates";
+            /**
+             * @description outgoing: this ticket is the `from` end (it blocks the other); incoming: the other ticket is
+             * @enum {string}
+             */
+            direction: "outgoing" | "incoming";
+            /** Format: date-time */
+            createdAt: string;
+            task: {
+                id: string;
+                key: string | null;
+                title: string;
+                completed: boolean;
+                /** @description The other ticket is archived; the relation is kept */
+                archived: boolean;
+            };
+        };
+        BoardTicketRelationInput: {
+            id: string;
+            /** @enum {string} */
+            type: "blocks" | "relates_to" | "duplicates";
+            fromTaskId: string;
+            toTaskId: string;
+        };
         TicketSummaryInput: {
             /** @description One or two plain sentences; null when there is none (see `reason`) */
             text: string | null;
@@ -11736,6 +12012,36 @@ export interface components {
                 title: string;
                 completed: boolean;
             }[];
+        };
+        TicketRelation: {
+            id: string;
+            /**
+             * @description As stored. `blocks` read from the other end is "depends on" (see `direction`)
+             * @enum {string}
+             */
+            type: "blocks" | "relates_to" | "duplicates";
+            /**
+             * @description outgoing: this ticket is the `from` end (it blocks the other); incoming: the other ticket is
+             * @enum {string}
+             */
+            direction: "outgoing" | "incoming";
+            /** Format: date-time */
+            createdAt: string;
+            task: {
+                id: string;
+                key: string | null;
+                title: string;
+                completed: boolean;
+                /** @description The other ticket is archived; the relation is kept */
+                archived: boolean;
+            };
+        };
+        BoardTicketRelation: {
+            id: string;
+            /** @enum {string} */
+            type: "blocks" | "relates_to" | "duplicates";
+            fromTaskId: string;
+            toTaskId: string;
         };
         TicketSummary: {
             /** @description One or two plain sentences; null when there is none (see `reason`) */

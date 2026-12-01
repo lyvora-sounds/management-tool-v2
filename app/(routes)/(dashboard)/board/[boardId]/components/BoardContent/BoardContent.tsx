@@ -32,6 +32,7 @@ import { CreateListForm } from "../CreateListForm/CreateListForm";
 import { TaskModal } from "../TaskModal/TaskModal";
 import { BoardContentProps } from "./BoardContent.types";
 import { BoardAccessProvider } from "../BoardAccess";
+import { BoardRelationsProvider } from "../BoardRelations";
 import { HierarchyStepsProvider } from "../TaskHierarchy/HierarchySteps";
 import { BoardFilters } from "../BoardFilters/BoardFilters";
 import { BoardFiltersState } from "../BoardFilters/BoardFilters.types";
@@ -328,6 +329,7 @@ export function BoardContent({
 
   return (
     <BoardAccessProvider canEdit={canEdit} boardKey={boardKey}>
+      <BoardRelationsProvider boardId={boardId}>
       <HierarchyStepsProvider lists={effectiveLists}>
     <div className="flex flex-col gap-4 h-full">
       <div className="flex items-center gap-2">
@@ -461,6 +463,7 @@ export function BoardContent({
       )}
     </div>
       </HierarchyStepsProvider>
+      </BoardRelationsProvider>
     </BoardAccessProvider>
   );
 }
