@@ -22,6 +22,7 @@ import {
   Tag,
   Users,
   Flag,
+  Link2,
   X,
 } from "lucide-react";
 import {
@@ -53,6 +54,8 @@ import { useShortcutsEnabled } from "@/lib/useShortcutsEnabled";
 import { readCommentsPanel, resolveCommentsOpen, writeCommentsPanel } from "@/lib/commentsPanel";
 import { AddPropertyMenu, type AddPropertyItem } from "./AddPropertyMenu";
 import { KikiSummaryCard } from "./KikiSummaryCard";
+import { TaskRelations } from "./TaskRelations";
+import { useBoardRelations } from "../BoardRelations";
 import { TaskDescriptionView } from "./TaskDescriptionView";
 import type { EmptyCustomField } from "../TaskCustomFields/TaskCustomFields";
 import { Button } from "@/components/ui/button";
@@ -288,6 +291,9 @@ export function TaskModal({
     [],
   );
   // Attachments live in their own component; it reports how many files there are so the menu knows what to offer.
+  const [hasRelations, setHasRelations] = useState(false);
+  const handleRelationCount = useCallback((count: number) => setHasRelations(count > 0), []);
+  const { refresh: refreshBoardRelations } = useBoardRelations();
   const [hasAttachments, setHasAttachments] = useState(false);
   const handleAttachmentCount = useCallback((count: number) => setHasAttachments(count > 0), []);
   const canAssignPeople = canManage || memberCanAssign;
@@ -317,6 +323,9 @@ export function TaskModal({
           : []),
         ...(!hasAttachments && !isShown("attach")
           ? [{ key: "attach", label: t("attach"), icon: <Paperclip size={14} />, group: "ticket" as const }]
+          : []),
+        ...(!hasRelations && !isShown("relations")
+          ? [{ key: "relations", label: t("relations"), icon: <Link2 size={14} />, group: "ticket" as const }]
           : []),
         ...emptyCustom
           .filter((field) => !isShown(`cf:${field.id}`))
@@ -1584,6 +1593,26 @@ export function TaskModal({
                   </section>
                 )}
               </div>
+              <TaskRelations
+                taskId={currentTask.id}
+                revealed={isShown("relations")}
+                candidates={allTasks
+                  .filter((entry) => entry.task.id !== currentTask.id && entry.task.number > 0)
+                  .map((entry) => ({
+                    id: entry.task.id,
+                    key: boardKey ? formatTicketKey(boardKey, entry.task.number) : String(entry.task.number),
+                    title: entry.task.title,
+                    completed: entry.task.completed,
+                  }))}
+                onCountChange={handleRelationCount}
+                onDismiss={() => void removeProperty("relations")}
+                onChanged={refreshBoardRelations}
+                onOpenTicket={(id) => {
+                  const index = allTasks.findIndex((entry) => entry.task.id === id);
+                  if (index >= 0) goTo(index);
+                  else router.push(`/board/${boardId}?taskId=${id}`);
+                }}
+              />
               <AddPropertyMenu items={addItems} onSelect={addProperty} />
               </div>
 

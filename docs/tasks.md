@@ -69,6 +69,17 @@ The **Parent ticket** and **Child ticket** custom fields define the task depende
 
 Every origin of the linked tickets is a path origin (`ORIGEN`), including an archived ancestor. Origins that do not share a parent stay in the same path. Their direct children are step `01`, in the stored child list order. Parallel tasks on the same step appear side-by-side in a two-column layout, and a downstream ticket that is blocked by multiple parents is placed on the step after all of its blocking parents complete, including parents that belong to another origin. Archived tickets stay in the path and are drawn in muted type. A ticket with no parent and no children draws nothing. A cycle stops at the repeated ticket. Separate paths that never meet keep their own step counts.
 
+## Relations
+
+A ticket can be linked to other tickets of its board (`kiki-api` `docs/relations.md`): **blocks**, **depends on** (the same link seen from the other end), **relates to** and **duplicates**. `TaskRelations` draws them in the open ticket as one more property, between the property groups and the "Add property" button.
+
+- **Add property:** Relations is offered while the ticket has none; once it has some, the group is always drawn. A viewer sees the chips and no controls, and an empty Relations is never drawn for them.
+- **Chips:** grouped as Blocks, Blocked by, Related and Duplicates, each with the other ticket's key and title, a state dot (also said in words for a screen reader), an "Archived" note when it is, and an X that takes the relation off. A chip opens that ticket.
+- **Adding:** the picker has the type (Blocks, Depends on, Relates to, Duplicates) and a search over the board's tickets by key or title; Enter picks the first match. When the API refuses (a loop in blocks, a relation that already exists, a ticket of another board) its message is shown as a toast and nothing changes.
+- **Blocked mark:** a ticket that is not done and has a blocker that is not done shows "Blocked" at the top of its relations and a small lock on its board card. `BoardRelationsProvider` reads `GET /api/boards/:id/relations` once the board is drawn and again when a relation changes, and works out who is blocked from what the board shows now, so completing a blocker frees the tickets it held at once. An archived blocker holds nobody.
+- The Parent ticket and Child ticket custom fields work as before and are not migrated.
+- The history entries (`activity.relationAdded` / `activity.relationRemoved`) are translated in en, es and tl.
+
 ## Description as blocks
 
 The description editor (`TaskDescriptionEditor`, Tiptap) has a slash menu: typing `/` at the start of a line or after a space lists heading, subheading, bulleted, numbered and task lists, quote, code block and divider. It filters as you type, moves with the arrow keys, inserts with Enter or Tab (or a tap) and closes with Escape. A `/` inside a word, an address or a code block is just a character. The menu is a labelled `listbox`; the field points at the highlighted option with `aria-activedescendant` and a polite live region announces it.

@@ -11,6 +11,7 @@ import {
   MessageSquare,
   Paperclip,
   Calendar,
+  Lock,
   Eye,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ import { apiFetch } from "@/lib/apiClient";
 import { boardTaskHref } from "@/lib/boardTaskUrl";
 import { useShortcutsEnabled } from "@/lib/useShortcutsEnabled";
 import { TaskPeek } from "./TaskPeek";
+import { useBoardRelations } from "../BoardRelations";
 
 function getInitials(name: string | null | undefined, email: string | undefined) {
   if (name)
@@ -52,6 +54,8 @@ export function TaskCard({
   const tPriority = useTranslations("priority");
   const locale = useLocale();
   const { card: show } = useAppearance().appearance;
+  const { blockedIds } = useBoardRelations();
+  const blocked = blockedIds.has(task.id) && !task.completed;
   const updateTask = useBoardStore((s) => s.updateTask);
   const lists = useBoardStore((s) => s.lists);
   const router = useRouter();
@@ -352,6 +356,15 @@ export function TaskCard({
               >
                 <CheckSquare2 size={11} />
                 {subtaskDone}/{subtaskTotal}
+              </span>
+            )}
+            {blocked && (
+              <span
+                title={t("relationBlockedMark")}
+                className="flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400"
+              >
+                <Lock size={11} aria-hidden />
+                <span className="sr-only">{t("relationBlockedMark")}</span>
               </span>
             )}
             {show.activity && commentCount > 0 && (

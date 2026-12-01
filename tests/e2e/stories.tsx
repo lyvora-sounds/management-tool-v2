@@ -17,6 +17,11 @@ import { TaskDevelopment } from "@/app/(routes)/(dashboard)/board/[boardId]/comp
 import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAttachments/TaskAttachments";
 import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetBar";
 import { ShortcutsHelp } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/ShortcutsHelp";
+import { Toaster } from "sonner";
+import { TaskRelations, type RelationCandidate } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskRelations";
+import { BoardRelationsProvider, useBoardRelations } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardRelations";
+import { useBoardStore } from "@/app/(routes)/(dashboard)/board/[boardId]/store/useBoardStore";
+import type { ListWithTasks } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCard/TaskCard.types";
 import { TaskDescriptionEditor } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskDescriptionEditor/TaskDescriptionEditor";
 import { TaskDescriptionView } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskDescriptionView";
 import { toggleTaskItem } from "@/lib/taskListHtml";
@@ -343,5 +348,72 @@ export function DescriptionViewStory({
         <output data-testid="stored">{value}</output>
       </div>
     </NextIntlClientProvider>
+  );
+}
+
+export function TaskRelationsStory({
+  canEdit = true,
+  revealed = false,
+  candidates = [],
+  onOpen,
+  onChanged,
+  onCount,
+}: {
+  canEdit?: boolean;
+  revealed?: boolean;
+  candidates?: RelationCandidate[];
+  onOpen?: (id: string) => void;
+  onChanged?: () => void;
+  onCount?: (count: number) => void;
+}) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardAccessProvider canEdit={canEdit}>
+        <Toaster richColors position="bottom-right" />
+        <div style={{ width: 640, padding: 16 }}>
+          <TaskRelations
+            taskId="t1"
+            revealed={revealed}
+            candidates={candidates}
+            onOpenTicket={(id) => onOpen?.(id)}
+            onChanged={onChanged}
+            onCountChange={onCount}
+            onDismiss={() => {}}
+          />
+        </div>
+      </BoardAccessProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+function BlockedReadout() {
+  const { blockedIds } = useBoardRelations();
+  const complete = (taskId: string) =>
+    useBoardStore.setState((state) => ({
+      lists: state.lists.map((list) => ({ ...list, tasks: list.tasks.map((task) => (task.id === taskId ? { ...task, completed: true } : task)) })),
+    }));
+  return (
+    <div>
+      <output data-testid="blocked">{[...blockedIds].sort().join(",")}</output>
+      <button onClick={() => complete("a")}>complete a</button>
+    </div>
+  );
+}
+
+/** The board's relations provider over a store with three tickets: a blocks b, and b blocks c. */
+export function BoardRelationsStory() {
+  useBoardStore.setState({
+    lists: [
+      {
+        id: "l1",
+        title: "Todo",
+        tasks: ["a", "b", "c"].map((id) => ({ id, title: id, completed: false, labels: [] })),
+      } as unknown as ListWithTasks,
+    ],
+  });
+  return (
+    <BoardRelationsProvider boardId="b1">
+      <BlockedReadout />
+    </BoardRelationsProvider>
   );
 }
