@@ -31,6 +31,7 @@ export default async function BoardPage({ params }: BoardPageProps) {
         <BoardContent
           lists={listsFromApi(view)}
           boardId={board.id}
+          boardKey={board.key}
           canManage={canManage}
           canEdit={canEdit}
           boardUsers={view.people}

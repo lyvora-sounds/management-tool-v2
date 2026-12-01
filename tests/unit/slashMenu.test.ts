@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterSlashItems, slashMatch } from "@/lib/slashMenu";
+import { filterSlashItems, slashMatch, triggerMatch } from "@/lib/slashMenu";
 
 describe("slashMatch", () => {
   it("opens on a slash at the start of the line or after a space, and follows what is typed", () => {
@@ -40,5 +40,25 @@ describe("filterSlashItems", () => {
     expect(filterSlashItems(items, "todo").map((i) => i.label)).toEqual(["Task list"]);
     expect(filterSlashItems(items, "task todo")).toHaveLength(1);
     expect(filterSlashItems(items, "task title")).toHaveLength(0);
+  });
+});
+
+describe("triggerMatch", () => {
+  it("tells which menu is asked for, at the start of a line or after a space", () => {
+    expect(triggerMatch("/head")).toEqual({ trigger: "/", query: "head", length: 5 });
+    expect(triggerMatch("see #KI-5")).toEqual({ trigger: "#", query: "KI-5", length: 5 });
+    expect(triggerMatch("ask @An")).toEqual({ trigger: "@", query: "An", length: 3 });
+    expect(triggerMatch("#")).toEqual({ trigger: "#", query: "", length: 1 });
+  });
+
+  it("does not open inside a word, an address, an e-mail or after a second trigger", () => {
+    for (const text of ["C#", "a/b", "me@example.com", "https://x.dev/#top", "##", "@@", "#/", "/#"]) {
+      expect(triggerMatch(text)).toBeNull();
+    }
+  });
+
+  it("closes once there is a space after it", () => {
+    expect(triggerMatch("#KI-5 ")).toBeNull();
+    expect(triggerMatch("@Ana Lopez")).toBeNull();
   });
 });
