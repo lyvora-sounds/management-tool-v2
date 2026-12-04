@@ -5,6 +5,8 @@ describe("apiPathFor: the kiki-api route behind each call", () => {
   // [method, the path the app calls, the path kiki-api serves]
   const migrated: [string, string, string][] = [
     ["GET", "/api/labels/b1", "/v1/labels/b1"],
+    ["POST", "/api/boards/b1/relation-suggestions", "/v1/boards/b1/relation-suggestions"],
+    ["POST", "/api/boards/b1/relation-suggestions/dismiss", "/v1/boards/b1/relation-suggestions/dismiss"],
     ["POST", "/api/labels/b1", "/v1/labels/b1"],
     ["PATCH", "/api/labels/label/l1", "/v1/labels/l1"],
     ["DELETE", "/api/labels/label/l1", "/v1/labels/l1"],

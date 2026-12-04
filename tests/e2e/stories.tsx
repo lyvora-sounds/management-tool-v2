@@ -413,9 +413,11 @@ export function BoardRelationsStory() {
     ],
   });
   return (
-    <BoardRelationsProvider boardId="b1">
-      <BlockedReadout />
-    </BoardRelationsProvider>
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardRelationsProvider boardId="b1">
+        <BlockedReadout />
+      </BoardRelationsProvider>
+    </NextIntlClientProvider>
   );
 }
 
@@ -460,6 +462,29 @@ export function RoadmapStory({ canEdit = true, quarters = [], quarterOfC = null 
             />
           </div>
           <Toaster />
+        </BoardRelationsProvider>
+      </BoardAccessProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+function AskKiki() {
+  const { suggest } = useBoardRelations();
+  return <button onClick={() => void suggest()}>ask kiki</button>;
+}
+
+/** One ticket's relations with the board's provider, so what Kiki proposed on the roadmap shows in the ticket too. */
+export function TaskSuggestionsStory() {
+  useBoardStore.setState({ lists: [] });
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardAccessProvider canEdit>
+        <BoardRelationsProvider boardId="b1">
+          <Toaster richColors position="bottom-right" />
+          <AskKiki />
+          <div style={{ width: 640, padding: 16 }}>
+            <TaskRelations taskId="t1" revealed={false} candidates={[]} onOpenTicket={() => {}} onDismiss={() => {}} />
+          </div>
         </BoardRelationsProvider>
       </BoardAccessProvider>
     </NextIntlClientProvider>

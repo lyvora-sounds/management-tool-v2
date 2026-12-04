@@ -8550,6 +8550,146 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/boards/{boardId}/relation-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask Kiki for dependencies between the open tickets of a board, with the caller's own AI key; editors of the board */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    boardId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RelationSuggestions"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/boards/{boardId}/relation-suggestions/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remember that a suggested dependency was dismissed, so it is not offered again unless the tickets change a lot; editors of the board */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    boardId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        fromTaskId: string;
+                        toTaskId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/boards/{boardId}/invitations": {
         parameters: {
             query?: never;
@@ -10676,6 +10816,30 @@ export interface components {
              */
             reason?: "no_key" | "unavailable";
         };
+        RelationSuggestionsInput: {
+            /** @description Each one can be accepted with `POST /v1/tasks/:taskId/relations` (`blocks` or `depends_on`); nothing is created by this route */
+            suggestions: {
+                /** @description The ticket that would block */
+                from: {
+                    id: string;
+                    key: string;
+                    title: string;
+                };
+                /** @description The ticket that would be blocked */
+                to: {
+                    id: string;
+                    key: string;
+                    title: string;
+                };
+                reason: string;
+            }[];
+            generatedAt: string | null;
+            /**
+             * @description Why there is nothing to show: no AI key, the model did not answer, or fewer than two open tickets
+             * @enum {string}
+             */
+            reason?: "no_key" | "unavailable" | "too_few";
+        };
         BoardQuarterInput: {
             id: string;
             /** @description Quarter label, e.g. "2026-Q1" */
@@ -12061,6 +12225,30 @@ export interface components {
              * @enum {string}
              */
             reason?: "no_key" | "unavailable";
+        };
+        RelationSuggestions: {
+            /** @description Each one can be accepted with `POST /v1/tasks/:taskId/relations` (`blocks` or `depends_on`); nothing is created by this route */
+            suggestions: {
+                /** @description The ticket that would block */
+                from: {
+                    id: string;
+                    key: string;
+                    title: string;
+                };
+                /** @description The ticket that would be blocked */
+                to: {
+                    id: string;
+                    key: string;
+                    title: string;
+                };
+                reason: string;
+            }[];
+            generatedAt: string | null;
+            /**
+             * @description Why there is nothing to show: no AI key, the model did not answer, or fewer than two open tickets
+             * @enum {string}
+             */
+            reason?: "no_key" | "unavailable" | "too_few";
         };
         BoardQuarter: {
             id: string;
