@@ -11,13 +11,17 @@ test("a select opens the app's own menu, shows the chosen label and works with t
   await expect(page.getByTestId("role")).toHaveText("admin");
   await expect(select).toContainText("Admin");
 
+  // With the keyboard only: open, jump to the first option, wait until it is the highlighted one, and choose it.
   await select.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("option", { name: "Member" })).toBeVisible();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("option", { name: "Viewer" })).toBeVisible();
+  // The popup takes a moment to start listening for keys, so the key is pressed again until it has an effect.
+  await expect(async () => {
+    await page.keyboard.press("Home");
+    await expect(page.getByRole("option", { name: "Viewer" })).toHaveAttribute("data-highlighted", "", { timeout: 400 });
+  }).toPass({ timeout: 5000 });
   await page.keyboard.press("Enter");
-  await expect(page.getByTestId("role")).not.toHaveText("admin");
+  await expect(page.getByTestId("role")).toHaveText("viewer");
 });
 
 test("a confirmation names what is affected, starts on Cancel and answers yes or no", async ({ mount, page }) => {
