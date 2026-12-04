@@ -91,6 +91,19 @@ Besides Vercel, the app builds as a container for Cloud Run (`Dockerfile`, infra
 - **Deploy.** After the push, a second job rolls the image out to the staging Cloud Run service (`kikiboard`, europe-west1) with `gcloud run services update --image`, by commit SHA, then calls `/api/health` on the service URL. Only the image changes: secrets, the runtime identity and scaling stay as Terraform set them.
 - **Migrations.** None here. The `migrate` job of `kiki-api`'s `image.yml` applies them before its deploy (see its `docs/deploy.md`). This pipeline only builds, pushes and rolls out the image.
 
+## Language of third-party widgets
+
+Everything the app writes comes from `messages/` (en, es, tl) and `pnpm i18n:check` keeps the three in step, with the
+terms fixed in `i18n/glossary.json`. Widgets from other packages carry their own text and are translated where they are
+mounted:
+
+- **Clerk** (the account page in settings, sign-in and sign-up): `app/layout.tsx` passes Clerk's `esES` pack from
+  `@clerk/localizations` to `ClerkProvider` when the app is in Spanish. Clerk has no Tagalog pack, so `tl` shows
+  English; that is expected, not a missing key. Its colours come from the app's tokens (`clerkAppearance` in
+  `app/(routes)/(dashboard)/dashboard/settings/page.tsx`).
+- **Base UI selects** show the raw value of the selected option unless the `Select` gets `items`: give every select that
+  has an empty option (`none`) an `items` map so the closed trigger shows the translated text.
+
 ## Everything is served by kiki-api
 
 This app has no backend of its own. `kiki-api` (a separate Fastify service on Google Cloud) serves every route, applies the database migrations and holds the credentials; this repository is the UI, the client state and a few redirects. What is left under `app/api` is `health` (the container's liveness probe) and the two GitHub redirects (`integrations/github/setup` and `result`), which need the Clerk cookie that only lives here and only relay to the API.

@@ -3,7 +3,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
   Circle,
@@ -11,12 +11,16 @@ import {
   MessageSquare,
   Paperclip,
   Calendar,
+  Lock,
+  Eye,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { TaskCardProps } from "./TaskCard.types";
 import { TaskActions } from "../TaskActions/TaskActions";
 import { useBoardStore } from "../../store/useBoardStore";
 import { getPriority } from "../TaskPriority/TaskPriority.constants";
+import { PriorityMark } from "../TaskPriority/PriorityMark";
 import { targetListForCompletion } from "@/lib/statusTheme";
 import { useBoardAccess } from "../BoardAccess";
 import { displayCustomFieldValue } from "@/lib/customValueUtils";
@@ -26,6 +30,9 @@ import { dateLocale } from "@/i18n/routing";
 import { useAppearance } from "@/components/Appearance/AppearanceProvider";
 import { apiFetch } from "@/lib/apiClient";
 import { boardTaskHref } from "@/lib/boardTaskUrl";
+import { useShortcutsEnabled } from "@/lib/useShortcutsEnabled";
+import { TaskPeek } from "./TaskPeek";
+import { useBoardRelations } from "../BoardRelations";
 
 function getInitials(name: string | null | undefined, email: string | undefined) {
   if (name)
@@ -47,6 +54,8 @@ export function TaskCard({
   const tPriority = useTranslations("priority");
   const locale = useLocale();
   const { card: show } = useAppearance().appearance;
+  const { blockedIds } = useBoardRelations();
+  const blocked = blockedIds.has(task.id) && !task.completed;
   const updateTask = useBoardStore((s) => s.updateTask);
   const lists = useBoardStore((s) => s.lists);
   const router = useRouter();
@@ -58,6 +67,23 @@ export function TaskCard({
 
   const openTicket = () => {
     router.replace(boardTaskHref(pathname, searchParams, task.id), { scroll: false });
+  };
+
+  // The quick look: Space on the focused card (or the eye button) shows the ticket without opening it.
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const [peekOpen, setPeekOpen] = useState(false);
+  const shortcutsOn = useShortcutsEnabled();
+  const listTitle = lists.find((list) => list.id === listId)?.title ?? "";
+  const onCardKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    // Only when the card itself has the focus: its own buttons and menus keep their keys.
+    if (e.target !== e.currentTarget || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      openTicket();
+    } else if (e.key === " " && shortcutsOn) {
+      e.preventDefault();
+      setPeekOpen(true);
+    }
   };
 
   const {
@@ -154,29 +180,32 @@ export function TaskCard({
 
   return (
     <div
-      ref={setNodeRef}
+      ref={(node) => {
+        setNodeRef(node);
+        cardRef.current = node;
+      }}
       style={style}
-      {...(canEdit ? attributes : {})}
+      {...(canEdit ? attributes : { tabIndex: 0 })}
       {...(canEdit ? listeners : {})}
+      onKeyDown={onCardKeyDown}
       className={cn(
-        "group glass-tile bg-background rounded-lg px-(--card-px) py-(--card-py) shadow-sm border text-(length:--card-text) hover:border-primary/50 transition-colors flex flex-col gap-(--card-gap)",
+        "group relative glass-tile bg-background rounded-lg px-(--card-px) py-(--card-py) shadow-sm border text-(length:--card-text) hover:border-primary/50 transition-colors flex flex-col gap-(--card-gap)",
         canEdit && "cursor-grab active:cursor-grabbing",
       )}
     >
-      {/* Top row: checkbox + title + priority + actions */}
-      <div className="flex items-center gap-2">
-        {canEdit && <div
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={toggleCompleted}
-          className="shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-primary transition-all cursor-pointer"
-        >
-          {completed ? (
-            <CheckCircle2 size={15} className="text-primary opacity-100" />
-          ) : (
-            <Circle size={15} />
-          )}
-        </div>}
-
+      <TaskPeek
+        task={task}
+        listTitle={listTitle}
+        open={peekOpen}
+        onOpenChange={setPeekOpen}
+        onOpenTicket={() => {
+          setPeekOpen(false);
+          openTicket();
+        }}
+        cardRef={cardRef}
+      />
+      {/* Top row: title, priority and, on hover or focus, the quick actions. Nothing is reserved on the left. */}
+      <div className="flex items-start gap-2">
         {hierarchyStep && (
           <span
             title={t("hierarchyStepTitle", { step: hierarchyStep.step, total: hierarchyStep.total, root: titleById.get(hierarchyStep.rootId) ?? "" })}
@@ -188,32 +217,75 @@ export function TaskCard({
 
         <span
           className={cn(
-            "flex-1 cursor-pointer leading-snug",
+            "min-w-0 flex-1 cursor-pointer break-words line-clamp-2 leading-snug",
             completed && "line-through text-muted-foreground",
           )}
+          title={task.title.length > 48 ? task.title : undefined}
           onClick={openTicket}
         >
           {task.title}
         </span>
 
         {show.priority && priority && (
-          <span
-            className={cn(
-              "text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0",
-              priority.bg,
-            )}
-          >
-            {tPriority(priority.value)}
-          </span>
+          <PriorityMark priority={priority} label={tPriority(priority.value)} className="mt-[3px]" />
         )}
 
-        <div onPointerDown={(e) => e.stopPropagation()}>
-          <TaskActions taskId={task.id} listId={listId} />
-        </div>
+        {canEdit && (
+          // With a mouse the controls float over the end of the first line when the card is hovered or focused, so
+          // they take no room. On a touch screen there is no hover: only the menu is shown, in the row, with a
+          // 44 px target that is pulled into the card's padding so the card does not grow.
+          <div
+            onPointerDown={(e) => e.stopPropagation()}
+            className="absolute right-1.5 top-1.5 z-10 flex items-center gap-0.5 rounded-md bg-background/95 opacity-0 shadow-sm ring-1 ring-border transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:static pointer-coarse:-my-3 pointer-coarse:-mr-2 pointer-coarse:bg-transparent pointer-coarse:opacity-100 pointer-coarse:shadow-none pointer-coarse:ring-0"
+          >
+            <Tooltip>
+              <TooltipTrigger
+                delay={200}
+                render={
+                  <button
+                    type="button"
+                    onClick={() => setPeekOpen(true)}
+                    aria-label={t("peekTitle")}
+                    className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:hidden"
+                  />
+                }
+              >
+                <Eye size={15} />
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                {t("peekTitle")}
+                {shortcutsOn && <kbd data-slot="kbd" className="ml-1 rounded bg-background/20 px-1 font-mono text-[10px]">Space</kbd>}
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger
+                delay={200}
+                render={
+                  <button
+                    type="button"
+                    onClick={toggleCompleted}
+                    aria-label={completed ? t("markReopen") : t("markCompleted")}
+                    className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-primary pointer-coarse:hidden"
+                  />
+                }
+              >
+                {completed ? (
+                  <CheckCircle2 size={15} className="text-primary" />
+                ) : (
+                  <Circle size={15} />
+                )}
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                {completed ? t("markReopen") : t("markCompleted")}
+              </TooltipContent>
+            </Tooltip>
+            <TaskActions taskId={task.id} listId={listId} />
+          </div>
+        )}
       </div>
 
       {hasTags && (
-        <div className="flex items-center gap-1.5 pl-6 flex-wrap">
+        <div className="flex items-center gap-1.5 flex-wrap">
           {task.epic && (
             <span
               className="text-[10px] font-semibold px-1.5 py-0.2 rounded text-white"
@@ -253,7 +325,7 @@ export function TaskCard({
 
       {/* Footer row: indicators & assignee */}
       {hasFooter && (
-        <div className="flex items-center justify-between gap-2 pl-6 text-muted-foreground pt-0.5">
+        <div className="flex items-center justify-between gap-2 text-muted-foreground pt-0.5">
           <div className="flex items-center gap-2.5 flex-wrap">
             {showDue && due && (
               <span
@@ -284,6 +356,15 @@ export function TaskCard({
               >
                 <CheckSquare2 size={11} />
                 {subtaskDone}/{subtaskTotal}
+              </span>
+            )}
+            {blocked && (
+              <span
+                title={t("relationBlockedMark")}
+                className="flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400"
+              >
+                <Lock size={11} aria-hidden />
+                <span className="sr-only">{t("relationBlockedMark")}</span>
               </span>
             )}
             {show.activity && commentCount > 0 && (

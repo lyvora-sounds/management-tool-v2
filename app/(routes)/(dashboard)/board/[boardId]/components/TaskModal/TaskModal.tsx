@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch } from "@/lib/apiClient";
 import { useRouter } from "next/navigation";
 import {
@@ -16,9 +16,18 @@ import {
   Layers,
   Calendar,
   Globe,
+  MessageSquare,
+  ShieldCheck,
+  SlidersHorizontal,
+  Tag,
+  Users,
+  Flag,
+  Link2,
+  X,
 } from "lucide-react";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -32,6 +41,23 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Keyboard, Maximize2, Minimize2 } from "lucide-react";
+import { ShortcutsHelp } from "./ShortcutsHelp";
+import { useTicketCommands, type TicketCommand } from "@/store/useTicketCommands";
+import { useBoardsStore } from "@/store/useBoardsStore";
+import { copyToClipboard } from "@/lib/copyText";
+import { ASK_KIKI_EVENT } from "../TaskComments/TaskComments.constants";
+import { PRIORITIES } from "../TaskPriority/TaskPriority.constants";
+import { isTypingTarget, ticketShortcutFor, TICKET_SHORTCUT_KEYS, type TicketShortcut } from "@/lib/shortcuts";
+import { useShortcutsEnabled } from "@/lib/useShortcutsEnabled";
+import { readCommentsPanel, resolveCommentsOpen, writeCommentsPanel } from "@/lib/commentsPanel";
+import { AddPropertyMenu, type AddPropertyItem } from "./AddPropertyMenu";
+import { KikiSummaryCard } from "./KikiSummaryCard";
+import { TaskRelations } from "./TaskRelations";
+import { useBoardRelations } from "../BoardRelations";
+import { TaskDescriptionView } from "./TaskDescriptionView";
+import type { EmptyCustomField } from "../TaskCustomFields/TaskCustomFields";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -47,7 +73,6 @@ import { TaskLabels } from "../TaskLabels/TaskLabels";
 import { TaskComments } from "../TaskComments/TaskComments";
 import {
   TaskAttachments,
-  type TaskAttachmentsHandle,
 } from "../TaskAttachments/TaskAttachments";
 import { TaskDescriptionEditor } from "../TaskDescriptionEditor/TaskDescriptionEditor";
 import { TaskAssignee } from "../TaskAssignee/TaskAssignee";
@@ -58,6 +83,7 @@ import { TaskSubtasks } from "../TaskSubtasks/TaskSubtasks";
 import { TaskPriority } from "../TaskPriority/TaskPriority";
 import { TaskAiImprove } from "../TaskAiImprove/TaskAiImprove";
 import { TaskShareModal } from "../TaskShareModal/TaskShareModal";
+import { TicketSheetBar } from "./TicketSheetBar";
 import { TaskCustomFields } from "../TaskCustomFields/TaskCustomFields";
 import { TaskHierarchy } from "../TaskHierarchy/TaskHierarchy";
 import { FieldGroupInfoHint } from "../FieldGroupInfoHint/FieldGroupInfoHint";
@@ -69,6 +95,8 @@ import { TaskModalProps } from "./TaskModal.types";
 import { toast } from "sonner";
 import { TaskDevelopment } from "./TaskDevelopment";
 import { formatTicketDescriptionHtml } from "@/lib/ticketDescriptionHtml";
+import { toggleTaskItem } from "@/lib/taskListHtml";
+import { formatTicketKey } from "@/lib/ticketLinks";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { getStatusTheme, isDoneList, targetListForCompletion } from "@/lib/statusTheme";
@@ -82,6 +110,40 @@ import {
 
 type DescriptionLanguage = "en" | "es" | "tl";
 
+/** Marks a control so the "Add property" menu can focus it once it is on screen; it adds no box of its own. */
+function Prop({
+  k,
+  children,
+  onRemove,
+  removeLabel,
+  hint,
+}: {
+  k: string;
+  children: React.ReactNode;
+  /** Takes the property off the ticket (clears its value) and puts it back in the "Add property" menu. */
+  onRemove?: () => void;
+  removeLabel?: string;
+  /** What the shortcut for this property does, shown as the hover title of its control (e.g. "Priority (P)"). */
+  hint?: string;
+}) {
+  return (
+    <div data-prop={k} title={hint} className="contents">
+      {children}
+      {onRemove && (
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={removeLabel}
+          title={removeLabel}
+          className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:size-11"
+        >
+          <X size={13} aria-hidden />
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function TaskModal({
   task,
   listId,
@@ -94,16 +156,18 @@ export function TaskModal({
   memberCanAssign,
   boardQuarters = [],
 }: TaskModalProps) {
-  const { canEdit } = useBoardAccess();
+  const { canEdit, boardKey } = useBoardAccess();
   const locale = useLocale();
   const t = useTranslations("task");
   const tBoard = useTranslations("board");
+  const tCommon = useTranslations("common");
+  const tLabels = useTranslations("labels");
+  const tPriority = useTranslations("priority");
   const tQuarters = useTranslations("quarters");
   const lists = useBoardStore((s) => s.lists);
   const updateTask = useBoardStore((s) => s.updateTask);
   const addSubtask = useBoardStore((s) => s.addSubtask);
   const moveTask = useBoardStore((s) => s.moveTask);
-  const attachmentsRef = useRef<TaskAttachmentsHandle>(null);
   const router = useRouter();
   const hierarchyNodes = useMemo(() => hierarchyNodesFromLists(lists), [lists]);
 
@@ -180,6 +244,171 @@ export function TaskModal({
   const [editingDescription, setEditingDescription] = useState(false);
   const [loading, setLoading] = useState(false);
   const [mobileTab, setMobileTab] = useState<"details" | "comments">("details");
+  // Focus mode hides the properties and the comments column so only the title and the description are left.
+  const [focusMode, setFocusMode] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const shortcutsOn = useShortcutsEnabled();
+  if (!open && focusMode) setFocusMode(false);
+
+  // Comments panel on wide screens. The person's explicit choice wins for every ticket; without one it is open
+  // only when the ticket has comments. On phones and tablets comments are the "Comentarios" tab instead.
+  const [panelChoice, setPanelChoice] = useState<string | null>(() =>
+    typeof window === "undefined" ? null : readCommentsPanel(),
+  );
+  const [liveCounts, setLiveCounts] = useState<Record<string, number>>({});
+  const storeCommentCount = currentTask._count?.comments ?? 0;
+  const commentCount = liveCounts[currentTask.id] ?? storeCommentCount;
+  const commentsOpen = resolveCommentsOpen(panelChoice, commentCount);
+  // How many comments the person had seen when they opened this ticket or last toggled the panel: a dot shows on the
+  // header button when the count grows while the panel is collapsed. Reset when the ticket changes (state adjusted
+  // while rendering, which React allows, rather than in an effect).
+  const [seen, setSeen] = useState({ id: currentTask.id, count: storeCommentCount });
+  if (seen.id !== currentTask.id) setSeen({ id: currentTask.id, count: storeCommentCount });
+  const toggleComments = useCallback(() => {
+    const next = !commentsOpen;
+    setPanelChoice(next ? "1" : "0");
+    setSeen({ id: currentTask.id, count: commentCount });
+    writeCommentsPanel(next);
+  }, [commentsOpen, currentTask.id, commentCount]);
+  const handleCountChange = useCallback(
+    (count: number) => setLiveCounts((prev) => (prev[currentTask.id] === count ? prev : { ...prev, [currentTask.id]: count })),
+    [currentTask.id],
+  );
+  const hasNewComments = !commentsOpen && seen.id === currentTask.id && storeCommentCount > seen.count;
+
+  // Properties the person added from the menu in this ticket, and the custom fields still empty (reported by the
+  // custom fields themselves). A property is drawn when it has a value or was added; the menu offers the rest.
+  const [added, setAdded] = useState<{ id: string; keys: string[] }>({ id: currentTask.id, keys: [] });
+  const addedKeys = added.id === currentTask.id ? added.keys : [];
+  const isShown = (key: string) => addedKeys.includes(key);
+  const [emptyCustom, setEmptyCustom] = useState<EmptyCustomField[]>([]);
+  // Same list, same state: the custom fields report on every change and must not cause a render when nothing changed.
+  const handleEmptyCustom = useCallback(
+    (fields: EmptyCustomField[]) =>
+      setEmptyCustom((prev) =>
+        prev.length === fields.length && prev.every((field, index) => field.id === fields[index]?.id) ? prev : fields,
+      ),
+    [],
+  );
+  // Attachments live in their own component; it reports how many files there are so the menu knows what to offer.
+  const [hasRelations, setHasRelations] = useState(false);
+  const handleRelationCount = useCallback((count: number) => setHasRelations(count > 0), []);
+  const { refresh: refreshBoardRelations } = useBoardRelations();
+  const [hasAttachments, setHasAttachments] = useState(false);
+  const handleAttachmentCount = useCallback((count: number) => setHasAttachments(count > 0), []);
+  const canAssignPeople = canManage || memberCanAssign;
+  const addItems: AddPropertyItem[] = !canEdit
+    ? []
+    : [
+        ...(epics.length > 0 && !currentEpicId && !isShown("epic")
+          ? [{ key: "epic", label: tBoard("epicFilter"), icon: <Layers size={14} />, group: "ticket" as const }]
+          : []),
+        ...(!currentQuarter && !isShown("quarter")
+          ? [{ key: "quarter", label: t("quarterLabel"), icon: <Calendar size={14} />, group: "ticket" as const }]
+          : []),
+        ...(!currentStartDate && !currentDueDate && !isShown("dates")
+          ? [{ key: "dates", label: t("dates"), icon: <Calendar size={14} />, group: "ticket" as const }]
+          : []),
+        ...(activeLabels.length === 0 && !isShown("labels")
+          ? [{ key: "labels", label: tLabels("title"), icon: <Tag size={14} />, group: "ticket" as const }]
+          : []),
+        ...(canAssignPeople && !reporter && !isShown("reporter")
+          ? [{ key: "reporter", label: t("reporterLabel"), icon: <Flag size={14} />, group: "ticket" as const }]
+          : []),
+        ...(canAssignPeople && collaborators.length === 0 && !isShown("collaborators")
+          ? [{ key: "collaborators", label: t("collaborators"), icon: <Users size={14} />, group: "ticket" as const }]
+          : []),
+        ...(canAssignPeople && !qa && !isShown("qa")
+          ? [{ key: "qa", label: t("qaLabel"), icon: <ShieldCheck size={14} />, group: "ticket" as const }]
+          : []),
+        ...(!hasAttachments && !isShown("attach")
+          ? [{ key: "attach", label: t("attach"), icon: <Paperclip size={14} />, group: "ticket" as const }]
+          : []),
+        ...(!hasRelations && !isShown("relations")
+          ? [{ key: "relations", label: t("relations"), icon: <Link2 size={14} />, group: "ticket" as const }]
+          : []),
+        ...emptyCustom
+          .filter((field) => !isShown(`cf:${field.id}`))
+          .map((field) => ({ key: `cf:${field.id}`, label: field.name, icon: <SlidersHorizontal size={14} />, group: "custom" as const })),
+      ];
+  // Focuses a property's control once it is on screen, and opens its picker when it is a button or a select. The
+  // control may only appear on the next render (a property just added, a tab just shown), hence the short wait.
+  const focusProperty = (key: string) => {
+    window.setTimeout(() => {
+      const root = key.startsWith("cf:")
+        ? document.querySelector(`[data-custom-field="${key.slice(3)}"]`)
+        : document.querySelector(`[data-prop="${key}"]`);
+      const target = root?.querySelector<HTMLElement>("button, [role=combobox], input, select");
+      target?.focus();
+      // Attachments only show their button: opening the file picker is the person's next click, not ours.
+      if (key !== "attach" && target && (target.tagName === "BUTTON" || target.getAttribute("role") === "combobox")) target.click();
+    }, 150);
+  };
+
+  // The phone's bottom bar.
+  const sheetComment = () => {
+    setMobileTab("comments");
+    window.setTimeout(() => document.querySelector<HTMLTextAreaElement>("#ticket-comments-panel textarea")?.focus(), 150);
+  };
+  const sheetAssign = () => {
+    setMobileTab("details");
+    focusProperty("assignee");
+  };
+
+  const addProperty = (key: string) => {
+    setAdded((prev) => {
+      const keys = prev.id === currentTask.id ? prev.keys : [];
+      return { id: currentTask.id, keys: keys.includes(key) ? keys : [...keys, key] };
+    });
+    focusProperty(key);
+  };
+
+  const removeProperty = async (key: string) => {
+    setAdded((prev) => ({
+      id: currentTask.id,
+      keys: (prev.id === currentTask.id ? prev.keys : []).filter((k) => k !== key),
+    }));
+    const post = (path: string, body: object) =>
+      apiFetch(`/api/tasks/${currentTask.id}/${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    if (key === "epic") {
+      if (currentEpicId) await saveEpic(null);
+    } else if (key === "quarter") {
+      if (currentQuarter) await saveQuarter("none");
+    } else if (key === "dates") {
+      if (!currentStartDate && !currentDueDate) return;
+      setCurrentStartDate(null);
+      setCurrentDueDate(null);
+      updateTask(currentListId, currentTask.id, { startDate: null, dueDate: null });
+      await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ startDate: null, dueDate: null }),
+      });
+    } else if (key === "labels") {
+      const ids = activeLabels.map(({ label }) => label.id);
+      setActiveLabels([]);
+      updateTask(currentListId, currentTask.id, { labels: [] });
+      // The labels endpoint toggles one label at a time.
+      for (const labelId of ids) await post("labels", { labelId });
+    } else if (key === "reporter") {
+      setReporter(null);
+      updateTask(currentListId, currentTask.id, { reporter: null, reporterId: null });
+      await post("reporter", { reporterId: null });
+    } else if (key === "qa") {
+      setQa(null);
+      updateTask(currentListId, currentTask.id, { qa: null, qaId: null });
+      await post("qa", { qaId: null });
+    } else if (key === "collaborators") {
+      const ids = collaborators.map((collaborator) => collaborator.user.id);
+      setCollaborators([]);
+      updateTask(currentListId, currentTask.id, { collaborators: [] });
+      for (const collaboratorId of ids) await post("collaborators", { collaboratorId });
+    }
+  };
 
   // Load board Epics
   useEffect(() => {
@@ -222,11 +451,62 @@ export function TaskModal({
     setCurrentListTitle(entry.listTitle);
   };
 
-  // Keyboard navigation (← →) when not editing text
+  // One-letter shortcuts: each opens the same picker its control opens, so there is a single way to change a value.
+  // A property that is not on the ticket yet is added first (as the "Add property" menu does).
+  const showProperty = (key: string, hasValue: boolean) => {
+    setFocusMode(false);
+    setMobileTab("details");
+    if (hasValue || isShown(key)) focusProperty(key);
+    else addProperty(key);
+  };
+  const runShortcut = (shortcut: TicketShortcut): boolean => {
+    if (shortcut === "help") {
+      setHelpOpen(true);
+      return true;
+    }
+    if (shortcut === "focus") {
+      setFocusMode((on) => !on);
+      return true;
+    }
+    if (shortcut === "comments") {
+      if (!window.matchMedia("(min-width: 640px)").matches) return false;
+      setFocusMode(false);
+      toggleComments();
+      return true;
+    }
+    // The rest change the ticket: people who can only read it have nothing to open.
+    if (!canEdit) return false;
+    if (shortcut === "assign") showProperty("assignee", true);
+    else if (shortcut === "priority") showProperty("priority", true);
+    else if (shortcut === "state") showProperty("state", true);
+    else if (shortcut === "label") showProperty("labels", activeLabels.length > 0);
+    else if (shortcut === "dueDate") showProperty("dates", Boolean(currentStartDate || currentDueDate));
+    return true;
+  };
+  // The key listener below is set up once per ticket; it calls the latest version of the shortcut logic.
+  const runShortcutRef = useRef(runShortcut);
+  useEffect(() => {
+    runShortcutRef.current = runShortcut;
+  });
+
+  // Keyboard navigation (← →) and shortcuts when not editing text
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
       if (editingTitle || editingDescription) return;
+      // A picker, the share dialog or this help sit on top of the ticket: the keys belong to them.
+      const layer = (e.target as HTMLElement | null)?.closest?.('[role="dialog"], [role="alertdialog"]');
+      if (layer && !layer.hasAttribute("data-ticket-modal")) return;
+      const shortcut = shortcutsOn ? ticketShortcutFor(e) : null;
+      if (shortcut) {
+        // Captured and stopped: a closed select would otherwise also take the letter as a search for an option.
+        if (runShortcutRef.current(shortcut)) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        return;
+      }
+      if (isTypingTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       if (e.key === "ArrowLeft" && hasPrev) {
         const entry = allTasks[currentIndex - 1];
         if (entry) {
@@ -244,8 +524,8 @@ export function TaskModal({
         }
       }
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    window.addEventListener("keydown", handler, true);
+    return () => window.removeEventListener("keydown", handler, true);
   }, [
     open,
     editingTitle,
@@ -254,6 +534,7 @@ export function TaskModal({
     hasNext,
     currentIndex,
     allTasks,
+    shortcutsOn,
   ]);
 
   const handleMoveToList = async (targetListId: string) => {
@@ -291,6 +572,128 @@ export function TaskModal({
       toast.error(t("moveError"));
     }
   };
+
+  // What the command palette (Cmd/Ctrl+K) can do to this ticket. The palette asks for the list when it draws, so the
+  // commands always reflect the ticket as it is; the saving is the same the controls do.
+  const ownUserId = useBoardsStore((state) => state.ownUserId);
+  /** Opens the comment box (it may be hidden by focus mode, a closed panel or the phone's tabs) and starts a message to Kiki. */
+  const askKiki = (prompt?: string) => {
+    setFocusMode(false);
+    if (window.matchMedia("(min-width: 640px)").matches) {
+      if (!commentsOpen) toggleComments();
+    } else {
+      setMobileTab("comments");
+    }
+    // The composer is in the panel that may only now be drawn.
+    window.setTimeout(() => window.dispatchEvent(new CustomEvent(ASK_KIKI_EVENT, { detail: { prompt } })), 150);
+  };
+  const askKikiFor = (kind: "propose_subtasks" | "answer_comment" | "suggest_priority") =>
+    askKiki(t(kind === "propose_subtasks" ? "kikiPromptSubtasks" : kind === "answer_comment" ? "kikiPromptReply" : "kikiPromptPriority"));
+
+  const buildCommands = (): TicketCommand[] => {
+    const commands: TicketCommand[] = [];
+    const me = boardUsers.find((user) => user.id === ownUserId);
+    if (canEdit && me && (canManage || memberCanAssign) && assignee?.id !== me.id) {
+      commands.push({
+        id: "assign-me",
+        label: t("commandAssignMe"),
+        keywords: "assign assignee me asignar yo",
+        run: async () => {
+          const previous = assignee;
+          setAssignee(me);
+          updateTask(currentListId, currentTask.id, { assignee: me, assigneeId: me.id });
+          const res = await apiFetch(`/api/tasks/${currentTask.id}/assignee`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ assigneeId: me.id }),
+          });
+          if (!res.ok) {
+            setAssignee(previous ?? null);
+            updateTask(currentListId, currentTask.id, { assignee: previous ?? null, assigneeId: previous?.id ?? null });
+            toast.error(t("commandAssignMeError"));
+          }
+        },
+      });
+    }
+    if (canEdit) {
+      for (const list of lists) {
+        if (list.id === currentListId) continue;
+        commands.push({
+          id: `move:${list.id}`,
+          label: t("commandMoveTo", { list: list.title }),
+          keywords: "move status column mover estado",
+          run: () => handleMoveToList(list.id),
+        });
+      }
+      for (const option of [...PRIORITIES, null]) {
+        if ((option?.value ?? null) === priority) continue;
+        const label = option ? tPriority(option.value) : tPriority("none");
+        commands.push({
+          id: `priority:${option?.value ?? "none"}`,
+          label: t("commandPriority", { label }),
+          keywords: "priority prioridad",
+          run: async () => {
+            const previous = priority;
+            const next = option?.value ?? null;
+            setPriority(next);
+            updateTask(currentListId, currentTask.id, { priority: next });
+            const res = await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ priority: next }),
+            });
+            if (res.ok) {
+              toast.success(next ? tPriority("set", { label: tPriority(next) }) : tPriority("removed"));
+            } else {
+              setPriority(previous);
+              updateTask(currentListId, currentTask.id, { priority: previous });
+              toast.error(t("priorityError"));
+            }
+          },
+        });
+      }
+    }
+    commands.push({
+      id: "copy-branch",
+      label: t("commandCopyBranch"),
+      keywords: "branch git rama",
+      run: async () => {
+        const res = await apiFetch(`/api/tasks/${currentTask.id}/development`);
+        const body: { command?: string | null } | null = res.ok ? await res.json() : null;
+        if (body?.command && (await copyToClipboard(body.command))) toast.success(t("developmentCopied"));
+        else toast.error(t("developmentCopyError"));
+      },
+    });
+    commands.push({
+      id: "copy-link",
+      label: t("commandCopyLink"),
+      keywords: "link url enlace",
+      run: async () => {
+        const url = `${window.location.origin}/board/${boardId}?taskId=${currentTask.id}`;
+        if (await copyToClipboard(url)) toast.success(t("commandLinkCopied"));
+        else toast.error(t("developmentCopyError"));
+      },
+    });
+    commands.push({
+      id: "ask-kiki",
+      label: t("commandAskKiki"),
+      keywords: "kiki ai ia ask preguntar",
+      run: () => askKiki(),
+    });
+    return commands;
+  };
+  const buildCommandsRef = useRef(buildCommands);
+  useEffect(() => {
+    buildCommandsRef.current = buildCommands;
+  });
+  useEffect(() => {
+    if (!open) return;
+    const commands = () => buildCommandsRef.current();
+    useTicketCommands.getState().provide({ title: savedTitle, commands });
+    return () => useTicketCommands.getState().release(commands);
+    // Re-provided when the ticket changes (its title is what the palette shows); the commands themselves are live.
+  }, [open, currentTask.id, savedTitle]);
+
 
   const toggleCompleted = async () => {
     if (!canEdit) return;
@@ -359,6 +762,26 @@ export function TaskModal({
     setLoading(false);
   };
 
+  /** Ticks or unticks the nth checkbox of the description from the read view. It saves like any edit, without leaving the page. */
+  const toggleChecklistItem = async (index: number) => {
+    if (!canEdit) return;
+    const next = toggleTaskItem(savedDescription, index);
+    if (next === null) return;
+    const previous = savedDescription;
+    setSavedDescription(next);
+    const res = await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ description: next }),
+    });
+    if (res.ok) {
+      updateTask(currentListId, currentTask.id, { description: next });
+    } else {
+      setSavedDescription(previous);
+      toast.error(t("descriptionSaveError"));
+    }
+  };
+
   const saveDescription = async (html: string) => {
     if (!canEdit) return;
     if (html === savedDescription) {
@@ -408,6 +831,16 @@ export function TaskModal({
     }
     return [...byKey.values()].sort((a, b) => a.key.localeCompare(b.key));
   }, [boardQuarters, currentQuarter]);
+
+  const quarterItems: Record<string, string> = {
+    none: t("noQuarter"),
+    ...Object.fromEntries(
+      quarterSelectOptions.map((quarter) => [
+        quarter.key,
+        quarter.startDate ? formatQuarterOptionLabel(quarter, locale) : quarter.key,
+      ]),
+    ),
+  };
 
   const assertQuarterDates = (
     quarterKey: string | null | undefined,
@@ -538,11 +971,15 @@ export function TaskModal({
           onClose();
         }}
       >
-        <DialogContent className="sm:max-w-7xl xl:max-w-[88rem] p-0 overflow-hidden">
+        <DialogContent
+          showCloseButton={false}
+          data-ticket-modal=""
+          className="grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-[min(80rem,calc(100%-2rem))] xl:max-w-[min(88rem,calc(100%-2rem))] max-sm:pointer-coarse:top-0 max-sm:pointer-coarse:left-0 max-sm:pointer-coarse:h-dvh max-sm:pointer-coarse:w-screen max-sm:pointer-coarse:max-w-none max-sm:pointer-coarse:translate-x-0 max-sm:pointer-coarse:translate-y-0 max-sm:pointer-coarse:rounded-none max-sm:pointer-coarse:grid-rows-[auto_auto_minmax(0,1fr)_auto]"
+        >
           <DialogHeader className="flex flex-row items-center gap-2 px-4 py-3 border-b bg-muted/50">
             <DialogTitle className="text-sm font-medium text-muted-foreground flex-1 truncate flex items-center gap-2">
               <DropdownMenu>
-                <DropdownMenuTrigger className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md bg-background hover:bg-muted border transition-all cursor-pointer select-none">
+                <DropdownMenuTrigger className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 pointer-coarse:min-h-11 pointer-coarse:py-2.5 rounded-md bg-background hover:bg-muted border transition-all cursor-pointer select-none">
                   <span>{currentListTitle}</span>
                   <ChevronDown size={11} className="opacity-60" />
                 </DropdownMenuTrigger>
@@ -578,12 +1015,87 @@ export function TaskModal({
             </DialogTitle>
 
             {/* Actions: Share + Task navigation */}
-            <div className="flex items-center gap-2 shrink-0 mr-10">
+            <div className="flex items-center gap-2 shrink-0">
+              <TaskDevelopment taskId={currentTask.id} />
+              {/* Collapse or expand the comments panel (wide screens; on phones comments are a tab) */}
+              <Tooltip>
+                <TooltipTrigger
+                  delay={200}
+                  render={
+                    <button
+                      type="button"
+                      onClick={toggleComments}
+                      aria-expanded={commentsOpen}
+                      aria-controls="ticket-comments-panel"
+                      aria-label={`${commentsOpen ? t("commentsHide") : t("commentsShow")} (${commentCount})`}
+                      className="relative hidden h-7 items-center gap-1 rounded-md border px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground sm:inline-flex"
+                    />
+                  }
+                >
+                  <MessageSquare size={13} />
+                  {commentCount > 0 && <span className="tabular-nums">{commentCount}</span>}
+                  {hasNewComments && (
+                    <span
+                      role="img"
+                      aria-label={t("commentsNew")}
+                      className="absolute -right-1 -top-1 size-2.5 rounded-full bg-violet-500 ring-2 ring-background"
+                    />
+                  )}
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  {commentsOpen ? t("commentsHide") : t("commentsShow")}
+                  {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-[10px]">{TICKET_SHORTCUT_KEYS.comments.toUpperCase()}</kbd>}
+                </TooltipContent>
+              </Tooltip>
+
+              {/* Focus mode and the shortcut list: the same things Z and ? do, for people who do not use the keyboard. */}
+              <Tooltip>
+                <TooltipTrigger
+                  delay={200}
+                  render={
+                    <button
+                      type="button"
+                      onClick={() => setFocusMode((on) => !on)}
+                      aria-pressed={focusMode}
+                      aria-label={t("shortcutFocus")}
+                      aria-keyshortcuts={shortcutsOn ? TICKET_SHORTCUT_KEYS.focus.toUpperCase() : undefined}
+                      className="hidden h-7 items-center rounded-md border px-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground sm:inline-flex"
+                    />
+                  }
+                >
+                  {focusMode ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  {t("shortcutFocus")}
+                  {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-[10px]">{TICKET_SHORTCUT_KEYS.focus.toUpperCase()}</kbd>}
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger
+                  delay={200}
+                  render={
+                    <button
+                      type="button"
+                      onClick={() => setHelpOpen(true)}
+                      aria-label={t("shortcutsTitle")}
+                      aria-keyshortcuts={shortcutsOn ? "?" : undefined}
+                      className="hidden h-7 items-center rounded-md border px-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:inline-flex"
+                    />
+                  }
+                >
+                  <Keyboard size={13} />
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  {t("shortcutsTitle")}
+                  {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-[10px]">?</kbd>}
+                </TooltipContent>
+              </Tooltip>
+
               {canEdit && <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setShareModalOpen(true)}
-                className="h-7 text-xs gap-1 px-2 text-muted-foreground hover:text-foreground"
+                className="h-7 pointer-coarse:h-10 pointer-coarse:px-3 max-sm:pointer-coarse:hidden text-xs gap-1 px-2 text-muted-foreground hover:text-foreground"
                 title={t("shareTitle")}
               >
                 <Share2 size={13} />
@@ -594,20 +1106,20 @@ export function TaskModal({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7"
+                  className="h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11"
                   disabled={!hasPrev}
                   onClick={() => goTo(currentIndex - 1)}
                   title={t("previous")}
                 >
                   <ChevronLeft size={15} />
                 </Button>
-                <span className="text-xs text-muted-foreground tabular-nums min-w-12 text-center">
+                <span className="text-xs text-muted-foreground tabular-nums min-w-12 text-center max-sm:pointer-coarse:hidden">
                   {currentIndex + 1} / {allTasks.length}
                 </span>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7"
+                  className="h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11"
                   disabled={!hasNext}
                   onClick={() => goTo(currentIndex + 1)}
                   title={t("next")}
@@ -615,13 +1127,27 @@ export function TaskModal({
                   <ChevronRight size={15} />
                 </Button>
               </div>
+
+              <DialogClose
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11"
+                    aria-label={tCommon("close")}
+                    title={tCommon("close")}
+                  />
+                }
+              >
+                <X size={16} />
+              </DialogClose>
             </div>
           </DialogHeader>
 
           {/* Mobile tab switcher */}
           <div className="flex sm:hidden border-b">
             <button
-              className={`flex-1 py-2 text-sm font-medium transition-colors ${
+              className={`flex-1 py-2 pointer-coarse:py-3 text-sm font-medium transition-colors ${
                 mobileTab === "details"
                   ? "border-b-2 border-primary text-primary"
                   : "text-muted-foreground"
@@ -631,7 +1157,7 @@ export function TaskModal({
               {t("details")}
             </button>
             <button
-              className={`flex-1 py-2 text-sm font-medium transition-colors ${
+              className={`flex-1 py-2 pointer-coarse:py-3 text-sm font-medium transition-colors ${
                 mobileTab === "comments"
                   ? "border-b-2 border-primary text-primary"
                   : "text-muted-foreground"
@@ -644,12 +1170,11 @@ export function TaskModal({
 
           <div
             key={currentTask.id}
-            className="flex overflow-hidden sm:h-[min(82vh,50rem)]"
-            style={{ maxHeight: "78vh" }}
+            className="flex min-h-0 max-h-[78vh] overflow-hidden sm:h-[min(82vh,50rem)] max-sm:pointer-coarse:h-full max-sm:pointer-coarse:max-h-none"
           >
             {/* Left — task details */}
             <div
-              className={`flex-1 overflow-y-auto px-4 pt-2 pb-6 flex flex-col gap-4 ${
+              className={`flex-1 overflow-y-auto px-4 pt-2 pb-6 flex flex-col gap-4 max-sm:pointer-coarse:[&_button:not([data-info-bubble])]:min-h-11 ${
                 mobileTab !== "details" ? "hidden sm:flex" : ""
               }`}
             >
@@ -657,7 +1182,7 @@ export function TaskModal({
                 <button
                   onClick={toggleCompleted}
                   disabled={!canEdit}
-                  className="mt-4 shrink-0 text-muted-foreground hover:text-primary transition-colors disabled:hover:text-muted-foreground disabled:cursor-default"
+                  className="mt-4 shrink-0 pointer-coarse:flex pointer-coarse:min-w-11 pointer-coarse:items-center pointer-coarse:justify-center text-muted-foreground hover:text-primary transition-colors disabled:hover:text-muted-foreground disabled:cursor-default"
                 >
                   {completed ? (
                     <CheckCircle2 size={20} className="text-primary" />
@@ -718,11 +1243,41 @@ export function TaskModal({
                     onApply={handleAiApply}
                   />
                 )}
-                <TaskDevelopment taskId={currentTask.id} />
+                {canEdit && (
+                  <span className="relative inline-flex h-8 shrink-0 items-center rounded-md border bg-background pl-2.5 pr-2 shadow-2xs pointer-coarse:h-11">
+                    <Globe size={13} className="shrink-0 text-muted-foreground" aria-hidden />
+                    <select
+                      aria-label={t("descriptionLanguage")}
+                      title={t("descriptionLanguage")}
+                      value={descriptionLanguage}
+                      onChange={(event) => {
+                        const language = event.target.value;
+                        if (
+                          language === "en" ||
+                          language === "es" ||
+                          language === "tl"
+                        ) {
+                          setDescriptionLanguage(language);
+                        }
+                      }}
+                      className="h-8 cursor-pointer appearance-none border-0 bg-transparent py-0 pl-1.5 pr-5 text-sm font-sans leading-8 font-bold pointer-coarse:h-11 text-foreground focus-visible:outline-none"
+                    >
+                      <option value="en">English</option>
+                      <option value="es">Español</option>
+                      <option value="tl">Tagalog</option>
+                    </select>
+                    <ChevronDown
+                      size={14}
+                      className="pointer-events-none absolute right-2 text-muted-foreground"
+                      aria-hidden
+                    />
+                  </span>
+                )}
               </div>
 
               {/* Metadata grouped by subject: Placement, Details, People */}
-              <div className="flex flex-col gap-3 [&_button]:font-bold [&_button]:font-sans [&_button]:text-sm [&_input]:font-bold [&_input]:font-sans [&_input]:text-sm">
+              <div className={cn("@container flex flex-col gap-2", focusMode && "hidden")}>
+              <div className="grid grid-cols-1 gap-3 @min-[40rem]:grid-cols-3 [&_button]:font-bold [&_button]:font-sans [&_button]:text-sm [&_input]:font-bold [&_input]:font-sans [&_input]:text-sm">
                 <section
                   aria-labelledby="task-meta-placement"
                   className="flex flex-col gap-1.5"
@@ -738,6 +1293,7 @@ export function TaskModal({
                   </div>
                   <div className="flex gap-2 flex-wrap items-center">
                     {/* Selector de Estado / Lista */}
+                    <Prop k="state" hint={canEdit ? `${t("status")} (${TICKET_SHORTCUT_KEYS.state.toUpperCase()})` : undefined}>
                     <Select
                       value={currentListId}
                       disabled={!canEdit}
@@ -774,9 +1330,11 @@ export function TaskModal({
                         })}
                       </SelectContent>
                     </Select>
+                    </Prop>
 
                     {/* Epic Selector */}
-                    {epics.length > 0 && (
+                    {epics.length > 0 && (Boolean(currentEpicId) || isShown("epic")) && (
+                      <Prop k="epic" onRemove={canEdit ? () => void removeProperty("epic") : undefined} removeLabel={t("removeProperty", { name: tBoard("epicFilter") })}>
                       <Select
                         // sin `items`, base-ui muestra el id de la épica en el botón en lugar de su nombre
                         items={epicItems}
@@ -803,10 +1361,14 @@ export function TaskModal({
                           ))}
                         </SelectContent>
                       </Select>
+                      </Prop>
                     )}
 
-                    {canEdit ? (
+                    {canEdit ? (currentQuarter || isShown("quarter")) ? (
+                      <Prop k="quarter" onRemove={canEdit ? () => void removeProperty("quarter") : undefined} removeLabel={t("removeProperty", { name: t("quarterLabel") })}>
                       <Select
+                        // sin `items`, base-ui muestra el valor crudo ("none") en lugar de su texto
+                        items={quarterItems}
                         value={currentQuarter || "none"}
                         onValueChange={(value) => void saveQuarter(value ?? "none")}
                       >
@@ -828,13 +1390,15 @@ export function TaskModal({
                           ))}
                         </SelectContent>
                       </Select>
-                    ) : currentQuarter ? (
+                      </Prop>
+                    ) : null : currentQuarter ? (
                       <Badge variant="secondary" className="h-8 gap-1 text-xs font-bold">
                         <Calendar size={13} />
                         {currentQuarter}
                       </Badge>
                     ) : null}
-                    {!currentStartDate && !currentDueDate && (
+                    {!currentStartDate && !currentDueDate && isShown("dates") && (
+                      <Prop k="dates" hint={`${t("dates")} (${TICKET_SHORTCUT_KEYS.dueDate.toUpperCase()})`} onRemove={canEdit ? () => void removeProperty("dates") : undefined} removeLabel={t("removeProperty", { name: t("dates") })}>
                       <TaskDatePicker
                         taskId={currentTask.id}
                         listId={currentListId}
@@ -851,9 +1415,11 @@ export function TaskModal({
                           setCurrentDueDate(d);
                         }}
                       />
+                      </Prop>
                     )}
                   </div>
                   {(currentStartDate || currentDueDate) && (
+                    <Prop k="dates" hint={canEdit ? `${t("dates")} (${TICKET_SHORTCUT_KEYS.dueDate.toUpperCase()})` : undefined}>
                     <TaskDatePicker
                       taskId={currentTask.id}
                       listId={currentListId}
@@ -871,6 +1437,7 @@ export function TaskModal({
                         setCurrentDueDate(d);
                       }}
                     />
+                    </Prop>
                   )}
                 </section>
 
@@ -888,6 +1455,8 @@ export function TaskModal({
                     <FieldGroupInfoHint text={t("fieldGroupDetailsHint")} />
                   </div>
                   <div className="flex gap-2 flex-wrap items-center">
+                    {(activeLabels.length > 0 || isShown("labels")) && (
+                    <Prop k="labels" hint={canEdit ? `${tLabels("title")} (${TICKET_SHORTCUT_KEYS.label.toUpperCase()})` : undefined} onRemove={canEdit ? () => void removeProperty("labels") : undefined} removeLabel={t("removeProperty", { name: tLabels("title") })}>
                     <TaskLabels
                       taskId={currentTask.id}
                       boardId={boardId}
@@ -897,6 +1466,9 @@ export function TaskModal({
                         updateTask(currentListId, currentTask.id, { labels });
                       }}
                     />
+                    </Prop>
+                    )}
+                    <Prop k="priority" hint={canEdit ? `${t("priority")} (${TICKET_SHORTCUT_KEYS.priority.toUpperCase()})` : undefined}>
                     <TaskPriority
                       taskId={currentTask.id}
                       priority={priority}
@@ -905,45 +1477,7 @@ export function TaskModal({
                         updateTask(currentListId, currentTask.id, { priority: p });
                       }}
                     />
-                    {canEdit && (
-                      <span className="relative inline-flex h-8 shrink-0 items-center rounded-md border bg-background pl-2.5 pr-2 shadow-2xs">
-                        <Globe size={13} className="shrink-0 text-muted-foreground" aria-hidden />
-                        <select
-                          aria-label={t("descriptionLanguage")}
-                          title={t("descriptionLanguage")}
-                          value={descriptionLanguage}
-                          onChange={(event) => {
-                            const language = event.target.value;
-                            if (
-                              language === "en" ||
-                              language === "es" ||
-                              language === "tl"
-                            ) {
-                              setDescriptionLanguage(language);
-                            }
-                          }}
-                          className="h-8 cursor-pointer appearance-none border-0 bg-transparent py-0 pl-1.5 pr-5 text-sm font-sans leading-8 font-bold text-foreground focus-visible:outline-none"
-                        >
-                          <option value="en">English</option>
-                          <option value="es">Español</option>
-                          <option value="tl">Tagalog</option>
-                        </select>
-                        <ChevronDown
-                          size={14}
-                          className="pointer-events-none absolute right-2 text-muted-foreground"
-                          aria-hidden
-                        />
-                      </span>
-                    )}
-                    {canEdit && (
-                      <Button
-                        variant="outline"
-                        onClick={() => attachmentsRef.current?.openFilePicker()}
-                      >
-                        <Paperclip size={15} />
-                        <span>{t("attach")}</span>
-                      </Button>
-                    )}
+                    </Prop>
                   </div>
                   {activeLabels.length > 0 && (
                     <div className="flex flex-wrap gap-1">
@@ -958,7 +1492,12 @@ export function TaskModal({
                       ))}
                     </div>
                   )}
-                  <TaskAttachments ref={attachmentsRef} taskId={currentTask.id} />
+                  <TaskAttachments
+                    taskId={currentTask.id}
+                    revealed={isShown("attach")}
+                    onCountChange={handleAttachmentCount}
+                    onDismiss={() => removeProperty("attach")}
+                  />
                 </section>
 
                 {(canManage ||
@@ -981,6 +1520,8 @@ export function TaskModal({
                       <FieldGroupInfoHint text={t("fieldGroupPeopleHint")} />
                     </div>
                     <div className="flex gap-2 flex-wrap items-center">
+                      {(reporter || isShown("reporter")) && (
+                      <Prop k="reporter" onRemove={canEdit && canAssignPeople ? () => void removeProperty("reporter") : undefined} removeLabel={t("removeProperty", { name: t("reporterLabel") })}>
                       <TaskReporter
                         taskId={currentTask.id}
                         boardUsers={boardUsers}
@@ -995,6 +1536,9 @@ export function TaskModal({
                           });
                         }}
                       />
+                      </Prop>
+                      )}
+                      <Prop k="assignee" hint={canEdit ? `${t("assignee")} (${TICKET_SHORTCUT_KEYS.assign.toUpperCase()})` : undefined}>
                       <TaskAssignee
                         taskId={currentTask.id}
                         boardUsers={boardUsers}
@@ -1009,6 +1553,9 @@ export function TaskModal({
                           });
                         }}
                       />
+                      </Prop>
+                      {(collaborators.length > 0 || isShown("collaborators")) && (
+                      <Prop k="collaborators" onRemove={canEdit && canAssignPeople ? () => void removeProperty("collaborators") : undefined} removeLabel={t("removeProperty", { name: t("collaborators") })}>
                       <TaskCollaborators
                         taskId={currentTask.id}
                         boardUsers={boardUsers}
@@ -1022,6 +1569,10 @@ export function TaskModal({
                           });
                         }}
                       />
+                      </Prop>
+                      )}
+                      {(qa || isShown("qa")) && (
+                      <Prop k="qa" onRemove={canEdit && canAssignPeople ? () => void removeProperty("qa") : undefined} removeLabel={t("removeProperty", { name: t("qaLabel") })}>
                       <TaskQa
                         taskId={currentTask.id}
                         boardUsers={boardUsers}
@@ -1036,10 +1587,36 @@ export function TaskModal({
                           });
                         }}
                       />
+                      </Prop>
+                      )}
                     </div>
                   </section>
                 )}
               </div>
+              <TaskRelations
+                taskId={currentTask.id}
+                revealed={isShown("relations")}
+                candidates={allTasks
+                  .filter((entry) => entry.task.id !== currentTask.id && entry.task.number > 0)
+                  .map((entry) => ({
+                    id: entry.task.id,
+                    key: boardKey ? formatTicketKey(boardKey, entry.task.number) : String(entry.task.number),
+                    title: entry.task.title,
+                    completed: entry.task.completed,
+                  }))}
+                onCountChange={handleRelationCount}
+                onDismiss={() => void removeProperty("relations")}
+                onChanged={refreshBoardRelations}
+                onOpenTicket={(id) => {
+                  const index = allTasks.findIndex((entry) => entry.task.id === id);
+                  if (index >= 0) goTo(index);
+                  else router.push(`/board/${boardId}?taskId=${id}`);
+                }}
+              />
+              <AddPropertyMenu items={addItems} onSelect={addProperty} />
+              </div>
+
+              <KikiSummaryCard taskId={currentTask.id} canAsk={canEdit} onAsk={askKikiFor} />
 
               <TaskHierarchy
                 focusId={currentTask.id}
@@ -1056,6 +1633,14 @@ export function TaskModal({
                 boardId={boardId}
                 // Los campos padre/hijo se guardan por API: se refresca el tablero para que el recorrido y las tarjetas se actualicen ya.
                 onTicketLinkChange={() => router.refresh()}
+                revealedFieldIds={addedKeys.filter((key) => key.startsWith("cf:")).map((key) => key.slice(3))}
+                onEmptyFieldsChange={handleEmptyCustom}
+                onDismiss={(fieldId) =>
+                  setAdded((prev) => ({
+                    id: currentTask.id,
+                    keys: (prev.id === currentTask.id ? prev.keys : []).filter((k) => k !== `cf:${fieldId}`),
+                  }))
+                }
               />
 
               <div className="flex flex-col gap-3 rounded-xl border bg-background p-3.5">
@@ -1070,29 +1655,29 @@ export function TaskModal({
                     loading={loading}
                     onSave={(html) => saveDescription(html)}
                     onCancel={() => setEditingDescription(false)}
+                    tickets={
+                      boardKey
+                        ? allTasks
+                            .filter((entry) => entry.task.id !== currentTask.id && entry.task.number > 0)
+                            .map((entry) => ({ key: formatTicketKey(boardKey, entry.task.number), title: entry.task.title }))
+                        : []
+                    }
+                    people={boardUsers.map((user) => ({ id: user.id, name: user.name ?? user.email }))}
                   />
                 ) : (
-                  <div
-                    onClick={() => {
-                      if (canEdit) setEditingDescription(true);
+                  <TaskDescriptionView
+                    html={savedDescription}
+                    taskId={currentTask.id}
+                    canEdit={canEdit}
+                    onEdit={() => setEditingDescription(true)}
+                    onToggleItem={toggleChecklistItem}
+                    onOpenTicket={({ id, boardId: linkedBoard }) => {
+                      // A ticket of this board opens in place; one of another board needs its own page.
+                      const index = allTasks.findIndex((entry) => entry.task.id === id);
+                      if (index >= 0) goTo(index);
+                      else router.push(`/board/${linkedBoard}?taskId=${id}`);
                     }}
-                    className={`min-h-16 w-full rounded-md px-3 py-2 text-sm transition-colors ${
-                      canEdit ? "cursor-pointer hover:bg-muted" : ""
-                    }`}
-                  >
-                    {savedDescription ? (
-                      <div
-                        className="prose prose-sm dark:prose-invert max-w-none prose-headings:mt-3 prose-headings:mb-1.5 prose-headings:font-semibold prose-p:my-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-blockquote:border-l-primary/40 prose-pre:rounded-lg prose-pre:bg-muted prose-pre:text-foreground prose-code:before:content-none prose-code:after:content-none"
-                        dangerouslySetInnerHTML={{
-                          __html: formatTicketDescriptionHtml(savedDescription),
-                        }}
-                      />
-                    ) : (
-                      <span className="text-muted-foreground">
-                        {t("descriptionPlaceholder")}
-                      </span>
-                    )}
-                  </div>
+                  />
                 )}
               </div>
 
@@ -1101,13 +1686,28 @@ export function TaskModal({
 
             {/* Right — comments */}
             <div
-              className={`sm:w-96 lg:w-[28rem] sm:shrink-0 sm:border-l bg-muted/30 flex flex-col min-h-0 ${
-                mobileTab !== "comments" ? "hidden sm:flex" : "flex-1"
-              }`}
+              id="ticket-comments-panel"
+              className={`sm:w-96 lg:w-[28rem] sm:shrink-0 sm:border-l bg-muted/30 flex-col min-h-0 ${
+                mobileTab === "comments" ? "flex flex-1" : "hidden"
+              } ${commentsOpen && !focusMode ? "sm:flex" : "sm:hidden"}`}
             >
-              <TaskComments taskId={currentTask.id} members={boardUsers} />
+              <TaskComments
+                taskId={currentTask.id}
+                members={boardUsers}
+                onCountChange={handleCountChange}
+              />
             </div>
           </div>
+          <TicketSheetBar
+            canEdit={canEdit}
+            completed={completed}
+            onComment={sheetComment}
+            onAssign={sheetAssign}
+            onShare={() => setShareModalOpen(true)}
+            onToggleCompleted={toggleCompleted}
+          />
+          {/* Inside the ticket's dialog so Escape closes the list first and the ticket stays open. */}
+          <ShortcutsHelp open={helpOpen} onOpenChange={setHelpOpen} />
         </DialogContent>
       </Dialog>
     </>

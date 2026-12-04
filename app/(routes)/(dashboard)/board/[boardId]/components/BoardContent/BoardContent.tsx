@@ -32,12 +32,14 @@ import { CreateListForm } from "../CreateListForm/CreateListForm";
 import { TaskModal } from "../TaskModal/TaskModal";
 import { BoardContentProps } from "./BoardContent.types";
 import { BoardAccessProvider } from "../BoardAccess";
+import { BoardRelationsProvider } from "../BoardRelations";
 import { HierarchyStepsProvider } from "../TaskHierarchy/HierarchySteps";
 import { BoardFilters } from "../BoardFilters/BoardFilters";
 import { BoardFiltersState } from "../BoardFilters/BoardFilters.types";
 import { BoardListView } from "../BoardListView/BoardListView";
 import { BoardObservability } from "../BoardObservability/BoardObservability";
-import { LayoutList, Columns3, BarChart3 } from "lucide-react";
+import { BoardRoadmap } from "../BoardRoadmap/BoardRoadmap";
+import { LayoutList, Columns3, BarChart3, ChartGantt } from "lucide-react";
 import { DEFAULT_FILTERS } from "./BoardContent.constants";
 import { taskMatchesFilters } from "./taskMatchesFilters";
 import { Button } from "@/components/ui/button";
@@ -49,6 +51,7 @@ import type { BoardQuarterDto } from "@/lib/boardQuarters";
 export function BoardContent({
   lists: initialLists,
   boardId,
+  boardKey,
   canManage,
   canEdit,
   boardUsers,
@@ -74,7 +77,7 @@ export function BoardContent({
   const [activeList, setActiveList] = useState<ListWithTasks | null>(null);
   const [dragOriginListId, setDragOriginListId] = useState<string | null>(null);
   const [filters, setFilters] = useState<BoardFiltersState>(DEFAULT_FILTERS);
-  const [view, setView] = useState<"kanban" | "list" | "observability">("kanban");
+  const [view, setView] = useState<"kanban" | "list" | "roadmap" | "observability">("kanban");
   const [epics, setEpics] = useState<{ id: string; title: string; color: string }[]>([]);
   const [boardQuarters, setBoardQuarters] = useState<BoardQuarterDto[]>([]);
 
@@ -326,7 +329,8 @@ export function BoardContent({
     totalTasks === 0 ? 0 : Math.round((doneTasks / totalTasks) * 100);
 
   return (
-    <BoardAccessProvider canEdit={canEdit}>
+    <BoardAccessProvider canEdit={canEdit} boardKey={boardKey}>
+      <BoardRelationsProvider boardId={boardId}>
       <HierarchyStepsProvider lists={effectiveLists}>
     <div className="flex flex-col gap-4 h-full">
       <div className="flex items-center gap-2">
@@ -356,6 +360,17 @@ export function BoardContent({
             <LayoutList size={16} />
           </Button>
           <Button
+            variant={view === "roadmap" ? "secondary" : "ghost"}
+            size="icon"
+            onClick={() => setView("roadmap")}
+            title={t("roadmapView")}
+            aria-label={t("roadmapView")}
+            aria-pressed={view === "roadmap"}
+            data-testid="roadmap-view-button"
+          >
+            <ChartGantt size={16} />
+          </Button>
+          <Button
             variant={view === "observability" ? "secondary" : "ghost"}
             size="icon"
             onClick={() => setView("observability")}
@@ -379,6 +394,10 @@ export function BoardContent({
 
       {view === "observability" && (
         <BoardObservability boardId={boardId} boardUsers={boardUsers} />
+      )}
+
+      {view === "roadmap" && (
+        <BoardRoadmap lists={filteredLists} boardUsers={boardUsers} epics={epics} boardQuarters={boardQuarters} />
       )}
 
       {view === "list" && (
@@ -460,6 +479,7 @@ export function BoardContent({
       )}
     </div>
       </HierarchyStepsProvider>
+      </BoardRelationsProvider>
     </BoardAccessProvider>
   );
 }

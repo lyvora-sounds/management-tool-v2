@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Search, LayoutDashboard, CheckCircle2, Circle, X } from "lucide-react";
+import { Search, LayoutDashboard, CheckCircle2, Circle, Zap } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import type { SearchResults } from "./GlobalSearch.types";
 import { apiFetch } from "@/lib/apiClient";
 import { SearchResultsSkeleton } from "@/components/skeletons";
+import { commandMatches, useTicketCommands, type TicketCommand } from "@/store/useTicketCommands";
 
 const DEBOUNCE_MS = 300;
 
@@ -27,6 +28,9 @@ export function GlobalSearch() {
   const [loading, setLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  // When a ticket is open it offers its own actions (assign to me, move, set priority, copy link...) first.
+  const ticket = useTicketCommands((state) => state.ticket);
+  const commands: TicketCommand[] = open && ticket ? ticket.commands().filter((c) => commandMatches(c, query)) : [];
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Cmd+K / Ctrl+K shortcut
@@ -72,12 +76,14 @@ export function GlobalSearch() {
 
   const handleChange = (value: string) => {
     setQuery(value);
+    setActiveIndex(0);
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => search(value), DEBOUNCE_MS);
   };
 
   // Flatten all items for keyboard nav
   const allItems = [
+    ...commands.map((c) => ({ type: "command" as const, item: c })),
     ...results.boards.map((b) => ({ type: "board" as const, item: b })),
     ...results.tasks.map((t) => ({ type: "task" as const, item: t })),
   ];
@@ -86,6 +92,12 @@ export function GlobalSearch() {
     const entry = allItems[index];
     if (!entry) return;
     setOpen(false);
+    if (entry.type === "command") {
+      // After the palette has closed, so focus is back in the ticket when the action runs.
+      const run = entry.item.run;
+      window.setTimeout(() => void run(), 120);
+      return;
+    }
     if (entry.type === "board") {
       router.push(`/board/${entry.item.id}`);
     } else {
@@ -105,7 +117,7 @@ export function GlobalSearch() {
     }
   };
 
-  const hasResults = results.boards.length > 0 || results.tasks.length > 0;
+  const hasResults = results.boards.length > 0 || results.tasks.length > 0 || commands.length > 0;
   let itemCounter = 0;
 
   return (
@@ -132,13 +144,38 @@ export function GlobalSearch() {
               value={query}
               onChange={(e) => handleChange(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={t("searchBoardsAndTasks")}
+              placeholder={ticket ? t("searchPlaceholderTicket") : t("searchBoardsAndTasks")}
               className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             />
           </div>
 
           {/* Results */}
           <div className="overflow-y-auto max-h-[60vh] flex flex-col py-1">
+            {commands.length > 0 && (
+              <div className="flex flex-col">
+                <p className="text-xs font-medium text-muted-foreground px-3 py-1.5 truncate">
+                  {t("searchActions")} · {ticket?.title}
+                </p>
+                {commands.map((command) => {
+                  const idx = itemCounter++;
+                  return (
+                    <button
+                      key={command.id}
+                      onClick={() => navigate(idx)}
+                      onMouseEnter={() => setActiveIndex(idx)}
+                      className={cn(
+                        "flex items-center gap-2.5 px-3 py-2 text-left transition-colors",
+                        activeIndex === idx ? "bg-muted" : "hover:bg-muted/50",
+                      )}
+                    >
+                      <Zap size={14} className="text-muted-foreground shrink-0" />
+                      <span className="text-sm truncate">{command.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             {loading && <SearchResultsSkeleton count={4} />}
 
             {!loading && query.length >= 2 && !hasResults && (
@@ -147,7 +184,7 @@ export function GlobalSearch() {
               </p>
             )}
 
-            {!loading && query.length < 2 && (
+            {!loading && query.length < 2 && commands.length === 0 && (
               <p className="text-sm text-muted-foreground text-center py-8">
                 {t("searchBoardsAndTasks")}
               </p>

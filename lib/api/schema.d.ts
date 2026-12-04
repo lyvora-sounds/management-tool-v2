@@ -8107,6 +8107,589 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/tasks/{taskId}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The activity of one ticket, newest first; anyone who can read its board */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    /** @description The nextCursor of the previous page */
+                    before?: string;
+                };
+                header?: never;
+                path: {
+                    taskId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            entries: components["schemas"]["ActivityLog"][];
+                            /** @description Pass it as `before` for the next page; null on the last one */
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tasks/{taskId}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A short summary of a ticket from Kiki, with the caller's own AI key; anyone who can read the ticket */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    taskId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketSummary"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tasks/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resolve ticket keys to the tickets the caller can read (the others are left out) */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Comma-separated ticket keys, at most 25 */
+                    keys: string;
+                    /** @description The ticket the keys were written in: its organization is searched */
+                    taskId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ResolvedTickets"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tasks/{taskId}/relations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A ticket's relations, in both directions, with the other ticket's key, title and state; anyone who can read its board */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    taskId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            relations: components["schemas"]["TicketRelation"][];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Link this ticket to another ticket of its board (editors of the board) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    taskId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description `depends_on` is `blocks` from the other ticket to this one
+                         * @enum {string}
+                         */
+                        type: "blocks" | "depends_on" | "relates_to" | "duplicates";
+                        /** @description The other ticket */
+                        taskId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketRelation"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tasks/{taskId}/relations/{relationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take a relation off the ticket (editors of the board) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    taskId: string;
+                    relationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/boards/{boardId}/relations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every relation of a board, for the roadmap; anyone who can read it */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    boardId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            relations: components["schemas"]["BoardTicketRelation"][];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/boards/{boardId}/relation-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask Kiki for dependencies between the open tickets of a board, with the caller's own AI key; editors of the board */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    boardId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RelationSuggestions"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/boards/{boardId}/relation-suggestions/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remember that a suggested dependency was dismissed, so it is not offered again unless the tickets change a lot; editors of the board */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    boardId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        fromTaskId: string;
+                        toTaskId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/boards/{boardId}/invitations": {
         parameters: {
             query?: never;
@@ -10174,6 +10757,89 @@ export interface components {
                 };
             }[];
         };
+        ResolvedTicketsInput: {
+            tickets: {
+                /** @description The ticket key as the board shows it, e.g. KI-00057 */
+                key: string;
+                id: string;
+                boardId: string;
+                title: string;
+                completed: boolean;
+            }[];
+        };
+        TicketRelationInput: {
+            id: string;
+            /**
+             * @description As stored. `blocks` read from the other end is "depends on" (see `direction`)
+             * @enum {string}
+             */
+            type: "blocks" | "relates_to" | "duplicates";
+            /**
+             * @description outgoing: this ticket is the `from` end (it blocks the other); incoming: the other ticket is
+             * @enum {string}
+             */
+            direction: "outgoing" | "incoming";
+            /** Format: date-time */
+            createdAt: string;
+            task: {
+                id: string;
+                key: string | null;
+                title: string;
+                completed: boolean;
+                /** @description The other ticket is archived; the relation is kept */
+                archived: boolean;
+            };
+        };
+        BoardTicketRelationInput: {
+            id: string;
+            /** @enum {string} */
+            type: "blocks" | "relates_to" | "duplicates";
+            fromTaskId: string;
+            toTaskId: string;
+        };
+        TicketSummaryInput: {
+            /** @description One or two plain sentences; null when there is none (see `reason`) */
+            text: string | null;
+            /** @description A closed list of things Kiki could do; nothing is applied by this route */
+            suggestions: {
+                /** @enum {string} */
+                kind: "propose_subtasks" | "answer_comment" | "suggest_priority";
+                label: string;
+            }[];
+            /** @description When `text` was written; null when there is none */
+            generatedAt: string | null;
+            /** @description True when `text` is the last summary because a new one could not be made (slow or failed model, rate limit) */
+            stale: boolean;
+            /**
+             * @description Why there is no `text`: the person has no AI key, or the model did not answer
+             * @enum {string}
+             */
+            reason?: "no_key" | "unavailable";
+        };
+        RelationSuggestionsInput: {
+            /** @description Each one can be accepted with `POST /v1/tasks/:taskId/relations` (`blocks` or `depends_on`); nothing is created by this route */
+            suggestions: {
+                /** @description The ticket that would block */
+                from: {
+                    id: string;
+                    key: string;
+                    title: string;
+                };
+                /** @description The ticket that would be blocked */
+                to: {
+                    id: string;
+                    key: string;
+                    title: string;
+                };
+                reason: string;
+            }[];
+            generatedAt: string | null;
+            /**
+             * @description Why there is nothing to show: no AI key, the model did not answer, or fewer than two open tickets
+             * @enum {string}
+             */
+            reason?: "no_key" | "unavailable" | "too_few";
+        };
         BoardQuarterInput: {
             id: string;
             /** @description Quarter label, e.g. "2026-Q1" */
@@ -11500,6 +12166,89 @@ export interface components {
                     name: string | null;
                 };
             }[];
+        };
+        ResolvedTickets: {
+            tickets: {
+                /** @description The ticket key as the board shows it, e.g. KI-00057 */
+                key: string;
+                id: string;
+                boardId: string;
+                title: string;
+                completed: boolean;
+            }[];
+        };
+        TicketRelation: {
+            id: string;
+            /**
+             * @description As stored. `blocks` read from the other end is "depends on" (see `direction`)
+             * @enum {string}
+             */
+            type: "blocks" | "relates_to" | "duplicates";
+            /**
+             * @description outgoing: this ticket is the `from` end (it blocks the other); incoming: the other ticket is
+             * @enum {string}
+             */
+            direction: "outgoing" | "incoming";
+            /** Format: date-time */
+            createdAt: string;
+            task: {
+                id: string;
+                key: string | null;
+                title: string;
+                completed: boolean;
+                /** @description The other ticket is archived; the relation is kept */
+                archived: boolean;
+            };
+        };
+        BoardTicketRelation: {
+            id: string;
+            /** @enum {string} */
+            type: "blocks" | "relates_to" | "duplicates";
+            fromTaskId: string;
+            toTaskId: string;
+        };
+        TicketSummary: {
+            /** @description One or two plain sentences; null when there is none (see `reason`) */
+            text: string | null;
+            /** @description A closed list of things Kiki could do; nothing is applied by this route */
+            suggestions: {
+                /** @enum {string} */
+                kind: "propose_subtasks" | "answer_comment" | "suggest_priority";
+                label: string;
+            }[];
+            /** @description When `text` was written; null when there is none */
+            generatedAt: string | null;
+            /** @description True when `text` is the last summary because a new one could not be made (slow or failed model, rate limit) */
+            stale: boolean;
+            /**
+             * @description Why there is no `text`: the person has no AI key, or the model did not answer
+             * @enum {string}
+             */
+            reason?: "no_key" | "unavailable";
+        };
+        RelationSuggestions: {
+            /** @description Each one can be accepted with `POST /v1/tasks/:taskId/relations` (`blocks` or `depends_on`); nothing is created by this route */
+            suggestions: {
+                /** @description The ticket that would block */
+                from: {
+                    id: string;
+                    key: string;
+                    title: string;
+                };
+                /** @description The ticket that would be blocked */
+                to: {
+                    id: string;
+                    key: string;
+                    title: string;
+                };
+                reason: string;
+            }[];
+            generatedAt: string | null;
+            /**
+             * @description Why there is nothing to show: no AI key, the model did not answer, or fewer than two open tickets
+             * @enum {string}
+             */
+            reason?: "no_key" | "unavailable" | "too_few";
         };
         BoardQuarter: {
             id: string;

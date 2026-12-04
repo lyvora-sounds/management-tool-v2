@@ -6,6 +6,33 @@ import { CookieBanner } from "@/components/CookieBanner";
 import { HomeFooter } from "@/components/Shared/HomeFooter/HomeFooter";
 import { AppearanceSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/AppearanceSettings";
 import { TwoFactorSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/TwoFactorSettings";
+import { TaskComments } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskComments/TaskComments";
+import { BoardAccessProvider } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardAccess";
+import { PriorityMark } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskPriority/PriorityMark";
+import { PRIORITIES } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskPriority/TaskPriority.constants";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AddPropertyMenu } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/AddPropertyMenu";
+import { TaskCustomFields, type EmptyCustomField } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCustomFields/TaskCustomFields";
+import { TaskDevelopment } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskDevelopment";
+import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAttachments/TaskAttachments";
+import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetBar";
+import { ShortcutsHelp } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/ShortcutsHelp";
+import { Toaster } from "sonner";
+import { TaskRelations, type RelationCandidate } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskRelations";
+import { BoardRelationsProvider, useBoardRelations } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardRelations";
+import { useBoardStore } from "@/app/(routes)/(dashboard)/board/[boardId]/store/useBoardStore";
+import type { ListWithTasks } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCard/TaskCard.types";
+import { TaskDescriptionEditor } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskDescriptionEditor/TaskDescriptionEditor";
+import { TaskDescriptionView } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskDescriptionView";
+import { toggleTaskItem } from "@/lib/taskListHtml";
+import { KikiSummaryCard } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/KikiSummaryCard";
+import { ASK_KIKI_EVENT } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskComments/TaskComments.constants";
+import { KikiSummarySetting } from "@/app/(routes)/(dashboard)/dashboard/settings/components/KikiSummarySetting";
+import { TaskPeek } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCard/TaskPeek";
+import type { TaskWithLabels } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCard/TaskCard.types";
+import { GlobalSearch } from "@/app/(routes)/(dashboard)/dashboard/components/GlobalSearch/GlobalSearch";
+import { useTicketCommands } from "@/store/useTicketCommands";
+import { BoardRoadmap } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardRoadmap/BoardRoadmap";
 import en from "@/messages/en.json";
 
 export function ShareStory() {
@@ -65,6 +92,401 @@ export function AppearanceSettingsStory() {
       <div style={{ padding: 24, maxWidth: 720 }}>
         <AppearanceSettings />
       </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function TaskCommentsStory({ onCount }: { onCount?: (count: number) => void }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardAccessProvider canEdit>
+        <div style={{ height: 520, width: 420, display: "flex", flexDirection: "column" }}>
+          <TaskComments taskId="task-1" members={[]} onCountChange={onCount} />
+        </div>
+      </BoardAccessProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+export function PriorityMarksStory() {
+  return (
+    <div style={{ padding: 24, display: "flex", gap: 16 }}>
+      {PRIORITIES.map((priority) => (
+        <PriorityMark key={priority.value} priority={priority} label={priority.label} />
+      ))}
+    </div>
+  );
+}
+
+export function AddPropertyStory({ items = true, onSelect }: { items?: boolean; onSelect?: (key: string) => void }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div style={{ padding: 24 }} data-testid="host">
+        <AddPropertyMenu
+          items={
+            items
+              ? [
+                  { key: "labels", label: "Labels", icon: null, group: "ticket" },
+                  { key: "cf:1", label: "Story points", icon: null, group: "custom" },
+                ]
+              : []
+          }
+          onSelect={(key) => onSelect?.(key)}
+        />
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+/** The ticket's custom fields wired to the menu the way the ticket dialog does it. */
+export function CustomFieldsMenuStory() {
+  const [empty, setEmpty] = useState<EmptyCustomField[]>([]);
+  const [added, setAdded] = useState<string[]>([]);
+  const handleEmpty = useCallback((fields: EmptyCustomField[]) => setEmpty(fields), []);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardAccessProvider canEdit>
+        <div style={{ padding: 24, width: 600 }}>
+          <TaskCustomFields
+            taskId="task-1"
+            boardId="board-1"
+            revealedFieldIds={added}
+            onEmptyFieldsChange={handleEmpty}
+            onDismiss={(id) => setAdded((prev) => prev.filter((key) => key !== id))}
+          />
+          <AddPropertyMenu
+            items={empty
+              .filter((field) => !added.includes(field.id))
+              .map((field) => ({ key: field.id, label: field.name, icon: null, group: "custom" as const }))}
+            onSelect={(key) => setAdded((prev) => [...prev, key])}
+          />
+        </div>
+      </BoardAccessProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+export function TaskBranchStory() {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div style={{ padding: 24, display: "flex", justifyContent: "flex-end" }}>
+        <TaskDevelopment taskId="task-1" />
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function TaskAttachmentsStory({ revealed = false, onDismiss }: { revealed?: boolean; onDismiss?: () => void }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardAccessProvider canEdit>
+        <div style={{ padding: 24, width: 420 }}>
+          <TaskAttachments taskId="task-1" revealed={revealed} onDismiss={onDismiss} />
+        </div>
+      </BoardAccessProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+export function TicketSheetStory({ canEdit = true, completed = false }: { canEdit?: boolean; completed?: boolean }) {
+  const [log, setLog] = useState<string[]>([]);
+  const act = (name: string) => () => setLog((current) => [...current, name]);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div style={{ padding: 24 }}>
+        <TicketSheetBar
+          canEdit={canEdit}
+          completed={completed}
+          onComment={act("comment")}
+          onAssign={act("assign")}
+          onShare={act("share")}
+          onToggleCompleted={act("toggle")}
+        />
+        <p data-testid="log">{log.join(",")}</p>
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function ShortcutsHelpStory() {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <ShortcutsHelp open onOpenChange={() => {}} />
+    </NextIntlClientProvider>
+  );
+}
+
+/** The palette with a ticket "open": the ticket hands it two commands, as the real one does. */
+export function TicketPaletteStory({ onRun, withTicket = true }: { onRun: (id: string) => void; withTicket?: boolean }) {
+  useEffect(() => {
+    if (!withTicket) return;
+    const commands = () => [
+      { id: "assign-me", label: "Assign to me", keywords: "assign", run: () => onRun("assign-me") },
+      { id: "copy-link", label: "Copy link to this ticket", keywords: "link url", run: () => onRun("copy-link") },
+    ];
+    useTicketCommands.getState().provide({ title: "Checkout", commands });
+    return () => useTicketCommands.getState().release(commands);
+  }, [onRun, withTicket]);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <GlobalSearch />
+    </NextIntlClientProvider>
+  );
+}
+
+export function TaskPeekStory({ commentCount = 2, onOpenTicket }: { commentCount?: number; onOpenTicket?: () => void }) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(true);
+  const task = {
+    id: "task-1",
+    title: "Checkout",
+    description: "<h3>Summary</h3><p>Pay with a <strong>card</strong></p>",
+    priority: "high",
+    completed: false,
+    dueDate: null,
+    quarter: "2026-Q4",
+    epic: null,
+    labels: [],
+    assignee: { id: "u1", name: "Ana", email: "ana@example.com" },
+    _count: { comments: commentCount, attachments: 0 },
+  } as unknown as TaskWithLabels;
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div ref={cardRef} tabIndex={0} style={{ position: "relative", margin: 40, width: 240, height: 60, border: "1px solid #888" }}>
+        <span data-testid="card-state">{open ? "peeking" : "closed"}</span>
+        <TaskPeek
+          task={task}
+          listTitle="In progress"
+          open={open}
+          onOpenChange={setOpen}
+          onOpenTicket={() => {
+            setOpen(false);
+            onOpenTicket?.();
+          }}
+          cardRef={cardRef}
+        />
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+const SUMMARY_PROMPTS = { propose_subtasks: "kikiPromptSubtasks", answer_comment: "kikiPromptReply", suggest_priority: "kikiPromptPriority" } as const;
+
+/** The summary card above the real comment box, wired as the ticket does: a chip sends its prompt to the box. */
+export function KikiSummaryStory({ taskId = "task-1", canAsk = true }: { taskId?: string; canAsk?: boolean }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardAccessProvider canEdit>
+        <div style={{ width: 460, display: "flex", flexDirection: "column", gap: 12 }}>
+          <KikiSummaryCard
+            taskId={taskId}
+            canAsk={canAsk}
+            onAsk={(kind) => window.dispatchEvent(new CustomEvent(ASK_KIKI_EVENT, { detail: { prompt: en.task[SUMMARY_PROMPTS[kind]] } }))}
+          />
+          <div style={{ height: 360, display: "flex", flexDirection: "column" }}>
+            <TaskComments taskId={taskId} members={[]} />
+          </div>
+        </div>
+      </BoardAccessProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+export function KikiSummarySettingStory() {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <KikiSummarySetting />
+    </NextIntlClientProvider>
+  );
+}
+
+export function DescriptionEditorStory({
+  content = "",
+  onSave,
+  tickets,
+  people,
+}: {
+  content?: string;
+  onSave: (html: string) => void;
+  tickets?: { key: string; title: string }[];
+  people?: { id: string; name: string }[];
+}) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div style={{ width: 520, padding: 16 }}>
+        <TaskDescriptionEditor content={content} onSave={onSave} onCancel={() => {}} tickets={tickets} people={people} />
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+/** The read view with a state of its own, as the ticket keeps it: ticking an item rewrites the stored HTML. */
+export function DescriptionViewStory({
+  html,
+  canEdit = true,
+  taskId,
+  onOpenTicket,
+}: {
+  html: string;
+  canEdit?: boolean;
+  taskId?: string;
+  onOpenTicket?: (ticket: { id: string; boardId: string }) => void;
+}) {
+  const [value, setValue] = useState(html);
+  const [edits, setEdits] = useState(0);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div style={{ width: 520, padding: 16 }}>
+        <TaskDescriptionView
+          html={value}
+          taskId={taskId}
+          onOpenTicket={onOpenTicket}
+          canEdit={canEdit}
+          onEdit={() => setEdits((n) => n + 1)}
+          onToggleItem={(index) => setValue((current) => toggleTaskItem(current, index) ?? current)}
+        />
+        <output data-testid="edits">{edits}</output>
+        <output data-testid="stored">{value}</output>
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function TaskRelationsStory({
+  canEdit = true,
+  revealed = false,
+  candidates = [],
+  onOpen,
+  onChanged,
+  onCount,
+}: {
+  canEdit?: boolean;
+  revealed?: boolean;
+  candidates?: RelationCandidate[];
+  onOpen?: (id: string) => void;
+  onChanged?: () => void;
+  onCount?: (count: number) => void;
+}) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardAccessProvider canEdit={canEdit}>
+        <Toaster richColors position="bottom-right" />
+        <div style={{ width: 640, padding: 16 }}>
+          <TaskRelations
+            taskId="t1"
+            revealed={revealed}
+            candidates={candidates}
+            onOpenTicket={(id) => onOpen?.(id)}
+            onChanged={onChanged}
+            onCountChange={onCount}
+            onDismiss={() => {}}
+          />
+        </div>
+      </BoardAccessProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+function BlockedReadout() {
+  const { blockedIds } = useBoardRelations();
+  const complete = (taskId: string) =>
+    useBoardStore.setState((state) => ({
+      lists: state.lists.map((list) => ({ ...list, tasks: list.tasks.map((task) => (task.id === taskId ? { ...task, completed: true } : task)) })),
+    }));
+  return (
+    <div>
+      <output data-testid="blocked">{[...blockedIds].sort().join(",")}</output>
+      <button onClick={() => complete("a")}>complete a</button>
+    </div>
+  );
+}
+
+/** The board's relations provider over a store with three tickets: a blocks b, and b blocks c. */
+export function BoardRelationsStory() {
+  useBoardStore.setState({
+    lists: [
+      {
+        id: "l1",
+        title: "Todo",
+        tasks: ["a", "b", "c"].map((id) => ({ id, title: id, completed: false, labels: [] })),
+      } as unknown as ListWithTasks,
+    ],
+  });
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardRelationsProvider boardId="b1">
+        <BlockedReadout />
+      </BoardRelationsProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+/** The roadmap over a store with four tickets: a, b and c have dates, d has none. */
+export function RoadmapStory({ canEdit = true, quarters = [], quarterOfC = null }: { canEdit?: boolean; quarterOfC?: string | null; quarters?: { key: string; startDate: string; endDate: string }[] }) {
+  const task = (id: string, number: number, patch: Record<string, unknown>) => ({
+    id,
+    number,
+    title: `Ticket ${id}`,
+    completed: false,
+    labels: [],
+    startDate: null,
+    dueDate: null,
+    quarter: null,
+    epicId: "e1",
+    assigneeId: null,
+    ...patch,
+  });
+  const lists = [
+    {
+      id: "l1",
+      title: "Todo",
+      tasks: [
+        task("a", 1, { startDate: new Date("2027-02-01T12:00:00"), dueDate: new Date("2027-02-10T12:00:00") }),
+        task("b", 2, { startDate: new Date("2027-02-05T12:00:00"), dueDate: new Date("2027-02-20T12:00:00") }),
+        task("c", 3, { startDate: new Date("2027-03-01T12:00:00"), dueDate: new Date("2027-03-05T12:00:00"), quarter: quarterOfC }),
+        task("d", 4, {}),
+      ],
+    },
+  ] as unknown as ListWithTasks[];
+  useBoardStore.setState({ lists });
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardAccessProvider canEdit={canEdit} boardKey="KI">
+        <BoardRelationsProvider boardId="b1">
+          <div style={{ height: 600, width: "100%", display: "flex", flexDirection: "column" }}>
+            <BoardRoadmap
+              lists={useBoardStore.getState().lists}
+              boardUsers={[]}
+              epics={[{ id: "e1", title: "Launch", color: "#7c3aed" }]}
+              boardQuarters={quarters}
+            />
+          </div>
+          <Toaster />
+        </BoardRelationsProvider>
+      </BoardAccessProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+function AskKiki() {
+  const { suggest } = useBoardRelations();
+  return <button onClick={() => void suggest()}>ask kiki</button>;
+}
+
+/** One ticket's relations with the board's provider, so what Kiki proposed on the roadmap shows in the ticket too. */
+export function TaskSuggestionsStory() {
+  useBoardStore.setState({ lists: [] });
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardAccessProvider canEdit>
+        <BoardRelationsProvider boardId="b1">
+          <Toaster richColors position="bottom-right" />
+          <AskKiki />
+          <div style={{ width: 640, padding: 16 }}>
+            <TaskRelations taskId="t1" revealed={false} candidates={[]} onOpenTicket={() => {}} onDismiss={() => {}} />
+          </div>
+        </BoardRelationsProvider>
+      </BoardAccessProvider>
     </NextIntlClientProvider>
   );
 }

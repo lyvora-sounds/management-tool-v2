@@ -28,6 +28,15 @@ QA (`/qa`) and collaborators (`/collaborators`) follow the same notify-if-not-se
 
 GET returns the thread with author name/email, oldest first.
 
+## One stream in the ticket
+
+The side column of the ticket shows the comments and the history of that ticket in time order. The history is
+`GET /v1/tasks/:taskId/activity` (kiki-api), the board activity entries that refer to the ticket, read 50 at a time
+with `nextCursor`; "Show earlier history" asks for the next page. The filters All, Comments and History only choose
+what is drawn, they do not change what is fetched. The order and the filters live in `lib/ticketActivityStream.ts`. A
+ticket with no history shows no filters. Entries older than the ticket references (plain-text messages) are not in
+this stream; they remain in the board activity.
+
 ## Kiki (AI agent in comments)
 
 Mentioning `@Kiki` in a comment makes Kiki reply on the ticket and, when asked, edit it.

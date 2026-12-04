@@ -69,6 +69,58 @@ The **Parent ticket** and **Child ticket** custom fields define the task depende
 
 Every origin of the linked tickets is a path origin (`ORIGEN`), including an archived ancestor. Origins that do not share a parent stay in the same path. Their direct children are step `01`, in the stored child list order. Parallel tasks on the same step appear side-by-side in a two-column layout, and a downstream ticket that is blocked by multiple parents is placed on the step after all of its blocking parents complete, including parents that belong to another origin. Archived tickets stay in the path and are drawn in muted type. A ticket with no parent and no children draws nothing. A cycle stops at the repeated ticket. Separate paths that never meet keep their own step counts.
 
+## Relations
+
+A ticket can be linked to other tickets of its board (`kiki-api` `docs/relations.md`): **blocks**, **depends on** (the same link seen from the other end), **relates to** and **duplicates**. `TaskRelations` draws them in the open ticket as one more property, between the property groups and the "Add property" button.
+
+- **Add property:** Relations is offered while the ticket has none; once it has some, the group is always drawn. A viewer sees the chips and no controls, and an empty Relations is never drawn for them.
+- **Chips:** grouped as Blocks, Blocked by, Related and Duplicates, each with the other ticket's key and title, a state dot (also said in words for a screen reader), an "Archived" note when it is, and an X that takes the relation off. A chip opens that ticket.
+- **Adding:** the picker has the type (Blocks, Depends on, Relates to, Duplicates) and a search over the board's tickets by key or title; Enter picks the first match. When the API refuses (a loop in blocks, a relation that already exists, a ticket of another board) its message is shown as a toast and nothing changes.
+- **Blocked mark:** a ticket that is not done and has a blocker that is not done shows "Blocked" at the top of its relations and a small lock on its board card. `BoardRelationsProvider` reads `GET /api/boards/:id/relations` once the board is drawn and again when a relation changes, and works out who is blocked from what the board shows now, so completing a blocker frees the tickets it held at once. An archived blocker holds nobody.
+- The Parent ticket and Child ticket custom fields work as before and are not migrated.
+- The history entries (`activity.relationAdded` / `activity.relationRemoved`) are translated in en, es and tl.
+
+## Roadmap view
+
+The board has a fourth view next to Kanban, List and Observability: the roadmap (`BoardRoadmap`, pure logic in `lib/roadmap.ts`). It uses what the board already loaded (the lists with their tickets, the epics, the quarters) and `BoardRelationsProvider`'s relations, so it makes **no per-ticket requests** and no new API.
+
+- **Where a ticket sits:** from its start to its due date; a ticket with only one of them is a single day; a ticket with neither takes the range of its quarter (drawn dashed and not draggable); a ticket with nothing is listed under "Without dates". Days are whole calendar days, so the time of day never moves a bar.
+- **Lines:** only `blocks` relations are drawn, from the end of the blocker to the start of the blocked ticket, in right angles with rounded corners (`edgePath`). Related and duplicates say nothing about order and are not drawn. Hovering or focusing a ticket lights its whole chain and dims the rest.
+- **Conflicts:** a blocked ticket that starts before its blocker ends is flagged with a red dashed line, a red ring on the bar and an entry in the list on top ("N conflicts"). A blocker that is done, a ticket that is done and two tickets that only share a quarter are not conflicts. Starting the day the blocker ends is accepted.
+- **Critical path:** among the tickets that are not done and sit in a chain, the one that ends last, followed back through the blocker that ends last each time. It is drawn in amber and its length (tickets and days) is shown on top. It is not a full critical-path calculation (no durations or slack), only the chain that sets the last date.
+- **Dragging:** a bar with dates can be dragged by whole days (only by someone who can edit). It saves start and due date through `PATCH /api/tasks/updateTask/:id`, the same route as the date picker, after the quarter check `assignmentMismatch` (a move out of the ticket's quarter is refused with the same message and nothing is sent). A failed save puts the dates back.
+- **Keyboard and screen readers:** every bar is a button (Enter opens the ticket); the right arrow goes to a ticket it blocks and the left arrow to one that blocks it. The lines are also written out as a list ("KI-00001 blocks KI-00002") and each bar's label says its dates, whether it is done, in conflict or on the critical path.
+- **Phone:** below 768 px the view is a list by week with each ticket's dependencies written out, not a squeezed canvas.
+- **Known limits:** relations stay inside one board; there is no zoom below "Month" or above "Quarter"; dragging moves a ticket as a whole (no resizing of one end); lines can cross the bars of rows between two tickets.
+
+## Description as blocks
+
+The description editor (`TaskDescriptionEditor`, Tiptap) has a slash menu: typing `/` at the start of a line or after a space lists heading, subheading, bulleted, numbered and task lists, quote, code block and divider. It filters as you type, moves with the arrow keys, inserts with Enter or Tab (or a tap) and closes with Escape. A `/` inside a word, an address or a code block is just a character. The menu is a labelled `listbox`; the field points at the highlighted option with `aria-activedescendant` and a polite live region announces it.
+
+- **Task lists** are stored as the editor writes them (`<ul data-type="taskList"><li data-type="taskItem" data-checked="…">`), in the same `description` field: no new column and no change to what the API or MCP store. `sanitizeTicketHtml` keeps the task list type and each item's checked state, and lets a checkbox, its label and its wrapper through **only inside a task item**, so every other description renders exactly as before.
+- In the read view (`TaskDescriptionView`) a checkbox is ticked in place: `toggleTaskItem` rewrites only that item in the stored HTML and the ticket saves it like any edit, without opening the editor. People who cannot edit see the boxes but cannot tick them; the public share page shows them read-only.
+- An MCP or API write that normalizes the description with `kiki-api`'s sanitizer may flatten a task list to a plain list, because that sanitizer does not know the task markup yet.
+- **Ticket links:** `#KI-00057` written in a description is shown as a chip that opens that ticket, but only when the API says the person can read it. The read view collects the keys in the text (not those inside a link, a code span or a code block) and asks `GET /api/tasks/resolve?keys=…&taskId=…` (kiki-api `GET /v1/tasks/resolve`), which answers only readable tickets and scopes the lookup to the organization of the ticket the text is in. Any key that is not in the answer, or if the call fails, stays as the plain text it was: nothing about an unreadable ticket reaches the page. The stored description does not change; the chip is drawn when it is read. The public share page does not resolve keys.
+- **Pickers:** `#` lists the board's other tickets (by key or title) and inserts `#KI-00057 `; `@` lists the board's people and inserts `@Name `; the `/` menu has "Link to a ticket" and "Mention a person", which open those lists. They open only at the start of a line or after a space, so `C#` or an e-mail never does, and a key typed out in full leaves Enter as a new line. A mention here is text: nobody is notified from a description (comments do that).
+
+## Keyboard
+
+All client-side; nothing here reaches the API beyond the calls the controls already make.
+
+- **Ticket shortcuts** (`lib/shortcuts.ts`): with a ticket open, `A` assignee, `P` priority, `S` status, `L` labels,
+  `D` dates open the same picker their control opens (a property not on the ticket yet is added first), `C` toggles
+  the comments column, `Z` focus mode (hides the properties and the comments), `?` lists them. Keys are matched by
+  the character typed (`event.key`), so es and tl layouts work. They do nothing with Cmd/Ctrl/Alt held, while a
+  text field, editor, menu or open select has the key, or while another dialog is on top of the ticket. Viewers only
+  get `C`, `Z` and `?`. Turned off per device in Settings > Appearance (`kiki.shortcuts.off`, kept only if functional
+  storage is allowed).
+- **Command palette** (`GlobalSearch`, Cmd/Ctrl+K): the open ticket registers its actions in
+  `store/useTicketCommands.ts` (assign to me, move to a list, set priority, copy branch command, copy link, ask
+  Kiki); the palette shows them above the search results. The saving is the ticket's own, not the palette's.
+- **Quick look** (`TaskCard/TaskPeek.tsx`): Space (or the eye button) on a focused board card shows a read-only
+  preview: title, status, chips, the start of the description and the last comment (fetched on demand). Enter opens
+  the ticket, Escape closes it and returns focus to the card. Enter on a focused card opens the ticket.
+
 ## Dashboard and calendar reads
 
 - Dashboard aggregates pending, overdue, completed-this-week, assigned-to-me.
