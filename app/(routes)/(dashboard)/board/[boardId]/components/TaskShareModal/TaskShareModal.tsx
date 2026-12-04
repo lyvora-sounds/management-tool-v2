@@ -173,6 +173,7 @@ export function TaskShareModal({
                 disabled={!privateUrl}
                 className="shrink-0 h-9 w-9"
                 title={t("copyLink")}
+                aria-label={t("copyLink")}
               >
                 {copied === "private" ? (
                   <Check size={14} className="text-emerald-500" />
@@ -214,6 +215,7 @@ export function TaskShareModal({
                     onClick={() => copyLink("public", shareUrl)}
                     className="shrink-0 h-9 w-9"
                     title={t("copyLink")}
+                aria-label={t("copyLink")}
                   >
                     {copied === "public" ? (
                       <Check size={14} className="text-emerald-500" />
@@ -226,6 +228,7 @@ export function TaskShareModal({
                     target="_blank"
                     rel="noopener noreferrer"
                     title={t("openNewTab")}
+                    aria-label={t("openNewTab")}
                     className={buttonVariants({
                       size: "icon",
                       variant: "ghost",

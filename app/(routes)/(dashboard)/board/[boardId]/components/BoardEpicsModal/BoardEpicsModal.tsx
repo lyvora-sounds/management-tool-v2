@@ -390,7 +390,7 @@ export function BoardEpicsModal({
                             {epic.quarter && (
                               <Badge
                                 variant="outline"
-                                className="text-[10px] font-semibold text-muted-foreground"
+                                className="text-xs font-semibold text-muted-foreground"
                               >
                                 {epic.quarter}
                               </Badge>

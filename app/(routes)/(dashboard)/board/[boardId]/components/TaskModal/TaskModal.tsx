@@ -985,7 +985,7 @@ export function TaskModal({
                   <ChevronDown size={11} className="opacity-60" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-44">
-                  <DropdownMenuLabel className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                  <DropdownMenuLabel className="text-xs text-muted-foreground uppercase tracking-wider">
                     {t("statusColumn")}
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
@@ -1006,7 +1006,7 @@ export function TaskModal({
 
               {selectedEpicMeta && (
                 <Badge
-                  className="text-[10px] font-semibold text-white gap-1"
+                  className="text-xs font-semibold text-white gap-1"
                   style={{ backgroundColor: selectedEpicMeta.color }}
                 >
                   <Layers size={10} />
@@ -1045,7 +1045,7 @@ export function TaskModal({
                 </TooltipTrigger>
                 <TooltipContent side="bottom">
                   {commentsOpen ? t("commentsHide") : t("commentsShow")}
-                  {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-[10px]">{TICKET_SHORTCUT_KEYS.comments.toUpperCase()}</kbd>}
+                  {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-xs">{TICKET_SHORTCUT_KEYS.comments.toUpperCase()}</kbd>}
                 </TooltipContent>
               </Tooltip>
 
@@ -1068,7 +1068,7 @@ export function TaskModal({
                 </TooltipTrigger>
                 <TooltipContent side="bottom">
                   {t("shortcutFocus")}
-                  {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-[10px]">{TICKET_SHORTCUT_KEYS.focus.toUpperCase()}</kbd>}
+                  {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-xs">{TICKET_SHORTCUT_KEYS.focus.toUpperCase()}</kbd>}
                 </TooltipContent>
               </Tooltip>
               <Tooltip>
@@ -1088,7 +1088,7 @@ export function TaskModal({
                 </TooltipTrigger>
                 <TooltipContent side="bottom">
                   {t("shortcutsTitle")}
-                  {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-[10px]">?</kbd>}
+                  {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-xs">?</kbd>}
                 </TooltipContent>
               </Tooltip>
 
@@ -1286,7 +1286,7 @@ export function TaskModal({
                   <div className="flex items-center gap-1.5">
                     <h3
                       id="task-meta-placement"
-                      className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
+                      className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
                     >
                       {t("fieldGroupPlacement")}
                     </h3>
@@ -1449,7 +1449,7 @@ export function TaskModal({
                   <div className="flex items-center gap-1.5">
                     <h3
                       id="task-meta-details"
-                      className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
+                      className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
                     >
                       {t("fieldGroupDetails")}
                     </h3>
@@ -1514,7 +1514,7 @@ export function TaskModal({
                     <div className="flex items-center gap-1.5">
                       <h3
                         id="task-meta-people"
-                        className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
+                        className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
                       >
                         {t("fieldGroupPeople")}
                       </h3>

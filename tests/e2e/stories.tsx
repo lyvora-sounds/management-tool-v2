@@ -19,6 +19,8 @@ import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/comp
 import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetBar";
 import { ShortcutsHelp } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/ShortcutsHelp";
 import { Toaster } from "sonner";
+import { ErrorState } from "@/components/Shared/ErrorState/ErrorState";
+import { OfflineBanner } from "@/components/Shared/OfflineBanner/OfflineBanner";
 import { ChoiceSelect } from "@/components/ui/choice-select";
 import { ChoiceCheckbox } from "@/components/ui/choice-checkbox";
 import { DateField } from "@/components/ui/date-field";
@@ -539,6 +541,17 @@ export function ControlsStory() {
           </div>
         </div>
       </ConfirmProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+/** The page that failed, the page that is not there, and the banner for a lost connection. */
+export function FeedbackStory({ onRetry }: { onRetry?: () => void }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <OfflineBanner />
+      <ErrorState reference="1325383664" onRetry={onRetry} />
+      <ErrorState kind="notFound" />
     </NextIntlClientProvider>
   );
 }

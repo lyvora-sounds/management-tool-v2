@@ -99,7 +99,7 @@ export function PriorityBreakdownChart({ counts }: PriorityBreakdownChartProps) 
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
             <span className="text-xl font-bold tabular-nums">{total}</span>
-            <span className="text-[10px] text-muted-foreground">{tCommon("total")}</span>
+            <span className="text-xs text-muted-foreground">{tCommon("total")}</span>
           </div>
         </div>
 
@@ -117,7 +117,7 @@ export function PriorityBreakdownChart({ counts }: PriorityBreakdownChartProps) 
                 </div>
                 <div className="flex items-center gap-1 shrink-0 font-medium tabular-nums">
                   <span>{item.count}</span>
-                  <span className="text-[10px] text-muted-foreground/70">
+                  <span className="text-xs text-muted-foreground/70">
                     ({pct}%)
                   </span>
                 </div>

@@ -310,13 +310,13 @@ export function ArchiveTasksModal({
                               >
                                 {t.title}
                               </span>
-                              <span className="text-muted-foreground ml-2 text-[11px]">
+                              <span className="text-muted-foreground ml-2 text-xs">
                                 ({t.listTitle})
                               </span>
                             </div>
                           </div>
                           {t.quarter && (
-                            <Badge variant="outline" className="text-[10px] shrink-0 ml-2">
+                            <Badge variant="outline" className="text-xs shrink-0 ml-2">
                               {t.quarter}
                             </Badge>
                           )}
@@ -406,7 +406,7 @@ export function ArchiveTasksModal({
                             <p className="font-semibold text-foreground truncate">
                               {task.title}
                             </p>
-                            <p className="text-[11px] text-muted-foreground flex items-center gap-2">
+                            <p className="text-xs text-muted-foreground flex items-center gap-2">
                               <span>
                                 {t("archiveList", {
                                   title: task.list?.title || t("archiveListFallback"),

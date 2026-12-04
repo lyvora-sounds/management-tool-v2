@@ -196,7 +196,7 @@ export function CookieBanner() {
                     {t("necessaryDesc", legalVars)}
                   </p>
                 </div>
-                <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
                   {t("alwaysActive", legalVars)}
                 </span>
               </div>
@@ -223,7 +223,7 @@ export function CookieBanner() {
                     {t("analyticsDesc", legalVars)}
                   </p>
                 </div>
-                <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
                   {t("notUsed", legalVars)}
                 </span>
               </div>

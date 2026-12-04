@@ -6,6 +6,7 @@ import { OnboardingGuide } from "@/components/Shared/GuidePointer";
 import { Suspense } from "react";
 import { AppearanceProvider } from "@/components/Appearance/AppearanceProvider";
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
+import { OfflineBanner } from "@/components/Shared/OfflineBanner/OfflineBanner";
 import { apiServerGet } from "@/lib/apiServer";
 import { boardFromApi } from "@/lib/api/boards";
 import type { ApiWorkspace } from "@/lib/api/types";
@@ -33,6 +34,7 @@ export default async function LayoutDashboard({
       <AppSidebar />
       <main className="workspace-background flex flex-col flex-1 min-h-svh w-full overflow-auto min-w-0">
         <Navbar />
+        <OfflineBanner />
         {children}
       </main>
       {/* Señala el control del paso que traiga `?guide=` en la URL. Va aquí y

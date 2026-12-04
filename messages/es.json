@@ -740,6 +740,21 @@
     "observabilityView": "Observabilidad y Auditoría ISO 27001",
     "roadmapView": "Vista de hoja de ruta"
   },
+  "feedback": {
+    "errorTitle": "Algo salió mal",
+    "errorBody": "No pudimos mostrar esta página. Lo que guardaste está a salvo. Inténtalo de nuevo o vuelve al panel.",
+    "errorReference": "Referencia: {id}",
+    "retry": "Intentar de nuevo",
+    "goDashboard": "Ir al panel",
+    "notFoundTitle": "No encontramos eso",
+    "notFoundBody": "Puede que la página se haya movido o borrado, o que no tengas acceso a ella.",
+    "offline": "Estás sin conexión. Los cambios no se guardarán hasta que vuelva.",
+    "backOnline": "Conexión recuperada.",
+    "undo": "Deshacer",
+    "relationRemoved": "Relación quitada",
+    "relationRestored": "Relación restaurada",
+    "relationRestoreFailed": "No se pudo restaurar la relación"
+  },
   "relationSuggestions": {
     "ask": "Sugerir dependencias",
     "hint": "Kiki lee la clave, el título y el inicio de la descripción de los tickets abiertos, con tu propia clave de IA. No se crea nada hasta que aceptes.",

@@ -171,7 +171,7 @@ export function TaskSubtasks({ taskId, listId }: TaskSubtasksProps) {
                   if (e.key === "Enter") saveEdit(subtask.id);
                   if (e.key === "Escape") setEditingId(null);
                 }}
-                className="flex-1 text-sm bg-transparent outline-none border-b border-border"
+                className="flex-1 text-sm bg-transparent outline-none border-b border-border focus-visible:border-ring"
               />
             ) : (
               <span

@@ -41,7 +41,7 @@ export function ShortcutsHelp({ open, onOpenChange }: { open: boolean; onOpenCha
         </DialogHeader>
         <div className="flex flex-col gap-4">
           <section aria-labelledby="shortcuts-ticket">
-            <h3 id="shortcuts-ticket" className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <h3 id="shortcuts-ticket" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               {t("shortcutsGroupTicket")}
             </h3>
             <ul className="divide-y">
@@ -57,7 +57,7 @@ export function ShortcutsHelp({ open, onOpenChange }: { open: boolean; onOpenCha
             </ul>
           </section>
           <section aria-labelledby="shortcuts-everywhere">
-            <h3 id="shortcuts-everywhere" className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <h3 id="shortcuts-everywhere" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               {t("shortcutsGroupEverywhere")}
             </h3>
             <ul className="divide-y">

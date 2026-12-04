@@ -617,7 +617,7 @@ export function MyTasksView({ initialTasks, userId, boards }: Props) {
               <div className="flex items-center gap-2 px-1">
                 {section.icon}
                 <h3 className="text-sm font-semibold tracking-tight">{section.title}</h3>
-                <Badge variant={section.badgeVariant} className="text-[10px] h-5 px-1.5">
+                <Badge variant={section.badgeVariant} className="text-xs h-5 px-1.5">
                   {section.tasks.length}
                 </Badge>
               </div>

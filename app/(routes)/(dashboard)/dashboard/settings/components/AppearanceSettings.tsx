@@ -92,13 +92,13 @@ function PreviewCard() {
         </div>
         {show.tags && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="rounded border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+            <span className="rounded border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary">
               Story points: 5
             </span>
           </div>
         )}
         {hasFooter && (
-          <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px] text-muted-foreground">
+          <div className="flex items-center justify-between gap-2 pt-0.5 text-xs text-muted-foreground">
             <div className="flex items-center gap-2.5">
               {show.dueDate && <span>12 oct</span>}
               {show.subtasks && <span>2/4</span>}

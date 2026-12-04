@@ -53,7 +53,7 @@ export function TaskQa({
     if (!qa) return null;
     return (
       <div className="flex items-center gap-1.5 border rounded-md px-2 py-1 h-8 bg-muted/40 text-xs">
-        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">{t("qaLabel")}:</span>
+        <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">{t("qaLabel")}:</span>
         <div
           title={qa.name ?? qa.email}
           className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-semibold flex items-center justify-center"
@@ -101,7 +101,7 @@ export function TaskQa({
             {qa && (
               <button
                 onClick={() => selectUser(null)}
-                className="text-[11px] text-muted-foreground hover:text-destructive flex items-center gap-0.5 cursor-pointer"
+                className="text-xs text-muted-foreground hover:text-destructive flex items-center gap-0.5 cursor-pointer"
               >
                 <X size={12} />
                 {tCommon("remove")}
@@ -134,7 +134,7 @@ export function TaskQa({
                     <div className="min-w-0">
                       <p className="text-xs truncate">{user.name ?? user.email}</p>
                       {user.name && (
-                        <p className="text-[10px] text-muted-foreground truncate">
+                        <p className="text-xs text-muted-foreground truncate">
                           {user.email}
                         </p>
                       )}

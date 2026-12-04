@@ -740,6 +740,21 @@
     "observabilityView": "Observability at ISO 27001 Audit",
     "roadmapView": "Roadmap view"
   },
+  "feedback": {
+    "errorTitle": "May nangyaring mali",
+    "errorBody": "Hindi namin maipakita ang pahinang ito. Ligtas ang na-save mo. Subukan ulit o bumalik sa dashboard.",
+    "errorReference": "Sanggunian: {id}",
+    "retry": "Subukan ulit",
+    "goDashboard": "Pumunta sa dashboard",
+    "notFoundTitle": "Hindi namin ito mahanap",
+    "notFoundBody": "Maaaring nailipat o nabura ang pahina, o wala kang access dito.",
+    "offline": "Offline ka. Hindi masi-save ang mga pagbabago hangga't hindi bumabalik ang koneksyon.",
+    "backOnline": "Nakakonekta ulit.",
+    "undo": "I-undo",
+    "relationRemoved": "Inalis ang relasyon",
+    "relationRestored": "Naibalik ang relasyon",
+    "relationRestoreFailed": "Hindi naibalik ang relasyon"
+  },
   "relationSuggestions": {
     "ask": "Magmungkahi ng mga dependency",
     "hint": "Binabasa ni Kiki ang key, pamagat at simula ng paglalarawan ng mga bukas na tickets, gamit ang sarili mong AI key. Walang gagawin hangga't hindi mo tinatanggap.",

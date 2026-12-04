@@ -162,7 +162,7 @@ export function BoardMembers({ boardId, open, onClose }: Props) {
                       <p className="text-xs text-muted-foreground truncate">{owner.email}</p>
                     )}
                   </div>
-                  <Badge variant="secondary" className="text-[10px] bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 font-semibold shrink-0">
+                  <Badge variant="secondary" className="text-xs bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 font-semibold shrink-0">
                     {t("owner")}
                   </Badge>
                 </div>
@@ -194,7 +194,7 @@ export function BoardMembers({ boardId, open, onClose }: Props) {
                     <ChoiceSelect
                       value={member.role === "admin" || member.role === "viewer" ? member.role : "member"}
                       onChange={(e) => changeRole(member.id, e.target.value)}
-                      className="shrink-0 rounded-md border bg-transparent px-1.5 py-0.5 text-[11px] outline-none focus:ring-1 focus:ring-ring"
+                      className="shrink-0 rounded-md border bg-transparent px-1.5 py-0.5 text-xs outline-none focus:ring-1 focus:ring-ring"
                       aria-label={t("roleLabel", {
                         name: member.user.name ?? member.user.email,
                       })}
@@ -204,7 +204,7 @@ export function BoardMembers({ boardId, open, onClose }: Props) {
                       <option value="admin">{t("admin")}</option>
                     </ChoiceSelect>
                   ) : (
-                    <Badge variant="outline" className="text-[10px] text-muted-foreground shrink-0">
+                    <Badge variant="outline" className="text-xs text-muted-foreground shrink-0">
                       {isAdmin ? t("admin") : member.role === "viewer" ? t("viewer") : t("member")}
                     </Badge>
                   )}

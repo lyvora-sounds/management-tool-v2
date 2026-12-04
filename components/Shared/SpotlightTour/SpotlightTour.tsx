@@ -178,7 +178,7 @@ export function SpotlightTour({ steps, open, onFinish, labels }: SpotlightTourPr
           transition={{ type: "spring", stiffness: 380, damping: 34 }}
         >
           <div className="flex items-start justify-between gap-3">
-            <span className="text-[11px] font-medium uppercase tracking-widest text-primary">
+            <span className="text-xs font-medium uppercase tracking-widest text-primary">
               {labels.counter(index + 1, visibleSteps.length)}
             </span>
             <button

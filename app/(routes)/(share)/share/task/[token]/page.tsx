@@ -70,7 +70,7 @@ export default async function PublicTaskSharePage({ params }: Props) {
           {task.quarter && (
             <>
               <span>/</span>
-              <Badge variant="outline" className="text-[10px] font-medium">
+              <Badge variant="outline" className="text-xs font-medium">
                 {task.quarter}
               </Badge>
             </>
@@ -226,7 +226,7 @@ export default async function PublicTaskSharePage({ params }: Props) {
                     className="flex items-center justify-between p-2.5 rounded-lg border bg-muted/30 hover:bg-muted transition-colors text-xs"
                   >
                     <span className="truncate font-medium">{att.filename}</span>
-                    <span className="text-muted-foreground text-[11px] shrink-0 ml-2">
+                    <span className="text-muted-foreground text-xs shrink-0 ml-2">
                       {(att.size / 1024).toFixed(1)} KB
                     </span>
                   </a>

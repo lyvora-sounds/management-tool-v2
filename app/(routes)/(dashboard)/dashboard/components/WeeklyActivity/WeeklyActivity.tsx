@@ -72,7 +72,7 @@ export function WeeklyActivity({ days }: WeeklyActivityProps) {
 
               {/* Día */}
               <span
-                className={`text-[10px] ${isToday ? "text-primary font-semibold" : "text-muted-foreground"}`}
+                className={`text-xs ${isToday ? "text-primary font-semibold" : "text-muted-foreground"}`}
               >
                 {dayName}
               </span>

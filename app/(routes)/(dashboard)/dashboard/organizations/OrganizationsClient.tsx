@@ -647,7 +647,7 @@ export function OrganizationsClient({
                                               {selected && <Check size={14} className="text-primary" />}
                                             </span>
                                             <span className="block truncate text-xs text-muted-foreground">{person.email}</span>
-                                            <span className="mt-1 flex flex-wrap gap-1">{person.organizations.map((item) => <Badge key={item.id} variant="secondary" className="text-[10px]">{item.name}</Badge>)}</span>
+                                            <span className="mt-1 flex flex-wrap gap-1">{person.organizations.map((item) => <Badge key={item.id} variant="secondary" className="text-xs">{item.name}</Badge>)}</span>
                                           </span>
                                         </button>
                                       );
@@ -672,7 +672,7 @@ export function OrganizationsClient({
                                       </div>
                                     )}
                                   </div>
-                                  <p className="px-2 text-[10px] text-muted-foreground">{t("searchOrInviteHint")}</p>
+                                  <p className="px-2 text-xs text-muted-foreground">{t("searchOrInviteHint")}</p>
                                 </PopoverContent>
                               </Popover>
                               <ChoiceSelect className="h-9 rounded-md border bg-background px-2 text-sm" value={memberRole} onChange={(event) => setMemberRole(event.target.value)}><option value="member">{tCommon("member")}</option><option value="admin">{tCommon("admin")}</option></ChoiceSelect>

@@ -240,7 +240,7 @@ export function TaskAiImprove({
             <div className="space-y-2">
               <label className="text-xs font-semibold text-muted-foreground flex items-center justify-between">
                 <span>{t("suggestedSubtasks")}</span>
-                <span className="text-[10px] text-muted-foreground font-normal">
+                <span className="text-xs text-muted-foreground font-normal">
                   {t("selectedCount", {
                     selected: selectedSubtasks.filter(Boolean).length,
                     total: result.suggestedSubtasks.length,

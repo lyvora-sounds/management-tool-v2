@@ -101,7 +101,7 @@ export function DashboardTaskRow({
 
           {task.epic && (
             <span
-              className="text-[9px] font-semibold px-1.5 py-0.2 rounded text-white shrink-0"
+              className="text-xs font-semibold px-1.5 py-0.2 rounded text-white shrink-0"
               style={{ backgroundColor: task.epic.color }}
             >
               {task.epic.title}
@@ -121,7 +121,7 @@ export function DashboardTaskRow({
           </span>
 
           {task.quarter && (
-            <span className="text-[10px] px-1 py-0.2 rounded bg-muted font-medium ml-1">
+            <span className="text-xs px-1 py-0.2 rounded bg-muted font-medium ml-1">
               {task.quarter}
             </span>
           )}
@@ -136,7 +136,7 @@ export function DashboardTaskRow({
           {isAssignee && (
             <Badge
               variant="secondary"
-              className="text-[10px] h-5 bg-primary/10 text-primary border-primary/20 gap-1 font-medium"
+              className="text-xs h-5 bg-primary/10 text-primary border-primary/20 gap-1 font-medium"
             >
               <User size={10} />
               {t("task.roleAssignee")}
@@ -145,7 +145,7 @@ export function DashboardTaskRow({
           {isCollab && (
             <Badge
               variant="secondary"
-              className="text-[10px] h-5 bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20 gap-1 font-medium"
+              className="text-xs h-5 bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20 gap-1 font-medium"
             >
               <Users size={10} />
               {t("task.roleCollaborator")}
@@ -154,7 +154,7 @@ export function DashboardTaskRow({
           {isQa && (
             <Badge
               variant="secondary"
-              className="text-[10px] h-5 bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20 gap-1 font-medium"
+              className="text-xs h-5 bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20 gap-1 font-medium"
             >
               <ShieldCheck size={10} />
               {t("task.roleQa")}

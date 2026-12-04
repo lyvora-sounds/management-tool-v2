@@ -123,7 +123,7 @@ export function TicketSelectCombobox({
             <Badge
               key={taskId}
               variant="secondary"
-              className="text-[11px] font-medium gap-1 bg-muted px-2 py-0.5"
+              className="text-xs font-medium gap-1 bg-muted px-2 py-0.5"
             >
               <Ticket size={11} className="text-primary shrink-0" />
               <span className="truncate max-w-40">{titleById.get(taskId) ?? taskId}</span>
@@ -231,7 +231,7 @@ export function TicketSelectCombobox({
                       <p className="truncate font-medium">{t.title}</p>
                       <div className="flex items-center gap-1">
                         <span className={cn("w-1.5 h-1.5 rounded-full", statusTheme.dot)} />
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           {t.listTitle}
                         </span>
                       </div>
