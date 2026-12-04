@@ -6,6 +6,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -140,201 +142,6 @@
 }
 
 
-/* Acentos de color, pensados sobre .workspace-theme: misma receta de luminosidad y
-   croma que el tema base, solo cambia el tono. El navbar lleva un tinte propio algo
-   más marcado (--workspace-navbar-bg). Contraste verificado (texto sobre primario
-   >= 4.5:1). "default" (índigo) no aplica nada. */
-:root[data-accent="blue"] {
-  --primary: oklch(0.46 0.1 245);
-  --primary-foreground: oklch(0.99 0.005 245);
-  --ring: oklch(0.58 0.1 245);
-}
-:root.dark[data-accent="blue"] {
-  --primary: oklch(0.78 0.09 245);
-  --primary-foreground: oklch(0.22 0.035 245);
-  --ring: oklch(0.78 0.09 245);
-}
-:root[data-accent="blue"] .workspace-theme {
-  --primary: oklch(0.46 0.1 245);
-  --primary-foreground: oklch(0.99 0.005 245);
-  --ring: oklch(0.58 0.1 245);
-  --background: oklch(0.985 0.006 240);
-  --foreground: oklch(0.25 0.025 240);
-  --muted: oklch(0.96 0.012 240);
-  --muted-foreground: oklch(0.5 0.025 240);
-  --accent: oklch(0.94 0.025 245);
-  --accent-foreground: oklch(0.36 0.075 245);
-  --border: oklch(0.91 0.014 240);
-  --sidebar: oklch(0.975 0.012 240);
-  --workspace-lavender: oklch(0.94 0.025 255);
-  --workspace-navbar-bg: oklch(0.975 0.015 255);
-}
-:root.dark[data-accent="blue"] .workspace-theme {
-  --primary: oklch(0.78 0.09 245);
-  --primary-foreground: oklch(0.22 0.035 245);
-  --background: oklch(0.18 0.018 240);
-  --foreground: oklch(0.95 0.01 240);
-  --muted: oklch(0.27 0.022 240);
-  --muted-foreground: oklch(0.73 0.025 240);
-  --accent: oklch(0.31 0.04 245);
-  --accent-foreground: oklch(0.9 0.04 245);
-  --border: oklch(0.36 0.025 240);
-  --sidebar: oklch(0.21 0.025 240);
-  --workspace-lavender: oklch(0.28 0.035 255);
-}
-:root[data-accent="emerald"] {
-  --primary: oklch(0.46 0.1 165);
-  --primary-foreground: oklch(0.99 0.005 165);
-  --ring: oklch(0.58 0.1 165);
-}
-:root.dark[data-accent="emerald"] {
-  --primary: oklch(0.78 0.09 165);
-  --primary-foreground: oklch(0.22 0.035 165);
-  --ring: oklch(0.78 0.09 165);
-}
-:root[data-accent="emerald"] .workspace-theme {
-  --primary: oklch(0.46 0.1 165);
-  --primary-foreground: oklch(0.99 0.005 165);
-  --ring: oklch(0.58 0.1 165);
-  --background: oklch(0.985 0.006 160);
-  --foreground: oklch(0.25 0.025 160);
-  --muted: oklch(0.96 0.012 160);
-  --muted-foreground: oklch(0.5 0.025 160);
-  --accent: oklch(0.94 0.025 165);
-  --accent-foreground: oklch(0.36 0.075 165);
-  --border: oklch(0.91 0.014 160);
-  --sidebar: oklch(0.975 0.012 160);
-  --workspace-lavender: oklch(0.94 0.025 175);
-  --workspace-navbar-bg: oklch(0.975 0.015 175);
-}
-:root.dark[data-accent="emerald"] .workspace-theme {
-  --primary: oklch(0.78 0.09 165);
-  --primary-foreground: oklch(0.22 0.035 165);
-  --background: oklch(0.18 0.018 160);
-  --foreground: oklch(0.95 0.01 160);
-  --muted: oklch(0.27 0.022 160);
-  --muted-foreground: oklch(0.73 0.025 160);
-  --accent: oklch(0.31 0.04 165);
-  --accent-foreground: oklch(0.9 0.04 165);
-  --border: oklch(0.36 0.025 160);
-  --sidebar: oklch(0.21 0.025 160);
-  --workspace-lavender: oklch(0.28 0.035 175);
-}
-:root[data-accent="rose"] {
-  --primary: oklch(0.46 0.1 10);
-  --primary-foreground: oklch(0.99 0.005 10);
-  --ring: oklch(0.58 0.1 10);
-}
-:root.dark[data-accent="rose"] {
-  --primary: oklch(0.78 0.09 10);
-  --primary-foreground: oklch(0.22 0.035 10);
-  --ring: oklch(0.78 0.09 10);
-}
-:root[data-accent="rose"] .workspace-theme {
-  --primary: oklch(0.46 0.1 10);
-  --primary-foreground: oklch(0.99 0.005 10);
-  --ring: oklch(0.58 0.1 10);
-  --background: oklch(0.985 0.006 5);
-  --foreground: oklch(0.25 0.025 5);
-  --muted: oklch(0.96 0.012 5);
-  --muted-foreground: oklch(0.5 0.025 5);
-  --accent: oklch(0.94 0.025 10);
-  --accent-foreground: oklch(0.36 0.075 10);
-  --border: oklch(0.91 0.014 5);
-  --sidebar: oklch(0.975 0.012 5);
-  --workspace-lavender: oklch(0.94 0.025 20);
-  --workspace-navbar-bg: oklch(0.975 0.015 20);
-}
-:root.dark[data-accent="rose"] .workspace-theme {
-  --primary: oklch(0.78 0.09 10);
-  --primary-foreground: oklch(0.22 0.035 10);
-  --background: oklch(0.18 0.018 5);
-  --foreground: oklch(0.95 0.01 5);
-  --muted: oklch(0.27 0.022 5);
-  --muted-foreground: oklch(0.73 0.025 5);
-  --accent: oklch(0.31 0.04 10);
-  --accent-foreground: oklch(0.9 0.04 10);
-  --border: oklch(0.36 0.025 5);
-  --sidebar: oklch(0.21 0.025 5);
-  --workspace-lavender: oklch(0.28 0.035 20);
-}
-:root[data-accent="amber"] {
-  --primary: oklch(0.46 0.1 68);
-  --primary-foreground: oklch(0.99 0.005 68);
-  --ring: oklch(0.58 0.1 68);
-}
-:root.dark[data-accent="amber"] {
-  --primary: oklch(0.78 0.09 68);
-  --primary-foreground: oklch(0.22 0.035 68);
-  --ring: oklch(0.78 0.09 68);
-}
-:root[data-accent="amber"] .workspace-theme {
-  --primary: oklch(0.46 0.1 68);
-  --primary-foreground: oklch(0.99 0.005 68);
-  --ring: oklch(0.58 0.1 68);
-  --background: oklch(0.985 0.006 63);
-  --foreground: oklch(0.25 0.025 63);
-  --muted: oklch(0.96 0.012 63);
-  --muted-foreground: oklch(0.5 0.025 63);
-  --accent: oklch(0.94 0.025 68);
-  --accent-foreground: oklch(0.36 0.075 68);
-  --border: oklch(0.91 0.014 63);
-  --sidebar: oklch(0.975 0.012 63);
-  --workspace-lavender: oklch(0.94 0.025 78);
-  --workspace-navbar-bg: oklch(0.975 0.015 78);
-}
-:root.dark[data-accent="amber"] .workspace-theme {
-  --primary: oklch(0.78 0.09 68);
-  --primary-foreground: oklch(0.22 0.035 68);
-  --background: oklch(0.18 0.018 63);
-  --foreground: oklch(0.95 0.01 63);
-  --muted: oklch(0.27 0.022 63);
-  --muted-foreground: oklch(0.73 0.025 63);
-  --accent: oklch(0.31 0.04 68);
-  --accent-foreground: oklch(0.9 0.04 68);
-  --border: oklch(0.36 0.025 63);
-  --sidebar: oklch(0.21 0.025 63);
-  --workspace-lavender: oklch(0.28 0.035 78);
-}
-:root[data-accent="graphite"] {
-  --primary: oklch(0.46 0.01 275);
-  --primary-foreground: oklch(0.99 0.0005 275);
-  --ring: oklch(0.58 0.01 275);
-}
-:root.dark[data-accent="graphite"] {
-  --primary: oklch(0.78 0.009 275);
-  --primary-foreground: oklch(0.22 0.0035 275);
-  --ring: oklch(0.78 0.009 275);
-}
-:root[data-accent="graphite"] .workspace-theme {
-  --primary: oklch(0.46 0.01 275);
-  --primary-foreground: oklch(0.99 0.0005 275);
-  --ring: oklch(0.58 0.01 275);
-  --background: oklch(0.985 0.0006 270);
-  --foreground: oklch(0.25 0.0025 270);
-  --muted: oklch(0.96 0.0012 270);
-  --muted-foreground: oklch(0.5 0.0025 270);
-  --accent: oklch(0.94 0.0025 275);
-  --accent-foreground: oklch(0.36 0.0075 275);
-  --border: oklch(0.91 0.0014 270);
-  --sidebar: oklch(0.975 0.0012 270);
-  --workspace-lavender: oklch(0.94 0.0025 285);
-  --workspace-navbar-bg: oklch(0.975 0.0015 285);
-}
-:root.dark[data-accent="graphite"] .workspace-theme {
-  --primary: oklch(0.78 0.009 275);
-  --primary-foreground: oklch(0.22 0.0035 275);
-  --background: oklch(0.18 0.0018 270);
-  --foreground: oklch(0.95 0.001 270);
-  --muted: oklch(0.27 0.0022 270);
-  --muted-foreground: oklch(0.73 0.0025 270);
-  --accent: oklch(0.31 0.004 275);
-  --accent-foreground: oklch(0.9 0.004 275);
-  --border: oklch(0.36 0.0025 270);
-  --sidebar: oklch(0.21 0.0025 270);
-  --workspace-lavender: oklch(0.28 0.0035 285);
-}
-
 /* Densidad de las tarjetas del tablero. */
 :root {
   --card-px: 0.75rem;
@@ -371,27 +178,35 @@
   pointer-events: none;
   height: 0;
 }
-/* Quiet color for the authenticated workspace; public pages keep their theme. */
+/* Neutral palette for the authenticated workspace; public pages keep their theme.
+   Surfaces are cool greys with a trace of blue (chroma 0.005): enough to not look dead,
+   never enough to read as a color. The primary (buttons) is near-black in light and
+   near-white in dark. One accent, --brand, is a signal and never a surface: focus ring,
+   checked and selected state, progress, the active nav bar, links. The border of a
+   control (--input) is at least 3:1 against its surface (WCAG 1.4.11) while --border
+   stays soft for dividers. tests/unit/palette.test.ts checks every pair. */
 .workspace-theme {
-  --primary: oklch(0.46 0.10 275);
-  --primary-foreground: oklch(0.99 0.005 275);
-  --ring: oklch(0.58 0.10 275);
-  --background: oklch(0.985 0.006 270);
-  --foreground: oklch(0.25 0.025 270);
-  --muted: oklch(0.96 0.012 270);
-  --muted-foreground: oklch(0.50 0.025 270);
-  --accent: oklch(0.94 0.025 275);
-  --accent-foreground: oklch(0.36 0.075 275);
-  --border: oklch(0.91 0.014 270);
-  --sidebar: oklch(0.975 0.012 270);
+  --primary: oklch(0.21 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --brand: oklch(0.52 0.19 258);
+  --brand-foreground: oklch(0.99 0 0);
+  --ring: var(--brand);
+  --background: oklch(0.97 0.005 258);
+  --foreground: oklch(0.2 0 0);
+  --muted: oklch(0.94 0.005 258);
+  --muted-foreground: oklch(0.46 0 0);
+  --accent: oklch(0.93 0.005 258);
+  --accent-foreground: oklch(0.2 0 0);
+  --border: oklch(0.89 0.005 258);
+  --input: oklch(0.62 0.005 258);
+  --sidebar: oklch(0.985 0.004 258);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-accent: var(--accent);
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
-  --workspace-lavender: oklch(0.94 0.025 285);
-  /* El perfil de Clerk (Ajustes > Cuenta) hereda estos tokens, así claro, oscuro
-     y el acento cambian con el resto de la app. */
+  /* El perfil de Clerk (Ajustes > Cuenta) hereda estos tokens, así claro y oscuro
+     cambian con el resto de la app. */
   --clerk-color-background: var(--card);
   --clerk-color-foreground: var(--foreground);
   --clerk-color-primary: var(--primary);
@@ -416,63 +231,28 @@
   max-width: 100%;
 }
 .dark .workspace-theme {
-  --primary: oklch(0.78 0.09 275);
-  --primary-foreground: oklch(0.22 0.035 275);
-  --ring: var(--primary);
-  --background: oklch(0.18 0.018 270);
-  --foreground: oklch(0.95 0.01 270);
-  --muted: oklch(0.27 0.022 270);
-  --muted-foreground: oklch(0.73 0.025 270);
-  --accent: oklch(0.31 0.04 275);
-  --accent-foreground: oklch(0.90 0.04 275);
-  --border: oklch(0.36 0.025 270);
-  --sidebar: oklch(0.21 0.025 270);
-  --workspace-lavender: oklch(0.28 0.035 285);
-}
-.workspace-background {
-  background: radial-gradient(ellipse at 100% 0%, var(--workspace-lavender), transparent 48%), var(--background);
-}
-.workspace-navbar {
-  background: var(--workspace-navbar-bg, color-mix(in oklch, var(--card) 88%, var(--workspace-lavender)));
-}
-.dark .workspace-navbar {
-  background: var(--sidebar);
+  --primary: oklch(0.96 0 0);
+  --primary-foreground: oklch(0.18 0 0);
+  --brand: oklch(0.72 0.14 258);
+  --brand-foreground: oklch(0.18 0 0);
+  --ring: var(--brand);
+  --background: oklch(0.16 0.005 258);
+  --foreground: oklch(0.96 0 0);
+  --muted: oklch(0.26 0.005 258);
+  --muted-foreground: oklch(0.72 0 0);
+  --accent: oklch(0.3 0.005 258);
+  --accent-foreground: oklch(0.96 0 0);
+  --border: oklch(0.32 0.005 258);
+  --input: oklch(0.58 0.005 258);
+  --sidebar: oklch(0.2 0.005 258);
 }
 .workspace-nav-active {
-  background: linear-gradient(110deg, var(--accent), color-mix(in oklch, var(--accent) 45%, var(--sidebar)));
-  box-shadow: inset 3px 0 0 var(--primary);
-}
-.workspace-feature {
-  background: linear-gradient(115deg, var(--card) 25%, var(--workspace-lavender));
-}
-.workspace-progress,
-.workspace-theme [data-slot="progress-indicator"],
-.workspace-theme .workspace-primary-button,
-.workspace-selected-day {
-  background: linear-gradient(125deg, var(--primary), color-mix(in oklch, var(--primary) 82%, var(--background)));
-}
-.workspace-stat {
-  background: linear-gradient(125deg, var(--card) 35%, var(--workspace-lavender));
-}
-.workspace-stat[data-tone="danger"] {
-  background: linear-gradient(125deg, var(--card) 35%, color-mix(in oklch, var(--destructive) 8%, var(--card)));
-}
-.workspace-organization-header {
-  background: linear-gradient(110deg, color-mix(in oklch, var(--organization-color, var(--primary)) 9%, var(--card)), var(--card) 85%);
-}
-.workspace-calendar {
-  background: linear-gradient(180deg, color-mix(in oklch, var(--workspace-lavender) 30%, var(--card)), var(--card) 28%);
-}
-
-.workspace-theme .workspace-primary-button:not(:disabled):not([aria-disabled="true"]):hover {
-  background-image: linear-gradient(125deg,
-    color-mix(in oklch, var(--primary) 92%, var(--foreground)),
-    color-mix(in oklch, var(--primary) 78%, var(--background)));
+  box-shadow: inset 3px 0 0 var(--brand);
 }
 
 /* ── Estilos de superficie (Ajustes > Apariencia > Estilo) ──────────────────────
-   Se combinan con modo, acento y densidad. Van después de los acentos para ganar
-   los empates de especificidad sobre .workspace-theme. */
+   Se combinan con modo y densidad. Van después del tema para ganar los empates
+   de especificidad sobre .workspace-theme. */
 
 /* Suave: esquinas amplias, sombras difusas y bordes casi invisibles. */
 :root[data-style="soft"] {
@@ -481,11 +261,11 @@
 }
 /* Las utilidades de sombra de Tailwind llevan valores literales: se pisan en la
    propia utilidad, no con variables de tema. */
-:root[data-style="soft"] .shadow-xs { --tw-shadow: 0 1px 4px 0 rgb(40 40 80 / 0.06); }
-:root[data-style="soft"] .shadow-sm { --tw-shadow: 0 2px 12px -2px rgb(40 40 80 / 0.10); }
-:root[data-style="soft"] .shadow-md { --tw-shadow: 0 8px 28px -8px rgb(40 40 80 / 0.14); }
-:root[data-style="soft"] .shadow-lg { --tw-shadow: 0 16px 44px -12px rgb(40 40 80 / 0.18); }
-:root[data-style="soft"] .shadow-xl { --tw-shadow: 0 24px 56px -16px rgb(40 40 80 / 0.22); }
+:root[data-style="soft"] .shadow-xs { --tw-shadow: 0 1px 4px 0 rgb(0 0 0 / 0.06); }
+:root[data-style="soft"] .shadow-sm { --tw-shadow: 0 2px 12px -2px rgb(0 0 0 / 0.10); }
+:root[data-style="soft"] .shadow-md { --tw-shadow: 0 8px 28px -8px rgb(0 0 0 / 0.14); }
+:root[data-style="soft"] .shadow-lg { --tw-shadow: 0 16px 44px -12px rgb(0 0 0 / 0.18); }
+:root[data-style="soft"] .shadow-xl { --tw-shadow: 0 24px 56px -16px rgb(0 0 0 / 0.22); }
 :root[data-style="soft"] .workspace-theme,
 :root.dark[data-style="soft"] .workspace-theme {
   --border: color-mix(in oklab, var(--foreground) 8%, var(--background));
@@ -511,14 +291,14 @@
   --muted-foreground: color-mix(in oklab, var(--foreground) 72%, var(--background));
 }
 
-/* Controles en oscuro (Original, Suave y Nítido; Glass tiene su propia regla):
+/* Controles en oscuro:
    bg-background es casi negro sólido y, sobre diálogos y tarjetas más claros, se
    ve como un pozo negro (en Suave, además, sin un borde que lo defina). Pasan a
    un velo claro. El modo claro no cambia. */
-:root.dark:not([data-style="glass"]) .bg-background:not(.glass-tile):not(.switch-thumb):not(.max-w-sm):not(.fixed):not([data-slot$="-content"]):not([data-slot="sidebar-inset"]) {
+:root.dark .bg-background:not(.switch-thumb):not(.max-w-sm):not(.fixed):not([data-slot$="-content"]):not([data-slot="sidebar-inset"]) {
   background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
 }
-:root.dark:not([data-style="glass"]) :is(button, a, [role="combobox"], [data-slot$="-trigger"]).bg-background:not(.glass-tile):not(.switch-thumb):not(.max-w-sm):hover {
+:root.dark :is(button, a, [role="combobox"], [data-slot$="-trigger"]).bg-background:not(.switch-thumb):not(.max-w-sm):hover {
   background-color: color-mix(in oklab, var(--foreground) 14%, transparent);
 }
 
@@ -554,444 +334,48 @@
   border-radius: var(--radius);
 }
 
-/* Glass (inspirado en Liquid Glass): solo el chrome (sidebar, navbar, diálogos,
-   menús). Las tarjetas de tarea no llevan blur: en tableros grandes costaría
-   scroll y arrastre fluidos.
-   Receta: superficie NEUTRA translúcida (el color viene solo de lo que hay detrás),
-   desenfoque corto, borde especular que brilla en dos esquinas y sombra en capas
-   (ver "Glass · Capas"). Sin distorsión: solo desenfoque. */
-:root[data-style="glass"] {
-  --glass-blur: 8px;
-  --glass-saturate: 1.6;
-  --glass-fill: rgb(255 255 255 / 0.34);
-  --glass-fill-popup: rgb(255 255 255 / 0.78);
-  --glass-fill-dialog: rgb(255 255 255 / 0.9);
-  --lq-fill-dialog: rgb(255 255 255 / 0.58);
-  --lq-fill-popup: rgb(255 255 255 / 0.56);
-  --glass-fill-control: rgb(255 255 255 / 0.62);
-  --glass-overlay: rgb(18 20 40 / 0.28);
-  --glass-sheen: rgb(255 255 255 / 0.45);
-  --glass-rim: rgb(255 255 255 / 0.95);
-  --glass-edge: rgb(255 255 255 / 0.5);
-  --glass-fill-card: rgb(255 255 255 / 0.56);
-  --glass-fill-tile: rgb(255 255 255 / 0.74);
-  --glass-shadow-sm: 0 1px 2px rgb(20 20 50 / 0.05), 0 8px 20px -10px rgb(20 20 50 / 0.2);
-  --glass-shadow: 0 1px 2px rgb(20 20 50 / 0.06), 0 16px 36px -12px rgb(20 20 50 / 0.26);
-}
-:root.dark[data-style="glass"] {
-  --glass-fill: rgb(74 77 92 / 0.4);
-  --glass-fill-popup: rgb(62 65 80 / 0.84);
-  --glass-fill-dialog: rgb(60 63 78 / 0.94);
-  --lq-fill-dialog: rgb(50 53 70 / 0.58);
-  --lq-fill-popup: rgb(50 53 70 / 0.56);
-  --glass-fill-control: rgb(255 255 255 / 0.08);
-  --glass-overlay: rgb(8 10 20 / 0.38);
-  --glass-sheen: rgb(255 255 255 / 0.12);
-  --glass-rim: rgb(255 255 255 / 0.5);
-  --glass-edge: rgb(255 255 255 / 0.18);
-  --glass-fill-card: rgb(74 77 92 / 0.38);
-  --glass-fill-tile: rgb(88 92 110 / 0.52);
-  --glass-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.25), 0 10px 22px -10px rgb(0 0 0 / 0.55);
-  --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 18px 40px -12px rgb(0 0 0 / 0.65);
-}
-/* Sin transparencia si el sistema lo pide, o si el navegador no soporta
-   backdrop-filter: superficies opacas. */
-@media (prefers-reduced-transparency: reduce) {
-  :root[data-style="glass"] {
-    --glass-fill-card: var(--popover);
-    --glass-fill-tile: var(--popover);
-    --glass-blur: 0px;
-    --glass-saturate: 1;
-    --glass-fill: var(--sidebar);
-    --glass-fill-popup: var(--popover);
-    --glass-fill-dialog: var(--popover);
-    --glass-fill-control: var(--background);
-    --glass-sheen: transparent;
-    --glass-rim: transparent;
-  }
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root[data-style="glass"] {
-    --glass-fill-card: var(--popover);
-    --glass-fill-tile: var(--popover);
-    --glass-blur: 0px;
-    --glass-saturate: 1;
-    --glass-fill: var(--sidebar);
-    --glass-fill-popup: var(--popover);
-    --glass-fill-dialog: var(--popover);
-    --glass-fill-control: var(--background);
-    --glass-sheen: transparent;
-    --glass-rim: transparent;
-  }
-}
-/* Fondo tipo iOS: plateado azulado casi monocromo, con formas grandes superpuestas
-   de esquinas muy redondeadas y un borde luminoso arriba (public/glass/bg-*.svg).
-   Glass solo existe con el acento Grafito, así que el fondo no sigue al acento. */
-:root[data-style="glass"]:not([data-gradients="off"]) .workspace-theme {
-  background: var(--background);
-  background: url("/glass/bg-light.svg") center / cover no-repeat fixed, var(--background);
-}
-:root.dark[data-style="glass"]:not([data-gradients="off"]) .workspace-theme {
-  background: url("/glass/bg-dark.svg") center / cover no-repeat fixed, var(--background);
-}
-:root[data-style="glass"]:not([data-gradients="off"]) .workspace-background {
-  background: transparent;
-}
-:root[data-style="glass"] .workspace-navbar,
-:root[data-style="glass"] [data-slot="sidebar-inner"],
-:root[data-style="glass"] [data-slot="sidebar"][data-mobile="true"] {
-  background: linear-gradient(180deg, var(--glass-sheen), transparent 50%), var(--glass-fill);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  border-color: var(--glass-edge);
-}
-/* Navbar flotante, gemelo del sidebar: fijo, separado del borde, redondeado y con
-   el mismo borde, brillo y sombra. El contenido pasa por debajo desenfocado. */
-:root[data-style="glass"] .workspace-navbar {
-  position: sticky;
-  top: 0.5rem;
-  z-index: 20;
-  margin: 0.5rem 0.5rem 0;
-  border-radius: 1.5rem;
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--glass-shadow), inset 0 1px 1px var(--glass-sheen);
-}
-/* Sidebar flotante: separado del borde, redondeado y con profundidad. */
-:root[data-style="glass"] [data-slot="sidebar-container"] {
-  padding: 0.5rem;
-  border-right-width: 0;
-}
-:root[data-style="glass"] [data-slot="sidebar-inner"] {
-  position: relative;
-  border-radius: 1.5rem;
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--glass-shadow), inset 0 1px 1px var(--glass-sheen);
-}
-:root[data-style="glass"] [data-slot="dialog-content"],
-:root[data-style="glass"] [data-slot="popover-content"],
-:root[data-style="glass"] [data-slot="dropdown-menu-content"],
-:root[data-style="glass"] [data-slot="dropdown-menu-sub-content"],
-:root[data-style="glass"] [data-slot="select-content"],
-:root[data-style="glass"] [data-slot="sheet-content"] {
-  background: linear-gradient(180deg, var(--glass-sheen), transparent 40%), var(--glass-fill-popup);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  box-shadow: var(--glass-shadow), inset 0 1px 1px var(--glass-sheen);
-}
-/* Diálogos: más opacos que los menús. Sobre un overlay oscuro una superficie
-   blanca al 78% se ve gris y desentona con los desplegables que se abren encima,
-   que descansan sobre el propio diálogo (claro). El overlay pasa a ser un velo. */
-:root[data-style="glass"] [data-slot="dialog-content"] {
-  background: linear-gradient(180deg, var(--glass-sheen), transparent 40%), var(--glass-fill-dialog);
-}
-:root[data-style="glass"] [data-slot="dialog-overlay"],
-:root[data-style="glass"] [data-slot="sheet-overlay"] {
-  background: var(--glass-overlay);
-  -webkit-backdrop-filter: blur(10px) saturate(1.1);
-  backdrop-filter: blur(10px) saturate(1.1);
-}
-/* Controles (selects, inputs, botones y cajas con bg-background): en oscuro son
-   casi negro sólido y desentonan sobre las superficies translúcidas. Pasan a un
-   relleno de cristal, un velo claro sobre lo que haya detrás. Quedan fuera el
-   pulgar del interruptor, los paneles que ya tienen su cristal y el modal de
-   confirmación de borrado. */
-:root[data-style="glass"] .bg-background:not(.glass-tile):not(.switch-thumb):not(.max-w-sm):not(.fixed):not(.rdp-root):not([data-slot$="-content"]):not([data-slot="sidebar-inset"]) {
-  background-color: var(--glass-fill-control);
-}
-:root[data-style="glass"] :is(button, a, [role="combobox"], [data-slot$="-trigger"]).bg-background:not(.glass-tile):not(.switch-thumb):not(.max-w-sm):hover {
-  background-color: color-mix(in oklab, var(--foreground) 12%, transparent);
-}
-/* Borde especular: un filo de luz que brilla en la esquina superior izquierda y
-   en la inferior derecha, como el canto de un cristal. */
-:root[data-style="glass"] .workspace-navbar::before,
-:root[data-style="glass"] [data-slot="sidebar-inner"]::before,
-:root[data-style="glass"] [data-slot="dialog-content"]::before,
-:root[data-style="glass"] [data-slot="popover-content"]::before,
-:root[data-style="glass"] [data-slot="dropdown-menu-content"]::before,
-:root[data-style="glass"] [data-slot="select-content"]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  background: linear-gradient(135deg, var(--glass-rim) 0%, transparent 30%, transparent 62%, var(--glass-rim) 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-/* ── Glass en todos los componentes ───────────────────────────────────────────
-   Los tokens de superficie pasan a ser translúcidos: así toda tarjeta (bg-card),
-   chip y hover (bg-muted) hereda el cristal sin tocarlos uno a uno. */
-:root[data-style="glass"] {
-  --card: var(--glass-fill-card);
-  --muted: color-mix(in oklab, var(--foreground) 7%, transparent);
-  --secondary: color-mix(in oklab, var(--foreground) 8%, transparent);
-  --border: color-mix(in oklab, var(--foreground) 11%, transparent);
-}
-:root[data-style="glass"] .workspace-theme,
-:root.dark[data-style="glass"] .workspace-theme {
-  --muted: color-mix(in oklab, var(--foreground) 7%, transparent);
-  --secondary: color-mix(in oklab, var(--foreground) 8%, transparent);
-  --border: color-mix(in oklab, var(--foreground) 11%, transparent);
-  --accent: color-mix(in oklab, var(--primary) 14%, transparent);
-}
-:root.dark[data-style="glass"],
-:root.dark[data-style="glass"] .workspace-theme {
-  --muted: color-mix(in oklab, var(--foreground) 9%, transparent);
-  --secondary: color-mix(in oklab, var(--foreground) 10%, transparent);
-  --border: color-mix(in oklab, var(--foreground) 13%, transparent);
-}
-/* Paneles: tarjetas, columnas de lista, bloques del dashboard. Desenfoque + brillo
-   interior + sombra suave. */
-:root[data-style="glass"] .bg-card,
-:root[data-style="glass"] .glass-panel {
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  box-shadow: var(--glass-shadow-sm), inset 0 1px 0 var(--glass-sheen), inset 0 0 0 1px var(--glass-edge);
-}
-:root[data-style="glass"] .glass-panel {
-  background: linear-gradient(180deg, var(--glass-sheen), transparent 45%), var(--glass-fill-card);
-}
-/* Fichas (tarjetas de tarea): cristal sin desenfoque, para no cargar tableros
-   grandes. Descansan sobre la columna, que sí desenfoca. */
-:root[data-style="glass"] .glass-tile {
-  background: var(--glass-fill-tile);
-  box-shadow: var(--glass-shadow-sm), inset 0 1px 0 var(--glass-sheen);
-  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
-}
-:root[data-style="glass"] .glass-tile:hover {
-  box-shadow: 0 14px 28px -12px rgb(20 20 50 / 0.3), inset 0 1px 0 var(--glass-sheen);
-}
-/* Los bloques con degradado propio del tema pasan a cristal liso. */
-:root[data-style="glass"] .workspace-feature,
-:root[data-style="glass"] .workspace-stat,
-:root[data-style="glass"] .workspace-organization-header,
-:root[data-style="glass"] .workspace-calendar {
-  background: var(--glass-fill-card);
-}
-/* Ítem activo del sidebar: píldora de cristal con el tinte del acento. */
-:root[data-style="glass"] .workspace-nav-active {
-  background: var(--accent);
-  box-shadow: inset 0 1px 0 var(--glass-sheen), inset 0 0 0 1px color-mix(in oklab, var(--primary) 22%, transparent);
-}
-
-/* ── Glass · Parte 1: botones ─────────────────────────────────────────────────
-   Capas de luz y sombra (brillo superior, sombreado inferior, halo del acento),
-   rebote fluido al pasar y pulsar, y una refracción pequeña en los bordes de los
-   botones de cristal (Chromium/Brave). Se apoya en data-variant del Button. */
-:root[data-style="glass"] {
-  --btn-hi: rgb(255 255 255 / 0.6);
-  --btn-lo: rgb(20 20 50 / 0.08);
-}
-:root.dark[data-style="glass"] {
-  --btn-hi: rgb(255 255 255 / 0.3);
-  --btn-lo: rgb(0 0 0 / 0.4);
-}
-@media (prefers-reduced-transparency: reduce) {
-  :root[data-style="glass"] {
-    --btn-hi: transparent;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  :root[data-style="glass"] [data-slot="button"]:not([data-variant="link"]) {
-    transition:
-      transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.6),
-      box-shadow 0.22s ease,
-      background-color 0.2s ease,
-      filter 0.2s ease;
-  }
-  :root[data-style="glass"] [data-slot="button"]:not([data-variant="link"]):not(:disabled):not([aria-disabled="true"]):hover {
-    transform: scale(1.025);
-  }
-  :root[data-style="glass"] [data-slot="button"]:not([data-variant="link"]):not(:disabled):not([aria-disabled="true"]):active {
-    transform: scale(0.965);
-  }
-}
-/* Primario: gema con brillo superior, sombreado inferior y halo del acento. */
-:root[data-style="glass"] [data-slot="button"][data-variant="default"],
-:root[data-style="glass"] .workspace-ai-button {
-  box-shadow:
-    inset 0 1px 0 var(--btn-hi),
-    inset 0 14px 14px -10px rgb(255 255 255 / 0.28),
-    inset 0 -10px 12px -8px rgb(0 0 0 / 0.18),
-    0 1px 2px rgb(0 0 0 / 0.16),
-    0 10px 20px -8px color-mix(in oklab, var(--primary) 65%, transparent);
-}
-:root[data-style="glass"] [data-slot="button"][data-variant="default"]:not(:disabled):hover,
-:root[data-style="glass"] .workspace-ai-button:not(:disabled):hover {
-  filter: brightness(1.07) saturate(1.05);
-}
-:root[data-style="glass"] [data-slot="button"][data-variant="default"]:not(:disabled):active,
-:root[data-style="glass"] .workspace-ai-button:not(:disabled):active {
-  box-shadow:
-    inset 0 1px 0 var(--btn-hi),
-    inset 0 -6px 8px -6px rgb(0 0 0 / 0.2),
-    0 4px 10px -6px color-mix(in oklab, var(--primary) 60%, transparent);
-}
-/* Contorno, secundario y destructivo: pastillas de cristal. */
-:root[data-style="glass"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"], [data-variant="destructive"]) {
-  background: var(--glass-fill-control);
-  border-color: var(--glass-edge);
-  -webkit-backdrop-filter: blur(3px) saturate(1.5);
-  backdrop-filter: blur(3px) saturate(1.5);
-  box-shadow:
-    inset 0 1px 0 var(--btn-hi),
-    inset 0 -1px 0 var(--btn-lo),
-    0 1px 2px rgb(20 20 50 / 0.08),
-    0 8px 16px -10px rgb(20 20 50 / 0.3);
-}
-:root[data-style="glass"] [data-slot="button"][data-variant="secondary"] {
-  background: color-mix(in oklab, var(--primary) 12%, var(--glass-fill-control));
-}
-:root[data-style="glass"] [data-slot="button"][data-variant="destructive"] {
-  background: color-mix(in oklab, var(--destructive) 16%, var(--glass-fill-control));
-  border-color: color-mix(in oklab, var(--destructive) 35%, transparent);
-}
-:root[data-style="glass"] [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"]):not(:disabled):hover {
-  background: color-mix(in oklab, var(--foreground) 7%, var(--glass-fill-control));
-}
-/* Fantasma: sin relleno hasta que se pasa por encima. */
-:root[data-style="glass"] [data-slot="button"][data-variant="ghost"]:not(:disabled):hover {
-  background: var(--glass-fill-control);
-  box-shadow: inset 0 1px 0 var(--btn-hi), 0 6px 12px -8px rgb(20 20 50 / 0.3);
-}
-/* ── Glass · Capas ────────────────────────────────────────────────────────────
-   Estructura de cristal en capas (sin distorsión: solo desenfoque):
-     ::before = fondo desenfocado (backdrop-filter)
-     ::after  = relleno translúcido + filo especular
-     contenido encima.
-   El elemento de cristal no lleva backdrop-filter propio: el desenfoque vive en la
-   capa interna, y el relleno va encima para poder graduarse por tipo (chrome,
-   menús, diálogos). Se aplica al sidebar, el navbar, los diálogos y los popovers;
-   los menús y selects con scroll conservan su desenfoque directo (la capa se
-   desplazaría con el contenido). El velo del overlay no desenfoca: la página queda
-   nítida detrás del cristal. */
-:root[data-style="glass"] {
-  --lq-blur: 3px;
-  /* El velo del overlay deja de desenfocar: si la página llega ya borrosa, la capa
-     líquida del diálogo no tiene detalle que ondular. */
-}
-:root[data-style="glass"] :is([data-slot="dialog-overlay"], [data-slot="sheet-overlay"]) {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-:root[data-style="glass"] :is(
-  [data-slot="sidebar-inner"],
-  .workspace-navbar,
-  [data-slot="dialog-content"],
-  [data-slot="popover-content"]
-) {
-  isolation: isolate;
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-:root[data-style="glass"] :is([data-slot="sidebar-inner"], .workspace-navbar) {
-  --lq-fill: var(--glass-fill);
-}
-:root[data-style="glass"] [data-slot="popover-content"] {
-  --lq-fill: var(--lq-fill-popup);
-  --lq-blur: 4px;
-}
-:root[data-style="glass"] [data-slot="dialog-content"] {
-  --lq-fill: var(--lq-fill-dialog);
-  --lq-blur: 6px;
-}
-:root[data-style="glass"] :is(
-  [data-slot="sidebar-inner"],
-  .workspace-navbar,
-  [data-slot="dialog-content"],
-  [data-slot="popover-content"]
-)::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  padding: 0;
-  background: none;
-  -webkit-mask: none;
-  mask: none;
-  -webkit-backdrop-filter: blur(var(--lq-blur)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--lq-blur)) saturate(var(--glass-saturate));
-}
-:root[data-style="glass"] :is(
-  [data-slot="sidebar-inner"],
-  .workspace-navbar,
-  [data-slot="dialog-content"],
-  [data-slot="popover-content"]
-)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(180deg, var(--glass-sheen), transparent 50%), var(--lq-fill);
-  box-shadow:
-    inset 1px 1px 0 var(--glass-rim),
-    inset -1px -1px 0 var(--glass-edge),
-    inset 0 0 6px var(--glass-sheen);
-}
-@media (prefers-reduced-transparency: reduce) {
-  :root[data-style="glass"] [data-slot="dialog-content"],
-  :root[data-style="glass"] [data-slot="popover-content"] {
-    --lq-fill: var(--popover);
-  }
-  :root[data-style="glass"] :is(
-    [data-slot="sidebar-inner"],
-  .workspace-navbar,
-  [data-slot="dialog-content"],
-  [data-slot="popover-content"]
-  )::before {
-    display: none;
-  }
-}
-
-/* Superficies planas, sin degradados, tintes ni halos. Aplican a todos los estilos
-   salvo Glass, que es el único con fondo degradado; en Glass solo se activan si el
-   usuario apaga "Degradados" en Ajustes > Apariencia. Los selectores llevan más
+/* Superficies planas, sin degradados, tintes ni halos, en todos los estilos. Los selectores llevan más
    especificidad que las reglas del tema para ganar sin depender del orden. */
-:root:is([data-gradients="off"], :not([data-style="glass"])) .workspace-background {
+:root .workspace-background {
   background: var(--background);
 }
-:root:is([data-gradients="off"], :not([data-style="glass"])):not([data-style="glass"]) .workspace-navbar {
+:root .workspace-navbar {
   background: var(--workspace-navbar-bg, var(--card));
 }
-:root.dark:is([data-gradients="off"], :not([data-style="glass"])):not([data-style="glass"]) .workspace-navbar {
+:root.dark .workspace-navbar {
   background: var(--sidebar);
 }
-:root:is([data-gradients="off"], :not([data-style="glass"])) .workspace-nav-active {
-  background: var(--accent);
+:root .workspace-nav-active {
+  background: color-mix(in oklab, var(--brand) 9%, transparent);
 }
-:root:is([data-gradients="off"], :not([data-style="glass"])) .workspace-feature,
-:root:is([data-gradients="off"], :not([data-style="glass"])) .workspace-stat,
-:root:is([data-gradients="off"], :not([data-style="glass"])) .workspace-organization-header,
-:root:is([data-gradients="off"], :not([data-style="glass"])) .workspace-calendar {
+:root .workspace-feature,
+:root .workspace-stat,
+:root .workspace-organization-header,
+:root .workspace-calendar {
   background: var(--card);
 }
-:root:is([data-gradients="off"], :not([data-style="glass"])) .workspace-stat[data-tone="danger"] {
+:root .workspace-stat[data-tone="danger"] {
   background: color-mix(in oklab, var(--destructive) 8%, var(--card));
 }
-:root:is([data-gradients="off"], :not([data-style="glass"])) .workspace-progress,
-:root:is([data-gradients="off"], :not([data-style="glass"])) .workspace-theme [data-slot="progress-indicator"],
-:root:is([data-gradients="off"], :not([data-style="glass"])) .workspace-theme .workspace-primary-button,
-:root:is([data-gradients="off"], :not([data-style="glass"])) .workspace-selected-day {
+:root .workspace-progress,
+:root .workspace-theme [data-slot="progress-indicator"],
+:root .workspace-selected-day {
+  background: var(--brand);
+}
+:root .workspace-theme .workspace-primary-button {
   background: var(--primary);
 }
-:root:is([data-gradients="off"], :not([data-style="glass"])) .workspace-theme .workspace-primary-button:not(:disabled):not([aria-disabled="true"]):hover {
+:root .workspace-theme .workspace-primary-button:not(:disabled):not([aria-disabled="true"]):hover {
   background: color-mix(in oklab, var(--primary) 90%, var(--foreground));
 }
-:root:is([data-gradients="off"], :not([data-style="glass"])) .workspace-ai-button {
+:root .workspace-ai-button {
   background-image: none;
   background-color: var(--primary);
 }
-:root:is([data-gradients="off"], :not([data-style="glass"])) .workspace-ai-button:hover {
+:root .workspace-ai-button:hover {
   background-color: color-mix(in oklab, var(--primary) 90%, var(--foreground));
 }
-:root:is([data-gradients="off"], :not([data-style="glass"])) .workspace-glow {
+:root .workspace-glow {
   display: none;
 }
 
@@ -1012,7 +396,7 @@
 }
 .prose ul[data-type="taskList"] > li > label > input[type="checkbox"] {
   cursor: pointer;
-  accent-color: var(--primary);
+  accent-color: var(--brand);
 }
 .prose ul[data-type="taskList"] > li > div {
   flex: 1;
@@ -1026,17 +410,17 @@
   display: inline-flex;
   align-items: center;
   border-radius: 0.375rem;
-  border: 1px solid color-mix(in oklab, var(--primary) 30%, transparent);
-  background: color-mix(in oklab, var(--primary) 10%, transparent);
+  border: 1px solid color-mix(in oklab, var(--brand) 30%, transparent);
+  background: color-mix(in oklab, var(--brand) 10%, transparent);
   padding: 0 0.375rem;
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.8em;
   font-weight: 600;
   text-decoration: none;
-  color: var(--primary);
+  color: var(--brand);
 }
 .prose a.kiki-ticket-link:hover {
-  background: color-mix(in oklab, var(--primary) 20%, transparent);
+  background: color-mix(in oklab, var(--brand) 20%, transparent);
 }
 .kiki-readonly-checklist input[type="checkbox"] {
   pointer-events: none;
@@ -1093,4 +477,12 @@
 }
 .prose blockquote.kiki-callout p {
   margin: 0;
+}
+
+/* Text selection and the caret follow the one accent. */
+.workspace-theme ::selection {
+  background: color-mix(in oklab, var(--brand) 28%, transparent);
+}
+.workspace-theme {
+  caret-color: var(--brand);
 }

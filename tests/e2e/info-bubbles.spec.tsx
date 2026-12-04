@@ -41,16 +41,15 @@ test("TwoFactorSettings hides helper text inside accessible info bubbles", async
 test("AppearanceSettings hides helper descriptions in info bubbles and reveals them on hover or click", async ({ mount, page }) => {
   await mount(<AppearanceSettingsStory />);
 
-  const accentDesc =
-    "Applies to buttons, links, selection and avatars. Every color is tuned for both light and dark.";
+  const densityDesc = "How much room cards take up on the board.";
   const themeDesc = "Choose how the app looks.";
 
-  await expect(page.getByRole("heading", { name: "Accent color" })).toBeVisible();
-  await expect(page.getByText(accentDesc)).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Density" })).toBeVisible();
+  await expect(page.getByText(densityDesc)).toBeHidden();
   await expect(page.getByText(themeDesc)).toBeHidden();
 
-  await page.getByRole("button", { name: accentDesc }).hover();
-  await expect(page.getByText(accentDesc)).toBeVisible();
+  await page.getByRole("button", { name: densityDesc }).hover();
+  await expect(page.getByText(densityDesc)).toBeVisible();
 
   await page.getByRole("button", { name: themeDesc }).click();
   await expect(page.getByText(themeDesc)).toBeVisible();

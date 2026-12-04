@@ -128,7 +128,7 @@ FOR EACH ROW EXECUTE FUNCTION prevent_legal_consent_log_mutation();
 
 ### Codebase Audit of Uploads & Assets
 - **User uploads:** Ticket attachments (`app/api/tasks/[taskId]/attachments/route.ts`) stored in private **Cloudflare R2** (`lib/blobStore.ts`) and served only through authenticated board-access checks.
-- **Public marketing assets:** Icons (`lucide-react`, `@hugeicons`), custom `KikiLogo`, and `public/*.svg` / `public/glass/*`. **No third-party stock photos, client logos, or customer testimonials** currently exist in `app/(routes)/(home)/`.
+- **Public marketing assets:** Icons (`lucide-react`, `@hugeicons`), custom `KikiLogo`, and `public/*.svg`. **No third-party stock photos, client logos, or customer testimonials** currently exist in `app/(routes)/(home)/`.
 - **AI-generated content:** Generated on-demand via user-supplied BYOK AI keys (`app/api/ai/*`, `lib/ai/*`) for ticket parsing/improvement/triage; user owns their inputs and outputs subject to their chosen AI provider's terms.
 
 ### Pre-Publish Rights Verification Checklist

@@ -114,11 +114,8 @@ export function AppearanceProvider({
 
     const apply = () => {
       root.classList.toggle("dark", isDarkResolved(appearance.mode, media.matches));
-      root.dataset.accent = appearance.accent;
       root.dataset.density = appearance.density;
       root.dataset.style = appearance.style;
-      if (appearance.gradients) delete root.dataset.gradients;
-      else root.dataset.gradients = "off";
       syncClerkTheme(root);
     };
     apply();
@@ -127,16 +124,14 @@ export function AppearanceProvider({
       media.addEventListener("change", apply);
       return () => media.removeEventListener("change", apply);
     }
-  }, [appearance.mode, appearance.accent, appearance.density, appearance.style, appearance.gradients]);
+  }, [appearance.mode, appearance.density, appearance.style]);
 
   useEffect(() => {
     const root = document.documentElement;
     return () => {
       root.classList.remove("dark");
-      delete root.dataset.accent;
       delete root.dataset.density;
       delete root.dataset.style;
-      delete root.dataset.gradients;
       clearClerkTheme(root);
     };
   }, []);

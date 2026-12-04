@@ -1,7 +1,7 @@
 "use client";
 
 import { PriorityMark } from "../../../board/[boardId]/components/TaskPriority/PriorityMark";
-import { Check, Monitor, Moon, RotateCcw, Sun } from "lucide-react";
+import { Monitor, Moon, RotateCcw, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -11,11 +11,8 @@ import { useAppearance } from "@/components/Appearance/AppearanceProvider";
 import { writeShortcutsEnabled } from "@/lib/shortcuts";
 import { useShortcutsEnabled } from "@/lib/useShortcutsEnabled";
 import {
-  ACCENTS,
-  ACCENT_SWATCH,
   CARD_FIELDS,
   DENSITIES,
-  GLASS_ACCENT,
   STYLES,
   THEME_MODES,
   type ThemeMode,
@@ -82,7 +79,7 @@ function PreviewCard() {
 
   return (
     <div className="rounded-xl bg-muted p-3">
-      <div className="flex flex-col gap-(--card-gap) glass-tile rounded-lg border bg-background px-(--card-px) py-(--card-py) text-(length:--card-text) shadow-sm">
+      <div className="flex flex-col gap-(--card-gap) rounded-lg border bg-background px-(--card-px) py-(--card-py) text-(length:--card-text) shadow-sm">
         <div className="flex items-start gap-2">
           <span className="min-w-0 flex-1 leading-snug">{t("appearancePreviewTitle")}</span>
           {show.priority && (
@@ -144,52 +141,6 @@ export function AppearanceSettings() {
         </div>
       </Section>
 
-      <Section
-        title={t("appearanceAccentTitle")}
-        description={
-          appearance.style === "glass"
-            ? t("appearanceAccentLocked")
-            : t("appearanceAccentDesc")
-        }
-      >
-        <div className="flex flex-wrap gap-3">
-          {ACCENTS.map((accent) => {
-            const selected = appearance.accent === accent;
-            // Glass solo existe con Grafito: el resto de acentos quedan bloqueados.
-            const locked = appearance.style === "glass" && accent !== GLASS_ACCENT;
-            return (
-              <button
-                key={accent}
-                type="button"
-                onClick={() => update({ accent })}
-                disabled={locked}
-                aria-pressed={selected}
-                title={t(`appearanceAccent_${accent}`)}
-                className={cn(
-                  "group flex flex-col items-center gap-1.5",
-                  locked && "cursor-not-allowed opacity-35",
-                )}
-              >
-                <span
-                  className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-full ring-offset-2 ring-offset-background transition-shadow",
-                    selected
-                      ? "ring-2 ring-foreground/70"
-                      : !locked && "group-hover:ring-2 ring-border",
-                  )}
-                  style={{ backgroundColor: ACCENT_SWATCH[accent] }}
-                >
-                  {selected && <Check size={16} className="text-white" />}
-                </span>
-                <span className="text-[11px] text-muted-foreground">
-                  {t(`appearanceAccent_${accent}`)}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </Section>
-
       <Section title={t("appearanceDensityTitle")} description={t("appearanceDensityDesc")}>
         <div className="grid grid-cols-2 gap-2">
           {DENSITIES.map((density) => (
@@ -205,7 +156,7 @@ export function AppearanceSettings() {
       </Section>
 
       <Section title={t("appearanceStyleTitle")} description={t("appearanceStyleDesc")}>
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {STYLES.map((style) => (
             <button
               key={style}
@@ -226,11 +177,6 @@ export function AppearanceSettings() {
                 )}
               >
                 {t(`appearanceStyle_${style}`)}
-                {style === "glass" && (
-                  <span className="rounded-full border border-primary/30 bg-primary/10 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-primary">
-                    {t("appearanceStyleBeta")}
-                  </span>
-                )}
               </span>
               <span className="text-xs text-muted-foreground">
                 {t(`appearanceStyleHint_${style}`)}
@@ -239,22 +185,6 @@ export function AppearanceSettings() {
           ))}
         </div>
       </Section>
-
-      {/* Solo Glass tiene fondo degradado; en el resto de estilos las superficies son planas. */}
-      {appearance.style === "glass" && (
-        <Section title={t("appearanceEffectsTitle")} description={t("appearanceEffectsDesc")}>
-          <div className="flex items-center justify-between gap-3 rounded-lg border px-4 py-3">
-            <label htmlFor="appearance-gradients" className="cursor-pointer text-sm">
-              {t("appearanceGradients")}
-            </label>
-            <Switch
-              id="appearance-gradients"
-              checked={appearance.gradients}
-              onCheckedChange={(gradients) => update({ gradients })}
-            />
-          </div>
-        </Section>
-      )}
 
       <Section title={t("appearanceShortcutsTitle")} description={t("appearanceShortcutsDesc")}>
         <div className="flex items-center justify-between gap-3 rounded-lg border px-4 py-3">

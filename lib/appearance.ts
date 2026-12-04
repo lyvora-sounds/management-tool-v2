@@ -1,38 +1,22 @@
 // Preferencias de apariencia por usuario.
 //
-// Todo lo personalizable sale de listas cerradas (modo, acento, densidad) y de
-// interruptores. No hay colores libres a propósito: cada acento está calibrado
-// en globals.css para claro y oscuro, de modo que ninguna combinación rompa el
-// contraste ni el aspecto de la interfaz.
+// Todo lo personalizable sale de listas cerradas (modo, densidad, estilo) y de
+// interruptores. No hay colores libres ni acentos a propósito: la paleta es una
+// sola, calibrada en globals.css para claro y oscuro, de modo que ninguna
+// combinación rompa el contraste. Lo que una versión anterior guardó (acento,
+// degradados, estilo Glass) se ignora al leer.
 
 export const APPEARANCE_COOKIE = "kiki_appearance";
 
 export const THEME_MODES = ["system", "light", "dark"] as const;
 export type ThemeMode = (typeof THEME_MODES)[number];
 
-// "default" es el tema base del workspace (índigo suave): no aplica ningún
-// override. Los demás cambian solo el tono sobre esa misma receta de colores.
-export const ACCENTS = [
-  "default",
-  "blue",
-  "emerald",
-  "rose",
-  "amber",
-  "graphite",
-] as const;
-export type Accent = (typeof ACCENTS)[number];
-
-// Glass solo existe con el acento Grafito: su fondo plateado azulado y sus
-// superficies neutras están pensados para un único tono. Elegir Glass fuerza este
-// acento, y mientras esté activo no se puede cambiar.
-export const GLASS_ACCENT: Accent = "graphite";
-
 export const DENSITIES = ["comfortable", "compact"] as const;
 export type Density = (typeof DENSITIES)[number];
 
 // Estilo de superficies: cambia radios, sombras, bordes y translucidez, no los
-// colores. Se combina con el modo, el acento y la densidad.
-export const STYLES = ["original", "glass", "soft", "sharp"] as const;
+// colores. Se combina con el modo y la densidad.
+export const STYLES = ["original", "soft", "sharp"] as const;
 export type Style = (typeof STYLES)[number];
 
 export const CARD_FIELDS = [
@@ -47,20 +31,15 @@ export type CardField = (typeof CARD_FIELDS)[number];
 
 export type Appearance = {
   mode: ThemeMode;
-  accent: Accent;
   density: Density;
   style: Style;
-  // Degradados, fondos con tinte y halos difuminados. false = superficies planas.
-  gradients: boolean;
   card: Record<CardField, boolean>;
 };
 
 export const DEFAULT_APPEARANCE: Appearance = {
   mode: "light",
-  accent: "default",
   density: "comfortable",
   style: "original",
-  gradients: true,
   card: {
     priority: true,
     dueDate: true,
@@ -69,17 +48,6 @@ export const DEFAULT_APPEARANCE: Appearance = {
     people: true,
     tags: true,
   },
-};
-
-// Muestra del color en el selector (solo decorativo; el color real de la
-// interfaz vive en globals.css). Aproximación sRGB del primario en claro.
-export const ACCENT_SWATCH: Record<Accent, string> = {
-  default: "#48528f",
-  blue: "#1c5c8c",
-  emerald: "#00694a",
-  rose: "#863d4b",
-  amber: "#7c4b02",
-  graphite: "#56585e",
 };
 
 function pick<T extends string>(
@@ -108,20 +76,11 @@ export function sanitizeAppearance(input: unknown): Appearance {
     if (typeof rawCard[field] === "boolean") card[field] = rawCard[field] as boolean;
   }
 
-  const style = pick(raw.style, STYLES, DEFAULT_APPEARANCE.style);
-
   return {
     mode: pick(raw.mode, THEME_MODES, DEFAULT_APPEARANCE.mode),
-    accent:
-      style === "glass"
-        ? GLASS_ACCENT
-        : pick(raw.accent, ACCENTS, DEFAULT_APPEARANCE.accent),
     density: pick(raw.density, DENSITIES, DEFAULT_APPEARANCE.density),
-    style,
-    gradients:
-      typeof raw.gradients === "boolean"
-        ? raw.gradients
-        : DEFAULT_APPEARANCE.gradients,
+    // "glass" ya no existe: quien lo tenía guardado vuelve al estilo original.
+    style: pick(raw.style, STYLES, DEFAULT_APPEARANCE.style),
     card,
   };
 }
