@@ -6,6 +6,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -177,23 +179,27 @@
   height: 0;
 }
 /* Neutral palette for the authenticated workspace; public pages keep their theme.
-   Greys only (no hue): the page, the cards and the sidebar are told apart by a quiet step
-   in lightness, the primary is near-black in light and near-white in dark, and the border
-   of a control (--input) is at least 3:1 against its surface (WCAG 1.4.11) while --border
+   Surfaces are cool greys with a trace of blue (chroma 0.005): enough to not look dead,
+   never enough to read as a color. The primary (buttons) is near-black in light and
+   near-white in dark. One accent, --brand, is a signal and never a surface: focus ring,
+   checked and selected state, progress, the active nav bar, links. The border of a
+   control (--input) is at least 3:1 against its surface (WCAG 1.4.11) while --border
    stays soft for dividers. tests/unit/palette.test.ts checks every pair. */
 .workspace-theme {
   --primary: oklch(0.21 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.45 0 0);
-  --background: oklch(0.97 0 0);
+  --brand: oklch(0.52 0.19 258);
+  --brand-foreground: oklch(0.99 0 0);
+  --ring: var(--brand);
+  --background: oklch(0.97 0.005 258);
   --foreground: oklch(0.2 0 0);
-  --muted: oklch(0.94 0 0);
+  --muted: oklch(0.94 0.005 258);
   --muted-foreground: oklch(0.46 0 0);
-  --accent: oklch(0.93 0 0);
+  --accent: oklch(0.93 0.005 258);
   --accent-foreground: oklch(0.2 0 0);
-  --border: oklch(0.89 0 0);
-  --input: oklch(0.62 0 0);
-  --sidebar: oklch(0.985 0 0);
+  --border: oklch(0.89 0.005 258);
+  --input: oklch(0.62 0.005 258);
+  --sidebar: oklch(0.985 0.004 258);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-accent: var(--accent);
@@ -227,19 +233,21 @@
 .dark .workspace-theme {
   --primary: oklch(0.96 0 0);
   --primary-foreground: oklch(0.18 0 0);
-  --ring: oklch(0.75 0 0);
-  --background: oklch(0.16 0 0);
+  --brand: oklch(0.72 0.14 258);
+  --brand-foreground: oklch(0.18 0 0);
+  --ring: var(--brand);
+  --background: oklch(0.16 0.005 258);
   --foreground: oklch(0.96 0 0);
-  --muted: oklch(0.26 0 0);
+  --muted: oklch(0.26 0.005 258);
   --muted-foreground: oklch(0.72 0 0);
-  --accent: oklch(0.3 0 0);
+  --accent: oklch(0.3 0.005 258);
   --accent-foreground: oklch(0.96 0 0);
-  --border: oklch(0.32 0 0);
-  --input: oklch(0.58 0 0);
-  --sidebar: oklch(0.2 0 0);
+  --border: oklch(0.32 0.005 258);
+  --input: oklch(0.58 0.005 258);
+  --sidebar: oklch(0.2 0.005 258);
 }
 .workspace-nav-active {
-  box-shadow: inset 3px 0 0 var(--primary);
+  box-shadow: inset 3px 0 0 var(--brand);
 }
 
 /* ── Estilos de superficie (Ajustes > Apariencia > Estilo) ──────────────────────
@@ -338,7 +346,7 @@
   background: var(--sidebar);
 }
 :root .workspace-nav-active {
-  background: var(--accent);
+  background: color-mix(in oklab, var(--brand) 9%, transparent);
 }
 :root .workspace-feature,
 :root .workspace-stat,
@@ -351,8 +359,10 @@
 }
 :root .workspace-progress,
 :root .workspace-theme [data-slot="progress-indicator"],
-:root .workspace-theme .workspace-primary-button,
 :root .workspace-selected-day {
+  background: var(--brand);
+}
+:root .workspace-theme .workspace-primary-button {
   background: var(--primary);
 }
 :root .workspace-theme .workspace-primary-button:not(:disabled):not([aria-disabled="true"]):hover {
@@ -386,7 +396,7 @@
 }
 .prose ul[data-type="taskList"] > li > label > input[type="checkbox"] {
   cursor: pointer;
-  accent-color: var(--primary);
+  accent-color: var(--brand);
 }
 .prose ul[data-type="taskList"] > li > div {
   flex: 1;
@@ -400,17 +410,17 @@
   display: inline-flex;
   align-items: center;
   border-radius: 0.375rem;
-  border: 1px solid color-mix(in oklab, var(--primary) 30%, transparent);
-  background: color-mix(in oklab, var(--primary) 10%, transparent);
+  border: 1px solid color-mix(in oklab, var(--brand) 30%, transparent);
+  background: color-mix(in oklab, var(--brand) 10%, transparent);
   padding: 0 0.375rem;
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.8em;
   font-weight: 600;
   text-decoration: none;
-  color: var(--primary);
+  color: var(--brand);
 }
 .prose a.kiki-ticket-link:hover {
-  background: color-mix(in oklab, var(--primary) 20%, transparent);
+  background: color-mix(in oklab, var(--brand) 20%, transparent);
 }
 .kiki-readonly-checklist input[type="checkbox"] {
   pointer-events: none;
@@ -467,4 +477,12 @@
 }
 .prose blockquote.kiki-callout p {
   margin: 0;
+}
+
+/* Text selection and the caret follow the one accent. */
+.workspace-theme ::selection {
+  background: color-mix(in oklab, var(--brand) 28%, transparent);
+}
+.workspace-theme {
+  caret-color: var(--brand);
 }

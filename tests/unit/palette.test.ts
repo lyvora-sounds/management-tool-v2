@@ -31,6 +31,7 @@ function parse(value: string): Rgb {
   const clamp = (x: number) => Math.min(1, Math.max(0, x));
   return [clamp(4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * s), clamp(-1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * s), clamp(-0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * s)];
 }
+const chroma = (value: string) => Number(/^oklch\([\d.]+ ([\d.]+) /.exec(value)![1]);
 const luminance = ([r, g, b]: Rgb) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 function contrast(a: Rgb, b: Rgb) {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
@@ -55,10 +56,18 @@ const pairs: [string, string, string, number][] = [
   ["border of a control on a card", "input", "card", 3],
   ["focus ring on the page", "ring", "background", 3],
   ["focus ring on a card", "ring", "card", 3],
+  ["accent as a link or an icon on the page", "brand", "background", 4.5],
+  ["accent as a link or an icon on a card", "brand", "card", 4.5],
+  ["text on the accent (checked, selected)", "brand-foreground", "brand", 4.5],
 ];
 
 describe.each(Object.entries(themes))("%s palette", (_name, tokens) => {
-  const color = (token: string) => parse(tokens[token] ?? (() => { throw new Error(`missing --${token}`); })());
+  const raw = (token: string): string => {
+    const value = tokens[token] ?? (() => { throw new Error(`missing --${token}`); })();
+    const ref = /^var\(--([a-z-]+)\)$/.exec(value);
+    return ref ? raw(ref[1]!) : value;
+  };
+  const color = (token: string) => parse(raw(token));
 
   it.each(pairs)("%s passes", (_label, fg, bg, minimum) => {
     expect(contrast(color(fg), color(bg))).toBeGreaterThanOrEqual(minimum);
@@ -71,9 +80,13 @@ describe.each(Object.entries(themes))("%s palette", (_name, tokens) => {
     expect(divider).toBeLessThan(2);
   });
 
-  it("is a grey: no hue on the surfaces, the text or the primary", () => {
-    for (const token of ["background", "foreground", "muted", "muted-foreground", "accent", "border", "primary", "sidebar"]) {
-      expect(tokens[token], `--${token}`).toMatch(/^oklch\([\d.]+ 0 0\)$/);
-    }
+  it("is grey with a trace of blue: surfaces never carry more than 0.006 of chroma, text and primary none", () => {
+    for (const token of ["background", "muted", "accent", "border", "sidebar"]) expect(chroma(raw(token)), `--${token}`).toBeLessThanOrEqual(0.006);
+    for (const token of ["foreground", "muted-foreground", "primary", "primary-foreground"]) expect(chroma(raw(token)), `--${token}`).toBe(0);
+  });
+
+  it("keeps the accent as a signal: the primary button is not the accent", () => {
+    expect(raw("primary")).not.toBe(raw("brand"));
+    expect(chroma(raw("brand"))).toBeGreaterThan(0.1);
   });
 });
