@@ -35,6 +35,7 @@ export function GithubConnection({
   canManage: boolean;
 }) {
   const t = useTranslations("organizations");
+  const confirm = useConfirm();
   const [loading, setLoading] = useState(true);
   const [configured, setConfigured] = useState(false);
   const [connection, setConnection] = useState<GithubConnectionView | null>(null);
@@ -236,7 +237,6 @@ export function GithubConnection({
     }
   };
 
-  const confirm = useConfirm();
   const disconnect = async () => {
     if (!(await confirm({ message: t("githubDisconnectConfirm") }))) return;
     setSaving(true);
