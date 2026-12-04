@@ -189,7 +189,7 @@ export function TaskCard({
       {...(canEdit ? listeners : {})}
       onKeyDown={onCardKeyDown}
       className={cn(
-        "group relative glass-tile bg-background rounded-lg px-(--card-px) py-(--card-py) shadow-sm border text-(length:--card-text) hover:border-primary/50 transition-colors flex flex-col gap-(--card-gap)",
+        "group relative bg-background rounded-lg px-(--card-px) py-(--card-py) shadow-sm border text-(length:--card-text) hover:border-primary/50 transition-colors flex flex-col gap-(--card-gap)",
         canEdit && "cursor-grab active:cursor-grabbing",
       )}
     >

@@ -1687,6 +1687,8 @@ export interface paths {
                         /** @enum {string} */
                         kikiMode?: "off" | "owner" | "member";
                         kikiTriage?: boolean;
+                        /** @description Delegated runs and Loops may run here, with the organization key and its cap */
+                        kikiAutomations?: boolean;
                     };
                 };
             };
@@ -1701,6 +1703,7 @@ export interface paths {
                             memberCanAssign: boolean;
                             kikiMode: string;
                             kikiTriage: boolean;
+                            kikiAutomations: boolean;
                         };
                     };
                 };
@@ -8690,6 +8693,228 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/settings/ai/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own AI use this month, by feature, in tokens */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AiUsageMine"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/organizations/{organizationId}/ai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The organization's AI use this month, its key (never the key itself) and its monthly cap; owners and admins */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    organizationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrganizationAi"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Set the organization's AI key and monthly cap; owners and admins. Send `apiKey` only to set or replace it */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    organizationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        provider?: "openai" | "claude" | "gemini" | "grok" | "deepseek" | "kimi" | "custom";
+                        /** @description Stored encrypted and never returned */
+                        apiKey?: string;
+                        model?: string | null;
+                        /** @description https only; checked again on every call */
+                        baseUrl?: string | null;
+                        monthlyTokenCap?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrganizationAi"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/organizations/{organizationId}/ai/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove the organization's AI key (the cap stays); owners and admins. Automations stop until a new key is set */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    organizationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/boards/{boardId}/invitations": {
         parameters: {
             query?: never;
@@ -10077,6 +10302,8 @@ export interface components {
             /** @description off, owner or member */
             kikiMode: string;
             kikiTriage: boolean;
+            /** @description Delegated runs and Loops may run on this board, with the organization key and its cap */
+            kikiAutomations: boolean;
             /** @description organization or restricted */
             accessMode: string;
             /** @description viewer or member */
@@ -10351,6 +10578,8 @@ export interface components {
                 /** @description off, owner or member */
                 kikiMode: string;
                 kikiTriage: boolean;
+                /** @description Delegated runs and Loops may run on this board, with the organization key and its cap */
+                kikiAutomations: boolean;
                 /** @description organization or restricted */
                 accessMode: string;
                 /** @description viewer or member */
@@ -10466,6 +10695,8 @@ export interface components {
                 /** @description off, owner or member */
                 kikiMode: string;
                 kikiTriage: boolean;
+                /** @description Delegated runs and Loops may run on this board, with the organization key and its cap */
+                kikiAutomations: boolean;
                 /** @description organization or restricted */
                 accessMode: string;
                 /** @description viewer or member */
@@ -10839,6 +11070,45 @@ export interface components {
              * @enum {string}
              */
             reason?: "no_key" | "unavailable" | "too_few";
+        };
+        AiUsageMineInput: {
+            /** @description UTC month, YYYY-MM */
+            month: string;
+            byFeature: {
+                /** @enum {string} */
+                feature: "chat" | "summary" | "suggestions" | "improve" | "brain_dump" | "agent" | "triage" | "delegation" | "loop";
+                calls: number;
+                tokensIn: number;
+                tokensOut: number;
+            }[];
+            tokensIn: number;
+            tokensOut: number;
+        };
+        OrganizationAiInput: {
+            /** @description UTC month, YYYY-MM */
+            month: string;
+            /** @description Whether an organization key is stored. The key itself is never returned */
+            hasKey: boolean;
+            provider: string;
+            model: string | null;
+            baseUrl: string | null;
+            /** @description Tokens per month the organization key may spend on automations */
+            monthlyTokenCap: number;
+            /** @description Tokens the organization key spent this month */
+            usedTokens: number;
+            /** @description Everything this month, whichever key paid */
+            byFeature: {
+                /** @enum {string} */
+                feature: "chat" | "summary" | "suggestions" | "improve" | "brain_dump" | "agent" | "triage" | "delegation" | "loop";
+                calls: number;
+                tokensIn: number;
+                tokensOut: number;
+            }[];
+            byBoard: {
+                boardId: string;
+                title: string;
+                tokens: number;
+            }[];
         };
         BoardQuarterInput: {
             id: string;
@@ -11357,10 +11627,8 @@ export interface components {
         };
         AppearanceInput: {
             mode: string;
-            accent: string;
             density: string;
             style: string;
-            gradients: boolean;
             card: {
                 [key: string]: boolean;
             };
@@ -11487,6 +11755,8 @@ export interface components {
             /** @description off, owner or member */
             kikiMode: string;
             kikiTriage: boolean;
+            /** @description Delegated runs and Loops may run on this board, with the organization key and its cap */
+            kikiAutomations: boolean;
             /** @description organization or restricted */
             accessMode: string;
             /** @description viewer or member */
@@ -11761,6 +12031,8 @@ export interface components {
                 /** @description off, owner or member */
                 kikiMode: string;
                 kikiTriage: boolean;
+                /** @description Delegated runs and Loops may run on this board, with the organization key and its cap */
+                kikiAutomations: boolean;
                 /** @description organization or restricted */
                 accessMode: string;
                 /** @description viewer or member */
@@ -11876,6 +12148,8 @@ export interface components {
                 /** @description off, owner or member */
                 kikiMode: string;
                 kikiTriage: boolean;
+                /** @description Delegated runs and Loops may run on this board, with the organization key and its cap */
+                kikiAutomations: boolean;
                 /** @description organization or restricted */
                 accessMode: string;
                 /** @description viewer or member */
@@ -12249,6 +12523,45 @@ export interface components {
              * @enum {string}
              */
             reason?: "no_key" | "unavailable" | "too_few";
+        };
+        AiUsageMine: {
+            /** @description UTC month, YYYY-MM */
+            month: string;
+            byFeature: {
+                /** @enum {string} */
+                feature: "chat" | "summary" | "suggestions" | "improve" | "brain_dump" | "agent" | "triage" | "delegation" | "loop";
+                calls: number;
+                tokensIn: number;
+                tokensOut: number;
+            }[];
+            tokensIn: number;
+            tokensOut: number;
+        };
+        OrganizationAi: {
+            /** @description UTC month, YYYY-MM */
+            month: string;
+            /** @description Whether an organization key is stored. The key itself is never returned */
+            hasKey: boolean;
+            provider: string;
+            model: string | null;
+            baseUrl: string | null;
+            /** @description Tokens per month the organization key may spend on automations */
+            monthlyTokenCap: number;
+            /** @description Tokens the organization key spent this month */
+            usedTokens: number;
+            /** @description Everything this month, whichever key paid */
+            byFeature: {
+                /** @enum {string} */
+                feature: "chat" | "summary" | "suggestions" | "improve" | "brain_dump" | "agent" | "triage" | "delegation" | "loop";
+                calls: number;
+                tokensIn: number;
+                tokensOut: number;
+            }[];
+            byBoard: {
+                boardId: string;
+                title: string;
+                tokens: number;
+            }[];
         };
         BoardQuarter: {
             id: string;
@@ -12767,10 +13080,8 @@ export interface components {
         };
         Appearance: {
             mode: string;
-            accent: string;
             density: string;
             style: string;
-            gradients: boolean;
             card: {
                 [key: string]: boolean;
             };
