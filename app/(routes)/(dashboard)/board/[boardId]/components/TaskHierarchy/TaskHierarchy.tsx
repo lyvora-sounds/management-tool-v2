@@ -59,7 +59,7 @@ function StepRow({
         >
           {node.title}
         </span>
-        {node.listTitle && <span className="block text-[11px] text-muted-foreground">{node.listTitle}</span>}
+        {node.listTitle && <span className="block text-xs text-muted-foreground">{node.listTitle}</span>}
       </span>
     </button>
   );
@@ -138,13 +138,13 @@ export function TaskHierarchy({
             })}
           </span>
         </span>
-        <span className="shrink-0 rounded-full bg-background px-2 py-0.5 text-[11px] font-medium tabular-nums ring-1 ring-border">{summary}</span>
+        <span className="shrink-0 rounded-full bg-background px-2 py-0.5 text-xs font-medium tabular-nums ring-1 ring-border">{summary}</span>
         <ChevronDown size={15} className={cn("shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
       </button>
 
       {open && (
         <div className="max-h-72 overflow-y-auto border-t px-2 py-2">
-          <p className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{t("hierarchyOriginLabel")}</p>
+          <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("hierarchyOriginLabel")}</p>
           <div className="space-y-1">
             {roots.map((node) => (
               <StepRow key={node.id} node={node} current={!cyclic && node.id === focusId} onNavigate={onNavigate} />
@@ -153,7 +153,7 @@ export function TaskHierarchy({
           <ol className="mt-1">
             {ranks.map((rank, index) => (
               <li key={index} className="relative flex gap-2 pt-1">
-                <span className="relative z-10 mt-1.5 grid size-6 shrink-0 place-items-center rounded-md border bg-background font-mono text-[10px] tabular-nums text-muted-foreground">
+                <span className="relative z-10 mt-1.5 grid size-6 shrink-0 place-items-center rounded-md border bg-background font-mono text-xs tabular-nums text-muted-foreground">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 {index < ranks.length - 1 && <span aria-hidden className="absolute left-3 top-8 -bottom-1 w-px bg-border" />}

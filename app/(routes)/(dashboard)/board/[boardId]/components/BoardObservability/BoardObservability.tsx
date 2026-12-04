@@ -28,6 +28,7 @@ import {
   formatSecurityAuditLogsCsv,
   formatStateTransitionsCsv,
 } from "@/lib/metrics/exportObservability";
+import { ChoiceSelect } from "@/components/ui/choice-select";
 
 export interface BoardObservabilityProps {
   boardId: string;
@@ -211,7 +212,7 @@ export function BoardObservability({ boardId, boardUsers }: BoardObservabilityPr
           </div>
 
           {/* Group By Interval */}
-          <select
+          <ChoiceSelect
             aria-label={t("groupByLabel")}
             value={groupBy}
             onChange={(e) => setGroupBy(e.target.value as GroupByInterval)}
@@ -220,10 +221,10 @@ export function BoardObservability({ boardId, boardUsers }: BoardObservabilityPr
             <option value="day">{t("interval_day")}</option>
             <option value="week">{t("interval_week")}</option>
             <option value="month">{t("interval_month")}</option>
-          </select>
+          </ChoiceSelect>
 
           {/* User Filter */}
-          <select
+          <ChoiceSelect
             aria-label={t("userFilterLabel")}
             value={selectedUserId}
             onChange={(e) => setSelectedUserId(e.target.value)}
@@ -235,7 +236,7 @@ export function BoardObservability({ boardId, boardUsers }: BoardObservabilityPr
                 {u.name || u.email}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
 
           {/* Export Buttons */}
           <Button variant="outline" size="sm" onClick={handleExportCsv} className="h-8 gap-1.5 text-xs">
@@ -351,7 +352,7 @@ export function BoardObservability({ boardId, boardUsers }: BoardObservabilityPr
                     {entry.buckets.map((b) => (
                       <span
                         key={b.periodKey}
-                        className="rounded bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary tabular-nums"
+                        className="rounded bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary tabular-nums"
                       >
                         {b.periodKey}: {b.points} {t("ptsUnit")} ({b.tasks})
                       </span>
@@ -378,7 +379,7 @@ export function BoardObservability({ boardId, boardUsers }: BoardObservabilityPr
                   );
                   return (
                     <div key={bucket.periodKey} className="flex items-center gap-3 text-xs">
-                      <span className="w-24 shrink-0 font-mono text-[11px] text-muted-foreground">
+                      <span className="w-24 shrink-0 font-mono text-xs text-muted-foreground">
                         {bucket.periodKey}
                       </span>
                       <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
@@ -488,7 +489,7 @@ export function BoardObservability({ boardId, boardUsers }: BoardObservabilityPr
                 <tbody className="divide-y divide-border/40">
                   {transitions.map((tr) => (
                     <tr key={tr.id} className="hover:bg-muted/30">
-                      <td className="py-2 pr-3 font-mono text-[11px] text-muted-foreground whitespace-nowrap">
+                      <td className="py-2 pr-3 font-mono text-xs text-muted-foreground whitespace-nowrap">
                         {new Date(tr.transitionedAt).toISOString().replace("T", " ").slice(0, 19)} UTC
                       </td>
                       <td className="py-2 pr-3 font-medium">{tr.taskTitle || tr.taskId}</td>
@@ -530,16 +531,16 @@ export function BoardObservability({ boardId, boardUsers }: BoardObservabilityPr
               <tbody className="divide-y divide-border/40">
                 {auditLogs.map((log) => (
                   <tr key={log.id} className="hover:bg-muted/30">
-                    <td className="py-2 pr-3 font-mono text-[11px] text-muted-foreground whitespace-nowrap">
+                    <td className="py-2 pr-3 font-mono text-xs text-muted-foreground whitespace-nowrap">
                       {new Date(log.createdAt).toISOString().replace("T", " ").slice(0, 19)} UTC
                     </td>
                     <td className="py-2 pr-3 font-mono font-medium">{log.action}</td>
                     <td className="py-2 pr-3">{log.actorEmail || log.actorId || "—"}</td>
-                    <td className="py-2 pr-3 font-mono text-[11px]">
+                    <td className="py-2 pr-3 font-mono text-xs">
                       {log.entityType}
                       {log.entityId ? ` (${log.entityId})` : ""}
                     </td>
-                    <td className="py-2 font-mono text-[11px] text-muted-foreground">
+                    <td className="py-2 font-mono text-xs text-muted-foreground">
                       {log.ipAddress || "—"}
                     </td>
                   </tr>

@@ -61,7 +61,7 @@ function ChoiceButton({
       className={cn(
         "flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors",
         selected
-          ? "border-primary bg-primary/10 text-primary"
+          ? "border-brand bg-brand/10 text-brand"
           : "border-border text-muted-foreground hover:text-foreground hover:bg-muted",
       )}
     >
@@ -92,13 +92,13 @@ function PreviewCard() {
         </div>
         {show.tags && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="rounded border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+            <span className="rounded border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary">
               Story points: 5
             </span>
           </div>
         )}
         {hasFooter && (
-          <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px] text-muted-foreground">
+          <div className="flex items-center justify-between gap-2 pt-0.5 text-xs text-muted-foreground">
             <div className="flex items-center gap-2.5">
               {show.dueDate && <span>12 oct</span>}
               {show.subtasks && <span>2/4</span>}
@@ -166,14 +166,14 @@ export function AppearanceSettings() {
               className={cn(
                 "flex flex-col items-start gap-0.5 rounded-lg border px-4 py-3 text-left transition-colors",
                 appearance.style === style
-                  ? "border-primary bg-primary/10"
+                  ? "border-brand bg-brand/10"
                   : "border-border hover:bg-muted",
               )}
             >
               <span
                 className={cn(
                   "flex items-center gap-1.5 text-sm font-medium",
-                  appearance.style === style && "text-primary",
+                  appearance.style === style && "text-brand",
                 )}
               >
                 {t(`appearanceStyle_${style}`)}

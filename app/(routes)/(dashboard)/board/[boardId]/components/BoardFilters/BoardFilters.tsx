@@ -163,7 +163,7 @@ export function BoardFilters({
           <p className="text-sm font-semibold">{t("title")}</p>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
               {t("archiveScope")}
             </span>
             <ToggleGroup
@@ -189,7 +189,7 @@ export function BoardFilters({
 
           {availableMembers.length > 0 && (
             <div className="flex flex-col gap-1.5">
-              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 {tBoard("member")}
               </span>
               <Select
@@ -224,7 +224,7 @@ export function BoardFilters({
           )}
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
               {t("dueDate")}
             </span>
             <Select
@@ -247,7 +247,7 @@ export function BoardFilters({
 
           {availableQuarters.length > 0 && (
             <div className="flex flex-col gap-1.5">
-              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 {tBoard("quarter")}
               </span>
               <Select
@@ -275,7 +275,7 @@ export function BoardFilters({
 
           {availableEpics.length > 0 && (
             <div className="flex flex-col gap-1.5">
-              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 {tBoard("epicFilter")}
               </span>
               <Select
@@ -309,7 +309,7 @@ export function BoardFilters({
 
           {availableLabels.length > 0 && (
             <div className="flex flex-col gap-1.5">
-              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 {t("labels")}
               </span>
               <div className="flex flex-wrap gap-1">

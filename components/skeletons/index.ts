@@ -6,3 +6,4 @@ export { SearchResultsSkeleton } from "./SearchResultsSkeleton";
 export { BoardListSkeleton } from "./BoardListSkeleton";
 export { BoardPageSkeleton } from "./BoardPageSkeleton";
 export { DashboardSkeleton } from "./DashboardSkeleton";
+export { PageSkeleton } from "./PageSkeleton";

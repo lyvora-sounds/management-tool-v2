@@ -450,6 +450,7 @@
     "myTasks": "My tickets",
     "calendar": "Calendar",
     "organizations": "Organizations",
+    "help": "Help",
     "settings": "Settings",
     "unassignedOrganization": "Other boards",
     "boards": "Boards",
@@ -739,6 +740,294 @@
     "archiveRestore": "Restore",
     "observabilityView": "Observability & ISO 27001 Audit",
     "roadmapView": "Roadmap view"
+  },
+  "help": {
+    "title": "Help center",
+    "subtitle": "Step-by-step guides to what each part of Kikiboard does and how to use it.",
+    "search": "Search the guides",
+    "searchLabel": "Search the help center",
+    "noResults": "No guide matches your search.",
+    "step": "Step {n}",
+    "stepsCount": "{count, plural, one {# step} other {# steps}}",
+    "prev": "Previous guide",
+    "next": "Next guide",
+    "backToApp": "Back to the app",
+    "allGuides": "All guides",
+    "onThisPage": "On this page",
+    "imageAlt": "Screenshot of step {n}: {title}",
+    "guides": {
+      "organizations": {
+        "title": "Organizations: the home of your team",
+        "summary": "What an organization is, how to create one, and how people and teams fit in.",
+        "steps": {
+          "1": {
+            "title": "Know where organizations live",
+            "body": "An organization is the space that holds your boards, your people and your teams. Everything in Kikiboard belongs to one. Open Organizations in the left menu: each organization is a card with its role badge (owner, admin or member) and counters for boards, members and teams. Click a card to open it."
+          },
+          "2": {
+            "title": "Start a new organization",
+            "body": "Press Create organization at the top right. Use a separate organization when the people, the permissions or the billing of one group should stay apart from another: for example one for your company and one for a client. You are always its owner."
+          },
+          "3": {
+            "title": "Give it a name",
+            "body": "Type the name (required) and, if you like, a short description so people know what it is for. Then press Create organization. A message confirms it and the new card appears in the list, with you as owner and no boards yet."
+          },
+          "4": {
+            "title": "Add people and choose their role",
+            "body": "Open the card and look at Members. The owner has full control; an admin manages members, teams and boards; a member works on the boards they can open. Use the role menu next to a person to change it and the bin icon to remove them. To add someone, pick a colleague from the list or type an email in Add or invite people and press Add / Invite: the invitation stays under Pending invitations until they accept."
+          },
+          "5": {
+            "title": "Group people into teams",
+            "body": "A team is a named group, such as Design or Engineering. Type its name in Teams and press Create. Later, in a board's permissions, you can give a whole team access with one role instead of adding people one by one, and the team keeps following whoever joins or leaves it."
+          },
+          "6": {
+            "title": "Create boards inside it",
+            "body": "Every organization card has its own Create board button. A board created there belongs to that organization, so everyone in it can reach it (depending on the board's access setting). The next guide walks through creating a board step by step."
+          }
+        }
+      },
+      "first-board": {
+        "title": "Create your first board from scratch",
+        "summary": "Create a board, choose its color and lists, add tickets and open one.",
+        "steps": {
+          "1": {
+            "title": "Start with the basics",
+            "body": "Press Create board (from an organization card, or from the Boards section). The first step asks for the organization the board belongs to, its name (required) and an optional description. Pick the organization, name it, for example Website Relaunch, and press Next."
+          },
+          "2": {
+            "title": "Pick a color",
+            "body": "The color tags the board in the menu and on its pages so you can tell boards apart at a glance. It is optional: choose one of the swatches or No color, then press Next."
+          },
+          "3": {
+            "title": "Choose the starting lists",
+            "body": "Lists are the columns your work moves through. The board starts with To do, In progress and Done; rename them, remove one with the cross, or press Add list to add more (here we added In review). You can change all of this later. Press Create and the board opens."
+          },
+          "4": {
+            "title": "Read your board",
+            "body": "Each list is a column and each card is a ticket. A card shows its title, its epic as a colored tag, the four-bar priority mark (the more bars, the more urgent), the due date, the checklist progress and who it is assigned to. Drag a card to another list, or inside a list, to move it. Add list at the end of the board adds another column."
+          },
+          "5": {
+            "title": "Add a ticket",
+            "body": "Press Add ticket at the bottom of a list, type a title and press Enter. The ticket is created at the end of that list. Press Enter again to keep adding more, or Escape when you are done. Tickets get a key such as WR-00001 made from the board's key and a number, which never changes."
+          },
+          "6": {
+            "title": "Open it and fill it in",
+            "body": "Click a card to open the ticket. On the left are its title, its placement (list and epic), dates, attributes such as priority, the people involved, its relations, the description and the checklist. On the right are the comments and the history. Everything saves as you go; use the arrows at the top to move to the next ticket. The next guides cover each part."
+          }
+        }
+      },
+      "board-views": {
+        "title": "Views, filters and the board menu",
+        "summary": "See the same tickets as columns, a list, a roadmap or metrics, and find the board's settings.",
+        "steps": {
+          "1": {
+            "title": "Switch the view",
+            "body": "The four buttons at the top right change how the board is shown: Kanban (columns), List (a table by list), Roadmap (tickets in time) and Observability (metrics). They all show the same tickets, so a change in one appears in the others. Filter on the left narrows what you see by person, due date, epic, quarter, label or priority; the board remembers it while you stay on it."
+          },
+          "2": {
+            "title": "Use the list view for scanning",
+            "body": "The list view shows every ticket as one row, grouped by list, with its priority mark and name, due date and assignee. It is the fastest way to scan many tickets or to find one to open. Click a row to open the ticket and the circle at its left to complete it."
+          },
+          "3": {
+            "title": "Read the metrics",
+            "body": "Observability measures how work flows: story points achieved, average lead time and cycle time, the column where work piles up and the burndown. Pick a window (7 days, 30 days, 90 days or all time), group by day, week or month and filter by person. Export CSV and Export ISO JSON give you the data, for example for an audit. Numbers appear as tickets are completed."
+          },
+          "4": {
+            "title": "Find the board's settings",
+            "body": "The Board button at the top right opens the menu: Epics (group tickets by theme), Links (useful URLs), Activity (everything that happened), Members, Archive (tickets you put away), Rename board, Integrations, Quarters (the quarters your tickets can be planned for), Permissions and Delete board. Delete board asks you to confirm and cannot be undone."
+          }
+        }
+      },
+      "tickets": {
+        "title": "Everything inside a ticket",
+        "summary": "Properties, the description with its slash menu, the checklist, comments, sharing and search.",
+        "steps": {
+          "1": {
+            "title": "Meet the ticket",
+            "body": "Click the title to rename it. The chips below are its properties: click one to change it (priority, dates, assignee). The circle next to the title completes the ticket. On the right, Comments and History switch what the side column shows, and the box at the bottom is where you write. The arrows at the top move through the tickets of the board."
+          },
+          "2": {
+            "title": "Show only the properties you use",
+            "body": "Add property lists what the ticket can carry: dates, priority, quarter, labels, collaborators, QA, attachments and the custom fields of the board such as Story points or Environment. Pick one to add it; an unused property can be removed with its cross. The ticket stays as light as you want it."
+          },
+          "3": {
+            "title": "Write the description with blocks",
+            "body": "Click the description to edit it and type a slash on an empty line: a menu offers headings, bulleted and numbered lists, task lists, quotes, code and more. Type a hash and a ticket key to link another ticket (it becomes a chip that opens it) and an at sign to mention a person. The toolbar above the text has bold, italic, code and lists. Changes save as you type."
+          },
+          "4": {
+            "title": "Break it down with a checklist",
+            "body": "Subtasks is the ticket's checklist. Add small steps with Add subtask and tick each one when it is done: the counter and the progress bar update, and the card on the board shows the same progress. Use it for steps that do not deserve a ticket of their own."
+          },
+          "5": {
+            "title": "Talk, mention and keep the history",
+            "body": "Write in the box at the bottom of the side column and press Enter to send. Type an at sign to mention someone: they get a notification. Comments shows only the conversation and History shows who changed what and when, including relations and moves. Attachments are added from Add property."
+          },
+          "6": {
+            "title": "Share a ticket",
+            "body": "Share has two links. The private link is for people who already have access to the board. The public link, once you press Generate public link, lets anyone read the ticket without signing in; it is read-only and you can revoke it at any time. Use it to show a ticket to a client or someone outside your organization."
+          },
+          "7": {
+            "title": "Find anything fast",
+            "body": "Press Command or Control and K, or click Search at the top, and type: tickets and boards you can open appear as you type. Use the arrow keys to move, Enter to open and Escape to close. It also works inside a ticket for linking: type a hash in the description."
+          }
+        }
+      },
+      "relations-roadmap": {
+        "title": "Relate tickets and read the roadmap",
+        "summary": "Say what blocks what, then see it in time with conflicts and the critical path.",
+        "steps": {
+          "1": {
+            "title": "Relate two tickets",
+            "body": "In a ticket press Add relation. Choose how they relate: Blocks, Depends on, Relates to or Duplicates. Then search the other ticket by key or title and pick it. Both tickets show the link and the history records it. Only tickets of the same board can be related, and a loop (A blocks B blocks A) is refused with a message."
+          },
+          "2": {
+            "title": "See what is waiting",
+            "body": "A ticket held by another one that is not done shows a Blocked mark and lists its blockers under Blocked by; the ticket that holds others lists them under Blocks. Complete the blocker and the mark disappears. Cards on the board show the same mark so you can see what cannot start yet."
+          },
+          "3": {
+            "title": "Open the roadmap",
+            "body": "Press the roadmap button, the third one at the top right. Plan tickets with a start and a due date (or a quarter) and they become bars on a timeline. Tickets with only a quarter show as a dashed bar across it; tickets with no dates wait under Without dates. Switch between months and quarters, and group by epic or by person."
+          },
+          "4": {
+            "title": "Read the lines and the colors",
+            "body": "Each arrow goes from the end of a blocker to the start of the ticket it blocks. A red dashed line means the blocked ticket starts before its blocker ends: those appear in the red list at the top (3 conflicts here) so you can fix the dates. The amber chip names the critical path, the chain of tickets that sets the last delivery date (here 2 tickets, 14 days). Hover or focus a ticket to light its whole chain."
+          },
+          "5": {
+            "title": "Move the work and ask Kiki",
+            "body": "If you can edit the board, drag a bar to move its dates; the change is saved like any date edit. The arrow keys follow a line from a ticket to the one it blocks. On a phone the roadmap becomes a list by week. Suggest dependencies asks Kiki for relations nobody has written down (see Work with Kiki)."
+          }
+        }
+      },
+      "kiki": {
+        "title": "Work with Kiki",
+        "summary": "Add your own AI key and let Kiki answer, improve tickets, turn notes into tickets and suggest dependencies.",
+        "steps": {
+          "1": {
+            "title": "Add your AI key",
+            "body": "Open Settings, then Artificial intelligence. Choose your provider (OpenAI, Claude, Gemini and others), paste your API key and press Save changes. Kikiboard does not bill for AI: Kiki uses your own key, which is stored encrypted and never shown again. Without a key, Kiki's features tell you to add one."
+          },
+          "2": {
+            "title": "Ask Kiki in a comment",
+            "body": "In a ticket's comment box, mention Kiki and ask for something: split the ticket into subtasks, suggest a priority, write a reply or set a date. Kiki answers in the thread and, when it changes the ticket, you can undo it. The sparkle button next to the box opens Ask Kiki with ready-made requests."
+          },
+          "3": {
+            "title": "Improve a ticket and read its summary",
+            "body": "Improve with AI rewrites the title and description and suggests subtasks in the language you choose next to it; you review the result and accept it. With a key set, a summary card also appears under the properties with one or two sentences on what is done, what is missing and who is waiting. Its buttons only fill the comment box: nothing changes until you send it."
+          },
+          "4": {
+            "title": "Turn notes into tickets",
+            "body": "AI Brain Dump, at the top of the board, takes free text (meeting notes, a message, a list of ideas) or your voice, and proposes tickets with title, description, priority, dates, subtasks and target list. You review them, choose which to keep and can group them into a new epic before saving. Nothing is created until you confirm."
+          },
+          "5": {
+            "title": "Let Kiki suggest dependencies",
+            "body": "In the roadmap press Suggest dependencies. Kiki reads the keys, titles and the start of the descriptions of the open tickets, with your key, and lists which ticket would block which, each with a one-sentence reason, as dotted lines and as a list. Accept one to make it a real relation, or dismiss it and it will not come back unless the tickets change a lot. It only runs when you press the button."
+          },
+          "6": {
+            "title": "Choose how Kiki runs on a board",
+            "body": "In the board's Permissions, the Kiki, AI assistant block sets whose key Kiki uses when someone mentions it here (the board owner's key, the key of the person who calls it, or off) and, with Automatic triage, whether new tickets get a suggested priority, labels and assignee in a comment. Kiki only suggests; applying anything is always one click."
+          }
+        }
+      },
+      "access": {
+        "title": "Invite people and choose who can open a board",
+        "summary": "Invitations, roles and board permissions.",
+        "steps": {
+          "1": {
+            "title": "Invite someone to a board",
+            "body": "Board menu, then Members. Type an email and press Invite: the person gets a link and, once they accept, appears in the list with their role. Pending invitations are listed below the members and can be revoked. Members of the board's organization can also reach it without an invitation, depending on the board's access."
+          },
+          "2": {
+            "title": "Decide who can open it",
+            "body": "Board menu, then Permissions. Who can access this board chooses between everyone in the organization (with a default role: Member or Viewer) and restricted, which only the people and teams you list can open. Create a team there or grant an existing one. Press Save access to apply. Assign tickets lets members assign people, not only admins."
+          },
+          "3": {
+            "title": "Roles at a glance",
+            "body": "Owner: full control, including deleting the organization's boards. Admin: manages members, teams and boards. Member: edits tickets on the boards they can open. Viewer (on a board): reads only and never sees controls that would change something. A role is set per organization and can be narrowed for a board or a team."
+          },
+          "4": {
+            "title": "Share without giving access",
+            "body": "To show a single ticket to someone outside, generate its public link from Share. It is read-only and does not open the rest of the board. Revoke it from the same place when you no longer need it."
+          }
+        }
+      },
+      "integrations": {
+        "title": "Connect Slack, Discord and AI assistants",
+        "summary": "Alerts in your chat and access for assistants such as Claude or ChatGPT.",
+        "steps": {
+          "1": {
+            "title": "Get alerts in Slack or Discord",
+            "body": "Board menu, then Integrations. Paste a Slack Incoming Webhook URL or a Discord Webhook URL, choose which events notify (a ticket is created, a ticket is completed, a ticket moves between lists) and press Save integrations. You create the webhook in Slack or Discord; Kikiboard only posts to it."
+          },
+          "2": {
+            "title": "Connect an AI assistant (MCP)",
+            "body": "Lower in the same window, AI client access (MCP) creates a token for one board so an assistant such as Claude or ChatGPT can read your tickets and, if you allow it, edit them. The token is shown once; copy it into the assistant's connection settings. You can see and revoke every token later in Settings."
+          },
+          "3": {
+            "title": "Manage connections in Settings",
+            "body": "Settings, then MCP lists your connections and creates new ones with a scope: one board, one organization or all the boards you can open. Name the connection, tick whether it may edit tickets, and press Create token. Below you will find step-by-step instructions for ChatGPT and Claude and the history of what assistants changed, which you can revert."
+          }
+        }
+      },
+      "my-work": {
+        "title": "Your day: dashboard, my tickets, calendar and search",
+        "summary": "Everything assigned to you across all your boards.",
+        "steps": {
+          "1": {
+            "title": "Start from the dashboard",
+            "body": "The dashboard summarizes your activity: pending, overdue and recently completed tickets, how many boards are active, global progress, the priority breakdown and your weekly activity. The First steps card walks you through creating a board, a list, a ticket, inviting someone and adding your AI key; close it when you are done."
+          },
+          "2": {
+            "title": "See everything assigned to you",
+            "body": "My tickets gathers the tickets assigned to you, those you collaborate on and those where you are QA, from every board. Search, filter by board, role or priority, and group by events (what is coming up), board, role or priority. Click a ticket to open it right there."
+          },
+          "3": {
+            "title": "Plan with the calendar",
+            "body": "The calendar shows your tickets by due date. Days with tickets show how many are pending; click a day to see them on the right and open any of them. Use the arrows to change month."
+          },
+          "4": {
+            "title": "Jump anywhere with search",
+            "body": "From any page press Command or Control and K (or click Search) and type part of a title: tickets and boards you can open appear at once. The arrows move, Enter opens and Escape closes."
+          }
+        }
+      },
+      "personalize": {
+        "title": "Make it yours",
+        "summary": "Light or dark, density, card fields, shortcuts and language.",
+        "steps": {
+          "1": {
+            "title": "Choose light, dark or system",
+            "body": "Settings, then Appearance. Theme has System (follows your device and switches at night by itself), Light and Dark. The change applies at once and is remembered for your account."
+          },
+          "2": {
+            "title": "Pick a density and a style",
+            "body": "Comfortable gives cards room to breathe; Compact fits more tickets on screen. Style changes the shape of surfaces, not the colors: Original, Soft (rounded corners and diffuse shadows) or Sharp (square corners and strong borders)."
+          },
+          "3": {
+            "title": "Shortcuts and the card",
+            "body": "One-letter shortcuts act on the open ticket and a help sheet lists them; turn them off here if they get in the way. Below, Task card chooses which fields the cards show (priority, due date, subtasks, activity, people, labels), with a live preview. It is personal: nobody else's view changes."
+          },
+          "4": {
+            "title": "Change the language",
+            "body": "The language button at the top (EN, ES or TL) switches the interface between English, Spanish and Tagalog. It changes the interface only: what you wrote in your tickets stays as you wrote it. Kiki can also write descriptions in any of the three languages."
+          }
+        }
+      }
+    }
+  },
+  "feedback": {
+    "errorTitle": "Something went wrong",
+    "errorBody": "We could not show this page. What you saved is safe. Try again, or go back to the dashboard.",
+    "errorReference": "Reference: {id}",
+    "retry": "Try again",
+    "goDashboard": "Go to the dashboard",
+    "notFoundTitle": "We could not find that",
+    "notFoundBody": "The page may have moved or been deleted, or you may not have access to it.",
+    "offline": "You are offline. Changes will not be saved until the connection is back.",
+    "backOnline": "Back online.",
+    "undo": "Undo",
+    "relationRemoved": "Relation removed",
+    "relationRestored": "Relation restored",
+    "relationRestoreFailed": "The relation could not be restored"
   },
   "relationSuggestions": {
     "ask": "Suggest dependencies",

@@ -55,7 +55,7 @@ export function ActivityReferences({
               >
                 <Link2 size={12} className="shrink-0" aria-hidden="true" />
                 {ref.ticketKey && (
-                  <span className="shrink-0 font-mono text-[11px] font-medium text-muted-foreground">
+                  <span className="shrink-0 font-mono text-xs font-medium text-muted-foreground">
                     {ref.ticketKey}
                   </span>
                 )}

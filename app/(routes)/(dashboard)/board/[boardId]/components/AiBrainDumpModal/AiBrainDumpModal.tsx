@@ -44,6 +44,7 @@ import {
   shiftSelection,
   toggleTicketIndex,
 } from "./epicSelection";
+import { PriorityBadge } from "@/components/Shared/PriorityBadge/PriorityBadge";
 
 const CREATE_EPIC_VALUE = "__create_epic__";
 const EPIC_COLORS = [
@@ -286,7 +287,7 @@ export function AiBrainDumpModal({
               <label className="text-xs font-semibold text-muted-foreground">
                 {t("inputLabel")}
               </label>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {t("supportsLang")}
               </span>
             </div>
@@ -381,7 +382,7 @@ export function AiBrainDumpModal({
                     <div className="grid gap-2 sm:grid-cols-4">
                       {/* Destination List */}
                       <div className="space-y-1 min-w-0">
-                        <label className="text-[10px] font-semibold text-muted-foreground">
+                        <label className="text-xs font-semibold text-muted-foreground">
                           {t("targetList")}
                         </label>
                         <Select
@@ -407,7 +408,7 @@ export function AiBrainDumpModal({
 
                       {/* Destination Epic */}
                       <div className="space-y-1 min-w-0">
-                        <label className="text-[10px] font-semibold text-muted-foreground">
+                        <label className="text-xs font-semibold text-muted-foreground">
                           {t("epic")}
                         </label>
                         <Select
@@ -473,7 +474,7 @@ export function AiBrainDumpModal({
 
                       {/* Priority */}
                       <div className="space-y-1 min-w-0">
-                        <label className="text-[10px] font-semibold text-muted-foreground">
+                        <label className="text-xs font-semibold text-muted-foreground">
                           {tTask("priority")}
                         </label>
                         <Select
@@ -484,13 +485,13 @@ export function AiBrainDumpModal({
                         >
                           <SelectTrigger className="h-7 text-xs w-full justify-between">
                             <SelectValue>
-                              {item.priority ? tPriority(item.priority) : item.priority}
+                              {item.priority ? <PriorityBadge priority={item.priority} label={tPriority(item.priority)} /> : item.priority}
                             </SelectValue>
                           </SelectTrigger>
                           <SelectContent>
                             {PRIORITIES.map((p) => (
                               <SelectItem key={p.value} value={p.value}>
-                                {tPriority(p.value)}
+                                <PriorityBadge priority={p.value} label={tPriority(p.value)} className="text-sm font-normal" />
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -499,7 +500,7 @@ export function AiBrainDumpModal({
 
                       {/* Quarter */}
                       <div className="space-y-1 min-w-0">
-                        <label className="text-[10px] font-semibold text-muted-foreground">
+                        <label className="text-xs font-semibold text-muted-foreground">
                           {tBoard("quarter")}
                         </label>
                         <Input
@@ -636,7 +637,7 @@ export function AiBrainDumpModal({
                     {/* Subtasks Checklist */}
                     {item.subtasks && item.subtasks.length > 0 && (
                       <div className="space-y-1 pt-1">
-                        <span className="text-[11px] font-semibold text-muted-foreground">
+                        <span className="text-xs font-semibold text-muted-foreground">
                           {t("subtasksCount", { count: item.subtasks.length })}
                         </span>
                         <ul className="space-y-1 pl-2">

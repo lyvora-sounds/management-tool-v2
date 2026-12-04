@@ -61,7 +61,7 @@ export function AddPropertyMenu({
         {customItems.length > 0 && (
           <>
             {ticketItems.length > 0 && <DropdownMenuSeparator />}
-            <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">
+            <DropdownMenuLabel className="text-xs uppercase tracking-wider text-muted-foreground">
               {t("customFields")}
             </DropdownMenuLabel>
             {customItems.map((item) => (

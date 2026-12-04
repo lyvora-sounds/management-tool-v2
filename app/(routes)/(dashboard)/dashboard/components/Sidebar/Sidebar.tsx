@@ -1,6 +1,6 @@
 import { currentUser } from "@clerk/nextjs/server";
 import { getTranslations } from "next-intl/server";
-import { Settings } from "lucide-react";
+import { CircleHelp, Settings } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -37,6 +37,13 @@ export async function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="p-2 border-t gap-1">
+        <SidebarItem
+          item={{
+            label: t("help"),
+            href: "/help",
+            icon: <CircleHelp size={18} />,
+          }}
+        />
         <SidebarItem
           item={{
             label: t("settings"),

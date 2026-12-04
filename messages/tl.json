@@ -450,6 +450,7 @@
     "myTasks": "Mga tickets ko",
     "calendar": "Calendar",
     "organizations": "Mga organization",
+    "help": "Tulong",
     "settings": "Settings",
     "unassignedOrganization": "Ibang boards",
     "boards": "Boards",
@@ -739,6 +740,294 @@
     "archiveRestore": "I-restore",
     "observabilityView": "Observability at ISO 27001 Audit",
     "roadmapView": "Roadmap view"
+  },
+  "help": {
+    "title": "Help center",
+    "subtitle": "Mga gabay na hakbang-hakbang kung ano ang ginagawa ng bawat bahagi ng Kikiboard at paano ito gamitin.",
+    "search": "Hanapin sa mga gabay",
+    "searchLabel": "Hanapin sa help center",
+    "noResults": "Walang gabay na tumutugma sa hinahanap mo.",
+    "step": "Hakbang {n}",
+    "stepsCount": "{count, plural, one {# hakbang} other {# hakbang}}",
+    "prev": "Nakaraang gabay",
+    "next": "Susunod na gabay",
+    "backToApp": "Bumalik sa app",
+    "allGuides": "Lahat ng gabay",
+    "onThisPage": "Sa pahinang ito",
+    "imageAlt": "Screenshot ng hakbang {n}: {title}",
+    "guides": {
+      "organizations": {
+        "title": "Mga organization: ang tahanan ng team mo",
+        "summary": "Ano ang organization, paano gumawa nito, at paano pumapasok ang mga tao at team.",
+        "steps": {
+          "1": {
+            "title": "Alamin kung nasaan ang mga organization",
+            "body": "Ang organization ang espasyong may hawak ng mga boards, tao at team mo. Lahat sa Kikiboard ay kabilang sa isa. Buksan ang Organizations sa kaliwang menu: bawat organization ay isang card na may badge ng role (owner, admin o member) at mga bilang ng boards, members at teams. I-click ang card para buksan."
+          },
+          "2": {
+            "title": "Magsimula ng bagong organization",
+            "body": "Pindutin ang Gumawa ng organization sa kanang itaas. Gumamit ng hiwalay na organization kapag dapat magkahiwalay ang mga tao, permission o billing ng isang grupo: halimbawa isa para sa kumpanya mo at isa para sa client. Ikaw palagi ang owner nito."
+          },
+          "3": {
+            "title": "Bigyan ito ng pangalan",
+            "body": "I-type ang pangalan (kailangan) at, kung gusto mo, maikling paglalarawan para malaman kung para saan ito. Pagkatapos pindutin ang Gumawa ng organization. Kukumpirmahin ito ng mensahe at lalabas ang bagong card sa listahan, ikaw ang owner at wala pang boards."
+          },
+          "4": {
+            "title": "Magdagdag ng tao at pumili ng role",
+            "body": "Buksan ang card at tingnan ang Members. Ang owner ang may buong kontrol; ang admin ang namamahala ng members, teams at boards; ang member ay nagtatrabaho sa mga boards na mabubuksan niya. Gamitin ang role menu sa tabi ng tao para baguhin ito at ang bin icon para alisin siya. Para magdagdag, pumili ng kasamahan mula sa listahan o mag-type ng email sa Add or invite people at pindutin ang Idagdag / Imbitahan: mananatili ang imbitasyon sa Pending invitations hanggang tanggapin niya."
+          },
+          "5": {
+            "title": "Pagsama-samahin ang mga tao sa teams",
+            "body": "Ang team ay pangkat na may pangalan, gaya ng Design o Engineering. I-type ang pangalan nito sa Teams at pindutin ang Create. Pagkatapos, sa permissions ng board, maaari mong bigyan ng access ang buong team gamit ang isang role sa halip na isa-isang magdagdag ng tao, at sinusundan ng team kung sino ang sumali o umalis."
+          },
+          "6": {
+            "title": "Gumawa ng boards sa loob nito",
+            "body": "Bawat organization card ay may sariling Gumawa ng board na button. Ang board na ginawa roon ay kabilang sa organization na iyon, kaya maaabot ito ng lahat ng nasa loob (depende sa access setting ng board). Ang susunod na gabay ay hakbang-hakbang sa paggawa ng board."
+          }
+        }
+      },
+      "first-board": {
+        "title": "Gawin ang una mong board mula sa simula",
+        "summary": "Gumawa ng board, piliin ang kulay at mga list, magdagdag ng tickets at magbukas ng isa.",
+        "steps": {
+          "1": {
+            "title": "Magsimula sa mga batayan",
+            "body": "Pindutin ang Gumawa ng board (mula sa card ng organization o sa seksyong Boards). Itinatanong ng unang hakbang ang organization, ang pangalan (kailangan) at opsyonal na paglalarawan. Piliin ang organization, pangalanan, halimbawa Website Relaunch, at pindutin ang Susunod."
+          },
+          "2": {
+            "title": "Pumili ng kulay",
+            "body": "Tinatakan ng kulay ang boards sa menu at sa mga pahina nito para madaling makilala. Opsyonal ito: pumili ng isa sa mga swatch o No color, pagkatapos pindutin ang Susunod."
+          },
+          "3": {
+            "title": "Piliin ang mga unang list",
+            "body": "Ang mga list ay ang mga column na dinaraanan ng trabaho mo. Nagsisimula ang board sa To do, In progress at Done; palitan ang pangalan, alisin ang isa gamit ang krus, o pindutin ang Magdagdag ng list para dumagdag (dito nagdagdag kami ng In review). Maaari mong baguhin ang lahat ng ito mamaya. Pindutin ang Create at bubukas ang board."
+          },
+          "4": {
+            "title": "Basahin ang board mo",
+            "body": "Ang bawat list ay column at ang bawat card ay ticket. Ipinapakita ng card ang pamagat, ang epic bilang kulay na tag, ang marka ng priority na may apat na bar (mas maraming bar, mas madalian), ang due date, ang progress ng checklist at kung sino ang naka-assign. I-drag ang card sa ibang list, o sa loob ng list, para ilipat. Ang Add list sa dulo ng board ay nagdaragdag ng isa pang column."
+          },
+          "5": {
+            "title": "Magdagdag ng ticket",
+            "body": "Pindutin ang Add tickets sa ibaba ng list, mag-type ng pamagat at pindutin ang Enter. Ginagawa ang ticket sa dulo ng list na iyon. Pindutin ulit ang Enter para magdagdag pa, o Escape kapag tapos ka na. May key ang mga ticket gaya ng WR-00001 na binubuo ng key ng board at numerong hindi nagbabago."
+          },
+          "6": {
+            "title": "Buksan at punan ito",
+            "body": "I-click ang card para buksan ang ticket. Sa kaliwa ang pamagat, lokasyon (list at epic), mga petsa, mga attribute gaya ng priority, mga taong kasama, mga relasyon, paglalarawan at checklist. Sa kanan ang mga komento at history. Awtomatikong nase-save ang lahat; gamitin ang mga arrow sa itaas para pumunta sa susunod na ticket. Ang mga susunod na gabay ay tungkol sa bawat bahagi."
+          }
+        }
+      },
+      "board-views": {
+        "title": "Mga view, filter at ang menu ng board",
+        "summary": "Tingnan ang parehong tickets bilang mga column, listahan, roadmap o sukatan, at hanapin ang settings ng board.",
+        "steps": {
+          "1": {
+            "title": "Magpalit ng view",
+            "body": "Ang apat na button sa kanang itaas ay nagpapalit kung paano ipinapakita ang board: Kanban (mga column), List (talahanayan kada list), Roadmap (tickets sa oras) at Observability (mga sukatan). Pareho silang nagpapakita ng parehong tickets, kaya ang pagbabago sa isa ay lalabas sa iba. Ang Filter sa kaliwa ay nililimitahan ang nakikita mo ayon sa tao, due date, epic, quarter, label o priority; naaalala ito ng board habang nandoon ka."
+          },
+          "2": {
+            "title": "Gamitin ang list view para mag-scan",
+            "body": "Ipinapakita ng list view ang bawat ticket bilang isang hilera, naka-group kada list, na may marka at pangalan ng priority, due date at assignee. Ito ang pinakamabilis na paraan para mag-scan ng maraming tickets o maghanap ng bubuksan. I-click ang hilera para buksan ang ticket at ang bilog sa kaliwa para kumpletuhin ito."
+          },
+          "3": {
+            "title": "Basahin ang mga sukatan",
+            "body": "Sinusukat ng Observability kung paano dumadaloy ang trabaho: nakamit na story points, average lead time at cycle time, ang column kung saan naiipon ang trabaho at ang burndown. Pumili ng window (7 araw, 30 araw, 90 araw o lahat), mag-group kada araw, linggo o buwan at mag-filter ayon sa tao. Ang Export CSV at Export ISO JSON ay nagbibigay ng datos, halimbawa para sa audit. Lumalabas ang mga numero habang nakukumpleto ang mga tickets."
+          },
+          "4": {
+            "title": "Hanapin ang settings ng board",
+            "body": "Ang Board button sa kanang itaas ang nagbubukas ng menu: Epics (pagpangkatin ang tickets ayon sa tema), Links (kapaki-pakinabang na URL), Activity (lahat ng nangyari), Members, Archive (mga tickets na isinantabi mo), Rename board, Integrations, Quarters (ang mga quarter na maaaring pagplanuhan ng tickets), Permissions at Delete board. Humihingi ng kumpirmasyon ang Delete board at hindi na ito maibabalik."
+          }
+        }
+      },
+      "tickets": {
+        "title": "Lahat ng nasa loob ng ticket",
+        "summary": "Mga property, ang paglalarawan na may slash menu, checklist, mga komento, pagbabahagi at paghahanap.",
+        "steps": {
+          "1": {
+            "title": "Kilalanin ang ticket",
+            "body": "I-click ang pamagat para palitan ito. Ang mga chip sa ibaba ay mga property nito: i-click ang isa para baguhin (priority, mga petsa, assignee). Ang bilog sa tabi ng pamagat ang kumukumpleto sa tickets. Sa kanan, ang Comments at History ang nagpapalit ng ipinapakita ng side column, at ang kahon sa ibaba ang sulatan. Ang mga arrow sa itaas ay dumadaan sa mga ticket ng board."
+          },
+          "2": {
+            "title": "Ipakita lang ang mga property na ginagamit mo",
+            "body": "Inililista ng Add property ang maaaring dalhin ng ticket: mga petsa, priority, quarter, labels, collaborators, QA, attachments at ang mga custom fields ng board gaya ng Story points o Environment. Pumili ng isa para idagdag; ang hindi ginagamit na property ay maaaring alisin gamit ang krus nito. Mananatiling magaan ang ticket hangga't gusto mo."
+          },
+          "3": {
+            "title": "Isulat ang paglalarawan gamit ang mga block",
+            "body": "I-click ang paglalarawan para i-edit at mag-type ng slash sa blangkong linya: may menu ng mga heading, bulleted at numbered na listahan, task list, quote, code at iba pa. Mag-type ng hash at key ng ticket para i-link ang isa pang ticket (nagiging chip na nagbubukas nito) at at sign para mag-mention ng tao. Ang toolbar sa ibabaw ng teksto ay may bold, italic, code at listahan. Nase-save ang mga pagbabago habang nagta-type ka."
+          },
+          "4": {
+            "title": "Hatiin gamit ang checklist",
+            "body": "Ang Subtasks ang checklist ng ticket. Magdagdag ng maliliit na hakbang gamit ang Add subtask at lagyan ng tsek ang bawat isa kapag tapos na: nag-a-update ang counter at progress bar, at ipinapakita ng card sa board ang parehong progress. Gamitin ito para sa mga hakbang na hindi karapat-dapat ng sariling ticket."
+          },
+          "5": {
+            "title": "Mag-usap, mag-mention at itago ang history",
+            "body": "Sumulat sa kahon sa ibaba ng side column at pindutin ang Enter para ipadala. Mag-type ng at sign para mag-mention ng tao: makakatanggap siya ng notification. Ipinapakita lang ng Comments ang usapan at ipinapakita ng History kung sino ang nagbago ng ano at kailan, kasama ang mga relasyon at paglipat. Idinaragdag ang mga attachment mula sa Add property."
+          },
+          "6": {
+            "title": "Magbahagi ng ticket",
+            "body": "May dalawang link ang Share. Ang private link ay para sa mga taong may access na sa board. Ang public link, kapag pinindot mo ang Gumawa ng public link, ay nagpapahintulot sa sinuman na basahin ang ticket nang hindi nagsa-sign in; read-only ito at maaari mo itong bawiin anumang oras. Gamitin ito para ipakita ang ticket sa client o sa taong nasa labas ng organization mo."
+          },
+          "7": {
+            "title": "Hanapin agad ang kahit ano",
+            "body": "Pindutin ang Command o Control at K, o i-click ang Search sa itaas, at mag-type: lalabas habang nagta-type ang mga tickets at boards na mabubuksan mo. Gamitin ang mga arrow key para gumalaw, Enter para buksan at Escape para isara. Gumagana rin ito sa loob ng ticket para mag-link: mag-type ng hash sa paglalarawan."
+          }
+        }
+      },
+      "relations-roadmap": {
+        "title": "I-relate ang mga tickets at basahin ang roadmap",
+        "summary": "Sabihin kung ano ang humaharang sa ano, at tingnan ito sa oras kasama ang mga conflict at critical path.",
+        "steps": {
+          "1": {
+            "title": "I-relate ang dalawang tickets",
+            "body": "Sa tickets, pindutin ang Add relation. Piliin kung paano sila magkaugnay: Blocks, Depends on, Relates to o Duplicates. Pagkatapos hanapin ang kabilang ticket gamit ang key o pamagat at piliin ito. Ipinapakita ng dalawang ticket ang link at naitatala ito ng history. Ang mga ticket lang sa iisang board ang maaaring i-relate, at tinatanggihan ng mensahe ang loop (A humaharang sa B na humaharang sa A)."
+          },
+          "2": {
+            "title": "Tingnan kung ano ang naghihintay",
+            "body": "Ang ticket na hawak ng isa pang hindi pa tapos ay may markang Blocked at inililista ang mga humaharang sa Blocked by; ang ticket na may hawak ng iba ay inililista ang mga ito sa Blocks. Kumpletuhin ang humaharang at mawawala ang marka. Ipinapakita ng mga card sa board ang parehong marka para makita kung ano ang hindi pa makapagsimula."
+          },
+          "3": {
+            "title": "Buksan ang roadmap",
+            "body": "Pindutin ang roadmap button, ang pangatlo sa kanang itaas. Planuhin ang mga tickets gamit ang start at due date (o quarter) at magiging mga bar sila sa timeline. Ang mga ticket na quarter lang ay lalabas bilang putol-putol na bar sa buong quarter; ang walang petsa ay naghihintay sa Without dates. Magpalit sa buwan at quarter, at mag-group ayon sa epic o tao."
+          },
+          "4": {
+            "title": "Basahin ang mga linya at kulay",
+            "body": "Ang bawat arrow ay mula sa dulo ng humaharang papunta sa simula ng tickets na hinaharangan nito. Ang pulang putol-putol na linya ay nangangahulugang nagsisimula ang hinarangang ticket bago matapos ang humaharang: lumalabas ang mga iyon sa pulang listahan sa itaas (3 conflict dito) para maayos mo ang mga petsa. Pinapangalanan ng amber na chip ang critical path, ang chain ng mga ticket na nagtatakda ng huling petsa ng paghahatid (dito 2 ticket, 14 araw). I-hover o i-focus ang ticket para sindihan ang buong chain nito."
+          },
+          "5": {
+            "title": "Ilipat ang trabaho at magtanong kay Kiki",
+            "body": "Kung maaari mong i-edit ang board, i-drag ang bar para ilipat ang mga petsa nito; nase-save ang pagbabago gaya ng anumang pag-edit ng petsa. Sinusundan ng mga arrow key ang linya mula sa ticket papunta sa hinaharangan nito. Sa phone, nagiging listahan kada linggo ang roadmap. Ang Suggest dependencies ay humihingi kay Kiki ng mga relasyong hindi pa naisusulat ng kahit sino (tingnan ang Makipagtrabaho kay Kiki)."
+          }
+        }
+      },
+      "kiki": {
+        "title": "Makipagtrabaho kay Kiki",
+        "summary": "Idagdag ang sarili mong AI key at hayaang sumagot si Kiki, pagandahin ang mga tickets, gawing ticket ang mga tala at magmungkahi ng dependencies.",
+        "steps": {
+          "1": {
+            "title": "Idagdag ang AI key mo",
+            "body": "Buksan ang Settings, pagkatapos Artificial intelligence. Piliin ang provider mo (OpenAI, Claude, Gemini at iba pa), i-paste ang API key at pindutin ang I-save ang mga pagbabago. Hindi naniningil ang Kikiboard para sa AI: ang sarili mong key ang gamit ni Kiki, na naka-encrypt at hindi na muling ipinapakita. Kung walang key, hinihiling ng mga feature ni Kiki na magdagdag ka."
+          },
+          "2": {
+            "title": "Magtanong kay Kiki sa comment",
+            "body": "Sa comment box ng ticket, i-mention si Kiki at humingi ng isang bagay: hatiin ang ticket sa subtasks, magmungkahi ng priority, magsulat ng sagot o magtakda ng petsa. Sumasagot si Kiki sa thread at, kapag may binago siya sa ticket, maaari mo itong i-undo. Ang sparkle button sa tabi ng kahon ay nagbubukas ng Ask Kiki na may handang mga hiling."
+          },
+          "3": {
+            "title": "Pagandahin ang ticket at basahin ang buod",
+            "body": "Isinusulat muli ng Improve with AI ang pamagat at paglalarawan at nagmumungkahi ng subtasks sa wikang pipiliin mo sa tabi nito; susuriin mo ang resulta at tatanggapin. Kapag may key, lalabas din sa ilalim ng mga property ang summary card na may isa o dalawang pangungusap tungkol sa tapos na, kulang pa at sino ang naghihintay. Pinupunan lang ng mga button nito ang comment box: walang nagbabago hangga't hindi mo ipinapadala."
+          },
+          "4": {
+            "title": "Gawing tickets ang mga tala",
+            "body": "Ang AI Brain Dump, sa itaas ng board, ay kumukuha ng malayang teksto (tala ng meeting, mensahe, listahan ng ideya) o ang boses mo, at nagmumungkahi ng mga tickets na may pamagat, paglalarawan, priority, mga petsa, subtasks at target na list. Susuriin mo ang mga ito, pipiliin kung alin ang itatabi at maaari mong ipangkat sa bagong epic bago i-save. Walang gagawin hangga't hindi mo kinukumpirma."
+          },
+          "5": {
+            "title": "Hayaang magmungkahi si Kiki ng dependencies",
+            "body": "Sa roadmap, pindutin ang Suggest dependencies. Binabasa ni Kiki ang mga key, pamagat at simula ng paglalarawan ng mga bukas na tickets, gamit ang key mo, at inililista kung aling ticket ang hahadlang sa alin, bawat isa may dahilang isang pangungusap, bilang tuldok-tuldok na linya at listahan. Tanggapin ang isa para maging totoong relation o itapon ito at hindi na babalik maliban kung malaki ang pagbabago ng mga ticket. Tumatakbo lang ito kapag pinindot mo ang button."
+          },
+          "6": {
+            "title": "Piliin kung paano gagana si Kiki sa board",
+            "body": "Sa Permissions ng board, itinatakda ng bloke na Kiki, AI assistant kung kaninong key ang gagamitin ni Kiki kapag may nag-mention sa kanya rito (ang key ng may-ari ng board, ang key ng tumatawag, o naka-off) at, sa Automatic triage, kung ang mga bagong tickets ay makakakuha ng iminumungkahing priority, labels at assignee sa isang comment. Nagmumungkahi lang si Kiki; ang pagpapatupad ay palaging isang click."
+          }
+        }
+      },
+      "access": {
+        "title": "Mag-imbita ng tao at piliin kung sino ang makakabukas ng board",
+        "summary": "Mga imbitasyon, role at permissions ng board.",
+        "steps": {
+          "1": {
+            "title": "Mag-imbita ng tao sa board",
+            "body": "Board menu, pagkatapos Members. Mag-type ng email at pindutin ang Imbitahan: makakatanggap ang tao ng link at, kapag tinanggap niya, lalabas siya sa listahan kasama ang role niya. Nakalista ang mga nakabinbing imbitasyon sa ilalim ng mga miyembro at maaaring bawiin. Ang mga miyembro ng organization ng board ay maaari ring makarating dito nang walang imbitasyon, depende sa access ng board."
+          },
+          "2": {
+            "title": "Magpasya kung sino ang makakabukas nito",
+            "body": "Board menu, pagkatapos Permissions. Pinipili ng Who can access this board sa pagitan ng lahat sa organization (na may default na role: Member o Viewer) at restricted, na mabubuksan lang ng mga taong at team na inilista mo. Gumawa ng team doon o bigyan ng access ang umiiral na. Pindutin ang Save access para ilapat. Ang Assign tickets ay nagpapahintulot sa mga member na mag-assign ng tao, hindi lang admin."
+          },
+          "3": {
+            "title": "Mga role sa isang tingin",
+            "body": "Owner: buong kontrol, kasama ang pagbura ng mga board ng organization. Admin: namamahala ng members, teams at boards. Member: nag-e-edit ng tickets sa mga board na mabubuksan niya. Viewer (sa board): nagbabasa lang at hindi kailanman nakakakita ng mga kontrol na magbabago ng anuman. Itinatakda ang role kada organization at maaaring paliitin para sa board o team."
+          },
+          "4": {
+            "title": "Magbahagi nang hindi nagbibigay ng access",
+            "body": "Para ipakita ang isang ticket sa taong nasa labas, gawin ang public link nito mula sa Share. Read-only ito at hindi nagbubukas ng iba pang bahagi ng board. Bawiin ito mula sa parehong lugar kapag hindi mo na kailangan."
+          }
+        }
+      },
+      "integrations": {
+        "title": "Ikonekta ang Slack, Discord at mga AI assistant",
+        "summary": "Mga alerto sa chat mo at access para sa mga assistant gaya ng Claude o ChatGPT.",
+        "steps": {
+          "1": {
+            "title": "Tumanggap ng alerto sa Slack o Discord",
+            "body": "Board menu, pagkatapos Integrations. I-paste ang Slack Incoming Webhook URL o Discord Webhook URL, piliin kung aling mga pangyayari ang magpapaalala (may ginawang ticket, may natapos na ticket, may ticket na lumipat ng list) at pindutin ang Save integrations. Ikaw ang gumagawa ng webhook sa Slack o Discord; nagpo-post lang ang Kikiboard dito."
+          },
+          "2": {
+            "title": "Ikonekta ang AI assistant (MCP)",
+            "body": "Sa ibaba ng parehong window, ang AI client access (MCP) ay gumagawa ng token para sa isang board para mabasa ng assistant gaya ng Claude o ChatGPT ang mga tickets mo at, kung papayagan mo, i-edit ang mga ito. Isang beses lang ipinapakita ang token; kopyahin ito sa connection settings ng assistant. Makikita at mababawi mo ang bawat token mamaya sa Settings."
+          },
+          "3": {
+            "title": "Pamahalaan ang mga koneksyon sa Settings",
+            "body": "Ang Settings, pagkatapos MCP ay naglilista ng mga koneksyon mo at gumagawa ng bago na may saklaw: isang boards, isang organization o lahat ng board na mabubuksan mo. Pangalanan ang koneksyon, lagyan ng tsek kung maaari itong mag-edit ng tickets at pindutin ang Create token. Sa ibaba makikita mo ang hakbang-hakbang na tagubilin para sa ChatGPT at Claude at ang history ng mga binago ng mga assistant, na maaari mong ibalik."
+          }
+        }
+      },
+      "my-work": {
+        "title": "Ang araw mo: dashboard, mga tickets ko, calendar at paghahanap",
+        "summary": "Lahat ng naka-assign sa iyo sa lahat ng boards mo.",
+        "steps": {
+          "1": {
+            "title": "Magsimula sa dashboard",
+            "body": "Ibinubuod ng dashboard ang aktibidad mo: mga pending, overdue at kamakailang natapos na tickets, ilang boards ang aktibo, global progress, ang hatian ng priority at ang lingguhang aktibidad mo. Ang card na First steps ay gagabay sa paggawa ng board, list, ticket, pag-imbita ng tao at pagdagdag ng AI key; isara ito kapag tapos ka na."
+          },
+          "2": {
+            "title": "Tingnan ang lahat ng naka-assign sa iyo",
+            "body": "Tinitipon ng My tickets ang mga ticket na naka-assign sa iyo, ang mga kasama ka bilang collaborator at ang mga ikaw ang QA, mula sa bawat board. Maghanap, mag-filter ayon sa board, role o priority, at mag-group ayon sa events (ang paparating), board, role o priority. I-click ang ticket para buksan ito agad."
+          },
+          "3": {
+            "title": "Magplano gamit ang calendar",
+            "body": "Ipinapakita ng calendar ang mga tickets mo ayon sa due date. Ang mga araw na may ticket ay nagpapakita kung ilan ang pending; i-click ang araw para makita ang mga ito sa kanan at buksan ang alinman. Gamitin ang mga arrow para magpalit ng buwan."
+          },
+          "4": {
+            "title": "Pumunta kahit saan gamit ang paghahanap",
+            "body": "Sa anumang pahina, pindutin ang Command o Control at K (o i-click ang Search) at mag-type ng bahagi ng pamagat: lalabas agad ang mga tickets at boards na mabubuksan mo. Gumagalaw ang mga arrow, nagbubukas ang Enter at nagsasara ang Escape."
+          }
+        }
+      },
+      "personalize": {
+        "title": "Gawing sa iyo ito",
+        "summary": "Light o dark, density, mga field ng card, mga shortcut at wika.",
+        "steps": {
+          "1": {
+            "title": "Piliin ang light, dark o system",
+            "body": "Settings, pagkatapos Hitsura. Ang Theme ay may Sistema (sumusunod sa device mo at kusang nagpapalit sa gabi), Maliwanag at Madilim. Agad na nalalapat ang pagbabago at naaalala sa account mo."
+          },
+          "2": {
+            "title": "Pumili ng density at style",
+            "body": "Ang Maluwag ay nagbibigay ng espasyo sa mga card; ang Siksik ay mas maraming tickets ang kasya sa screen. Ang Style ay nagbabago ng hugis ng mga ibabaw, hindi ng mga kulay: Orihinal, Malambot (bilugang sulok at malabong anino) o Matalas (parisukat na sulok at matitigas na border)."
+          },
+          "3": {
+            "title": "Mga shortcut at ang card",
+            "body": "Ang mga shortcut na isang letra ay kumikilos sa bukas na ticket at may help sheet na naglilista ng mga ito; i-off dito kung nakakaabala. Sa ibaba, pinipili ng Task card kung aling mga field ang ipapakita ng mga card (priority, due date, subtasks, activity, mga tao, labels), na may live preview. Personal ito: hindi nagbabago ang view ng iba."
+          },
+          "4": {
+            "title": "Palitan ang wika",
+            "body": "Ang language button sa itaas (EN, ES o TL) ay nagpapalit ng interface sa pagitan ng English, Spanish at Tagalog. Interface lang ang binabago: mananatili ang isinulat mo sa mga tickets mo. Maaari ring magsulat si Kiki ng paglalarawan sa alinman sa tatlong wika."
+          }
+        }
+      }
+    }
+  },
+  "feedback": {
+    "errorTitle": "May nangyaring mali",
+    "errorBody": "Hindi namin maipakita ang pahinang ito. Ligtas ang na-save mo. Subukan ulit o bumalik sa dashboard.",
+    "errorReference": "Sanggunian: {id}",
+    "retry": "Subukan ulit",
+    "goDashboard": "Pumunta sa dashboard",
+    "notFoundTitle": "Hindi namin ito mahanap",
+    "notFoundBody": "Maaaring nailipat o nabura ang pahina, o wala kang access dito.",
+    "offline": "Offline ka. Hindi masi-save ang mga pagbabago hangga't hindi bumabalik ang koneksyon.",
+    "backOnline": "Nakakonekta ulit.",
+    "undo": "I-undo",
+    "relationRemoved": "Inalis ang relasyon",
+    "relationRestored": "Naibalik ang relasyon",
+    "relationRestoreFailed": "Hindi naibalik ang relasyon"
   },
   "relationSuggestions": {
     "ask": "Magmungkahi ng mga dependency",

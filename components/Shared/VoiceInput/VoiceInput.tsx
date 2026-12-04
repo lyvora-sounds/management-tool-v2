@@ -208,7 +208,7 @@ export function VoiceInput({
         title={t("changeLanguage", {
           label: lang === "es-ES" ? t("spanishLabel") : t("englishLabel"),
         })}
-        className="h-8 px-2 text-[11px] font-semibold rounded-md border border-input bg-background hover:bg-muted text-muted-foreground flex items-center gap-1 transition-colors"
+        className="h-8 px-2 text-xs font-semibold rounded-md border border-input bg-background hover:bg-muted text-muted-foreground flex items-center gap-1 transition-colors"
       >
         <Globe size={11} />
         <span>{lang === "es-ES" ? "ES" : "EN"}</span>

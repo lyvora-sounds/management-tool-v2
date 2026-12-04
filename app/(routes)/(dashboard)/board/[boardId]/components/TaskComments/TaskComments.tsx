@@ -56,7 +56,7 @@ function Avatar({ name, agent }: { name: string; agent?: boolean }) {
     <span
       aria-hidden
       className={cn(
-        "grid size-7 shrink-0 place-items-center rounded-full text-[10px] font-semibold",
+        "grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold",
         agent ? KIKI_UI.avatar : "bg-muted text-muted-foreground",
       )}
     >
@@ -425,9 +425,9 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
                     <div className="mb-1 flex items-center gap-1.5">
                       <span className={cn("truncate text-xs font-semibold", c.user.isAgent && KIKI_UI.name)}>{name}</span>
                       {c.user.isAgent && (
-                        <span className={cn("rounded px-1 text-[10px] font-semibold", KIKI_UI.badge)}>{t("kikiAgent")}</span>
+                        <span className={cn("rounded px-1 text-xs font-semibold", KIKI_UI.badge)}>{t("kikiAgent")}</span>
                       )}
-                      <span className="text-[11px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         {formatDistanceToNow(new Date(c.createdAt), { addSuffix: true, locale: dateFnsLocale })}
                       </span>
                       {canEdit && (
@@ -507,7 +507,7 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
                 >
                   <Avatar name={candidate.handle} agent={candidate.agent} />
                   <span className="flex-1 truncate">{candidate.handle}</span>
-                  {candidate.agent && <span className={cn("rounded px-1 text-[10px] font-semibold", KIKI_UI.badge)}>{t("kikiAgentHint")}</span>}
+                  {candidate.agent && <span className={cn("rounded px-1 text-xs font-semibold", KIKI_UI.badge)}>{t("kikiAgentHint")}</span>}
                 </li>
               ))}
             </ul>

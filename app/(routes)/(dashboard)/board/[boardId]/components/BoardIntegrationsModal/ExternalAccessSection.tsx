@@ -107,7 +107,7 @@ export function ExternalAccessSection({
 
       {createdToken && (
         <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 dark:bg-amber-950/20">
-          <p className="mb-2 text-[11px] font-medium">{t("copyTokenNow")}</p>
+          <p className="mb-2 text-xs font-medium">{t("copyTokenNow")}</p>
           <div className="flex gap-2">
             <Input
               readOnly
@@ -156,7 +156,7 @@ export function ExternalAccessSection({
             <div key={token.id} className="flex items-center justify-between gap-2 text-xs">
               <div className="min-w-0">
                 <p className="truncate font-medium">{token.name}</p>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {token.tokenPrefix}…
                   {" · "}
                   {token.lastUsedAt

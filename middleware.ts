@@ -16,6 +16,7 @@ const isPublicRoute = createRouteMatcher([
   "/privacy",
   "/terms",
   "/cookies",
+  "/help(.*)",
   "/share/task(.*)",
   // MCP authenticates machine clients with board-scoped bearer credentials.
   "/api/mcp(.*)",

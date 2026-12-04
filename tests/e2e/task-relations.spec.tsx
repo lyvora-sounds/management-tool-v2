@@ -185,3 +185,14 @@ test("the board marks the tickets that are waiting, and frees them when the bloc
   await page.getByRole("button", { name: "complete a" }).click();
   await expect(page.getByTestId("blocked")).toHaveText("c");
 });
+
+test("removing a relation does not ask first: it is done, and Undo puts it back", async ({ mount, page }) => {
+  const calls = await mockApi(page, [rel("1", "blocks", "outgoing"), rel("2", "blocks", "incoming")]);
+  await mount(<TaskRelationsStory />);
+  await page.getByRole("button", { name: "Remove relation with KI-00001 Ticket 1" }).click();
+  await expect(page.getByRole("button", { name: "Open KI-00001 Ticket 1" })).toHaveCount(0);
+  await expect(page.getByText("Relation removed")).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByText("Relation restored")).toBeVisible();
+  expect(calls.posts).toEqual([{ type: "blocks", taskId: "task-1" }]);
+});

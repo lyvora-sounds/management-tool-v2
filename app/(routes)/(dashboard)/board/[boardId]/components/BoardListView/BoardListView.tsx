@@ -20,6 +20,7 @@ import { dateLocale } from "@/i18n/routing";
 import { useBoardAccess } from "../BoardAccess";
 import { apiFetch } from "@/lib/apiClient";
 import { boardTaskHref } from "@/lib/boardTaskUrl";
+import { PriorityBadge } from "@/components/Shared/PriorityBadge/PriorityBadge";
 
 function getInitials(name: string | null, email: string) {
   if (name)
@@ -104,14 +105,8 @@ function TaskRow({
           )}
         </div>}
 
-        {/* Priority dot */}
-        {priority && (
-          <span
-            className="w-2 h-2 rounded-full shrink-0"
-            style={{ backgroundColor: priority.color }}
-            title={tPriority(priority.value)}
-          />
-        )}
+        {/* Priority */}
+        {priority && <PriorityBadge priority={priority.value} label={tPriority(priority.value)} showLabel={false} />}
 
         {/* Title */}
         <span
@@ -127,7 +122,7 @@ function TaskRow({
         {priority && (
           <span
             className={cn(
-              "text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0 hidden sm:block",
+              "text-xs font-medium px-1.5 py-0.5 rounded shrink-0 hidden sm:block",
               priority.bg,
             )}
           >

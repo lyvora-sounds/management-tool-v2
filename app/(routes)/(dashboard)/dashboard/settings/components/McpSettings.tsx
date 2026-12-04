@@ -21,6 +21,8 @@ import { mcpConnectionName, mcpScopeEndpoint } from "@/lib/mcp/connectionName";
 import { McpConnectionGuide } from "./McpConnectionGuide";
 import { McpChangeHistory } from "./McpChangeHistory";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
+import { useConfirm } from "@/components/ui/confirm-dialog";
+import { ChoiceCheckbox } from "@/components/ui/choice-checkbox";
 
 type McpScope = "organization" | "board" | "full";
 
@@ -214,8 +216,9 @@ export function McpSettings() {
     }
   };
 
+  const confirm = useConfirm();
   const revokeToken = async (token: AccessTokenSummary) => {
-    if (!window.confirm(t("mcpRevokeConfirm", { name: token.name }))) return;
+    if (!(await confirm({ message: t("mcpRevokeConfirm", { name: token.name }) }))) return;
     const res = await apiFetch("/api/settings/mcp/tokens", {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
@@ -394,9 +397,7 @@ export function McpSettings() {
             >
               <Label htmlFor="mcp-token-name" className="order-1">{t("mcpTokenName")}</Label>
               <label className="order-3 flex min-w-0 items-start gap-2 text-sm leading-snug sm:order-2">
-                <input
-                  type="checkbox"
-                  className="mt-0.5 shrink-0"
+                <ChoiceCheckbox className="mt-0.5 shrink-0"
                   checked={access === "write"}
                   onChange={(event) => setAccess(event.target.checked ? "write" : "read")}
                 />

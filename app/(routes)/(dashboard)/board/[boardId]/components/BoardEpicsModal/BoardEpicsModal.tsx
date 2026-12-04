@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 interface EpicItem {
   id: string;
@@ -162,8 +163,9 @@ export function BoardEpicsModal({
     }
   };
 
+  const confirm = useConfirm();
   const handleDelete = async (id: string, name: string) => {
-    if (!confirm(t("deleteConfirm", { name }))) return;
+    if (!(await confirm({ message: t("deleteConfirm", { name }) }))) return;
 
     try {
       const res = await apiFetch(`/api/boards/${boardId}/epics?epicId=${id}`, {
@@ -388,7 +390,7 @@ export function BoardEpicsModal({
                             {epic.quarter && (
                               <Badge
                                 variant="outline"
-                                className="text-[10px] font-semibold text-muted-foreground"
+                                className="text-xs font-semibold text-muted-foreground"
                               >
                                 {epic.quarter}
                               </Badge>

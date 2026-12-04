@@ -78,7 +78,7 @@ function TaskDevelopmentBody({ taskId }: { taskId: string }) {
         <TooltipContent side="bottom">{t("developmentBranch")}</TooltipContent>
       </Tooltip>
       <DropdownMenuContent align="end" className="w-80">
-        <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">
+        <DropdownMenuLabel className="text-xs uppercase tracking-wider text-muted-foreground">
           {t("developmentBranch")}
         </DropdownMenuLabel>
         {data.command && (
@@ -86,7 +86,7 @@ function TaskDevelopmentBody({ taskId }: { taskId: string }) {
             <Copy size={14} className="shrink-0 text-muted-foreground" aria-hidden />
             <span className="flex min-w-0 flex-col">
               <span>{t("developmentCopy")}</span>
-              <code className="truncate font-mono text-[11px] text-muted-foreground">{data.command}</code>
+              <code className="truncate font-mono text-xs text-muted-foreground">{data.command}</code>
             </span>
           </DropdownMenuItem>
         )}
