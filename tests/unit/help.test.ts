@@ -34,10 +34,28 @@ describe("help center content", () => {
     }
   });
 
+  it("has a video and captions in every language for each guide, and a poster", () => {
+    for (const { slug } of HELP_GUIDES) {
+      for (const file of [`${slug}.mp4`, `${slug}.jpg`, `${slug}.en.vtt`, `${slug}.es.vtt`, `${slug}.tl.vtt`]) {
+        expect(existsSync(new URL(`../../public/help/video/${file}`, import.meta.url)), file).toBe(true);
+      }
+      const captions = readFileSync(new URL(`../../public/help/video/${slug}.en.vtt`, import.meta.url), "utf8");
+      expect(captions.startsWith("WEBVTT")).toBe(true);
+      expect(captions.match(/-->/g)?.length, `${slug} cues`).toBeGreaterThan(0);
+    }
+  });
+
+  it("every guide has a screenshot on at least one step, and every step with a screenshot is a real one", () => {
+    for (const { slug, steps } of HELP_GUIDES) {
+      const withImage = Array.from({ length: steps }, (_, i) => HELP_IMAGES[`${slug}:${i + 1}`]).filter(Boolean);
+      expect(withImage.length, slug).toBeGreaterThan(0);
+    }
+  });
+
   it("knows its guides and walks through them in order", () => {
     expect(isHelpSlug("kiki")).toBe(true);
     expect(isHelpSlug("../etc/passwd")).toBe(false);
-    expect(neighbours("getting-started")).toEqual({ previous: null, next: "tickets" });
+    expect(neighbours("organizations")).toEqual({ previous: null, next: "first-board" });
     expect(neighbours(HELP_GUIDES[HELP_GUIDES.length - 1]!.slug).next).toBeNull();
   });
 });

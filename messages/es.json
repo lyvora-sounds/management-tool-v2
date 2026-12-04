@@ -756,133 +756,237 @@
     "onThisPage": "En esta página",
     "imageAlt": "Captura del paso {n}: {title}",
     "guides": {
-      "getting-started": {
-        "title": "Tu primer tablero en cinco minutos",
-        "summary": "Crea un tablero, añade listas, escribe tu primer ticket e invita a alguien.",
+      "organizations": {
+        "title": "Organizaciones: la casa de tu equipo",
+        "summary": "Qué es una organización, cómo crearla y cómo encajan las personas y los equipos.",
         "steps": {
           "1": {
-            "title": "Crea un tablero",
-            "body": "En el dashboard crea un tablero: ponle un nombre y elige la organización a la que pertenece. El tablero se abre con sus listas, listo para usar."
+            "title": "Sabe dónde viven las organizaciones",
+            "body": "Una organización es el espacio que guarda tus tableros, tus personas y tus equipos. Todo en Kikiboard pertenece a una. Abre Organizaciones en el menú de la izquierda: cada organización es una tarjeta con su insignia de rol (propietario, administrador o miembro) y contadores de tableros, miembros y equipos. Haz clic en una tarjeta para abrirla."
           },
           "2": {
-            "title": "Añade las listas que necesites",
-            "body": "Las listas son las columnas de tu trabajo, por ejemplo Por hacer, En curso y Hecho. Usa Añadir lista al final del tablero y arrastra una lista por su cabecera para reordenarla."
+            "title": "Empieza una organización nueva",
+            "body": "Pulsa Crear organización arriba a la derecha. Usa una organización aparte cuando las personas, los permisos o la facturación de un grupo deban estar separados de otro: por ejemplo una para tu empresa y otra para un cliente. Siempre serás su propietario."
           },
           "3": {
-            "title": "Escribe un ticket",
-            "body": "Pulsa Añadir ticket al final de una lista, escribe un título y pulsa Enter. Pulsa Enter otra vez para seguir añadiendo, o Escape cuando termines."
+            "title": "Ponle un nombre",
+            "body": "Escribe el nombre (obligatorio) y, si quieres, una descripción corta para que se sepa para qué sirve. Luego pulsa Crear organización. Un mensaje lo confirma y la tarjeta nueva aparece en la lista, contigo como propietario y sin tableros todavía."
           },
           "4": {
-            "title": "Ábrelo y complétalo",
-            "body": "Haz clic en una tarjeta para abrir el ticket. Escribe la descripción, pon una prioridad y una fecha, y asigna a alguien. Todo se guarda al momento."
+            "title": "Añade personas y elige su rol",
+            "body": "Abre la tarjeta y mira Miembros. El propietario tiene el control total; un administrador gestiona miembros, equipos y tableros; un miembro trabaja en los tableros que puede abrir. Usa el menú de rol junto a una persona para cambiarlo y el icono de la papelera para quitarla. Para añadir a alguien, elige un compañero de la lista o escribe un correo en Añadir o invitar personas y pulsa Añadir / Invitar: la invitación queda en Invitaciones pendientes hasta que la acepte."
           },
           "5": {
-            "title": "Invita a alguien",
-            "body": "Abre el menú del tablero y elige miembros para invitar a una persona por correo. La lista Primeros pasos de tu dashboard te guía por estos mismos pasos."
+            "title": "Agrupa personas en equipos",
+            "body": "Un equipo es un grupo con nombre, como Diseño o Ingeniería. Escribe su nombre en Equipos y pulsa Crear. Después, en los permisos de un tablero, puedes dar acceso a todo un equipo con un solo rol en vez de añadir personas una a una, y el equipo sigue a quien entre o salga de él."
+          },
+          "6": {
+            "title": "Crea tableros dentro de ella",
+            "body": "Cada tarjeta de organización tiene su propio botón Crear tablero. Un tablero creado ahí pertenece a esa organización, así que todos sus miembros pueden llegar a él (según el acceso del tablero). La guía siguiente explica paso a paso cómo crear un tablero."
+          }
+        }
+      },
+      "first-board": {
+        "title": "Crea tu primer tablero desde cero",
+        "summary": "Crea un tablero, elige su color y sus listas, añade tickets y abre uno.",
+        "steps": {
+          "1": {
+            "title": "Empieza por lo básico",
+            "body": "Pulsa Crear tablero (desde la tarjeta de una organización o desde la sección Tableros). El primer paso pide la organización a la que pertenece, el nombre (obligatorio) y una descripción opcional. Elige la organización, ponle nombre, por ejemplo Relanzamiento web, y pulsa Siguiente."
+          },
+          "2": {
+            "title": "Elige un color",
+            "body": "El color etiqueta el tablero en el menú y en sus páginas para distinguir los tableros de un vistazo. Es opcional: elige una de las muestras o Sin color y pulsa Siguiente."
+          },
+          "3": {
+            "title": "Elige las listas iniciales",
+            "body": "Las listas son las columnas por las que se mueve tu trabajo. El tablero empieza con Por hacer, En curso y Hecho; renómbralas, quita una con la cruz o pulsa Añadir lista para añadir más (aquí añadimos En revisión). Puedes cambiar todo esto después. Pulsa Crear y el tablero se abre."
+          },
+          "4": {
+            "title": "Lee tu tablero",
+            "body": "Cada lista es una columna y cada tarjeta es un ticket. Una tarjeta muestra su título, su épica como etiqueta de color, la marca de prioridad de cuatro barras (cuantas más barras, más urgente), la fecha límite, el avance de la lista de tareas y quién la tiene asignada. Arrastra una tarjeta a otra lista, o dentro de una lista, para moverla. Añadir lista al final del tablero añade otra columna."
+          },
+          "5": {
+            "title": "Añade un ticket",
+            "body": "Pulsa Añadir ticket al final de una lista, escribe un título y pulsa Enter. El ticket se crea al final de esa lista. Pulsa Enter otra vez para seguir añadiendo, o Escape cuando termines. Los tickets reciben una clave como WR-00001, formada por la clave del tablero y un número que nunca cambia."
+          },
+          "6": {
+            "title": "Ábrelo y complétalo",
+            "body": "Haz clic en una tarjeta para abrir el ticket. A la izquierda están el título, su ubicación (lista y épica), las fechas, atributos como la prioridad, las personas implicadas, sus relaciones, la descripción y la lista de tareas. A la derecha están los comentarios y el historial. Todo se guarda al momento; usa las flechas de arriba para pasar al siguiente ticket. Las guías siguientes explican cada parte."
+          }
+        }
+      },
+      "board-views": {
+        "title": "Vistas, filtros y el menú del tablero",
+        "summary": "Ve los mismos tickets como columnas, lista, roadmap o métricas, y encuentra los ajustes del tablero.",
+        "steps": {
+          "1": {
+            "title": "Cambia de vista",
+            "body": "Los cuatro botones de arriba a la derecha cambian cómo se muestra el tablero: Kanban (columnas), Lista (tabla por lista), Roadmap (tickets en el tiempo) y Observabilidad (métricas). Todos muestran los mismos tickets, así que un cambio en una vista aparece en las demás. Filtrar, a la izquierda, acota lo que ves por persona, fecha, épica, trimestre, etiqueta o prioridad; el tablero lo recuerda mientras sigues en él."
+          },
+          "2": {
+            "title": "Usa la vista de lista para repasar",
+            "body": "La vista de lista muestra cada ticket como una fila, agrupada por lista, con su marca y nombre de prioridad, fecha límite y responsable. Es la forma más rápida de repasar muchos tickets o de encontrar uno para abrir. Haz clic en una fila para abrir el ticket y en el círculo de la izquierda para completarlo."
+          },
+          "3": {
+            "title": "Lee las métricas",
+            "body": "Observabilidad mide cómo fluye el trabajo: story points logrados, tiempo medio de entrega y de ciclo, la columna donde se acumula el trabajo y el burndown. Elige una ventana (7 días, 30 días, 90 días o todo), agrupa por día, semana o mes y filtra por persona. Exportar CSV y Exportar ISO JSON te dan los datos, por ejemplo para una auditoría. Los números aparecen a medida que se completan tickets."
+          },
+          "4": {
+            "title": "Encuentra los ajustes del tablero",
+            "body": "El botón Tablero, arriba a la derecha, abre el menú: Épicas (agrupa tickets por tema), Enlaces (URL útiles), Actividad (todo lo que ocurrió), Miembros, Archivo (tickets que apartaste), Renombrar tablero, Integraciones, Trimestres (los trimestres para los que se pueden planificar los tickets), Permisos y Eliminar tablero. Eliminar tablero pide confirmación y no se puede deshacer."
           }
         }
       },
       "tickets": {
-        "title": "Escribe y organiza tickets",
-        "summary": "Usa el menú con barra, enlaza tickets y personas, y completa las propiedades que importan.",
+        "title": "Todo lo que hay dentro de un ticket",
+        "summary": "Propiedades, la descripción con su menú de barra, la lista de tareas, comentarios, compartir y búsqueda.",
         "steps": {
           "1": {
-            "title": "Escribe la descripción con bloques",
-            "body": "En la descripción escribe una barra para abrir el menú: encabezados, listas de tareas, código y más. Los elementos de lista son casillas reales que puedes marcar en la tarjeta y en la vista de lectura."
+            "title": "Conoce el ticket",
+            "body": "Haz clic en el título para renombrarlo. Las etiquetas de debajo son sus propiedades: haz clic en una para cambiarla (prioridad, fechas, responsable). El círculo junto al título completa el ticket. A la derecha, Comentarios e Historial cambian lo que muestra la columna lateral, y el cuadro de abajo es donde escribes. Las flechas de arriba recorren los tickets del tablero."
           },
           "2": {
-            "title": "Enlaza tickets y menciona personas",
-            "body": "Escribe una almohadilla y la clave de un ticket para enlazarlo: se convierte en una etiqueta que lo abre. Escribe una arroba para mencionar a una persona."
+            "title": "Muestra solo las propiedades que usas",
+            "body": "Añadir propiedad lista lo que el ticket puede llevar: fechas, prioridad, trimestre, etiquetas, colaboradores, QA, adjuntos y los campos personalizados del tablero, como Story points o Entorno. Elige una para añadirla; una propiedad sin usar se quita con su cruz. El ticket queda tan ligero como quieras."
           },
           "3": {
-            "title": "Completa las propiedades que necesites",
-            "body": "Abre Añadir propiedad para mostrar solo lo que usas: prioridad, fechas, responsable, QA, colaboradores, épica, trimestre y relaciones. La prioridad se ve en todas partes con la misma marca de cuatro barras: cuantas más barras, más urgente."
+            "title": "Escribe la descripción con bloques",
+            "body": "Haz clic en la descripción para editarla y escribe una barra en una línea vacía: un menú ofrece encabezados, listas con viñetas y numeradas, listas de tareas, citas, código y más. Escribe una almohadilla y la clave de un ticket para enlazarlo (se convierte en una etiqueta que lo abre) y una arroba para mencionar a una persona. La barra de herramientas sobre el texto tiene negrita, cursiva, código y listas. Los cambios se guardan al escribir."
           },
           "4": {
-            "title": "Divídelo, coméntalo, adjunta archivos",
-            "body": "Usa la lista de tareas para los pasos pequeños, los comentarios para hablar con tu equipo y los adjuntos para los archivos. Quien menciones recibe una notificación."
+            "title": "Divídelo con una lista de tareas",
+            "body": "Subtareas es la lista de tareas del ticket. Añade pasos pequeños con Añadir subtarea y marca cada uno al terminarlo: el contador y la barra de avance se actualizan, y la tarjeta del tablero muestra el mismo avance. Úsala para pasos que no merecen un ticket propio."
           },
           "5": {
-            "title": "Ve más rápido con el teclado",
-            "body": "Pulsa Comando o Control y K para abrir la paleta de comandos y saltar a cualquier tablero o ticket. Los atajos de una letra actúan sobre el ticket abierto; puedes desactivarlos en Ajustes."
+            "title": "Conversa, menciona y conserva el historial",
+            "body": "Escribe en el cuadro de abajo de la columna lateral y pulsa Enter para enviar. Escribe una arroba para mencionar a alguien: recibe una notificación. Comentarios muestra solo la conversación e Historial muestra quién cambió qué y cuándo, incluidas relaciones y movimientos. Los adjuntos se añaden desde Añadir propiedad."
+          },
+          "6": {
+            "title": "Comparte un ticket",
+            "body": "Compartir tiene dos enlaces. El enlace privado es para quien ya tiene acceso al tablero. El enlace público, cuando pulsas Generar enlace público, deja que cualquiera lea el ticket sin iniciar sesión; es de solo lectura y puedes revocarlo cuando quieras. Úsalo para enseñar un ticket a un cliente o a alguien ajeno a tu organización."
+          },
+          "7": {
+            "title": "Encuentra lo que sea rápido",
+            "body": "Pulsa Comando o Control y K, o haz clic en Buscar arriba, y escribe: aparecen los tickets y tableros que puedes abrir mientras escribes. Usa las flechas para moverte, Enter para abrir y Escape para cerrar. También sirve dentro de un ticket para enlazar: escribe una almohadilla en la descripción."
           }
         }
       },
       "relations-roadmap": {
         "title": "Relaciona tickets y lee el roadmap",
-        "summary": "Di qué bloquea a qué y míralo en el tiempo con la ruta crítica.",
+        "summary": "Di qué bloquea a qué y míralo en el tiempo con conflictos y ruta crítica.",
         "steps": {
           "1": {
             "title": "Relaciona dos tickets",
-            "body": "En un ticket abre Relaciones y elige un tipo: bloquea, depende de, se relaciona con o duplica. Busca el otro ticket por clave o título y elígelo. Se actualizan los dos tickets y el historial lo registra."
+            "body": "En un ticket pulsa Añadir relación. Elige cómo se relacionan: Bloquea, Depende de, Se relaciona con o Duplica. Luego busca el otro ticket por clave o título y elígelo. Los dos tickets muestran el enlace y el historial lo registra. Solo se pueden relacionar tickets del mismo tablero, y un bucle (A bloquea a B que bloquea a A) se rechaza con un mensaje."
           },
           "2": {
             "title": "Mira qué está esperando",
-            "body": "Un ticket retenido por otro que no está terminado muestra una marca Bloqueado en su tarjeta. Dos tickets nunca pueden bloquearse entre sí en un bucle: el segundo enlace se rechaza con un mensaje."
+            "body": "Un ticket retenido por otro que no está terminado muestra la marca Bloqueado y lista sus bloqueadores en Bloqueado por; el ticket que retiene a otros los lista en Bloquea. Completa el bloqueador y la marca desaparece. Las tarjetas del tablero muestran la misma marca para ver qué no puede empezar aún."
           },
           "3": {
             "title": "Abre el roadmap",
-            "body": "Usa el botón del roadmap junto a las vistas de tablero, lista y observabilidad. Cada ticket con fechas es una barra; uno con solo un trimestre es una barra discontinua a lo largo del trimestre; el resto espera en Sin fechas."
+            "body": "Pulsa el botón del roadmap, el tercero de arriba a la derecha. Planifica tickets con fecha de inicio y límite (o un trimestre) y se convierten en barras sobre una línea de tiempo. Los tickets con solo un trimestre salen como una barra discontinua a lo largo de él; los que no tienen fechas esperan en Sin fechas. Cambia entre meses y trimestres, y agrupa por épica o por persona."
           },
           "4": {
             "title": "Lee las líneas y los colores",
-            "body": "Una flecha va del final del bloqueador al inicio del ticket bloqueado. Una línea roja discontinua significa que el ticket bloqueado empieza antes de que termine su bloqueador. La cadena ámbar es la que marca la última fecha de entrega."
+            "body": "Cada flecha va del final de un bloqueador al inicio del ticket que bloquea. Una línea roja discontinua significa que el ticket bloqueado empieza antes de que termine su bloqueador: aparecen en la lista roja de arriba (3 conflictos aquí) para que corrijas las fechas. La etiqueta ámbar nombra la ruta crítica, la cadena de tickets que marca la última fecha de entrega (aquí 2 tickets, 14 días). Pasa el ratón o enfoca un ticket para iluminar toda su cadena."
           },
           "5": {
-            "title": "Mueve el trabajo",
-            "body": "Si puedes editar el tablero, arrastra una barra para mover sus fechas. Pasa el ratón o enfoca un ticket para iluminar toda su cadena, y usa las flechas izquierda y derecha para seguir una línea. En el móvil el roadmap es una lista por semanas."
+            "title": "Mueve el trabajo y pregunta a Kiki",
+            "body": "Si puedes editar el tablero, arrastra una barra para mover sus fechas; el cambio se guarda como cualquier edición de fecha. Las flechas del teclado siguen una línea desde un ticket al que bloquea. En el móvil el roadmap pasa a ser una lista por semanas. Sugerir dependencias pide a Kiki relaciones que nadie ha escrito (mira Trabaja con Kiki)."
           }
         }
       },
       "kiki": {
         "title": "Trabaja con Kiki",
-        "summary": "Añade tu propia clave de IA y deja que Kiki responda, resuma, sugiera dependencias y redacte tickets.",
+        "summary": "Añade tu propia clave de IA y deja que Kiki responda, mejore tickets, convierta notas en tickets y sugiera dependencias.",
         "steps": {
           "1": {
             "title": "Añade tu clave de IA",
-            "body": "En Ajustes abre IA y añade la clave del proveedor que uses. Kikiboard no cobra por la IA: Kiki usa tu propia clave y ahí puedes ver cuánto usas."
+            "body": "Abre Ajustes y luego Inteligencia artificial. Elige tu proveedor (OpenAI, Claude, Gemini y otros), pega tu clave de API y pulsa Guardar cambios. Kikiboard no cobra por la IA: Kiki usa tu propia clave, que se guarda cifrada y no se vuelve a mostrar. Sin clave, las funciones de Kiki te piden que añadas una."
           },
           "2": {
             "title": "Pregunta a Kiki en un comentario",
-            "body": "Menciona a Kiki en un comentario de un ticket y pídele algo: una respuesta, una prioridad, subtareas, una fecha. Kiki responde en el hilo y, cuando cambia el ticket, puedes deshacerlo."
+            "body": "En el cuadro de comentarios de un ticket, menciona a Kiki y pídele algo: dividir el ticket en subtareas, sugerir una prioridad, redactar una respuesta o poner una fecha. Kiki responde en el hilo y, cuando cambia el ticket, puedes deshacerlo. El botón de destellos junto al cuadro abre Preguntar a Kiki con peticiones ya preparadas."
           },
           "3": {
-            "title": "Lee el resumen",
-            "body": "Abre un ticket y la tarjeta de Kiki te da una o dos frases sobre lo que está hecho, lo que falta y quién espera. Sus botones solo rellenan el cuadro de comentario: nada cambia hasta que lo envíes."
+            "title": "Mejora un ticket y lee su resumen",
+            "body": "Mejorar con IA reescribe el título y la descripción y sugiere subtareas en el idioma que elijas a su lado; revisas el resultado y lo aceptas. Con una clave configurada, también aparece bajo las propiedades una tarjeta de resumen con una o dos frases sobre lo que está hecho, lo que falta y quién espera. Sus botones solo rellenan el cuadro de comentario: nada cambia hasta que lo envíes."
           },
           "4": {
-            "title": "Deja que Kiki sugiera dependencias",
-            "body": "En el roadmap pulsa Sugerir dependencias. Kiki lee las claves, los títulos y el inicio de las descripciones de los tickets abiertos, con tu clave, y propone quién bloquea a quién, cada una con su razón. Acepta una para convertirla en una relación real o descártala y no volverá."
+            "title": "Convierte notas en tickets",
+            "body": "Brain Dump (IA), arriba en el tablero, toma texto libre (notas de una reunión, un mensaje, una lista de ideas) o tu voz, y propone tickets con título, descripción, prioridad, fechas, subtareas y lista de destino. Los revisas, eliges cuáles conservar y puedes agruparlos en una épica nueva antes de guardar. No se crea nada hasta que confirmes."
           },
           "5": {
-            "title": "Redacta con IA",
-            "body": "Brain dump convierte texto libre en tickets que revisas antes de guardar, y Mejorar con IA reescribe el título y la descripción de un ticket y sugiere subtareas. Los dos usan tu clave y no aplican nada sin tu confirmación."
+            "title": "Deja que Kiki sugiera dependencias",
+            "body": "En el roadmap pulsa Sugerir dependencias. Kiki lee las claves, los títulos y el inicio de las descripciones de los tickets abiertos, con tu clave, y lista qué ticket bloquearía a cuál, cada una con una razón en una frase, como líneas punteadas y como lista. Acepta una para convertirla en una relación real o descártala y no volverá salvo que los tickets cambien mucho. Solo se ejecuta cuando pulsas el botón."
+          },
+          "6": {
+            "title": "Elige cómo funciona Kiki en un tablero",
+            "body": "En los Permisos del tablero, el bloque Kiki, asistente de IA define qué clave usa Kiki cuando alguien lo menciona aquí (la del propietario del tablero, la de quien lo invoca, o desactivado) y, con Triaje automático, si los tickets nuevos reciben una prioridad, etiquetas y responsable sugeridos en un comentario. Kiki solo sugiere; aplicar algo es siempre un clic."
           }
         }
       },
-      "teams-access": {
-        "title": "Invita a tu equipo y define roles",
-        "summary": "Organizaciones, invitaciones, roles y quién puede abrir cada tablero.",
+      "access": {
+        "title": "Invita personas y elige quién puede abrir un tablero",
+        "summary": "Invitaciones, roles y permisos del tablero.",
         "steps": {
           "1": {
-            "title": "Trabaja dentro de una organización",
-            "body": "Los tableros pertenecen a una organización. Abre Organizaciones para ver las tuyas, crear equipos y gestionar quién pertenece. Un propietario o administrador de la organización gestiona sus miembros."
+            "title": "Invita a alguien a un tablero",
+            "body": "Menú Tablero y luego Miembros. Escribe un correo y pulsa Invitar: la persona recibe un enlace y, al aceptarlo, aparece en la lista con su rol. Las invitaciones pendientes se listan bajo los miembros y se pueden revocar. Los miembros de la organización del tablero también pueden llegar a él sin invitación, según el acceso del tablero."
           },
           "2": {
-            "title": "Invita a personas",
-            "body": "Invita por correo desde la organización o desde un tablero. La persona recibe un enlace; al aceptarlo aparece como miembro. Puedes revocar una invitación pendiente en cualquier momento."
+            "title": "Decide quién puede abrirlo",
+            "body": "Menú Tablero y luego Permisos. Quién puede acceder a este tablero elige entre todos los de la organización (con un rol por defecto: Miembro o Lector) y restringido, que solo pueden abrir las personas y equipos que listes. Crea un equipo ahí o da acceso a uno existente. Pulsa Guardar acceso para aplicar. Asignar tickets permite que los miembros asignen personas, no solo los administradores."
           },
           "3": {
-            "title": "Elige un rol",
-            "body": "Los propietarios y administradores gestionan el tablero, los miembros editan tickets y los lectores solo leen. Un lector nunca ve los controles que cambiarían algo."
+            "title": "Los roles de un vistazo",
+            "body": "Propietario: control total, incluido eliminar los tableros de la organización. Administrador: gestiona miembros, equipos y tableros. Miembro: edita tickets en los tableros que puede abrir. Lector (en un tablero): solo lee y nunca ve controles que cambiarían algo. El rol se define por organización y puede acotarse para un tablero o un equipo."
           },
           "4": {
-            "title": "Decide quién puede abrir el tablero",
-            "body": "En los permisos del tablero elige entre todos los de la organización, con un rol por defecto, o restringido a las personas y equipos que autorices. Dar acceso a un equipo da a sus miembros el rol que elijas."
+            "title": "Comparte sin dar acceso",
+            "body": "Para enseñar un solo ticket a alguien de fuera, genera su enlace público desde Compartir. Es de solo lectura y no abre el resto del tablero. Revócalo desde el mismo sitio cuando ya no lo necesites."
+          }
+        }
+      },
+      "integrations": {
+        "title": "Conecta Slack, Discord y asistentes de IA",
+        "summary": "Alertas en tu chat y acceso para asistentes como Claude o ChatGPT.",
+        "steps": {
+          "1": {
+            "title": "Recibe alertas en Slack o Discord",
+            "body": "Menú Tablero y luego Integraciones. Pega una URL de Incoming Webhook de Slack o de webhook de Discord, elige qué eventos avisan (se crea un ticket, se completa un ticket, un ticket cambia de lista) y pulsa Guardar integraciones. El webhook lo creas en Slack o Discord; Kikiboard solo publica en él."
           },
-          "5": {
-            "title": "Define cómo funciona Kiki en el tablero",
-            "body": "Elige si Kiki usa la clave del propietario del tablero, la de quien lo invoca, o está desactivado, y si los tickets nuevos se clasifican automáticamente. Kiki solo sugiere; aplicar es siempre un clic."
+          "2": {
+            "title": "Conecta un asistente de IA (MCP)",
+            "body": "Más abajo en la misma ventana, Acceso de clientes de IA (MCP) crea un token para un tablero, para que un asistente como Claude o ChatGPT lea tus tickets y, si lo permites, los edite. El token se muestra una vez; cópialo en los ajustes de conexión del asistente. Puedes ver y revocar cada token después en Ajustes."
+          },
+          "3": {
+            "title": "Gestiona las conexiones en Ajustes",
+            "body": "Ajustes y luego MCP lista tus conexiones y crea nuevas con un alcance: un tablero, una organización o todos los tableros que puedes abrir. Ponle nombre a la conexión, marca si puede editar tickets y pulsa Crear token. Debajo encontrarás instrucciones paso a paso para ChatGPT y Claude y el historial de lo que cambiaron los asistentes, que puedes revertir."
+          }
+        }
+      },
+      "my-work": {
+        "title": "Tu día: dashboard, mis tickets, calendario y búsqueda",
+        "summary": "Todo lo asignado a ti en todos tus tableros.",
+        "steps": {
+          "1": {
+            "title": "Empieza por el dashboard",
+            "body": "El dashboard resume tu actividad: tickets pendientes, vencidos y completados recientemente, cuántos tableros están activos, el progreso global, el desglose por prioridad y tu actividad semanal. La tarjeta Primeros pasos te guía para crear un tablero, una lista, un ticket, invitar a alguien y añadir tu clave de IA; ciérrala cuando termines."
+          },
+          "2": {
+            "title": "Mira todo lo que tienes asignado",
+            "body": "Mis tickets reúne los tickets asignados a ti, aquellos en los que colaboras y aquellos donde eres QA, de todos los tableros. Busca, filtra por tablero, rol o prioridad, y agrupa por eventos (lo que viene), tablero, rol o prioridad. Haz clic en un ticket para abrirlo ahí mismo."
+          },
+          "3": {
+            "title": "Planifica con el calendario",
+            "body": "El calendario muestra tus tickets por fecha límite. Los días con tickets indican cuántos están pendientes; haz clic en un día para verlos a la derecha y abrir cualquiera. Usa las flechas para cambiar de mes."
+          },
+          "4": {
+            "title": "Salta a cualquier sitio con la búsqueda",
+            "body": "Desde cualquier página pulsa Comando o Control y K (o haz clic en Buscar) y escribe parte de un título: aparecen al instante los tickets y tableros que puedes abrir. Las flechas mueven, Enter abre y Escape cierra."
           }
         }
       },
@@ -891,28 +995,26 @@
         "summary": "Claro u oscuro, densidad, campos de las tarjetas, atajos e idioma.",
         "steps": {
           "1": {
-            "title": "Elige claro, oscuro o automático",
-            "body": "En Ajustes abre Apariencia y elige el modo. Automático sigue a tu dispositivo y cambia solo por la noche."
+            "title": "Elige claro, oscuro o sistema",
+            "body": "Ajustes y luego Apariencia. Tema tiene Sistema (sigue a tu dispositivo y cambia solo por la noche), Claro y Oscuro. El cambio se aplica al instante y se recuerda en tu cuenta."
           },
           "2": {
-            "title": "Elige una densidad",
-            "body": "Cómoda da aire a las tarjetas; compacta cabe más tickets en la pantalla. La vista previa junto a los campos de la tarjeta muestra el cambio al instante."
+            "title": "Elige una densidad y un estilo",
+            "body": "Cómoda da aire a las tarjetas; Compacta cabe más tickets en la pantalla. Estilo cambia la forma de las superficies, no los colores: Original, Suave (esquinas redondeadas y sombras difusas) o Nítido (esquinas rectas y bordes marcados)."
           },
           "3": {
-            "title": "Elige qué muestran las tarjetas",
-            "body": "Activa o desactiva prioridad, fecha límite, subtareas, actividad, personas y etiquetas en las tarjetas de tu tablero. Es un ajuste personal: la vista de los demás no cambia."
+            "title": "Atajos y la tarjeta",
+            "body": "Los atajos de una letra actúan sobre el ticket abierto y una hoja de ayuda los lista; desactívalos aquí si estorban. Más abajo, Tarjeta elige qué campos muestran las tarjetas (prioridad, fecha límite, subtareas, actividad, personas, etiquetas), con vista previa en vivo. Es personal: la vista de los demás no cambia."
           },
           "4": {
-            "title": "Aprende los atajos",
-            "body": "La paleta de comandos se abre con Comando o Control y K. Los atajos de una letra actúan sobre el ticket abierto y una hoja de ayuda los lista. Si estorban, desactívalos en Apariencia."
-          },
-          "5": {
             "title": "Cambia el idioma",
-            "body": "Usa el botón de idioma de la barra superior para cambiar entre inglés, español y tagalo. Cambia la interfaz; el texto de tus tickets queda como lo escribiste."
+            "body": "El botón de idioma de arriba (EN, ES o TL) cambia la interfaz entre inglés, español y tagalo. Solo cambia la interfaz: lo que escribiste en tus tickets queda como lo escribiste. Kiki también puede redactar descripciones en cualquiera de los tres idiomas."
           }
         }
       }
-    }
+    },
+    "watch": "Mira el recorrido",
+    "videoHint": "Vídeo corto con los pasos de abajo. Activa los subtítulos para leer el título de cada paso."
   },
   "feedback": {
     "errorTitle": "Algo salió mal",
