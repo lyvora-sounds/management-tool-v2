@@ -1,0 +1,43 @@
+import { existsSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { HELP_GUIDES, HELP_IMAGES, isHelpSlug, neighbours } from "@/lib/help";
+
+type Guide = { title: string; summary: string; steps: Record<string, { title: string; body: string }> };
+const messages = Object.fromEntries(
+  (["en", "es", "tl"] as const).map((locale) => [locale, JSON.parse(readFileSync(new URL(`../../messages/${locale}.json`, import.meta.url), "utf8")).help.guides as Record<string, Guide>]),
+);
+
+describe("help center content", () => {
+  it.each(["en", "es", "tl"] as const)("has every guide, with every step written, in %s", (locale) => {
+    for (const { slug, steps } of HELP_GUIDES) {
+      const guide = messages[locale]![slug];
+      expect(guide, `${locale}: ${slug}`).toBeDefined();
+      expect(guide!.title.trim(), `${locale}: ${slug} title`).not.toBe("");
+      expect(guide!.summary.trim(), `${locale}: ${slug} summary`).not.toBe("");
+      expect(Object.keys(guide!.steps), `${locale}: ${slug} steps`).toHaveLength(steps);
+      for (let n = 1; n <= steps; n++) {
+        const step = guide!.steps[String(n)];
+        expect(step?.title.trim(), `${locale}: ${slug} step ${n} title`).toBeTruthy();
+        expect(step?.body.trim().length, `${locale}: ${slug} step ${n} body`).toBeGreaterThan(40);
+      }
+    }
+  });
+
+  it("every screenshot a step points to exists, and only real steps have one", () => {
+    for (const [key, image] of Object.entries(HELP_IMAGES)) {
+      const [slug, step] = key.split(":");
+      const guide = HELP_GUIDES.find((g) => g.slug === slug);
+      expect(guide, key).toBeDefined();
+      expect(Number(step)).toBeGreaterThanOrEqual(1);
+      expect(Number(step)).toBeLessThanOrEqual(guide!.steps);
+      expect(existsSync(new URL(`../../public${image.src}`, import.meta.url)), image.src).toBe(true);
+    }
+  });
+
+  it("knows its guides and walks through them in order", () => {
+    expect(isHelpSlug("kiki")).toBe(true);
+    expect(isHelpSlug("../etc/passwd")).toBe(false);
+    expect(neighbours("getting-started")).toEqual({ previous: null, next: "tickets" });
+    expect(neighbours(HELP_GUIDES[HELP_GUIDES.length - 1]!.slug).next).toBeNull();
+  });
+});

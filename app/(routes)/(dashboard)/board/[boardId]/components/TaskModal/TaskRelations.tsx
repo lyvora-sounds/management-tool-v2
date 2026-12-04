@@ -211,7 +211,7 @@ export function TaskRelations({
               onClick={() => setType(request)}
               className={cn(
                 "cursor-pointer rounded-md border px-2 py-1 text-xs font-medium transition-colors pointer-coarse:min-h-11",
-                type === request ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted",
+                type === request ? "border-brand bg-brand/10 text-brand" : "text-muted-foreground hover:bg-muted",
               )}
             >
               {t(TYPE_LABEL_KEYS[request])}

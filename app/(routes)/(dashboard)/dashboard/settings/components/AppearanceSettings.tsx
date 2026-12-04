@@ -61,7 +61,7 @@ function ChoiceButton({
       className={cn(
         "flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors",
         selected
-          ? "border-primary bg-primary/10 text-primary"
+          ? "border-brand bg-brand/10 text-brand"
           : "border-border text-muted-foreground hover:text-foreground hover:bg-muted",
       )}
     >
@@ -166,14 +166,14 @@ export function AppearanceSettings() {
               className={cn(
                 "flex flex-col items-start gap-0.5 rounded-lg border px-4 py-3 text-left transition-colors",
                 appearance.style === style
-                  ? "border-primary bg-primary/10"
+                  ? "border-brand bg-brand/10"
                   : "border-border hover:bg-muted",
               )}
             >
               <span
                 className={cn(
                   "flex items-center gap-1.5 text-sm font-medium",
-                  appearance.style === style && "text-primary",
+                  appearance.style === style && "text-brand",
                 )}
               >
                 {t(`appearanceStyle_${style}`)}

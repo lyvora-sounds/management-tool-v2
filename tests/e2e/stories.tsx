@@ -19,6 +19,7 @@ import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/comp
 import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetBar";
 import { ShortcutsHelp } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/ShortcutsHelp";
 import { Toaster } from "sonner";
+import { HelpSearch } from "@/components/Help/HelpSearch";
 import { ErrorState } from "@/components/Shared/ErrorState/ErrorState";
 import { OfflineBanner } from "@/components/Shared/OfflineBanner/OfflineBanner";
 import { ChoiceSelect } from "@/components/ui/choice-select";
@@ -552,6 +553,19 @@ export function FeedbackStory({ onRetry }: { onRetry?: () => void }) {
       <OfflineBanner />
       <ErrorState reference="1325383664" onRetry={onRetry} />
       <ErrorState kind="notFound" />
+    </NextIntlClientProvider>
+  );
+}
+
+/** The help center's list of guides with its search box. */
+export function HelpSearchStory() {
+  const guides = [
+    { slug: "tickets", title: "Write and organize tickets", summary: "Use the slash menu.", steps: 5, text: "write and organize tickets use the slash menu keyboard shortcuts" },
+    { slug: "kiki", title: "Work with Kiki", summary: "Add your own AI key.", steps: 5, text: "work with kiki add your own ai key suggest dependencies" },
+  ];
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <HelpSearch guides={guides} />
     </NextIntlClientProvider>
   );
 }
