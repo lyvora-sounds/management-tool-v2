@@ -1012,9 +1012,7 @@
           }
         }
       }
-    },
-    "watch": "Mira el recorrido",
-    "videoHint": "Vídeo corto con los pasos de abajo. Activa los subtítulos para leer el título de cada paso."
+    }
   },
   "feedback": {
     "errorTitle": "Algo salió mal",

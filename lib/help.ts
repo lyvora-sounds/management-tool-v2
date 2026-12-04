@@ -14,13 +14,6 @@ export const HELP_GUIDES = [
   { slug: "personalize", steps: 4 },
 ] as const;
 
-/** The languages the captions of the videos are written in. */
-export const HELP_LOCALES = [
-  { code: "en", label: "English" },
-  { code: "es", label: "Español" },
-  { code: "tl", label: "Tagalog" },
-] as const;
-
 export type HelpSlug = (typeof HELP_GUIDES)[number]["slug"];
 
 export const isHelpSlug = (value: string): value is HelpSlug => HELP_GUIDES.some((guide) => guide.slug === value);

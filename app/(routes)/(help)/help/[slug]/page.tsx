@@ -3,8 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { getLocale, getTranslations } from "next-intl/server";
-import { guideText, HELP_GUIDES, HELP_LOCALES, HELP_IMAGES, isHelpSlug, neighbours } from "@/lib/help";
+import { getTranslations } from "next-intl/server";
+import { guideText, HELP_GUIDES, HELP_IMAGES, isHelpSlug, neighbours } from "@/lib/help";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -23,7 +23,6 @@ export default async function HelpGuide({ params }: Props) {
   const { slug } = await params;
   if (!isHelpSlug(slug)) notFound();
   const t = await getTranslations("help");
-  const locale = await getLocale();
   const guide = HELP_GUIDES.find((g) => g.slug === slug)!;
   const { previous, next } = neighbours(slug);
   const steps = Array.from({ length: guide.steps }, (_, i) => i + 1);
@@ -34,17 +33,6 @@ export default async function HelpGuide({ params }: Props) {
         <h1 className="text-2xl font-semibold">{guideText(t, `guides.${slug}.title`)}</h1>
         <p className="mt-1 text-muted-foreground">{guideText(t, `guides.${slug}.summary`)}</p>
       </header>
-
-      <section aria-label={t("watch")} className="flex flex-col gap-2">
-        <h2 className="text-sm font-semibold">{t("watch")}</h2>
-        <video controls preload="metadata" poster={`/help/video/${slug}.jpg`} className="w-full rounded-xl border bg-muted" data-testid="help-video">
-          <source src={`/help/video/${slug}.mp4`} type="video/mp4" />
-          {HELP_LOCALES.map(({ code, label }) => (
-            <track key={code} kind="captions" src={`/help/video/${slug}.${code}.vtt`} srcLang={code} label={label} default={code === locale} />
-          ))}
-        </video>
-        <p className="text-xs text-muted-foreground">{t("videoHint")}</p>
-      </section>
 
       <nav aria-label={t("onThisPage")} className="rounded-xl border bg-card p-4">
         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("onThisPage")}</p>
