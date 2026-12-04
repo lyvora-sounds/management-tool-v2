@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { TriangleAlert } from "lucide-react";
+import { Sparkles, TriangleAlert } from "lucide-react";
 import { dateLocale } from "@/i18n/routing";
 import { apiFetch } from "@/lib/apiClient";
 import { assignmentMismatch, toQuarterRanges, type BoardQuarterDto } from "@/lib/boardQuarters";
@@ -32,6 +32,7 @@ import { formatTicketKey } from "@/lib/ticketLinks";
 import { cn } from "@/lib/utils";
 import { useBoardAccess } from "../BoardAccess";
 import { useBoardRelations } from "../BoardRelations";
+import { RelationSuggestionList } from "../RelationSuggestionList";
 import { useBoardStore } from "../../store/useBoardStore";
 import type { BoardUser, ListWithTasks } from "../TaskCard/TaskCard.types";
 import { RoadmapWeekList } from "./RoadmapWeekList";
@@ -65,13 +66,14 @@ type Props = {
  */
 export function BoardRoadmap({ lists, boardUsers, epics, boardQuarters }: Props) {
   const t = useTranslations("roadmap");
+  const tSuggest = useTranslations("relationSuggestions");
   const tQuarters = useTranslations("quarters");
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { canEdit, boardKey } = useBoardAccess();
-  const { relations } = useBoardRelations();
+  const { relations, suggestions: proposed, suggestStatus, suggest } = useBoardRelations();
   const updateTask = useBoardStore((s) => s.updateTask);
 
   const [zoom, setZoom] = useState<Zoom>("month");
@@ -127,6 +129,9 @@ export function BoardRoadmap({ lists, boardUsers, epics, boardQuarters }: Props)
         .map((r) => ({ from: r.fromTaskId, to: r.toTaskId })),
     [relations, schedules],
   );
+
+  // What Kiki proposed, as far as both tickets are still on the board. Drawn dotted; never part of the dates' checks.
+  const suggestions = useMemo(() => proposed.filter((s) => taskById.has(s.from.id) && taskById.has(s.to.id)), [proposed, taskById]);
 
   const conflicts = useMemo(() => findConflicts(edges, schedules, completed), [edges, schedules, completed]);
   const critical = useMemo(() => criticalPath(edges, schedules, completed), [edges, schedules, completed]);
@@ -271,6 +276,13 @@ export function BoardRoadmap({ lists, boardUsers, epics, boardQuarters }: Props)
     .map((edge) => ({ edge, from: bars.get(edge.from), to: bars.get(edge.to) }))
     .filter((e): e is { edge: RoadmapEdge; from: Bar; to: Bar } => Boolean(e.from && e.to));
 
+  const suggestionLines = suggestions
+    .map((suggestion) => ({ suggestion, from: bars.get(suggestion.from.id), to: bars.get(suggestion.to.id) }))
+    .filter((e): e is { suggestion: (typeof suggestions)[number]; from: Bar; to: Bar } => Boolean(e.from && e.to));
+  const suggestMessage = (
+    { loading: "loading", done: suggestions.length === 0 ? "none" : null, no_key: "noKey", unavailable: "unavailable", too_few: "tooFew", rate_limited: "rateLimited", error: "error", idle: null } as const
+  )[suggestStatus];
+
   const hasBars = layout.bars.size > 0;
   const barColor = (id: string) => {
     const task = taskById.get(id)!;
@@ -314,6 +326,22 @@ export function BoardRoadmap({ lists, boardUsers, epics, boardQuarters }: Props)
             {t("today")}
           </button>
         </div>
+        {canEdit && (
+          <button
+            type="button"
+            onClick={() => void suggest()}
+            disabled={suggestStatus === "loading"}
+            title={tSuggest("hint")}
+            data-testid="roadmap-suggest"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors hover:bg-muted disabled:cursor-wait disabled:opacity-60 pointer-coarse:min-h-11"
+          >
+            <Sparkles size={12} aria-hidden />
+            {tSuggest("ask")}
+          </button>
+        )}
+        <span role="status" aria-live="polite" className="text-xs text-muted-foreground" data-testid="roadmap-suggest-status">
+          {suggestMessage ? tSuggest(suggestMessage) : ""}
+        </span>
         {critical && (
           <span
             title={t("criticalHint")}
@@ -323,6 +351,17 @@ export function BoardRoadmap({ lists, boardUsers, epics, boardQuarters }: Props)
           </span>
         )}
       </div>
+
+      {suggestions.length > 0 && (
+        <section className="flex flex-col gap-2 rounded-lg border px-3 py-2" aria-label={tSuggest("title", { count: suggestions.length })} data-testid="roadmap-suggestions">
+          <h3 className="flex items-center gap-2 text-sm font-medium">
+            <Sparkles size={14} aria-hidden className="text-primary" />
+            {tSuggest("title", { count: suggestions.length })}
+          </h3>
+          <RelationSuggestionList items={suggestions} onOpenTicket={open} />
+          <p className="hidden text-xs text-muted-foreground md:block">{tSuggest("legend")}</p>
+        </section>
+      )}
 
       {conflicts.length > 0 && (
         <details className="rounded-lg border border-red-500/40 bg-red-500/5 px-3 py-2 text-sm" data-testid="roadmap-conflicts">
@@ -368,6 +407,7 @@ export function BoardRoadmap({ lists, boardUsers, epics, boardQuarters }: Props)
                       ["roadmap-arrow", "fill-muted-foreground"],
                       ["roadmap-arrow-critical", "fill-amber-500"],
                       ["roadmap-arrow-conflict", "fill-red-500"],
+                      ["roadmap-arrow-suggested", "fill-primary"],
                     ] as const
                   ).map(([id, fill]) => (
                     <marker key={id} id={id} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
@@ -414,6 +454,20 @@ export function BoardRoadmap({ lists, boardUsers, epics, boardQuarters }: Props)
                       </g>
                     );
                   })}
+                  {suggestionLines.map(({ suggestion, from, to }) => (
+                    <g key={`${suggestion.from.id}>${suggestion.to.id}`} className={cn("text-primary", chain && "opacity-15")}>
+                      <path
+                        d={edgePath(from, to)}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        strokeDasharray="1 5"
+                        markerEnd="url(#roadmap-arrow-suggested)"
+                        data-testid="roadmap-suggested-edge"
+                      />
+                    </g>
+                  ))}
                 </g>
               </svg>
 

@@ -16,6 +16,8 @@ import {
 } from "@/lib/ticketRelations";
 import { cn } from "@/lib/utils";
 import { useBoardAccess } from "../BoardAccess";
+import { useBoardRelations } from "../BoardRelations";
+import { RelationSuggestionList } from "../RelationSuggestionList";
 
 /** A ticket of the board that a relation can point at. */
 export type RelationCandidate = { id: string; key: string; title: string; completed: boolean };
@@ -66,7 +68,9 @@ export function TaskRelations({
   onChanged?: () => void;
 }) {
   const t = useTranslations("task");
+  const tSuggest = useTranslations("relationSuggestions");
   const { canEdit } = useBoardAccess();
+  const { suggestions } = useBoardRelations();
   const [state, setState] = useState<State>({ taskId, relations: null });
   const [pickerOpen, setPickerOpen] = useState(false);
   const [type, setType] = useState<RelationRequest>("blocks");
@@ -144,7 +148,9 @@ export function TaskRelations({
 
   if (relations === null) return null;
   const hasAny = relations.length > 0;
-  if (!hasAny && !(revealed && canEdit)) return null;
+  // What Kiki proposed for this ticket (asked for on the roadmap), so it can be accepted or dismissed from here too.
+  const proposed = canEdit ? suggestions.filter((s) => s.from.id === taskId || s.to.id === taskId) : [];
+  if (!hasAny && proposed.length === 0 && !(revealed && canEdit)) return null;
 
   const groups = groupRelations(relations);
   const waiting = openBlockers(relations);
@@ -307,6 +313,13 @@ export function TaskRelations({
       ))}
 
       {hasAny && picker && <div>{picker}</div>}
+
+      {proposed.length > 0 && (
+        <div role="group" aria-label={tSuggest("ticketTitle")} className="flex flex-col gap-1.5" data-testid="task-relation-suggestions">
+          <span className="text-xs font-medium text-muted-foreground">{tSuggest("ticketTitle")}</span>
+          <RelationSuggestionList items={proposed} viewpoint={taskId} onOpenTicket={onOpenTicket} onAccepted={(relation) => update([...relations, relation])} />
+        </div>
+      )}
     </section>
   );
 }

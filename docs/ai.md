@@ -58,6 +58,14 @@ description and suggested subtasks follow the original task language. Title beha
 - The card is a labelled region. The close button hides it for that ticket; Settings > AI turns it off for every ticket.
 - Both choices are kept on the device (`kiki.summary.off`, `kiki.summary.dismissed`, only with functional storage consent, otherwise until the page is reloaded), not in the account.
 
+## Kiki's suggested dependencies
+
+`POST /api/boards/:boardId/relation-suggestions` (served by `kiki-api`, `POST /v1/boards/:boardId/relation-suggestions`) asks Kiki for `blocks` relations between the open tickets of a board that nobody has written down. The model call, the checks on its answer, the cache, the per-person limit and the dismissals live in the API (`kiki-api` `docs/ai.md`).
+
+- **Only on request.** The roadmap's "Suggest dependencies" button (editors of the board only) is the only thing that calls it: never on opening the board, never in the background. The button's tooltip says what is sent: the key, title and start of the description of the open tickets, with the person's own AI key, and that nothing is created until someone accepts. Without a key the status line says to add one in Settings.
+- **Where they show.** `BoardRelationsProvider` keeps the last answer in memory (it is not stored: asking again is a button press, and cached on the API side). The roadmap lists them in a panel with Kiki's one-sentence reason and draws each as a **dotted line** from the blocker to the blocked ticket; they are never part of the conflict or critical-path checks. The ticket's Relations section lists the ones that involve it ("Would block X", "Would be blocked by X") so they can be handled from there too.
+- **Accept** is the ordinary `POST /api/tasks/:taskId/relations` (`blocks`, or `depends_on` from the blocked ticket's side), so it gets the same history entry and the same refusals. If the API refuses (400/409: a relation or a loop made meanwhile) its message is shown and the suggestion is dropped. **Dismiss** is `POST /api/boards/:boardId/relation-suggestions/dismiss { fromTaskId, toTaskId }`: it goes at once and comes back with a message if it fails. The pair is not offered again unless the text of the tickets changes by more than half.
+
 ## MCP
 
 `POST /api/mcp` is a stateless Streamable HTTP MCP endpoint for ChatGPT,

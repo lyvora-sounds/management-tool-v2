@@ -2,6 +2,8 @@ import type { components } from "@/lib/api/schema";
 
 export type TicketRelation = components["schemas"]["TicketRelation"];
 export type BoardRelation = components["schemas"]["BoardTicketRelation"];
+/** A dependency Kiki proposes: `from` would block `to`. Nothing exists until someone accepts it. */
+export type RelationSuggestion = components["schemas"]["RelationSuggestions"]["suggestions"][number];
 /** What a person can ask for: `depends_on` is `blocks` from the other ticket to this one. */
 export type RelationRequest = "blocks" | "depends_on" | "relates_to" | "duplicates";
 
