@@ -107,6 +107,7 @@ import {
   toQuarterRanges,
   type BoardQuarterDto,
 } from "@/lib/boardQuarters";
+import { ChoiceSelect } from "@/components/ui/choice-select";
 
 type DescriptionLanguage = "en" | "es" | "tl";
 
@@ -1246,7 +1247,7 @@ export function TaskModal({
                 {canEdit && (
                   <span className="relative inline-flex h-8 shrink-0 items-center rounded-md border bg-background pl-2.5 pr-2 shadow-2xs pointer-coarse:h-11">
                     <Globe size={13} className="shrink-0 text-muted-foreground" aria-hidden />
-                    <select
+                    <ChoiceSelect
                       aria-label={t("descriptionLanguage")}
                       title={t("descriptionLanguage")}
                       value={descriptionLanguage}
@@ -1265,7 +1266,7 @@ export function TaskModal({
                       <option value="en">English</option>
                       <option value="es">Español</option>
                       <option value="tl">Tagalog</option>
-                    </select>
+                    </ChoiceSelect>
                     <ChevronDown
                       size={14}
                       className="pointer-events-none absolute right-2 text-muted-foreground"

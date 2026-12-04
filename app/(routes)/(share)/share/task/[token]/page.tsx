@@ -17,6 +17,7 @@ import { KikiLogo } from "@/components/Shared/KikiLogo/KikiLogo";
 import { dateLocale } from "@/i18n/routing";
 import { formatTicketDescriptionHtml } from "@/lib/ticketDescriptionHtml";
 import Link from "next/link";
+import { PriorityBadge } from "@/components/Shared/PriorityBadge/PriorityBadge";
 
 interface Props {
   params: Promise<{ token: string }>;
@@ -98,18 +99,7 @@ export default async function PublicTaskSharePage({ params }: Props) {
               {/* Badges Bar */}
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 {/* Priority */}
-                {priorityMeta && (
-                  <Badge
-                    className="text-xs font-medium"
-                    style={{
-                      backgroundColor: `${priorityMeta.color}20`,
-                      color: priorityMeta.color,
-                      borderColor: `${priorityMeta.color}40`,
-                    }}
-                  >
-                    {tPriority(priorityMeta.value)}
-                  </Badge>
-                )}
+                {priorityMeta && <PriorityBadge priority={priorityMeta.value} label={tPriority(priorityMeta.value)} />}
 
                 {/* Epic */}
                 {task.epic && (

@@ -19,6 +19,8 @@ import {
   defaultQuarterRows,
   quarterYearsAroundCurrent,
 } from "@/lib/boardQuarters";
+import { ChoiceSelect } from "@/components/ui/choice-select";
+import { DateField } from "@/components/ui/date-field";
 
 type DraftRow = { key: string; startDate: string; endDate: string };
 
@@ -184,7 +186,7 @@ export function BoardQuartersModal({
           <div className="flex flex-wrap items-end gap-2">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="quarter-year">{t("year")}</Label>
-              <select
+              <ChoiceSelect
                 id="quarter-year"
                 className="h-9 rounded-md border bg-background px-2 text-sm"
                 value={year}
@@ -195,7 +197,7 @@ export function BoardQuartersModal({
                     {y}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </div>
             <Button
               type="button"
@@ -230,8 +232,7 @@ export function BoardQuartersModal({
                   <div className="text-sm font-semibold pb-2">{row.key}</div>
                   <div className="flex flex-col gap-1">
                     <Label className="text-xs">{t("start")}</Label>
-                    <Input
-                      type="date"
+                    <DateField
                       value={toDateInputValue(row.startDate)}
                       disabled={!canManage}
                       onChange={(e) =>
@@ -241,8 +242,7 @@ export function BoardQuartersModal({
                   </div>
                   <div className="flex flex-col gap-1">
                     <Label className="text-xs">{t("end")}</Label>
-                    <Input
-                      type="date"
+                    <DateField
                       value={toDateInputValue(row.endDate)}
                       disabled={!canManage}
                       onChange={(e) =>

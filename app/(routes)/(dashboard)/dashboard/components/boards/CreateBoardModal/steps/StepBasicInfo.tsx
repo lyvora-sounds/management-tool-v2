@@ -5,6 +5,7 @@ import { apiFetch } from "@/lib/apiClient";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { StepProps } from "../CreateBoardStepper.types";
+import { ChoiceSelect } from "@/components/ui/choice-select";
 
 export function StepBasicInfo({ data, onChange }: StepProps) {
   const t = useTranslations("boards");
@@ -25,9 +26,9 @@ export function StepBasicInfo({ data, onChange }: StepProps) {
       {organizations.length > 0 && (
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium">{t("organization")}</label>
-          <select className="h-9 rounded-md border bg-background px-3 text-sm" value={data.organizationId} onChange={(event) => onChange({ organizationId: event.target.value })}>
+          <ChoiceSelect className="h-9 rounded-md border bg-background px-3 text-sm" value={data.organizationId} onChange={(event) => onChange({ organizationId: event.target.value })}>
             {organizations.map((organization) => <option key={organization.id} value={organization.id}>{organization.name}</option>)}
-          </select>
+          </ChoiceSelect>
         </div>
       )}
       <div className="flex flex-col gap-1.5">

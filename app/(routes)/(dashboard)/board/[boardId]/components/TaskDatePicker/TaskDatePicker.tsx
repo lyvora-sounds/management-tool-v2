@@ -16,6 +16,8 @@ import { useBoardStore } from "../../store/useBoardStore";
 import { TaskDatePickerProps } from "./TaskDatePicker.types";
 import { useBoardAccess } from "../BoardAccess";
 import { apiFetch } from "@/lib/apiClient";
+import { ChoiceCheckbox } from "@/components/ui/choice-checkbox";
+import { ChoiceSelect } from "@/components/ui/choice-select";
 
 export function TaskDatePicker({
   taskId,
@@ -148,12 +150,9 @@ export function TaskDatePicker({
         {/* Start date checkbox */}
         {selecting === "start" && (
           <label className="flex items-center gap-2 text-sm cursor-pointer">
-            <input
-              type="checkbox"
-              checked={startEnabled}
+            <ChoiceCheckbox checked={startEnabled}
               onChange={(e) => setStartEnabled(e.target.checked)}
-              className="rounded"
-            />
+                          />
             {t("includeStartDate")}
             {startEnabled && start && (
               <span className="text-muted-foreground ml-1">
@@ -167,12 +166,9 @@ export function TaskDatePicker({
         {selecting === "due" && (
           <div className="flex flex-col gap-2">
             <label className="flex items-center gap-2 text-sm cursor-pointer">
-              <input
-                type="checkbox"
-                checked={dueEnabled}
+              <ChoiceCheckbox checked={dueEnabled}
                 onChange={(e) => setDueEnabled(e.target.checked)}
-                className="rounded"
-              />
+                              />
               {t("includeDueDate")}
               {dueEnabled && due && (
                 <span className="text-muted-foreground ml-1">
@@ -184,18 +180,17 @@ export function TaskDatePicker({
             {dueEnabled && (
               <div className="flex items-center gap-2 text-sm">
                 <span className="text-muted-foreground">{t("time")}</span>
-                <input
-                  type="time"
-                  value={`${dueHour}:${dueMinute}`}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    if (!val) return;
-                    const [h, m] = val.split(":");
-                    if (h) setDueHour(h.padStart(2, "0"));
-                    if (m) setDueMinute(m.padStart(2, "0"));
-                  }}
-                  className="rounded-md border bg-transparent px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-ring"
-                />
+                <ChoiceSelect aria-label={t("time")} value={dueHour} onChange={(e) => setDueHour(e.target.value)} className="h-8 w-16 px-2">
+                  {Array.from({ length: 24 }, (_, h) => String(h).padStart(2, "0")).map((h) => (
+                    <option key={h} value={h}>{h}</option>
+                  ))}
+                </ChoiceSelect>
+                <span aria-hidden>:</span>
+                <ChoiceSelect aria-label={t("time")} value={dueMinute} onChange={(e) => setDueMinute(e.target.value)} className="h-8 w-16 px-2">
+                  {Array.from({ length: 60 }, (_, m) => String(m).padStart(2, "0")).map((m) => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                </ChoiceSelect>
               </div>
             )}
           </div>

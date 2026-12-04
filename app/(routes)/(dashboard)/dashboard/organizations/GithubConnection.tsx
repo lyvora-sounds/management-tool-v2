@@ -7,6 +7,8 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
+import { ChoiceSelect } from "@/components/ui/choice-select";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 type GithubConnectionView = {
   accountLogin: string;
@@ -234,8 +236,9 @@ export function GithubConnection({
     }
   };
 
+  const confirm = useConfirm();
   const disconnect = async () => {
-    if (!window.confirm(t("githubDisconnectConfirm"))) return;
+    if (!(await confirm({ message: t("githubDisconnectConfirm") }))) return;
     setSaving(true);
     try {
       const response = await apiFetch(`/api/organizations/${organizationId}/github`, { method: "DELETE" });
@@ -280,7 +283,7 @@ export function GithubConnection({
       ) : null}
       {!loading && configured && canManage && choices.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2">
-          <select
+          <ChoiceSelect
             className="h-9 rounded-md border bg-background px-2 text-sm"
             value={choiceId}
             disabled={saving}
@@ -291,7 +294,7 @@ export function GithubConnection({
                 {choice.accountLogin}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button type="button" size="sm" onClick={() => void chooseAccount()} disabled={saving || !choiceId}>
             {t("githubChooseAccount")}
           </Button>
@@ -309,7 +312,7 @@ export function GithubConnection({
             <div className="grid gap-2 sm:grid-cols-2">
               <label className="space-y-1 text-xs font-medium">
                 {t("githubRepository")}
-                <select
+                <ChoiceSelect
                   className="h-9 w-full rounded-md border bg-background px-2 text-sm font-normal"
                   value={repositoryId}
                   disabled={reposLoading || saving}
@@ -323,11 +326,11 @@ export function GithubConnection({
                 >
                   <option value="">{t("githubSelectRepository")}</option>
                   {repoOptions.map((repo) => <option key={repo.id} value={repo.id}>{repo.fullName}</option>)}
-                </select>
+                </ChoiceSelect>
               </label>
               <label className="space-y-1 text-xs font-medium">
                 {t("githubBranch")}
-                <select
+                <ChoiceSelect
                   className="h-9 w-full rounded-md border bg-background px-2 text-sm font-normal"
                   value={branch}
                   disabled={!repositoryId || branchesLoading || saving}
@@ -336,7 +339,7 @@ export function GithubConnection({
                   <option value="">{t("githubSelectBranch")}</option>
                   {branch && !branches.includes(branch) ? <option value={branch}>{branch}</option> : null}
                   {branches.map((name) => <option key={name} value={name}>{name}</option>)}
-                </select>
+                </ChoiceSelect>
               </label>
             </div>
           ) : (

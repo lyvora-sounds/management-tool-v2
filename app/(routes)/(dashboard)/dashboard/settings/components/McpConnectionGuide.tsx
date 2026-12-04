@@ -10,6 +10,7 @@ import { copyToClipboard } from "@/lib/copyText";
 import { mcpConnectionSnippet } from "@/lib/mcp/connectionName";
 import { apiFetch } from "@/lib/apiClient";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
+import { ChoiceCheckbox } from "@/components/ui/choice-checkbox";
 
 type Provider = "chatgpt" | "claude" | "grok" | "gemini";
 type OAuthClient = { id: string; redirectUris: string[]; allowWrite: boolean };
@@ -122,7 +123,7 @@ export function McpConnectionGuide({ endpoint, connectionName }: { endpoint: str
           </div>
           <Input id="mcp-oauth-callback" type="url" value={callback} onChange={(event) => setCallback(event.target.value)} placeholder="https://chatgpt.com/connector_platform_oauth_redirect" required />
         </>}
-        <label className="flex gap-2 text-sm"><input type="checkbox" checked={allowWrite} onChange={(event) => setAllowWrite(event.target.checked)} />{t("allowWrite")}</label>
+        <label className="flex gap-2 text-sm"><ChoiceCheckbox checked={allowWrite} onChange={(event) => setAllowWrite(event.target.checked)} />{t("allowWrite")}</label>
         <Button type="submit" disabled={busy || (provider === "chatgpt" && !callback.trim())}>{t("generate")}</Button>
       </form>
       {created && <div className="rounded-lg border border-amber-300 p-3 space-y-3">

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { apiFetch } from "@/lib/apiClient";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
+import { ChoiceSelect } from "@/components/ui/choice-select";
 
 interface BoardPermissionsProps {
   boardId: string;
@@ -189,7 +190,7 @@ export function BoardPermissions({
 
             <label className="block text-xs font-medium">
               {t("accessMode")}
-              <select
+              <ChoiceSelect
                 className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
                 value={accessMode}
                 disabled={loadingAccess || saving}
@@ -197,13 +198,13 @@ export function BoardPermissions({
               >
                 <option value="organization">{t("everyoneInOrganization")}</option>
                 <option value="restricted">{t("restricted")}</option>
-              </select>
+              </ChoiceSelect>
             </label>
 
             {accessMode === "organization" && (
               <label className="block text-xs font-medium">
                 {t("organizationRole")}
-                <select
+                <ChoiceSelect
                   className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
                   value={defaultRole}
                   disabled={loadingAccess || saving}
@@ -211,7 +212,7 @@ export function BoardPermissions({
                 >
                   <option value="viewer">{t("viewer")}</option>
                   <option value="member">{t("member")}</option>
-                </select>
+                </ChoiceSelect>
               </label>
             )}
 
@@ -220,7 +221,7 @@ export function BoardPermissions({
               {teams.map((team) => (
                   <label key={team.id} className="flex items-center justify-between gap-3 text-sm">
                     <span className="truncate">{team.name}</span>
-                    <select
+                    <ChoiceSelect
                       className="rounded-md border bg-background px-2 py-1 text-xs"
                       value={teamGrants.find((grant) => grant.teamId === team.id)?.role ?? "none"}
                       disabled={loadingAccess || saving}
@@ -230,7 +231,7 @@ export function BoardPermissions({
                       <option value="viewer">{t("viewer")}</option>
                       <option value="member">{t("member")}</option>
                       <option value="admin">{t("admin")}</option>
-                    </select>
+                    </ChoiceSelect>
                   </label>
               ))}
               {canCreateTeam && (
@@ -288,7 +289,7 @@ export function BoardPermissions({
                 <InfoBubble text={t("kikiHint")} align="start" />
               </div>
             </div>
-            <select
+            <ChoiceSelect
               className="w-full rounded-md border bg-background px-3 py-2 text-sm"
               value={kikiMode}
               disabled={loadingAccess || saving}
@@ -297,7 +298,7 @@ export function BoardPermissions({
               <option value="owner">{t("kikiOwner")}</option>
               <option value="member">{t("kikiMember")}</option>
               <option value="off">{t("kikiOff")}</option>
-            </select>
+            </ChoiceSelect>
             {kikiMode !== "off" && (
               <div className="flex items-center justify-between gap-4 pt-1">
                 <div className="flex items-center gap-1.5">

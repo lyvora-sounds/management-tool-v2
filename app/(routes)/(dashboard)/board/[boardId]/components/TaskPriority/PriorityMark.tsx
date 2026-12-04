@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import type { Priority } from "./TaskPriority.constants";
 
-const LEVEL: Record<Priority, number> = { urgent: 4, high: 3, medium: 2, low: 1 };
+const LEVEL: Record<Priority | "none", number> = { urgent: 4, high: 3, medium: 2, low: 1, none: 0 };
 const BAR_HEIGHTS = [4, 7, 10, 13];
 
 /**
@@ -13,7 +13,7 @@ export function PriorityMark({
   label,
   className,
 }: {
-  priority: { value: Priority; color: string };
+  priority: { value: Priority | "none"; color: string };
   label: string;
   className?: string;
 }) {

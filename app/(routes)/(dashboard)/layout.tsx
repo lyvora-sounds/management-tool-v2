@@ -5,6 +5,7 @@ import { BoardsStoreInitializer } from "./dashboard/components/BoardsStoreInitia
 import { OnboardingGuide } from "@/components/Shared/GuidePointer";
 import { Suspense } from "react";
 import { AppearanceProvider } from "@/components/Appearance/AppearanceProvider";
+import { ConfirmProvider } from "@/components/ui/confirm-dialog";
 import { apiServerGet } from "@/lib/apiServer";
 import { boardFromApi } from "@/lib/api/boards";
 import type { ApiWorkspace } from "@/lib/api/types";
@@ -26,6 +27,7 @@ export default async function LayoutDashboard({
 
   return (
     <AppearanceProvider initial={appearance}>
+    <ConfirmProvider>
     <SidebarProvider className="workspace-theme">
       <BoardsStoreInitializer boards={boards} ownUserId={dbUserId} />
       <AppSidebar />
@@ -40,6 +42,7 @@ export default async function LayoutDashboard({
         <OnboardingGuide />
       </Suspense>
     </SidebarProvider>
+    </ConfirmProvider>
     </AppearanceProvider>
   );
 }

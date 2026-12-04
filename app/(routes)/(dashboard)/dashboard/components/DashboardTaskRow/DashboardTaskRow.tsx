@@ -14,11 +14,11 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatDueDate } from "@/lib/i18nFormat";
-import { PRIORITY_CONFIG } from "@/lib/taskDisplay";
 import {
   TaskStatusSelect,
   type StatusListOption,
 } from "@/components/TaskStatusSelect/TaskStatusSelect";
+import { PriorityBadge } from "@/components/Shared/PriorityBadge/PriorityBadge";
 
 export type DashboardTaskRowTask = {
   id: string;
@@ -71,7 +71,6 @@ export function DashboardTaskRow({
     rawPriority === "none"
       ? rawPriority
       : null;
-  const priorityInfo = priorityKey ? PRIORITY_CONFIG[priorityKey] : null;
   const dueInfo = task.dueDate ? formatDueDate(task.dueDate, t, locale) : null;
   const subtasks = task.subtasks ?? [];
   const subtaskCount = subtasks.length;
@@ -98,17 +97,7 @@ export function DashboardTaskRow({
             {task.title}
           </span>
 
-          {priorityKey && priorityInfo && (
-            <span
-              className={cn(
-                "text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0",
-                priorityInfo.bg,
-                priorityInfo.text,
-              )}
-            >
-              {t(`priority.${priorityKey}`)}
-            </span>
-          )}
+          {priorityKey && <PriorityBadge priority={priorityKey} label={t(`priority.${priorityKey}`)} />}
 
           {task.epic && (
             <span

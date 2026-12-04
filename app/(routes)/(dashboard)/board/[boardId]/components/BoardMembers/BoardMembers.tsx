@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 import { Member, Invitation, BoardOwner, Props } from "./BoardMembers.types";
 import { ConfirmModal } from "@/components/Shared/ModalDeleteConfirmation/ModalDeleteConfirmation";
+import { ChoiceSelect } from "@/components/ui/choice-select";
 
 export function BoardMembers({ boardId, open, onClose }: Props) {
   const t = useTranslations("members");
@@ -190,7 +191,7 @@ export function BoardMembers({ boardId, open, onClose }: Props) {
                   </div>
 
                   {canEditMember ? (
-                    <select
+                    <ChoiceSelect
                       value={member.role === "admin" || member.role === "viewer" ? member.role : "member"}
                       onChange={(e) => changeRole(member.id, e.target.value)}
                       className="shrink-0 rounded-md border bg-transparent px-1.5 py-0.5 text-[11px] outline-none focus:ring-1 focus:ring-ring"
@@ -201,7 +202,7 @@ export function BoardMembers({ boardId, open, onClose }: Props) {
                       <option value="viewer">{t("viewer")}</option>
                       <option value="member">{t("member")}</option>
                       <option value="admin">{t("admin")}</option>
-                    </select>
+                    </ChoiceSelect>
                   ) : (
                     <Badge variant="outline" className="text-[10px] text-muted-foreground shrink-0">
                       {isAdmin ? t("admin") : member.role === "viewer" ? t("viewer") : t("member")}

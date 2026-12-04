@@ -44,6 +44,7 @@ import {
   shiftSelection,
   toggleTicketIndex,
 } from "./epicSelection";
+import { PriorityBadge } from "@/components/Shared/PriorityBadge/PriorityBadge";
 
 const CREATE_EPIC_VALUE = "__create_epic__";
 const EPIC_COLORS = [
@@ -484,13 +485,13 @@ export function AiBrainDumpModal({
                         >
                           <SelectTrigger className="h-7 text-xs w-full justify-between">
                             <SelectValue>
-                              {item.priority ? tPriority(item.priority) : item.priority}
+                              {item.priority ? <PriorityBadge priority={item.priority} label={tPriority(item.priority)} /> : item.priority}
                             </SelectValue>
                           </SelectTrigger>
                           <SelectContent>
                             {PRIORITIES.map((p) => (
                               <SelectItem key={p.value} value={p.value}>
-                                {tPriority(p.value)}
+                                <PriorityBadge priority={p.value} label={tPriority(p.value)} className="text-sm font-normal" />
                               </SelectItem>
                             ))}
                           </SelectContent>

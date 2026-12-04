@@ -19,6 +19,7 @@ import {
   type Priority,
 } from "./TaskPriority.constants";
 import { apiFetch } from "@/lib/apiClient";
+import { PriorityBadge } from "@/components/Shared/PriorityBadge/PriorityBadge";
 
 export function TaskPriority({ taskId, priority, onSaved }: TaskPriorityProps) {
   const tPriority = useTranslations("priority");
@@ -82,11 +83,7 @@ export function TaskPriority({ taskId, priority, onSaved }: TaskPriorityProps) {
               priority === p.value && "font-medium",
             )}
           >
-            <span
-              className="w-2.5 h-2.5 rounded-full shrink-0"
-              style={{ backgroundColor: p.color }}
-            />
-            {tPriority(p.value)}
+            <PriorityBadge priority={p.value} label={tPriority(p.value)} className="text-sm font-normal" />
           </button>
         ))}
         {priority && (

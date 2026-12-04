@@ -16,6 +16,8 @@ import { useBoardPolling } from "@/hooks/use-board-polling";
 import { apiFetch } from "@/lib/apiClient";
 import { GithubConnection } from "./GithubConnection";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
+import { ChoiceSelect } from "@/components/ui/choice-select";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 type Board = { id: string; title: string; color: string | null; canMove: boolean };
 type Organization = {
@@ -396,9 +398,10 @@ export function OrganizationsClient({
     setUpdatingMember(null);
   };
 
+  const confirm = useConfirm();
   const removeMember = async (organizationId: string, member: Member) => {
     const displayName = member.user.name || member.user.email;
-    if (!window.confirm(t("removeMemberConfirm", { name: displayName }))) return;
+    if (!(await confirm({ message: t("removeMemberConfirm", { name: displayName }) }))) return;
     setUpdatingMember(member.user.id);
     const response = await apiFetch(`/api/organizations/${organizationId}/members`, {
       method: "DELETE",
@@ -563,7 +566,7 @@ export function OrganizationsClient({
                             <div className="min-w-0 flex-1"><p className="truncate font-medium">{member.user.name || t("unnamedMember")}</p><p className="truncate text-xs text-muted-foreground">{member.user.email}</p></div>
                             {canEditMember ? (
                               <div className="flex shrink-0 items-center gap-2">
-                                <select
+                                <ChoiceSelect
                                   className="h-8 rounded-md border bg-background px-2 text-xs"
                                   value={member.role}
                                   disabled={isUpdating}
@@ -572,7 +575,7 @@ export function OrganizationsClient({
                                 >
                                   <option value="member">{tCommon("member")}</option>
                                   <option value="admin">{tCommon("admin")}</option>
-                                </select>
+                                </ChoiceSelect>
                                 <Button
                                   type="button"
                                   size="icon-sm"
@@ -672,7 +675,7 @@ export function OrganizationsClient({
                                   <p className="px-2 text-[10px] text-muted-foreground">{t("searchOrInviteHint")}</p>
                                 </PopoverContent>
                               </Popover>
-                              <select className="h-9 rounded-md border bg-background px-2 text-sm" value={memberRole} onChange={(event) => setMemberRole(event.target.value)}><option value="member">{tCommon("member")}</option><option value="admin">{tCommon("admin")}</option></select>
+                              <ChoiceSelect className="h-9 rounded-md border bg-background px-2 text-sm" value={memberRole} onChange={(event) => setMemberRole(event.target.value)}><option value="member">{tCommon("member")}</option><option value="admin">{tCommon("admin")}</option></ChoiceSelect>
                               <Button
                                 type="button"
                                 size="sm"
@@ -751,8 +754,8 @@ export function OrganizationsClient({
                           <div><span className="font-medium">{team.name}</span><span className="ml-2 text-xs text-muted-foreground">{t("teamMembers", { count: team.members.length })}</span></div>
                           {team.members.length > 0 && <p className="text-xs text-muted-foreground">{team.members.map((member) => member.user.name || member.user.email).join(", ")}</p>}
                           {team.boardAccess.length > 0 && <div className="flex flex-wrap gap-1">{team.boardAccess.map((grant) => <Badge key={grant.board.id} variant="secondary">{grant.board.title} · {grant.role}</Badge>)}</div>}
-                          {canManage && available.length > 0 && <div className="flex gap-2"><select className="min-w-0 flex-1 rounded-md border bg-background px-2 text-xs" value={teamMemberSelection[team.id] ?? ""} onChange={(event) => setTeamMemberSelection((value) => ({ ...value, [team.id]: event.target.value }))}><option value="">{t("selectMember")}</option>{available.map((member) => <option key={member.user.id} value={member.user.id}>{member.user.name || member.user.email}</option>)}</select><Button type="button" size="sm" variant="outline" onClick={() => void addTeamMember(organization.id, team.id)} disabled={!teamMemberSelection[team.id]}>{tCommon("add")}</Button></div>}
-                          {canManage && organization.boards.some((board) => !team.boardAccess.some((grant) => grant.board.id === board.id)) && <div className="flex gap-2"><select className="min-w-0 flex-1 rounded-md border bg-background px-2 text-xs" value={teamBoardSelection[team.id] ?? ""} onChange={(event) => setTeamBoardSelection((value) => ({ ...value, [team.id]: event.target.value }))}><option value="">{t("selectBoard")}</option>{organization.boards.filter((board) => !team.boardAccess.some((grant) => grant.board.id === board.id)).map((board) => <option key={board.id} value={board.id}>{board.title}</option>)}</select><select className="rounded-md border bg-background px-2 text-xs" value={teamBoardRole[team.id] ?? "member"} onChange={(event) => setTeamBoardRole((value) => ({ ...value, [team.id]: event.target.value }))}><option value="viewer">{t("viewer")}</option><option value="member">{tCommon("member")}</option><option value="admin">{tCommon("admin")}</option></select><Button type="button" size="sm" variant="outline" onClick={() => void assignTeamToBoard(organization.id, team.id)} disabled={!teamBoardSelection[team.id]}>{t("assign")}</Button></div>}
+                          {canManage && available.length > 0 && <div className="flex gap-2"><ChoiceSelect className="min-w-0 flex-1 rounded-md border bg-background px-2 text-xs" value={teamMemberSelection[team.id] ?? ""} onChange={(event) => setTeamMemberSelection((value) => ({ ...value, [team.id]: event.target.value }))}><option value="">{t("selectMember")}</option>{available.map((member) => <option key={member.user.id} value={member.user.id}>{member.user.name || member.user.email}</option>)}</ChoiceSelect><Button type="button" size="sm" variant="outline" onClick={() => void addTeamMember(organization.id, team.id)} disabled={!teamMemberSelection[team.id]}>{tCommon("add")}</Button></div>}
+                          {canManage && organization.boards.some((board) => !team.boardAccess.some((grant) => grant.board.id === board.id)) && <div className="flex gap-2"><ChoiceSelect className="min-w-0 flex-1 rounded-md border bg-background px-2 text-xs" value={teamBoardSelection[team.id] ?? ""} onChange={(event) => setTeamBoardSelection((value) => ({ ...value, [team.id]: event.target.value }))}><option value="">{t("selectBoard")}</option>{organization.boards.filter((board) => !team.boardAccess.some((grant) => grant.board.id === board.id)).map((board) => <option key={board.id} value={board.id}>{board.title}</option>)}</ChoiceSelect><ChoiceSelect className="rounded-md border bg-background px-2 text-xs" value={teamBoardRole[team.id] ?? "member"} onChange={(event) => setTeamBoardRole((value) => ({ ...value, [team.id]: event.target.value }))}><option value="viewer">{t("viewer")}</option><option value="member">{tCommon("member")}</option><option value="admin">{tCommon("admin")}</option></ChoiceSelect><Button type="button" size="sm" variant="outline" onClick={() => void assignTeamToBoard(organization.id, team.id)} disabled={!teamBoardSelection[team.id]}>{t("assign")}</Button></div>}
                         </div>;
                       })}
                       <div className="flex gap-2"><Input value={teamName} onChange={(event) => setTeamName(event.target.value)} placeholder={t("teamName")} /><Button type="button" size="sm" onClick={() => void addTeam(organization.id)} disabled={!teamName.trim()}>{tCommon("create")}</Button></div>
@@ -779,7 +782,7 @@ export function OrganizationsClient({
                 <div className="text-xs text-muted-foreground">{t("movingFrom")}</div>
                 <div className="font-medium">{movingBoard.source.name}</div>
               </div>
-              <label className="block space-y-1.5 text-sm font-medium">{t("destination")}<select className="h-10 w-full rounded-md border bg-background px-3 font-normal" value={destinationId} onChange={(event) => setDestinationId(event.target.value)}>{organizations.filter((organization) => organization.id !== movingBoard.source.id && (organization.role === "owner" || organization.role === "admin")).map((organization) => <option key={organization.id} value={organization.id}>{organization.name}</option>)}</select></label>
+              <label className="block space-y-1.5 text-sm font-medium">{t("destination")}<ChoiceSelect className="h-10 w-full rounded-md border bg-background px-3 font-normal" value={destinationId} onChange={(event) => setDestinationId(event.target.value)}>{organizations.filter((organization) => organization.id !== movingBoard.source.id && (organization.role === "owner" || organization.role === "admin")).map((organization) => <option key={organization.id} value={organization.id}>{organization.name}</option>)}</ChoiceSelect></label>
               <div className="flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:bg-amber-950/20 dark:text-amber-100"><AlertTriangle size={16} className="shrink-0" /><p>{t("moveImpact")}</p></div>
               <DialogFooter><Button type="button" onClick={() => setMoveStep("confirm")} disabled={!destinationId}>{t("reviewMove")}</Button></DialogFooter>
             </div>

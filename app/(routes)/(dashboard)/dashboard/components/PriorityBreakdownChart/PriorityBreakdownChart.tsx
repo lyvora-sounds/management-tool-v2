@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Flame } from "lucide-react";
+import { PriorityBadge } from "@/components/Shared/PriorityBadge/PriorityBadge";
 
 interface PriorityCounts {
   urgent: number;
@@ -112,13 +113,7 @@ export function PriorityBreakdownChart({ counts }: PriorityBreakdownChartProps) 
                 className="flex items-center justify-between gap-2"
               >
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span
-                    className="w-2.5 h-2.5 rounded-full shrink-0"
-                    style={{ backgroundColor: item.color }}
-                  />
-                  <span className="truncate text-muted-foreground">
-                    {item.label}
-                  </span>
+                  <PriorityBadge priority={item.key} label={item.label} className="min-w-0 text-muted-foreground" />
                 </div>
                 <div className="flex items-center gap-1 shrink-0 font-medium tabular-nums">
                   <span>{item.count}</span>

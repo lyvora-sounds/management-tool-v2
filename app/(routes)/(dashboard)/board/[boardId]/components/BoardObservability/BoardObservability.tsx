@@ -28,6 +28,7 @@ import {
   formatSecurityAuditLogsCsv,
   formatStateTransitionsCsv,
 } from "@/lib/metrics/exportObservability";
+import { ChoiceSelect } from "@/components/ui/choice-select";
 
 export interface BoardObservabilityProps {
   boardId: string;
@@ -211,7 +212,7 @@ export function BoardObservability({ boardId, boardUsers }: BoardObservabilityPr
           </div>
 
           {/* Group By Interval */}
-          <select
+          <ChoiceSelect
             aria-label={t("groupByLabel")}
             value={groupBy}
             onChange={(e) => setGroupBy(e.target.value as GroupByInterval)}
@@ -220,10 +221,10 @@ export function BoardObservability({ boardId, boardUsers }: BoardObservabilityPr
             <option value="day">{t("interval_day")}</option>
             <option value="week">{t("interval_week")}</option>
             <option value="month">{t("interval_month")}</option>
-          </select>
+          </ChoiceSelect>
 
           {/* User Filter */}
-          <select
+          <ChoiceSelect
             aria-label={t("userFilterLabel")}
             value={selectedUserId}
             onChange={(e) => setSelectedUserId(e.target.value)}
@@ -235,7 +236,7 @@ export function BoardObservability({ boardId, boardUsers }: BoardObservabilityPr
                 {u.name || u.email}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
 
           {/* Export Buttons */}
           <Button variant="outline" size="sm" onClick={handleExportCsv} className="h-8 gap-1.5 text-xs">

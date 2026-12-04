@@ -11,6 +11,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ImproveTaskResult } from "@/lib/ai/types";
 import { formatTicketDescriptionHtml } from "@/lib/ticketDescriptionHtml";
 import Link from "next/link";
+import { ChoiceSelect } from "@/components/ui/choice-select";
 
 type DescriptionLanguage = "en" | "es" | "tl";
 
@@ -130,7 +131,7 @@ export function TaskAiImprove({
         {showLanguageSelect && (
           <span className="relative inline-flex h-8 shrink-0 items-center rounded-full border bg-background pl-2.5 pr-2 shadow-2xs">
             <Globe size={13} className="shrink-0 text-muted-foreground" aria-hidden />
-            <select
+            <ChoiceSelect
               aria-label={t("descriptionLanguage")}
               title={t("descriptionLanguage")}
               value={descriptionLanguage}
@@ -146,7 +147,7 @@ export function TaskAiImprove({
               <option value="en">English</option>
               <option value="es">Español</option>
               <option value="tl">Tagalog</option>
-            </select>
+            </ChoiceSelect>
             <ChevronDown size={14} className="pointer-events-none absolute right-2 text-muted-foreground" aria-hidden />
           </span>
         )}
