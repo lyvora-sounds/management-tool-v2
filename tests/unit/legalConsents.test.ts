@@ -7,13 +7,17 @@ import {
   savePendingSignUpConsent,
 } from "@/lib/cookieConsent";
 import {
+  CONSENT_FLUSH_MAX_ATTEMPTS,
+  CONSENT_FLUSH_RETRY_MS,
   COOKIE_CONSENT_SYNCED_KEY,
   clearCookieConsentSyncedAt,
+  consentFlushRetryDelayMs,
   cookiePrefsToConsentItem,
   flushPendingSignUpConsent,
   pendingSignUpToConsentItems,
   readCookieConsentSyncedAt,
   recordLegalConsents,
+  runConsentFlushPass,
   syncCookieConsentIfNeeded,
   writeCookieConsentSyncedAt,
   type LegalConsentItem,
@@ -299,6 +303,87 @@ describe("syncCookieConsentIfNeeded", () => {
         localStorage: local,
       }),
     ).toBe("failed");
+    expect(local.getItem(COOKIE_CONSENT_SYNCED_KEY)).toBeNull();
+  });
+});
+
+describe("consentFlushRetryDelayMs", () => {
+  it("returns the backoff delay until the attempt budget is exhausted", () => {
+    expect(consentFlushRetryDelayMs(1)).toBe(CONSENT_FLUSH_RETRY_MS);
+    expect(consentFlushRetryDelayMs(CONSENT_FLUSH_MAX_ATTEMPTS - 1)).toBe(
+      CONSENT_FLUSH_RETRY_MS,
+    );
+    expect(consentFlushRetryDelayMs(CONSENT_FLUSH_MAX_ATTEMPTS)).toBeNull();
+  });
+});
+
+describe("runConsentFlushPass", () => {
+  it("returns complete when there is nothing to flush or sync", async () => {
+    const session = createMemoryStorage();
+    const local = createMemoryStorage();
+    const fetchImpl = vi.fn();
+    expect(
+      await runConsentFlushPass({
+        fetchImpl,
+        cookieProofText: "proof",
+        sessionStorage: session,
+        localStorage: local,
+      }),
+    ).toBe("complete");
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("returns retry when pending signup flush fails and keeps the payload", async () => {
+    const session = createMemoryStorage();
+    savePendingSignUpConsent(pending, session);
+    const local = createMemoryStorage();
+    const fetchImpl = vi.fn(async () => new Response("{}", { status: 401 }));
+    expect(
+      await runConsentFlushPass({
+        fetchImpl,
+        cookieProofText: "proof",
+        sessionStorage: session,
+        localStorage: local,
+      }),
+    ).toBe("retry");
+    expect(session.getItem(PENDING_SIGNUP_CONSENT_KEY)).not.toBeNull();
+  });
+
+  it("returns complete after a successful signup flush", async () => {
+    const session = createMemoryStorage();
+    savePendingSignUpConsent(pending, session);
+    const local = createMemoryStorage();
+    const fetchImpl = vi.fn(async () => new Response("{}", { status: 201 }));
+    expect(
+      await runConsentFlushPass({
+        fetchImpl,
+        cookieProofText: "proof",
+        sessionStorage: session,
+        localStorage: local,
+      }),
+    ).toBe("complete");
+    expect(session.getItem(PENDING_SIGNUP_CONSENT_KEY)).toBeNull();
+  });
+
+  it("returns retry when cookie sync fails so another pass can run", async () => {
+    const prefs = buildConsentPreferences(
+      { mode: "accept_all" },
+      false,
+      new Date("2026-11-24T12:00:00.000Z"),
+    );
+    const session = createMemoryStorage();
+    const local = createMemoryStorage({
+      [COOKIE_CONSENT_STORAGE_KEY]: JSON.stringify(prefs),
+    });
+    const fetchImpl = vi.fn(async () => new Response("{}", { status: 500 }));
+    expect(
+      await runConsentFlushPass({
+        fetchImpl,
+        cookieProofText: "proof",
+        sessionStorage: session,
+        localStorage: local,
+      }),
+    ).toBe("retry");
     expect(local.getItem(COOKIE_CONSENT_SYNCED_KEY)).toBeNull();
   });
 });

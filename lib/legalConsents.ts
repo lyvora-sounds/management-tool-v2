@@ -155,3 +155,53 @@ export async function syncCookieConsentIfNeeded(opts: {
   writeCookieConsentSyncedAt(prefs.updatedAt, opts.localStorage);
   return "synced";
 }
+
+/** Cap in-session retries after transient auth/API failures (e.g. 401 before user row). */
+export const CONSENT_FLUSH_MAX_ATTEMPTS = 5;
+export const CONSENT_FLUSH_RETRY_MS = 1500;
+
+/**
+ * Delay before the next flush pass after `attemptsSoFar` tries.
+ * Returns null once the attempt budget is exhausted.
+ */
+export function consentFlushRetryDelayMs(attemptsSoFar: number): number | null {
+  if (attemptsSoFar >= CONSENT_FLUSH_MAX_ATTEMPTS) return null;
+  return CONSENT_FLUSH_RETRY_MS;
+}
+
+/**
+ * One authenticated flush+sync pass. Returns `"complete"` only when neither
+ * step failed (empty/skipped/synced/flushed are success); `"retry"` when
+ * signup flush or cookie sync returned `"failed"` or threw.
+ */
+export async function runConsentFlushPass(opts: {
+  fetchImpl: RecordConsentsFetch;
+  cookieProofText: string;
+  sessionStorage?: StorageLike | null;
+  localStorage?: StorageLike | null;
+}): Promise<"complete" | "retry"> {
+  let needsRetry = false;
+
+  try {
+    const flush = await flushPendingSignUpConsent({
+      fetchImpl: opts.fetchImpl,
+      sessionStorage: opts.sessionStorage,
+    });
+    if (flush === "failed") needsRetry = true;
+  } catch {
+    needsRetry = true;
+  }
+
+  try {
+    const sync = await syncCookieConsentIfNeeded({
+      fetchImpl: opts.fetchImpl,
+      checkboxText: opts.cookieProofText,
+      localStorage: opts.localStorage,
+    });
+    if (sync === "failed") needsRetry = true;
+  } catch {
+    needsRetry = true;
+  }
+
+  return needsRetry ? "retry" : "complete";
+}
