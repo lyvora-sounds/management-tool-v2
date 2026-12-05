@@ -1,11 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_POST_AUTH_REDIRECT,
+  originFromHostHeaders,
+  resolveAllowedRedirectOrigins,
   resolvePostAuthRedirect,
   sanitizeRedirectUrl,
 } from "@/lib/loginRedirect";
 
 describe("sanitizeRedirectUrl", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("allows relative app paths with query/hash", () => {
     expect(sanitizeRedirectUrl("/dashboard")).toBe("/dashboard");
     expect(sanitizeRedirectUrl("/invite/abc?x=1#y")).toBe("/invite/abc?x=1#y");
@@ -25,6 +31,71 @@ describe("sanitizeRedirectUrl", () => {
     expect(sanitizeRedirectUrl("%2Fdashboard%2Fsettings")).toBe(
       "/dashboard/settings",
     );
+  });
+
+  it("converts absolute same-origin URLs to path+search+hash", () => {
+    expect(
+      sanitizeRedirectUrl("https://kikiboard.xyz/board/abc?taskId=1#c", {
+        allowedOrigins: ["https://kikiboard.xyz"],
+      }),
+    ).toBe("/board/abc?taskId=1#c");
+
+    expect(
+      sanitizeRedirectUrl("https://preview.example/invite/tok", {
+        allowedOrigins: ["https://preview.example"],
+      }),
+    ).toBe("/invite/tok");
+  });
+
+  it("rejects absolute URLs outside the allowlist and credentialed URLs", () => {
+    expect(
+      sanitizeRedirectUrl("https://evil.example/board/1", {
+        allowedOrigins: ["https://kikiboard.xyz"],
+      }),
+    ).toBeNull();
+
+    expect(
+      sanitizeRedirectUrl("https://user:pass@kikiboard.xyz/dashboard", {
+        allowedOrigins: ["https://kikiboard.xyz"],
+      }),
+    ).toBeNull();
+  });
+
+  it("uses NEXT_PUBLIC_APP_URL when no allowedOrigins override is passed", () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://staging.kikiboard.xyz");
+    expect(
+      sanitizeRedirectUrl("https://staging.kikiboard.xyz/invite/t1"),
+    ).toBe("/invite/t1");
+    expect(sanitizeRedirectUrl("https://kikiboard.xyz/invite/t1")).toBeNull();
+  });
+});
+
+describe("resolveAllowedRedirectOrigins", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("defaults to the production host and merges extras", () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "");
+    expect(resolveAllowedRedirectOrigins(["https://preview.example"])).toEqual(
+      ["https://kikiboard.xyz", "https://preview.example"],
+    );
+  });
+});
+
+describe("originFromHostHeaders", () => {
+  it("prefers x-forwarded-host/proto over host", () => {
+    expect(
+      originFromHostHeaders({
+        host: "localhost:3000",
+        forwardedHost: "preview.example, other.example",
+        forwardedProto: "https, http",
+      }),
+    ).toBe("https://preview.example");
+  });
+
+  it("returns undefined when no host is present", () => {
+    expect(originFromHostHeaders({})).toBeUndefined();
   });
 });
 
@@ -55,5 +126,16 @@ describe("resolvePostAuthRedirect", () => {
     expect(
       resolvePostAuthRedirect({ redirect_url: ["/invite/a", "/invite/b"] }),
     ).toBe("/invite/a");
+  });
+
+  it("keeps Clerk absolute same-origin deep links", () => {
+    expect(
+      resolvePostAuthRedirect(
+        {
+          redirect_url: "https://kikiboard.xyz/board/abc?taskId=t1",
+        },
+        { allowedOrigins: ["https://kikiboard.xyz"] },
+      ),
+    ).toBe("/board/abc?taskId=t1");
   });
 });
