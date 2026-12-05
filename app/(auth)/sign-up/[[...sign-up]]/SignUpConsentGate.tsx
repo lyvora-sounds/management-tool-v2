@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getLegalTemplateVars } from "@/lib/legalConfig";
 import {
@@ -11,6 +11,10 @@ import {
   savePendingSignUpConsent,
   validateSignUpConsents,
 } from "@/lib/cookieConsent";
+import {
+  DEFAULT_POST_AUTH_REDIRECT,
+  resolvePostAuthRedirect,
+} from "@/lib/loginRedirect";
 
 interface SignUpConsentGateProps {
   children: ReactNode;
@@ -22,6 +26,7 @@ interface SignUpConsentGateProps {
  */
 export function SignUpConsentGate({ children }: SignUpConsentGateProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const t = useTranslations("signUpConsent");
   const legalVars = getLegalTemplateVars();
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -29,6 +34,15 @@ export function SignUpConsentGate({ children }: SignUpConsentGateProps) {
   const [marketingEmailAccepted, setMarketingEmailAccepted] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [attempted, setAttempted] = useState(false);
+
+  const postAuthRedirect = resolvePostAuthRedirect({
+    redirect_url: searchParams.get("redirect_url"),
+    returnUrl: searchParams.get("returnUrl"),
+  });
+  const signInHref =
+    postAuthRedirect === DEFAULT_POST_AUTH_REDIRECT
+      ? "/sign-in"
+      : `/sign-in?redirect_url=${encodeURIComponent(postAuthRedirect)}`;
 
   // Never block Clerk OAuth callbacks or verification sub-routes (e.g. /sign-up/sso-callback,
   // /sign-up/verify-email-address) where the browser remounts this component after redirect.
@@ -178,7 +192,7 @@ export function SignUpConsentGate({ children }: SignUpConsentGateProps) {
       <p className="text-xs text-muted-foreground text-center">
         {t("alreadyHaveAccount", legalVars)}{" "}
         <Link
-          href="/sign-in"
+          href={signInHref}
           className="text-foreground font-medium underline underline-offset-2"
         >
           {t("signInLink", legalVars)}

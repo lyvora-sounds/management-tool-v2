@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { SignUp } from "@clerk/nextjs";
+import { resolvePostAuthRedirect } from "@/lib/loginRedirect";
 import { SignUpConsentGate } from "./SignUpConsentGate";
 
 const appearance = {
@@ -43,10 +45,26 @@ const appearance = {
   },
 };
 
-export default function SignUpPage() {
+type SignUpSearchParams = {
+  redirect_url?: string | string[];
+  returnUrl?: string | string[];
+};
+
+export default async function SignUpPage({
+  searchParams,
+}: {
+  searchParams: Promise<SignUpSearchParams>;
+}) {
+  const redirectUrl = resolvePostAuthRedirect(await searchParams);
   return (
-    <SignUpConsentGate>
-      <SignUp appearance={appearance} forceRedirectUrl="/dashboard" />
-    </SignUpConsentGate>
+    <Suspense fallback={null}>
+      <SignUpConsentGate>
+        <SignUp
+          appearance={appearance}
+          forceRedirectUrl={redirectUrl}
+          fallbackRedirectUrl={redirectUrl}
+        />
+      </SignUpConsentGate>
+    </Suspense>
   );
 }
