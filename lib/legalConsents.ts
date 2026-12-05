@@ -3,6 +3,7 @@ import {
   clearPendingSignUpConsent,
   readCookieConsent,
   readPendingSignUpConsent,
+  savePendingSignUpConsent,
   type CookieConsentPreferences,
   type PendingSignUpConsentRecord,
   type StorageLike,
@@ -128,12 +129,18 @@ export async function flushPendingSignUpConsent(opts: {
   const pending = readPendingSignUpConsent(opts.sessionStorage);
   if (!pending) return "empty";
 
+  // Claim before await so a concurrent Strict Mode remount / effect re-run
+  // cannot double-POST the same append-only sign-up proof.
+  clearPendingSignUpConsent(opts.sessionStorage);
+
   const result = await recordLegalConsents(
     opts.fetchImpl,
     pendingSignUpToConsentItems(pending),
   );
-  if (!result.ok) return "failed";
-  clearPendingSignUpConsent(opts.sessionStorage);
+  if (!result.ok) {
+    savePendingSignUpConsent(pending, opts.sessionStorage);
+    return "failed";
+  }
   return "flushed";
 }
 
