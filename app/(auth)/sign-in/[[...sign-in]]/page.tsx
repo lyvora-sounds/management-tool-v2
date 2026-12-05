@@ -1,4 +1,5 @@
 import { SignIn } from "@clerk/nextjs";
+import { resolvePostAuthRedirect } from "@/lib/loginRedirect";
 
 const appearance = {
   layout: {
@@ -42,6 +43,22 @@ const appearance = {
   },
 };
 
-export default function SignInPage() {
-  return <SignIn appearance={appearance} forceRedirectUrl="/dashboard" />;
+type SignInSearchParams = {
+  redirect_url?: string | string[];
+  returnUrl?: string | string[];
+};
+
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<SignInSearchParams>;
+}) {
+  const redirectUrl = resolvePostAuthRedirect(await searchParams);
+  return (
+    <SignIn
+      appearance={appearance}
+      forceRedirectUrl={redirectUrl}
+      fallbackRedirectUrl={redirectUrl}
+    />
+  );
 }
