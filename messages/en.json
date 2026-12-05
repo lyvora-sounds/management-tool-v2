@@ -135,7 +135,8 @@
     "analyticsTitle": "Analytics & marketing",
     "analyticsDesc": "{platformName} does not load third-party analytics, advertising pixels, or cross-site tracking cookies.",
     "notUsed": "Not used",
-    "savePreferences": "Save preferences"
+    "savePreferences": "Save preferences",
+    "consentProofText": "Cookie & storage preferences: necessary=always; functional={functional}; analytics=off; marketing=off"
   },
   "home": {
     "heroBadge": "Project management, simplified",
