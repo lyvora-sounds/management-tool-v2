@@ -135,6 +135,8 @@ const MIGRATED: Route[] = [
 
   // Legal consent proof (KQ-00010) — API lives in kiki-api; UI uses the old /api path name
   { method: "POST", pattern: /^\/api\/legal\/consents$/, to: sameUnderV1 },
+  // Legal / DSAR (KQ-00021) — API lives in kiki-api; UI uses the old /api path name
+  { method: "GET", pattern: /^\/api\/legal\/export$/, to: sameUnderV1 },
 
   // GitHub: the organization's link and the install flow. The setup page GitHub redirects the browser to is not
   // here: it is a route of this app (the Clerk cookie lives here) that relays to the API itself.
