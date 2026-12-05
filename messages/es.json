@@ -459,7 +459,8 @@
     "shared": "Compartidos",
     "noBoardsYet": "Sin tableros todavía",
     "signOut": "Cerrar sesión",
-    "signOutConfirm": "¿Seguro que quieres cerrar sesión?"
+    "signOutConfirm": "¿Seguro que quieres cerrar sesión?",
+    "admin": "Admin"
   },
   "dashboard": {
     "unavailable": "Servicio temporalmente no disponible",
@@ -2386,5 +2387,23 @@
     "reviewConsents": "Revisar consentimientos",
     "alreadyHaveAccount": "¿Ya tienes una cuenta?",
     "signInLink": "Iniciar sesión"
+  },
+  "impersonation": {
+    "title": "Suplantación de soporte",
+    "description": "Inicia sesión como otro usuario para diagnosticar. Las sesiones tienen límite de tiempo y cada inicio/fin queda auditado.",
+    "loading": "Comprobando acceso…",
+    "forbidden": "No tienes acceso de administrador de plataforma para suplantar.",
+    "searchPlaceholder": "Buscar por correo, nombre o id",
+    "search": "Buscar",
+    "searchFailed": "No se pudo buscar usuarios",
+    "noResults": "No hay usuarios. Prueba otra búsqueda.",
+    "impersonate": "Suplantar",
+    "starting": "Iniciando…",
+    "startFailed": "No se pudo iniciar la suplantación",
+    "started": "Ahora ves como {user}",
+    "banner": "Suplantando a {user}",
+    "end": "Terminar suplantación",
+    "ending": "Terminando…",
+    "unknownUser": "este usuario"
   }
 }
