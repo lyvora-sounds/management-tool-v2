@@ -127,6 +127,16 @@ const LEGACY_RULES: LegacyRule[] = [
     names: ["actor", "ticket"],
   },
   {
+    pattern: /^(.+) asignó a (.+) como code reviewer de "(.+)"$/,
+    key: "activity.codeReviewerAssigned",
+    names: ["actor", "name", "ticket"],
+  },
+  {
+    pattern: /^(.+) removió al code reviewer de la tarea "(.+)"$/,
+    key: "activity.codeReviewerRemoved",
+    names: ["actor", "ticket"],
+  },
+  {
     pattern: /^(.+) asignó "(.+)" a (.+)$/,
     key: "activity.ticketAssigned",
     names: ["actor", "ticket", "assignee"],

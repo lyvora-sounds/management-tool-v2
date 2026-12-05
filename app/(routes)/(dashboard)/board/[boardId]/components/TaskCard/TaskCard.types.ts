@@ -22,6 +22,7 @@ export type TaskWithLabels = TaskModel & {
   assignee?: BoardUser | null;
   qa?: BoardUser | null;
   reporter?: BoardUser | null;
+  codeReviewer?: BoardUser | null;
   collaborators: TaskCollaborator[];
   assignees?: TaskAssignee[];
   priority?: string | null;
