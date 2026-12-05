@@ -72,7 +72,9 @@ export async function flushOutbox(
   fetchImpl: typeof apiFetch = apiFetch,
   db?: LocalFirstDb,
 ): Promise<{ sent: number; failed: number }> {
-  if (!isFunctionalStorageAllowed()) {
+  // Consent gate applies when opening the singleton. An explicit db is used for
+  // tests and for consent-revocation wipe (flush pending rows before IndexedDB delete).
+  if (!db && !isFunctionalStorageAllowed()) {
     return { sent: 0, failed: 0 };
   }
   const store = db ?? getLocalFirstDb();
