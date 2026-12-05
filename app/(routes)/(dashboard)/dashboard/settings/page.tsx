@@ -41,6 +41,7 @@ import { McpSettings } from "./components/McpSettings";
 import { AppearanceSettings } from "./components/AppearanceSettings";
 import { KikiSummarySetting } from "./components/KikiSummarySetting";
 import { TwoFactorSettings } from "./components/TwoFactorSettings";
+import { DataExportSettings } from "./components/DataExportSettings";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
 
 const PROVIDERS: {
@@ -283,6 +284,7 @@ export default function SettingsPage() {
       {activeTab === "account" && (
         <div className="space-y-6">
           <TwoFactorSettings />
+          <DataExportSettings />
           <div className="w-full min-w-0 [&_.cl-rootBox]:w-full [&_.cl-rootBox]:max-w-full [&_.cl-cardBox]:w-full [&_.cl-cardBox]:max-w-full [&_.cl-cardBox]:shadow-none">
             <UserProfile routing="hash" appearance={clerkAppearance} />
           </div>
