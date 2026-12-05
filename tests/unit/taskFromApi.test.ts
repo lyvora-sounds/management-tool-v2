@@ -18,6 +18,15 @@ describe("a ticket the API created, as the board screens hold it", () => {
     expect(task).toMatchObject({ id: "t1", title: "Ship it", order: 3, number: 12, listId: "l1", priority: null });
   });
 
+  it("defaults codeReviewerId to null until OpenAPI CreatedTask includes it", () => {
+    expect(taskFromApi(created).codeReviewerId).toBeNull();
+    const withReviewer = {
+      ...created,
+      codeReviewerId: "u9",
+    } as ApiCreatedTask & { codeReviewerId: string | null };
+    expect(taskFromApi(withReviewer).codeReviewerId).toBe("u9");
+  });
+
   it("has no share token or calendar event, because a new ticket has neither", () => {
     expect(taskFromApi(created)).toMatchObject({ shareToken: null, googleEventId: null });
   });

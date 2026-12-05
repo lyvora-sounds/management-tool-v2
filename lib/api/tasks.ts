@@ -32,6 +32,11 @@ export function taskFromApi(task: ApiCreatedTask): TaskModel {
       "reporterId" in task
         ? ((task as ApiCreatedTask & { reporterId: string | null }).reporterId ?? null)
         : null,
+    // OpenAPI CreatedTask gains codeReviewerId when the API schema ships.
+    codeReviewerId:
+      "codeReviewerId" in task
+        ? ((task as ApiCreatedTask & { codeReviewerId: string | null }).codeReviewerId ?? null)
+        : null,
     shareToken: null,
     googleEventId: null,
     createdAt: new Date(task.createdAt),

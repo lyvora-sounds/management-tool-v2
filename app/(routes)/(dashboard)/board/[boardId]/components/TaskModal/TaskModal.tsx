@@ -22,6 +22,7 @@ import {
   Tag,
   Users,
   Flag,
+  GitPullRequest,
   Link2,
   X,
 } from "lucide-react";
@@ -78,6 +79,7 @@ import { TaskDescriptionEditor } from "../TaskDescriptionEditor/TaskDescriptionE
 import { TaskAssignee } from "../TaskAssignee/TaskAssignee";
 import { TaskCollaborators } from "../TaskCollaborators/TaskCollaborators";
 import { TaskQa } from "../TaskQa/TaskQa";
+import { TaskCodeReviewer } from "../TaskCodeReviewer/TaskCodeReviewer";
 import { TaskReporter } from "../TaskReporter/TaskReporter";
 import { TaskSubtasks } from "../TaskSubtasks/TaskSubtasks";
 import { TaskPriority } from "../TaskPriority/TaskPriority";
@@ -219,6 +221,9 @@ export function TaskModal({
   const [qa, setQa] = useState<BoardUser | null | undefined>(
     currentTask.qa,
   );
+  const [codeReviewer, setCodeReviewer] = useState<BoardUser | null | undefined>(
+    currentTask.codeReviewer,
+  );
   const [reporter, setReporter] = useState<BoardUser | null | undefined>(
     currentTask.reporter,
   );
@@ -322,6 +327,9 @@ export function TaskModal({
         ...(canAssignPeople && !qa && !isShown("qa")
           ? [{ key: "qa", label: t("qaLabel"), icon: <ShieldCheck size={14} />, group: "ticket" as const }]
           : []),
+        ...(canAssignPeople && !codeReviewer && !isShown("codeReviewer")
+          ? [{ key: "codeReviewer", label: t("codeReviewerLabel"), icon: <GitPullRequest size={14} />, group: "ticket" as const }]
+          : []),
         ...(!hasAttachments && !isShown("attach")
           ? [{ key: "attach", label: t("attach"), icon: <Paperclip size={14} />, group: "ticket" as const }]
           : []),
@@ -403,6 +411,10 @@ export function TaskModal({
       setQa(null);
       updateTask(currentListId, currentTask.id, { qa: null, qaId: null });
       await post("qa", { qaId: null });
+    } else if (key === "codeReviewer") {
+      setCodeReviewer(null);
+      updateTask(currentListId, currentTask.id, { codeReviewer: null, codeReviewerId: null });
+      await post("codeReviewer", { codeReviewerId: null });
     } else if (key === "collaborators") {
       const ids = collaborators.map((collaborator) => collaborator.user.id);
       setCollaborators([]);
@@ -433,6 +445,7 @@ export function TaskModal({
       setActiveLabels(currentTask.labels);
       setAssignee(currentTask.assignee);
       setQa(currentTask.qa);
+      setCodeReviewer(currentTask.codeReviewer);
       setReporter(currentTask.reporter);
       setCollaborators(currentTask.collaborators ?? []);
       setPriority((currentTask.priority as Priority) ?? null);
@@ -1505,6 +1518,7 @@ export function TaskModal({
                   memberCanAssign ||
                   Boolean(assignee) ||
                   Boolean(qa) ||
+                  Boolean(codeReviewer) ||
                   Boolean(reporter) ||
                   collaborators.length > 0) && (
                   <section
@@ -1585,6 +1599,24 @@ export function TaskModal({
                           updateTask(currentListId, currentTask.id, {
                             qa: nextQa,
                             qaId: nextQa ? nextQa.id : null,
+                          });
+                        }}
+                      />
+                      </Prop>
+                      )}
+                      {(codeReviewer || isShown("codeReviewer")) && (
+                      <Prop k="codeReviewer" onRemove={canEdit && canAssignPeople ? () => void removeProperty("codeReviewer") : undefined} removeLabel={t("removeProperty", { name: t("codeReviewerLabel") })}>
+                      <TaskCodeReviewer
+                        taskId={currentTask.id}
+                        boardUsers={boardUsers}
+                        codeReviewer={codeReviewer}
+                        canManage={canManage}
+                        memberCanAssign={memberCanAssign}
+                        onCodeReviewerChange={(nextCodeReviewer) => {
+                          setCodeReviewer(nextCodeReviewer);
+                          updateTask(currentListId, currentTask.id, {
+                            codeReviewer: nextCodeReviewer,
+                            codeReviewerId: nextCodeReviewer ? nextCodeReviewer.id : null,
                           });
                         }}
                       />
