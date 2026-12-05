@@ -1,6 +1,11 @@
 import { Suspense } from "react";
+import { headers } from "next/headers";
 import { SignUp } from "@clerk/nextjs";
-import { resolvePostAuthRedirect } from "@/lib/loginRedirect";
+import {
+  originFromHostHeaders,
+  resolveAllowedRedirectOrigins,
+  resolvePostAuthRedirect,
+} from "@/lib/loginRedirect";
 import { SignUpConsentGate } from "./SignUpConsentGate";
 
 const appearance = {
@@ -55,7 +60,17 @@ export default async function SignUpPage({
 }: {
   searchParams: Promise<SignUpSearchParams>;
 }) {
-  const redirectUrl = resolvePostAuthRedirect(await searchParams);
+  const h = await headers();
+  const requestOrigin = originFromHostHeaders({
+    host: h.get("host"),
+    forwardedHost: h.get("x-forwarded-host"),
+    forwardedProto: h.get("x-forwarded-proto"),
+  });
+  const redirectUrl = resolvePostAuthRedirect(await searchParams, {
+    allowedOrigins: resolveAllowedRedirectOrigins(
+      requestOrigin ? [requestOrigin] : [],
+    ),
+  });
   return (
     <Suspense fallback={null}>
       <SignUpConsentGate>
