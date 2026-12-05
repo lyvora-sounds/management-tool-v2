@@ -12,6 +12,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { locales, localeDetails, isLocale, type Locale } from "@/i18n/routing";
 import { setLocale } from "@/actions/locale";
+import {
+  isFunctionalStorageAllowed,
+  openCookiePreferences,
+} from "@/lib/cookieConsent";
 import { cn } from "@/lib/utils";
 
 interface LanguageSwitcherProps {
@@ -27,6 +31,11 @@ export function LanguageSwitcher({ className }: LanguageSwitcherProps) {
 
   const handleLocaleChange = (newLocale: Locale) => {
     if (newLocale === currentLocale || isPending) return;
+
+    if (!isFunctionalStorageAllowed()) {
+      openCookiePreferences();
+      return;
+    }
 
     setIsPending(true);
     void setLocale(newLocale)

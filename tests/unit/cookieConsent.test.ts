@@ -1,4 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+const clearLocalFirstDbMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+
+vi.mock("@/lib/local-first/db", () => ({
+  clearLocalFirstDb: clearLocalFirstDbMock,
+}));
 import { LEGAL_CONFIG, getLegalTemplateVars } from "@/lib/legalConfig";
 import {
   COOKIE_CONSENT_STORAGE_KEY,
@@ -212,7 +218,7 @@ describe("cookieConsent helpers", () => {
     expect(readPendingSignUpConsent(storage)).toBeNull();
   });
 
-  it("enforces prior opt-in for functional storage and clears optional keys/cookies on rejection", () => {
+  it("enforces prior opt-in for functional storage and clears optional keys/cookies on rejection", async () => {
     const storage = createMemoryStorage({
       recent_boards: '["b1"]',
       "kiki.hierarchy.open": "1",
@@ -227,8 +233,11 @@ describe("cookieConsent helpers", () => {
     );
     expect(isFunctionalStorageAllowed(storage)).toBe(false);
 
+    clearLocalFirstDbMock.mockClear();
     const expiredCookies: string[] = [];
     clearOptionalFunctionalStorage(storage, (name) => expiredCookies.push(name));
+
+    await vi.waitFor(() => expect(clearLocalFirstDbMock).toHaveBeenCalledOnce());
 
     for (const key of OPTIONAL_LOCAL_STORAGE_KEYS) {
       expect(storage.getItem(key)).toBeNull();

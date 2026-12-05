@@ -1,5 +1,9 @@
 import "fake-indexeddb/auto";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/cookieConsent", () => ({
+  isFunctionalStorageAllowed: () => true,
+}));
 import { createLocalFirstDb, type LocalFirstDb } from "@/lib/local-first/db";
 import { readBoardCache, writeBoardCache } from "@/lib/local-first/boardCache";
 import { enqueueAndSend, flushOutbox } from "@/lib/local-first/outbox";
