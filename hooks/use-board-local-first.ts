@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import type { ListWithTasks } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCard/TaskCard.types";
 import { useBoardStore } from "@/app/(routes)/(dashboard)/board/[boardId]/store/useBoardStore";
+import { isFunctionalStorageAllowed } from "@/lib/cookieConsent";
 import { deleteBoardCache, readBoardCache, writeBoardCache } from "@/lib/local-first/boardCache";
 import { isBoardEventStreamConfigured, isLocalFirstEnabled } from "@/lib/local-first/flags";
 import { flushOutbox } from "@/lib/local-first/outbox";
@@ -29,7 +30,7 @@ export function useBoardLocalFirst({ boardId, initialLists }: Options) {
 
   // Warm start from IndexedDB only if RSC has not applied yet (avoid stale overwrite).
   useEffect(() => {
-    if (!isLocalFirstEnabled()) return;
+    if (!isLocalFirstEnabled() || !isFunctionalStorageAllowed()) return;
     serverSynced.current = false;
     let cancelled = false;
     void (async () => {
@@ -53,14 +54,14 @@ export function useBoardLocalFirst({ boardId, initialLists }: Options) {
     serverSynced.current = true;
     skipPersist.current = true;
     setLists(initialLists);
-    if (isLocalFirstEnabled()) {
+    if (isLocalFirstEnabled() && isFunctionalStorageAllowed()) {
       void writeBoardCache(boardId, initialLists).catch(() => {});
     }
   }, [boardId, initialLists, setLists]);
 
   // Persist client mutations (DnD, etc.) for the next visit, including empty boards.
   useEffect(() => {
-    if (!isLocalFirstEnabled()) return;
+    if (!isLocalFirstEnabled() || !isFunctionalStorageAllowed()) return;
     if (skipPersist.current) {
       skipPersist.current = false;
       return;
@@ -73,7 +74,7 @@ export function useBoardLocalFirst({ boardId, initialLists }: Options) {
 
   // Flush outbox when we come online / mount.
   useEffect(() => {
-    if (!isLocalFirstEnabled()) return;
+    if (!isLocalFirstEnabled() || !isFunctionalStorageAllowed()) return;
     const flush = () => {
       void flushOutbox().catch(() => {});
     };
@@ -84,7 +85,13 @@ export function useBoardLocalFirst({ boardId, initialLists }: Options) {
 
   // SSE → soft refresh. Refetch on every ready (reconnect gap) and on domain frames.
   useEffect(() => {
-    if (!isLocalFirstEnabled() || !isBoardEventStreamConfigured()) return;
+    if (
+      !isLocalFirstEnabled() ||
+      !isFunctionalStorageAllowed() ||
+      !isBoardEventStreamConfigured()
+    ) {
+      return;
+    }
 
     const ac = new AbortController();
     let stopped = false;

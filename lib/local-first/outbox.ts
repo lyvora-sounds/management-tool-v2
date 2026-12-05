@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/apiClient";
+import { isFunctionalStorageAllowed } from "@/lib/cookieConsent";
 import { getLocalFirstDb, type LocalFirstDb, type OutboxRow } from "./db";
 
 export type OutboxMutation = {
@@ -45,6 +46,9 @@ export async function enqueueAndSend(
   fetchImpl: typeof apiFetch = apiFetch,
   db: LocalFirstDb = getLocalFirstDb(),
 ): Promise<Response | null> {
+  if (!isFunctionalStorageAllowed()) {
+    return sendMutation(mutation, fetchImpl);
+  }
   let row: OutboxRow;
   try {
     row = await enqueueOutbox(mutation, db);
@@ -66,6 +70,9 @@ export async function flushOutbox(
   fetchImpl: typeof apiFetch = apiFetch,
   db: LocalFirstDb = getLocalFirstDb(),
 ): Promise<{ sent: number; failed: number }> {
+  if (!isFunctionalStorageAllowed()) {
+    return { sent: 0, failed: 0 };
+  }
   const pending = await db.outbox.orderBy("createdAt").toArray();
   let sent = 0;
   let failed = 0;

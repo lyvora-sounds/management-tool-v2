@@ -21,6 +21,7 @@ export const OPTIONAL_LOCAL_STORAGE_KEYS = [
 ] as const;
 
 export const OPTIONAL_COOKIE_NAMES = [
+  "NEXT_LOCALE",
   "kiki_appearance",
   "sidebar_state",
 ] as const;
@@ -197,6 +198,12 @@ export function clearOptionalFunctionalStorage(
       }
     }
   }
+
+  void import("@/lib/local-first/db")
+    .then(({ clearLocalFirstDb }) => clearLocalFirstDb())
+    .catch(() => {
+      /* private mode / quota */
+    });
 }
 
 export const CLERK_SIGN_UP_CALLBACK_SEGMENTS = [
