@@ -36,7 +36,7 @@ export function ListItem({ list, boardId, canManage, boardUsers, memberCanAssign
     <div
       ref={setNodeRef}
       style={style}
-      className="glass-panel flex flex-col bg-muted rounded-xl w-64 shrink-0 p-3 gap-2"
+      className="flex flex-col bg-muted rounded-xl w-64 shrink-0 p-3 gap-2"
     >
       <div
         className={canEdit ? "cursor-grab active:cursor-grabbing" : undefined}

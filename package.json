@@ -19,7 +19,8 @@
     "test:e2e:app:headed": "SLOWMO=600 playwright test -c playwright.config.ts --headed",
     "test:e2e:app:ui": "playwright test -c playwright.config.ts --ui",
     "i18n:check": "node scripts/translate.mjs --check",
-    "api:types": "node scripts/api-types.mjs"
+    "api:types": "node scripts/api-types.mjs",
+    "help:videos": "node scripts/help-videos.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.3.0",

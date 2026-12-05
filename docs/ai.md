@@ -66,6 +66,28 @@ description and suggested subtasks follow the original task language. Title beha
 - **Where they show.** `BoardRelationsProvider` keeps the last answer in memory (it is not stored: asking again is a button press, and cached on the API side). The roadmap lists them in a panel with Kiki's one-sentence reason and draws each as a **dotted line** from the blocker to the blocked ticket; they are never part of the conflict or critical-path checks. The ticket's Relations section lists the ones that involve it ("Would block X", "Would be blocked by X") so they can be handled from there too.
 - **Accept** is the ordinary `POST /api/tasks/:taskId/relations` (`blocks`, or `depends_on` from the blocked ticket's side), so it gets the same history entry and the same refusals. If the API refuses (400/409: a relation or a loop made meanwhile) its message is shown and the suggestion is dropped. **Dismiss** is `POST /api/boards/:boardId/relation-suggestions/dismiss { fromTaskId, toTaskId }`: it goes at once and comes back with a message if it fails. The pair is not offered again unless the text of the tickets changes by more than half.
 
+## Decision: who pays for Kiki's AI use (KI-00107)
+
+Decided 2026-12-04: **both**. Whoever starts something a person is waiting for pays with their own key; work that runs without a person watching uses an organization key with a cap.
+
+| What runs | Whose key | Why |
+|---|---|---|
+| Chat with Kiki, ticket summary, suggested dependencies, improve, brain dump, @Kiki replies | The person's own key (as today) | A person pressed a button or wrote a message and sees the cost of what they ask |
+| Delegated runs and Loops (scheduled or event-driven) | The organization's key, set by an organization owner or admin | Nobody is watching: it must not drain the key of whoever created the Loop, and a cap must exist |
+
+Rules that follow from it:
+
+- **Organization key:** stored like the personal one (AES-256-GCM with the same secret), set in Settings by an organization owner or admin, never shown again after saving. Delegation and Loops are off for a board until an admin switches Kiki's automations on **for that board** and an organization key exists.
+- **Cap:** a monthly limit per organization, counted in tokens (not money: prices change per provider). At 80% the admins are notified; at 100% automations stop and say why in the ticket or the Loop's run history. Chat with a personal key is never affected by the cap.
+- **Usage:** every model call records who triggered it, board, feature (chat, summary, suggestions, delegation, Loop), provider, model and tokens in and out, never the text. Settings > AI shows the person's own usage this month; admins see the organization's by feature and board.
+- **No key, no run:** an automation without an organization key does not fall back to someone's personal key.
+- **Out of scope for now:** billing through Kikiboard (the product stays bring-your-own-key), per-person caps and per-board caps.
+
+Work this decision creates (do these before KI-00099, KI-00100 and KI-00108):
+
+- `[kiki-api]` Usage counters for every model call, an organization key with a monthly cap and a per-board switch for Kiki's automations (KI-00109).
+- `[management-tool-v2]` Settings > AI usage view, organization key and cap, and the board switch (KI-00110).
+
 ## MCP
 
 `POST /api/mcp` is a stateless Streamable HTTP MCP endpoint for ChatGPT,

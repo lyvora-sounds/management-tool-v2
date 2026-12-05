@@ -20,6 +20,8 @@ Use this page as a router. Read only the documents relevant to the change instea
 | Slack, Discord, Google Calendar, GitHub, sharing, email, MCP | [Integrations](./integrations.md) | kiki-api: `src/routes/integrations.ts`, `github.ts`, `share.ts`, `src/lib/github/`, `boardWebhooks.ts`; here: `app/api/integrations/github` |
 | Security controls or certification planning | [ISO 27001 Compliance](./iso-27001-compliance-plan.md) | Cross-cutting; verify claims against current code and CI |
 | Legal pages, privacy, cookies, consents, and compliance audit | [Legal compliance](./legal-compliance.md) | `app/(routes)/(home)/{terms,privacy,cookies}`, `components/CookieBanner.tsx`, `lib/cookieConsent.ts`, `SignUpConsentGate.tsx` |
+| Theme, palette, contrast, mode/density/style preferences | [Appearance](./appearance.md) | `app/globals.css`, `lib/appearance.ts`, `components/Appearance/`, `tests/unit/palette.test.ts`; kiki-api: `src/lib/appearance.ts`, `src/routes/settings.ts` |
+| Help center: public guides, their texts and screenshots | [Help center](./help-center.md) | `app/(routes)/(help)/`, `components/Help/`, `lib/help.ts`, `messages/*.json` (`help`), `public/help/`, `tests/unit/help.test.ts` |
 | Spend, location, live traffic, then production security | [Production security checklist](./production-security-checklist.md) | Cross-cutting; section 1 is the service map plus the real-time view, and every row stays unreviewed until it has evidence |
 | Client DB, offline/local-first sync, EventBus push vs poll | [Local-First architecture](./local-first-architecture.md) | Board Zustand store, `use-board-polling`, `kiki-api` events |
 

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { apiFetch } from "@/lib/apiClient";
 import type { ApiSchemas } from "@/lib/api/types";
+import { ChoiceSelect } from "@/components/ui/choice-select";
+import { ChoiceCheckbox } from "@/components/ui/choice-checkbox";
 
 type Options = ApiSchemas["McpConsentOptions"];
 
@@ -100,7 +102,7 @@ export function McpAuthorizeForm({ params }: { params: string }) {
                     : t("board", { name: lockedBoard!.title, organization: lockedBoard!.organizationName })}
                 </p>
               ) : (
-                <select
+                <ChoiceSelect
                   required
                   id="mcp-oauth-selection"
                   value={selection}
@@ -118,7 +120,7 @@ export function McpAuthorizeForm({ params }: { params: string }) {
                       {t("board", { name: board.title, organization: board.organizationName })}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               )}
             </>
           ) : (
@@ -127,7 +129,7 @@ export function McpAuthorizeForm({ params }: { params: string }) {
           <p className="text-sm text-muted-foreground">{t("revoke", { client })}</p>
           {options.writeRequested && (
             <label className="flex gap-2 text-sm">
-              <input type="checkbox" checked={writeAccess} onChange={(event) => setWriteAccess(event.target.checked)} />
+              <ChoiceCheckbox checked={writeAccess} onChange={(event) => setWriteAccess(event.target.checked)} />
               {t("writeAccess")}
             </label>
           )}

@@ -98,7 +98,7 @@ export function TaskAssignee({
             {assignee && (
               <button
                 onClick={() => selectUser(null)}
-                className="text-[11px] text-muted-foreground hover:text-destructive flex items-center gap-0.5 cursor-pointer"
+                className="text-xs text-muted-foreground hover:text-destructive flex items-center gap-0.5 cursor-pointer"
               >
                 <X size={12} />
                 {tCommon("remove")}
@@ -131,7 +131,7 @@ export function TaskAssignee({
                     <div className="min-w-0">
                       <p className="text-xs truncate">{user.name ?? user.email}</p>
                       {user.name && (
-                        <p className="text-[10px] text-muted-foreground truncate">
+                        <p className="text-xs text-muted-foreground truncate">
                           {user.email}
                         </p>
                       )}

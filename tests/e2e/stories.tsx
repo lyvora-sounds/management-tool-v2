@@ -1,3 +1,4 @@
+import * as React from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { AccessDeniedNotice } from "@/app/(routes)/(dashboard)/dashboard/components/AccessDeniedNotice/AccessDeniedNotice";
 import { TaskShareModal } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskShareModal/TaskShareModal";
@@ -18,6 +19,14 @@ import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/comp
 import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetBar";
 import { ShortcutsHelp } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/ShortcutsHelp";
 import { Toaster } from "sonner";
+import { HelpSearch } from "@/components/Help/HelpSearch";
+import { ErrorState } from "@/components/Shared/ErrorState/ErrorState";
+import { OfflineBanner } from "@/components/Shared/OfflineBanner/OfflineBanner";
+import { ChoiceSelect } from "@/components/ui/choice-select";
+import { ChoiceCheckbox } from "@/components/ui/choice-checkbox";
+import { DateField } from "@/components/ui/date-field";
+import { ConfirmProvider, useConfirm } from "@/components/ui/confirm-dialog";
+import { PriorityBadge } from "@/components/Shared/PriorityBadge/PriorityBadge";
 import { TaskRelations, type RelationCandidate } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskRelations";
 import { BoardRelationsProvider, useBoardRelations } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardRelations";
 import { useBoardStore } from "@/app/(routes)/(dashboard)/board/[boardId]/store/useBoardStore";
@@ -487,6 +496,76 @@ export function TaskSuggestionsStory() {
           </div>
         </BoardRelationsProvider>
       </BoardAccessProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+function ConfirmButton() {
+  const confirm = useConfirm();
+  const [answer, setAnswer] = React.useState("none");
+  return (
+    <>
+      <button onClick={async () => setAnswer((await confirm({ message: "Delete the epic Launch? This cannot be undone." })) ? "yes" : "no")}>delete</button>
+      <output data-testid="answer">{answer}</output>
+    </>
+  );
+}
+
+/** The app's own replacements for the browser's select, confirm, date and checkbox. */
+export function ControlsStory() {
+  const [role, setRole] = React.useState("member");
+  const [day, setDay] = React.useState("2027-02-03");
+  const [checked, setChecked] = React.useState(false);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <ConfirmProvider>
+        <div style={{ width: 360, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+          <ChoiceSelect aria-label="Role" value={role} onChange={(e) => setRole(e.target.value)}>
+            <option value="viewer">Viewer</option>
+            <option value="member">Member</option>
+            <option value="admin">Admin</option>
+          </ChoiceSelect>
+          <output data-testid="role">{role}</output>
+          <DateField aria-label="Start" value={day} onChange={(e) => setDay(e.target.value)} />
+          <output data-testid="day">{day}</output>
+          <label>
+            <ChoiceCheckbox checked={checked} onChange={(e) => setChecked(e.target.checked)} aria-label="Write access" /> Write access
+          </label>
+          <output data-testid="checked">{String(checked)}</output>
+          <ConfirmButton />
+          <div data-testid="priorities">
+            {(["urgent", "high", "medium", "low", null] as const).map((p) => (
+              <div key={String(p)}>
+                <PriorityBadge priority={p} label={p ? p[0]!.toUpperCase() + p.slice(1) : "No priority"} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </ConfirmProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+/** The page that failed, the page that is not there, and the banner for a lost connection. */
+export function FeedbackStory({ onRetry }: { onRetry?: () => void }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <OfflineBanner />
+      <ErrorState reference="1325383664" onRetry={onRetry} />
+      <ErrorState kind="notFound" />
+    </NextIntlClientProvider>
+  );
+}
+
+/** The help center's list of guides with its search box. */
+export function HelpSearchStory() {
+  const guides = [
+    { slug: "tickets", title: "Write and organize tickets", summary: "Use the slash menu.", steps: 5, text: "write and organize tickets use the slash menu keyboard shortcuts" },
+    { slug: "kiki", title: "Work with Kiki", summary: "Add your own AI key.", steps: 5, text: "work with kiki add your own ai key suggest dependencies" },
+  ];
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <HelpSearch guides={guides} />
     </NextIntlClientProvider>
   );
 }

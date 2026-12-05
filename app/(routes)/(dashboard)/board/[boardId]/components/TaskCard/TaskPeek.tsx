@@ -106,7 +106,7 @@ export function TaskPeek({
             </span>
           )}
           {task.epic && (
-            <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold text-white" style={{ backgroundColor: task.epic.color }}>
+            <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold text-white" style={{ backgroundColor: task.epic.color }}>
               <Layers size={10} aria-hidden />
               {task.epic.title}
             </span>
@@ -125,7 +125,7 @@ export function TaskPeek({
             </span>
           )}
           {task.labels.map(({ label }) => (
-            <span key={label.id} className="rounded px-1.5 py-0.5 text-[10px] font-medium text-white" style={{ backgroundColor: label.color }}>
+            <span key={label.id} className="rounded px-1.5 py-0.5 text-xs font-medium text-white" style={{ backgroundColor: label.color }}>
               {label.title}
             </span>
           ))}
@@ -136,7 +136,7 @@ export function TaskPeek({
         </p>
 
         <div className="rounded-lg border bg-muted/30 px-3 py-2 text-sm">
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{t("peekLastComment")}</p>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("peekLastComment")}</p>
           {last.state === "found" ? (
             <p className="line-clamp-3 break-words">
               <span className="font-medium">{last.comment.user.name ?? last.comment.user.email}: </span>

@@ -367,7 +367,7 @@ export function CustomFieldsSettings() {
                 )}
                 <span className="truncate max-w-40">{b.title}</span>
                 {b.isAdmin && (
-                  <span className="text-[10px] opacity-75 bg-black/10 dark:bg-white/10 px-1 rounded">
+                  <span className="text-xs opacity-75 bg-black/10 dark:bg-white/10 px-1 rounded">
                     {t("adminShort")}
                   </span>
                 )}
@@ -412,10 +412,10 @@ export function CustomFieldsSettings() {
                   <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <span className="break-words font-medium text-sm">{field.name}</span>
-                      <Badge variant="secondary" className="text-[10px] uppercase tracking-wider font-semibold">
+                      <Badge variant="secondary" className="text-xs uppercase tracking-wider font-semibold">
                         {typeLabel(field.type, t)}
                       </Badge>
-                      <Badge variant="outline" className="text-[10px] text-muted-foreground">
+                      <Badge variant="outline" className="text-xs text-muted-foreground">
                         {t("isDefault")}
                       </Badge>
                     </div>
@@ -448,7 +448,7 @@ export function CustomFieldsSettings() {
 
                   {field.options && field.options.length > 0 && (
                     <p className="text-xs text-muted-foreground break-words">
-                      {t("optionsLabel")} <code className="text-[11px]">{field.options.join(", ")}</code>
+                      {t("optionsLabel")} <code className="text-xs">{field.options.join(", ")}</code>
                     </p>
                   )}
                 </div>
@@ -490,7 +490,7 @@ export function CustomFieldsSettings() {
                     <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
                       <div className="flex min-w-0 flex-wrap items-center gap-2">
                         <span className="break-words font-medium text-sm">{field.name}</span>
-                        <Badge variant="secondary" className="text-[10px] uppercase tracking-wider font-semibold">
+                        <Badge variant="secondary" className="text-xs uppercase tracking-wider font-semibold">
                           {typeLabel(field.type, t)}
                         </Badge>
                       </div>
@@ -531,7 +531,7 @@ export function CustomFieldsSettings() {
 
                     {field.options && field.options.length > 0 && (
                       <p className="text-xs text-muted-foreground break-words">
-                        {t("optionsLabel")} <code className="text-[11px]">{field.options.join(", ")}</code>
+                        {t("optionsLabel")} <code className="text-xs">{field.options.join(", ")}</code>
                       </p>
                     )}
                   </div>

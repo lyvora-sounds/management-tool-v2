@@ -419,7 +419,7 @@ export function BoardRoadmap({ lists, boardUsers, epics, boardQuarters }: Props)
                 {layout.ticks.map((tick) => (
                   <g key={tick.day}>
                     <line x1={tick.x} x2={tick.x} y1={0} y2={totalHeight} className="stroke-border" />
-                    <text x={tick.x + 6} y={14} className="fill-muted-foreground text-[11px] font-medium">
+                    <text x={tick.x + 6} y={14} className="fill-muted-foreground text-xs font-medium">
                       {monthLabel(tick.day, tick.kind)}
                     </text>
                   </g>
@@ -427,7 +427,7 @@ export function BoardRoadmap({ lists, boardUsers, epics, boardQuarters }: Props)
                 {layout.todayX !== null && (
                   <g>
                     <line x1={layout.todayX} x2={layout.todayX} y1={HEADER_HEIGHT - 3} y2={totalHeight} className="stroke-primary" strokeWidth={1.5} strokeDasharray="4 3" />
-                    <text x={layout.todayX + 4} y={HEADER_HEIGHT - 5} className="fill-primary text-[10px] font-semibold">
+                    <text x={layout.todayX + 4} y={HEADER_HEIGHT - 5} className="fill-primary text-xs font-semibold">
                       {t("todayLine")}
                     </text>
                   </g>

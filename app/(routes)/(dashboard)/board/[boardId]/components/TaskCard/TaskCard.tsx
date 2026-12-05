@@ -189,7 +189,7 @@ export function TaskCard({
       {...(canEdit ? listeners : {})}
       onKeyDown={onCardKeyDown}
       className={cn(
-        "group relative glass-tile bg-background rounded-lg px-(--card-px) py-(--card-py) shadow-sm border text-(length:--card-text) hover:border-primary/50 transition-colors flex flex-col gap-(--card-gap)",
+        "group relative bg-background rounded-lg px-(--card-px) py-(--card-py) shadow-sm border text-(length:--card-text) hover:border-brand/50 transition-colors flex flex-col gap-(--card-gap)",
         canEdit && "cursor-grab active:cursor-grabbing",
       )}
     >
@@ -209,7 +209,7 @@ export function TaskCard({
         {hierarchyStep && (
           <span
             title={t("hierarchyStepTitle", { step: hierarchyStep.step, total: hierarchyStep.total, root: titleById.get(hierarchyStep.rootId) ?? "" })}
-            className="shrink-0 rounded border bg-muted/50 px-1 font-mono text-[10px] leading-4 tabular-nums text-muted-foreground"
+            className="shrink-0 rounded border bg-muted/50 px-1 font-mono text-xs leading-4 tabular-nums text-muted-foreground"
           >
             {String(hierarchyStep.step).padStart(2, "0")}
           </span>
@@ -254,7 +254,7 @@ export function TaskCard({
               </TooltipTrigger>
               <TooltipContent side="top">
                 {t("peekTitle")}
-                {shortcutsOn && <kbd data-slot="kbd" className="ml-1 rounded bg-background/20 px-1 font-mono text-[10px]">Space</kbd>}
+                {shortcutsOn && <kbd data-slot="kbd" className="ml-1 rounded bg-background/20 px-1 font-mono text-xs">Space</kbd>}
               </TooltipContent>
             </Tooltip>
             <Tooltip>
@@ -288,14 +288,14 @@ export function TaskCard({
         <div className="flex items-center gap-1.5 flex-wrap">
           {task.epic && (
             <span
-              className="text-[10px] font-semibold px-1.5 py-0.2 rounded text-white"
+              className="text-xs font-semibold px-1.5 py-0.2 rounded text-white"
               style={{ backgroundColor: task.epic.color }}
             >
               {task.epic.title}
             </span>
           )}
           {task.quarter && (
-            <span className="text-[10px] text-muted-foreground font-medium px-1 py-0.2 rounded bg-muted">
+            <span className="text-xs text-muted-foreground font-medium px-1 py-0.2 rounded bg-muted">
               {task.quarter}
             </span>
           )}
@@ -312,7 +312,7 @@ export function TaskCard({
                 <span
                   key={cv.id}
                   title={`${cv.customField?.name || t("customValues")}: ${displayVal}`}
-                  className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 max-w-44 truncate"
+                  className="text-xs font-medium px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 max-w-44 truncate"
                 >
                   {cv.customField?.defaultKey === "story_points"
                     ? `${displayVal} SP`
@@ -330,7 +330,7 @@ export function TaskCard({
             {showDue && due && (
               <span
                 className={cn(
-                  "flex items-center gap-1 text-[11px]",
+                  "flex items-center gap-1 text-xs",
                   isOverdue
                     ? "text-red-500 font-medium"
                     : isDueSoon
@@ -348,7 +348,7 @@ export function TaskCard({
             {showSubtasks && (
               <span
                 className={cn(
-                  "flex items-center gap-1 text-[11px]",
+                  "flex items-center gap-1 text-xs",
                   subtaskDone === subtaskTotal
                     ? "text-primary"
                     : "text-muted-foreground",
@@ -361,20 +361,20 @@ export function TaskCard({
             {blocked && (
               <span
                 title={t("relationBlockedMark")}
-                className="flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400"
+                className="flex items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-400"
               >
                 <Lock size={11} aria-hidden />
                 <span className="sr-only">{t("relationBlockedMark")}</span>
               </span>
             )}
             {show.activity && commentCount > 0 && (
-              <span className="flex items-center gap-1 text-[11px]">
+              <span className="flex items-center gap-1 text-xs">
                 <MessageSquare size={11} />
                 {commentCount}
               </span>
             )}
             {show.activity && attachmentCount > 0 && (
-              <span className="flex items-center gap-1 text-[11px]">
+              <span className="flex items-center gap-1 text-xs">
                 <Paperclip size={11} />
                 {attachmentCount}
               </span>

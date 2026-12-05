@@ -6,7 +6,7 @@ import { CalendarDays, CheckCircle2, Circle, AlertCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatDueDate } from "@/lib/i18nFormat";
 import { UpcomingTasksProps } from "./UpcomingTasks.types";
-import { PRIORITY_COLOR } from "./UpcomingTasks.constants";
+import { PriorityBadge } from "@/components/Shared/PriorityBadge/PriorityBadge";
 
 export function UpcomingTasks({ tasks }: UpcomingTasksProps) {
   const t = useTranslations();
@@ -63,11 +63,7 @@ export function UpcomingTasks({ tasks }: UpcomingTasksProps) {
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                {task.priority && PRIORITY_COLOR[task.priority] && (
-                  <span
-                    className={`w-2 h-2 rounded-full ${PRIORITY_COLOR[task.priority]}`}
-                  />
-                )}
+                {task.priority && <PriorityBadge priority={task.priority} label={t(`priority.${task.priority}` as "priority.urgent")} showLabel={false} />}
                 <Badge
                   variant={due.isOverdue ? "destructive" : "secondary"}
                   className="text-xs tabular-nums"

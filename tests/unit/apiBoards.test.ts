@@ -11,6 +11,7 @@ const wire: ApiBoard = {
   memberCanAssign: true,
   kikiMode: "owner",
   kikiTriage: false,
+  kikiAutomations: false,
   accessMode: "organization",
   defaultRole: "member",
   notifyOnTaskCreated: true,

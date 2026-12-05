@@ -100,7 +100,7 @@ export function BoardCard({ board }: BoardCardProps) {
           {!isOwner && (
             <Badge
               variant="secondary"
-              className={`text-[10px] px-1.5 py-0 h-5 ${hasColor ? "bg-white/20 text-white border-0" : ""}`}
+              className={`text-xs px-1.5 py-0 h-5 ${hasColor ? "bg-white/20 text-white border-0" : ""}`}
             >
               <Users size={9} className="mr-1" />
               {tBoards("member")}
@@ -177,7 +177,7 @@ export function BoardCard({ board }: BoardCardProps) {
               style={{ width: `${pct}%` }}
             />
           </div>
-          <div className={`flex items-center justify-between text-[10px] ${mutedTextColor}`}>
+          <div className={`flex items-center justify-between text-xs ${mutedTextColor}`}>
             <span>{tBoards("completedShort", { done: completedTasks, total: totalTasks })}</span>
             <span>{formatRelativeTime(updatedAt, t, locale)}</span>
           </div>

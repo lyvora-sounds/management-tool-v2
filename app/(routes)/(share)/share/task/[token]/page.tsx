@@ -17,6 +17,7 @@ import { KikiLogo } from "@/components/Shared/KikiLogo/KikiLogo";
 import { dateLocale } from "@/i18n/routing";
 import { formatTicketDescriptionHtml } from "@/lib/ticketDescriptionHtml";
 import Link from "next/link";
+import { PriorityBadge } from "@/components/Shared/PriorityBadge/PriorityBadge";
 
 interface Props {
   params: Promise<{ token: string }>;
@@ -69,7 +70,7 @@ export default async function PublicTaskSharePage({ params }: Props) {
           {task.quarter && (
             <>
               <span>/</span>
-              <Badge variant="outline" className="text-[10px] font-medium">
+              <Badge variant="outline" className="text-xs font-medium">
                 {task.quarter}
               </Badge>
             </>
@@ -98,18 +99,7 @@ export default async function PublicTaskSharePage({ params }: Props) {
               {/* Badges Bar */}
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 {/* Priority */}
-                {priorityMeta && (
-                  <Badge
-                    className="text-xs font-medium"
-                    style={{
-                      backgroundColor: `${priorityMeta.color}20`,
-                      color: priorityMeta.color,
-                      borderColor: `${priorityMeta.color}40`,
-                    }}
-                  >
-                    {tPriority(priorityMeta.value)}
-                  </Badge>
-                )}
+                {priorityMeta && <PriorityBadge priority={priorityMeta.value} label={tPriority(priorityMeta.value)} />}
 
                 {/* Epic */}
                 {task.epic && (
@@ -236,7 +226,7 @@ export default async function PublicTaskSharePage({ params }: Props) {
                     className="flex items-center justify-between p-2.5 rounded-lg border bg-muted/30 hover:bg-muted transition-colors text-xs"
                   >
                     <span className="truncate font-medium">{att.filename}</span>
-                    <span className="text-muted-foreground text-[11px] shrink-0 ml-2">
+                    <span className="text-muted-foreground text-xs shrink-0 ml-2">
                       {(att.size / 1024).toFixed(1)} KB
                     </span>
                   </a>

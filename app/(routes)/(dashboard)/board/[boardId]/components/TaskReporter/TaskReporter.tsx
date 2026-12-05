@@ -53,7 +53,7 @@ export function TaskReporter({
     if (!reporter) return null;
     return (
       <div className="flex items-center gap-1.5 border rounded-md px-2 py-1 h-8 bg-muted/40 text-xs">
-        <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">
+        <span className="text-xs font-bold text-sky-600 dark:text-sky-400">
           {t("reporterLabel")}:
         </span>
         <div
@@ -113,7 +113,7 @@ export function TaskReporter({
             {reporter && (
               <button
                 onClick={() => selectUser(null)}
-                className="text-[11px] text-muted-foreground hover:text-destructive flex items-center gap-0.5 cursor-pointer shrink-0"
+                className="text-xs text-muted-foreground hover:text-destructive flex items-center gap-0.5 cursor-pointer shrink-0"
               >
                 <X size={12} />
                 {tCommon("remove")}
@@ -149,7 +149,7 @@ export function TaskReporter({
                         {user.name ?? user.email}
                       </p>
                       {user.name && (
-                        <p className="text-[10px] text-muted-foreground truncate">
+                        <p className="text-xs text-muted-foreground truncate">
                           {user.email}
                         </p>
                       )}

@@ -110,7 +110,7 @@ export function TaskCollaborators({
                     </div>
                   ))}
                   {assigned.length > 3 && (
-                    <span className="text-[10px] font-medium pl-1 text-muted-foreground">
+                    <span className="text-xs font-medium pl-1 text-muted-foreground">
                       +{assigned.length - 3}
                     </span>
                   )}
@@ -152,7 +152,7 @@ export function TaskCollaborators({
                   <div className="min-w-0">
                     <p className="text-xs truncate">{user.name ?? user.email}</p>
                     {user.name && (
-                      <p className="text-[10px] text-muted-foreground truncate">
+                      <p className="text-xs text-muted-foreground truncate">
                         {user.email}
                       </p>
                     )}

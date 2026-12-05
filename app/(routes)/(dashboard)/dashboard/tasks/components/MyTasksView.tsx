@@ -31,9 +31,9 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { isDoneList } from "@/lib/statusTheme";
-import { PRIORITY_CONFIG } from "@/lib/taskDisplay";
 import { DashboardTaskRow } from "../../components/DashboardTaskRow/DashboardTaskRow";
 import { apiFetch } from "@/lib/apiClient";
+import { PriorityBadge } from "@/components/Shared/PriorityBadge/PriorityBadge";
 
 interface BoardListInfo {
   id: string;
@@ -361,16 +361,10 @@ export function MyTasksView({ initialTasks, userId, boards }: Props) {
           (item) => (item.priority ?? "none") === key,
         );
         if (groupTasks.length > 0) {
-          const cfg = PRIORITY_CONFIG[key] ?? {
-            label: tPriority("none"),
-            bg: "bg-muted",
-            text: "text-muted-foreground",
-            dot: "bg-muted-foreground",
-          };
           sections.push({
             id: key,
             title: tPriority(key),
-            icon: <span className={cn("w-2.5 h-2.5 rounded-full", cfg.dot)} />,
+            icon: <PriorityBadge priority={key} label={tPriority(key)} showLabel={false} />,
             badgeVariant: "outline" as const,
             tasks: groupTasks,
           });
@@ -540,16 +534,16 @@ export function MyTasksView({ initialTasks, userId, boards }: Props) {
                 {tPriority("all")}
               </SelectItem>
               <SelectItem value="urgent" className="text-xs">
-                {tPriority("urgent")}
+                <PriorityBadge priority="urgent" label={tPriority("urgent")} />
               </SelectItem>
               <SelectItem value="high" className="text-xs">
-                {tPriority("high")}
+                <PriorityBadge priority="high" label={tPriority("high")} />
               </SelectItem>
               <SelectItem value="medium" className="text-xs">
-                {tPriority("medium")}
+                <PriorityBadge priority="medium" label={tPriority("medium")} />
               </SelectItem>
               <SelectItem value="low" className="text-xs">
-                {tPriority("low")}
+                <PriorityBadge priority="low" label={tPriority("low")} />
               </SelectItem>
             </SelectContent>
           </Select>
@@ -623,7 +617,7 @@ export function MyTasksView({ initialTasks, userId, boards }: Props) {
               <div className="flex items-center gap-2 px-1">
                 {section.icon}
                 <h3 className="text-sm font-semibold tracking-tight">{section.title}</h3>
-                <Badge variant={section.badgeVariant} className="text-[10px] h-5 px-1.5">
+                <Badge variant={section.badgeVariant} className="text-xs h-5 px-1.5">
                   {section.tasks.length}
                 </Badge>
               </div>

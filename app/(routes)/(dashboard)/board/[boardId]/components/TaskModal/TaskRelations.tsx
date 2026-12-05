@@ -69,6 +69,7 @@ export function TaskRelations({
 }) {
   const t = useTranslations("task");
   const tSuggest = useTranslations("relationSuggestions");
+  const tFeedback = useTranslations("feedback");
   const { canEdit } = useBoardAccess();
   const { suggestions } = useBoardRelations();
   const [state, setState] = useState<State>({ taskId, relations: null });
@@ -141,8 +142,32 @@ export function TaskRelations({
         return;
       }
       update(relations.filter((entry) => entry.id !== relation.id));
+      // Reversible, so no "are you sure": it is done, and one click brings it back.
+      toast(tFeedback("relationRemoved"), { action: { label: tFeedback("undo"), onClick: () => void restore(relation) } });
     } catch {
       toast.error(t("relationRemoveFailed"));
+    }
+  };
+
+  const restore = async (relation: TicketRelation) => {
+    const request: RelationRequest = relation.type === "blocks" ? (relation.direction === "outgoing" ? "blocks" : "depends_on") : relation.type;
+    try {
+      const response = await apiFetch(`/api/tasks/${taskId}/relations`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: request, taskId: relation.task.id }),
+      });
+      if (!response.ok) {
+        toast.error(await messageOf(response, tFeedback("relationRestoreFailed")));
+        return;
+      }
+      const restored = (await response.json()) as TicketRelation;
+      setState((current) => (current.taskId === taskId ? { taskId, relations: [...(current.relations ?? []), restored] } : current));
+      countRef.current?.((relations?.length ?? 0));
+      onChanged?.();
+      toast.success(tFeedback("relationRestored"));
+    } catch {
+      toast.error(tFeedback("relationRestoreFailed"));
     }
   };
 
@@ -186,7 +211,7 @@ export function TaskRelations({
               onClick={() => setType(request)}
               className={cn(
                 "cursor-pointer rounded-md border px-2 py-1 text-xs font-medium transition-colors pointer-coarse:min-h-11",
-                type === request ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted",
+                type === request ? "border-brand bg-brand/10 text-brand" : "text-muted-foreground hover:bg-muted",
               )}
             >
               {t(TYPE_LABEL_KEYS[request])}
@@ -233,14 +258,14 @@ export function TaskRelations({
   return (
     <section data-prop="relations" aria-label={t("relationGroup")} className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           <Link2 size={12} aria-hidden />
           {t("relations")}
         </h3>
         {waiting > 0 && (
           <span
             title={t("relationBlockedTitle", { count: waiting })}
-            className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300"
+            className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-300"
           >
             <Lock size={11} aria-hidden />
             {t("relationBlockedMark")}
@@ -293,7 +318,7 @@ export function TaskRelations({
                   <span className={cn("min-w-0 max-w-56 truncate", relation.task.archived && "italic text-muted-foreground")}>
                     {relation.task.title}
                   </span>
-                  {relation.task.archived && <span className="shrink-0 text-[10px] text-muted-foreground">({t("relationArchived")})</span>}
+                  {relation.task.archived && <span className="shrink-0 text-xs text-muted-foreground">({t("relationArchived")})</span>}
                 </button>
                 {canEdit && (
                   <button

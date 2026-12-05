@@ -191,7 +191,7 @@ export default function CalendarPage() {
                       {pending > 0 && (
                         <span
                           className={cn(
-                            "hidden sm:block text-[10px] leading-none px-1 py-0.5 rounded font-medium",
+                            "hidden sm:block text-xs leading-none px-1 py-0.5 rounded font-medium",
                             isSelected
                               ? "bg-primary-foreground/20 text-primary-foreground"
                               : "bg-primary/10 text-primary",
@@ -203,7 +203,7 @@ export default function CalendarPage() {
                       {done > 0 && (
                         <span
                           className={cn(
-                            "hidden sm:block text-[10px] leading-none px-1 py-0.5 rounded",
+                            "hidden sm:block text-xs leading-none px-1 py-0.5 rounded",
                             isSelected
                               ? "bg-primary-foreground/10 text-primary-foreground/70"
                               : "bg-muted-foreground/10 text-muted-foreground",

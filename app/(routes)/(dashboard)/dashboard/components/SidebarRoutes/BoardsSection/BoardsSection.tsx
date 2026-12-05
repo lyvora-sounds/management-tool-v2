@@ -75,7 +75,7 @@ export function BoardsSection() {
 
           {Object.values(groupedBoards).map((group) => (
             <div key={group.id} className="pt-1">
-              <Link href="/dashboard/organizations" className="block truncate px-3 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 hover:text-foreground" title={group.name}>{group.name}</Link>
+              <Link href="/dashboard/organizations" className="block truncate px-3 pb-0.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60 hover:text-foreground" title={group.name}>{group.name}</Link>
               {group.boards.map(renderBoard)}
             </div>
           ))}

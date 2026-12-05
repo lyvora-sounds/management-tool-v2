@@ -129,7 +129,7 @@ export function TaskLabels({ taskId, boardId, activeLabels, onLabelsChange }: Ta
                   .map((l) => (
                     <span
                       key={l.id}
-                      className="h-4 w-8 rounded-sm text-[10px] text-white px-1 flex items-center"
+                      className="h-4 w-8 rounded-sm text-xs text-white px-1 flex items-center"
                       style={{ backgroundColor: l.color }}
                     >
                       {l.title ? l.title.slice(0, 4) : ""}
