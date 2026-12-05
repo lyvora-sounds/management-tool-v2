@@ -208,10 +208,13 @@ describe("flushPendingSignUpConsent", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it("POSTs mapped items and clears sessionStorage only on 201", async () => {
+  it("claims pending before POST and leaves storage empty on 201", async () => {
     const session = createMemoryStorage();
     savePendingSignUpConsent(pending, session);
-    const fetchImpl = vi.fn(async () => new Response("{}", { status: 201 }));
+    const fetchImpl = vi.fn(async () => {
+      expect(session.getItem(PENDING_SIGNUP_CONSENT_KEY)).toBeNull();
+      return new Response("{}", { status: 201 });
+    });
     expect(
       await flushPendingSignUpConsent({ fetchImpl, sessionStorage: session }),
     ).toBe("flushed");
@@ -219,7 +222,7 @@ describe("flushPendingSignUpConsent", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps pending payload when the API rejects", async () => {
+  it("restores pending payload when the API rejects", async () => {
     const session = createMemoryStorage();
     savePendingSignUpConsent(pending, session);
     const fetchImpl = vi.fn(async () => new Response("{}", { status: 401 }));
@@ -227,6 +230,31 @@ describe("flushPendingSignUpConsent", () => {
       await flushPendingSignUpConsent({ fetchImpl, sessionStorage: session }),
     ).toBe("failed");
     expect(session.getItem(PENDING_SIGNUP_CONSENT_KEY)).not.toBeNull();
+  });
+
+  it("lets a concurrent second flush no-op after the first claims pending", async () => {
+    const session = createMemoryStorage();
+    savePendingSignUpConsent(pending, session);
+    let release!: (value: Response) => void;
+    const gate = new Promise<Response>((resolve) => {
+      release = resolve;
+    });
+    const fetchImpl = vi.fn(async () => gate);
+
+    const first = flushPendingSignUpConsent({
+      fetchImpl,
+      sessionStorage: session,
+    });
+    await Promise.resolve();
+    const second = await flushPendingSignUpConsent({
+      fetchImpl,
+      sessionStorage: session,
+    });
+    expect(second).toBe("empty");
+    release(new Response("{}", { status: 201 }));
+    expect(await first).toBe("flushed");
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(session.getItem(PENDING_SIGNUP_CONSENT_KEY)).toBeNull();
   });
 });
 

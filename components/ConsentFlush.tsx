@@ -38,8 +38,8 @@ export function ConsentFlush() {
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
     const finishPass = (result: "complete" | "retry") => {
-      if (cancelled) return;
       inFlight.current = false;
+      if (cancelled) return;
       if (result === "complete") {
         completedForSession.current = true;
         return;
@@ -77,6 +77,9 @@ export function ConsentFlush() {
 
     return () => {
       cancelled = true;
+      // Allow a Strict Mode remount to start a fresh pass. Duplicate sign-up
+      // POSTs are prevented by claiming pending in flushPendingSignUpConsent
+      // before await.
       inFlight.current = false;
       if (retryTimer !== undefined) clearTimeout(retryTimer);
     };
