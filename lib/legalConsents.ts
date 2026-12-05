@@ -1,5 +1,8 @@
 import {
   LEGAL_DOC_VERSIONS,
+  clearPendingSignUpConsent,
+  readCookieConsent,
+  readPendingSignUpConsent,
   type CookieConsentPreferences,
   type PendingSignUpConsentRecord,
   type StorageLike,
@@ -98,4 +101,57 @@ export function clearCookieConsentSyncedAt(
   } catch {
     // Storage unavailable
   }
+}
+
+export type RecordConsentsFetch = (
+  path: string,
+  init?: RequestInit,
+) => Promise<Response>;
+
+export async function recordLegalConsents(
+  fetchImpl: RecordConsentsFetch,
+  consents: LegalConsentItem[],
+): Promise<{ ok: true; status: 201 } | { ok: false; status: number }> {
+  const res = await fetchImpl("/api/legal/consents", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ consents }),
+  });
+  if (res.status === 201) return { ok: true, status: 201 };
+  return { ok: false, status: res.status };
+}
+
+export async function flushPendingSignUpConsent(opts: {
+  fetchImpl: RecordConsentsFetch;
+  sessionStorage?: StorageLike | null;
+}): Promise<"flushed" | "empty" | "failed"> {
+  const pending = readPendingSignUpConsent(opts.sessionStorage);
+  if (!pending) return "empty";
+
+  const result = await recordLegalConsents(
+    opts.fetchImpl,
+    pendingSignUpToConsentItems(pending),
+  );
+  if (!result.ok) return "failed";
+  clearPendingSignUpConsent(opts.sessionStorage);
+  return "flushed";
+}
+
+export async function syncCookieConsentIfNeeded(opts: {
+  fetchImpl: RecordConsentsFetch;
+  checkboxText: string;
+  localStorage?: StorageLike | null;
+}): Promise<"synced" | "skipped" | "failed"> {
+  const prefs = readCookieConsent(opts.localStorage);
+  if (!prefs) return "skipped";
+
+  const syncedAt = readCookieConsentSyncedAt(opts.localStorage);
+  if (syncedAt === prefs.updatedAt) return "skipped";
+
+  const result = await recordLegalConsents(opts.fetchImpl, [
+    cookiePrefsToConsentItem(prefs, opts.checkboxText),
+  ]);
+  if (!result.ok) return "failed";
+  writeCookieConsentSyncedAt(prefs.updatedAt, opts.localStorage);
+  return "synced";
 }
