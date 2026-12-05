@@ -28,7 +28,8 @@ type ImpersonationStart = {
 export function AdminImpersonationClient() {
   const t = useTranslations("impersonation");
   const router = useRouter();
-  const { isLoaded, signIn, setActive } = useSignIn();
+  // Clerk v7 custom-flow API (`SignInFutureResource`): ticket + finalize.
+  const { signIn, fetchStatus } = useSignIn();
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [query, setQuery] = useState("");
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -78,7 +79,7 @@ export function AdminImpersonationClient() {
   }, [query, t]);
 
   const impersonate = async (target: AdminUser) => {
-    if (!isLoaded || !signIn || !setActive || startingId) return;
+    if (!signIn || startingId || fetchStatus === "fetching") return;
     setStartingId(target.id);
     try {
       const res = await apiFetch("/api/admin/impersonation", {
@@ -92,15 +93,20 @@ export function AdminImpersonationClient() {
         return;
       }
       const data = (await res.json()) as ImpersonationStart;
-      const result = await signIn.create({
-        strategy: "ticket",
-        ticket: data.token,
-      });
-      if (!result.createdSessionId) {
+      const ticketResult = await signIn.ticket({ ticket: data.token });
+      if (ticketResult.error) {
+        toast.error(ticketResult.error.message || t("startFailed"));
+        return;
+      }
+      if (signIn.status !== "complete") {
         toast.error(t("startFailed"));
         return;
       }
-      await setActive({ session: result.createdSessionId });
+      const finalizeResult = await signIn.finalize();
+      if (finalizeResult.error) {
+        toast.error(finalizeResult.error.message || t("startFailed"));
+        return;
+      }
       toast.success(t("started", { user: target.email }));
       router.push("/dashboard");
       router.refresh();
@@ -171,7 +177,7 @@ export function AdminImpersonationClient() {
               <Button
                 type="button"
                 variant="secondary"
-                disabled={startingId === user.id || !isLoaded}
+                disabled={startingId === user.id || fetchStatus === "fetching"}
                 onClick={() => void impersonate(user)}
               >
                 {startingId === user.id ? t("starting") : t("impersonate")}
