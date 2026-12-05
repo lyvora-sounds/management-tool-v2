@@ -135,7 +135,8 @@
     "analyticsTitle": "Analytics at marketing",
     "analyticsDesc": "Hindi naglo-load ang {platformName} ng third-party analytics, advertising pixels, o cross-site tracking cookies.",
     "notUsed": "Hindi ginagamit",
-    "savePreferences": "I-save ang mga kagustuhan"
+    "savePreferences": "I-save ang mga kagustuhan",
+    "consentProofText": "Mga setting ng cookie at storage: necessary=always; functional={functional}; analytics=off; marketing=off"
   },
   "home": {
     "heroBadge": "Pamamahala ng proyekto, pina-simple",

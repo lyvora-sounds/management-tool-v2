@@ -135,7 +135,8 @@
     "analyticsTitle": "Analítica y marketing",
     "analyticsDesc": "{platformName} no carga analítica de terceros, píxeles publicitarios ni cookies de seguimiento entre sitios.",
     "notUsed": "No utilizado",
-    "savePreferences": "Guardar preferencias"
+    "savePreferences": "Guardar preferencias",
+    "consentProofText": "Preferencias de cookies y almacenamiento: necesarias=siempre; funcionales={functional}; analítica=off; marketing=off"
   },
   "home": {
     "heroBadge": "Gestión de proyectos, simplificada",

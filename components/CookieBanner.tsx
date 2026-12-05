@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Cookie, ShieldCheck, SlidersHorizontal, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { getLegalTemplateVars } from "@/lib/legalConfig";
+import { apiFetch } from "@/lib/apiClient";
 import {
   COOKIE_PREFERENCES_EVENT,
   buildConsentPreferences,
@@ -12,7 +12,15 @@ import {
   isGlobalPrivacyControlEnabled,
   readCookieConsent,
   writeCookieConsent,
+  type CookieConsentPreferences,
 } from "@/lib/cookieConsent";
+import { getLegalTemplateVars } from "@/lib/legalConfig";
+import {
+  clearCookieConsentSyncedAt,
+  cookiePrefsToConsentItem,
+  recordLegalConsents,
+  writeCookieConsentSyncedAt,
+} from "@/lib/legalConsents";
 
 export function CookieBanner() {
   const t = useTranslations("cookie");
@@ -21,6 +29,23 @@ export function CookieBanner() {
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [functionalEnabled, setFunctionalEnabled] = useState(false);
   const [gpcDetected, setGpcDetected] = useState(false);
+
+  const postCookieConsentProof = (prefs: CookieConsentPreferences) => {
+    // Force a future ConsentFlush retry if this POST fails or the user is anonymous.
+    clearCookieConsentSyncedAt();
+    const checkboxText = t("consentProofText", {
+      functional: prefs.functional ? "on" : "off",
+    });
+    void recordLegalConsents(apiFetch, [
+      cookiePrefsToConsentItem(prefs, checkboxText),
+    ])
+      .then((result) => {
+        if (result.ok) writeCookieConsentSyncedAt(prefs.updatedAt);
+      })
+      .catch(() => {
+        // Local consent already saved; ConsentFlush retries after sign-in.
+      });
+  };
 
   useEffect(() => {
     const gpc = isGlobalPrivacyControlEnabled();
@@ -38,6 +63,7 @@ export function CookieBanner() {
         clearOptionalFunctionalStorage();
         setFunctionalEnabled(false);
         setBannerVisible(false);
+        postCookieConsentProof(prefs);
       } else {
         // EU/CH ePrivacy: no pre-ticked non-essential toggles.
         setFunctionalEnabled(false);
@@ -58,6 +84,7 @@ export function CookieBanner() {
       window.clearTimeout(timer);
       window.removeEventListener(COOKIE_PREFERENCES_EVENT, handleOpenPreferences);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only bootstrap; t is stable for proof text
   }, []);
 
   const handleCloseCustomize = () => {
@@ -90,6 +117,7 @@ export function CookieBanner() {
     setFunctionalEnabled(prefs.functional);
     setBannerVisible(false);
     setCustomizeOpen(false);
+    postCookieConsentProof(prefs);
   };
 
   if (!bannerVisible && !customizeOpen) return null;
