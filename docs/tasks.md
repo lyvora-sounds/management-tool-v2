@@ -44,6 +44,7 @@ All tasks and lists must belong to **one** board (cross-board updates 400). On a
 |---|---|
 | Assignee | `POST /api/tasks/[taskId]/assignee` (and `assignees`) |
 | QA | `POST /api/tasks/[taskId]/qa` |
+| Code Reviewer | `POST /api/tasks/[taskId]/codeReviewer` (GitHub PR reviewers via MCP `development.githubReviewers`) |
 | Collaborators | `/api/tasks/[taskId]/collaborators` |
 | Labels | `/api/tasks/[taskId]/labels` |
 | Subtasks | `/api/tasks/[taskId]/subtasks` |

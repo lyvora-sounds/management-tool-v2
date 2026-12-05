@@ -1,6 +1,6 @@
 # Collaboration
 
-People on a card (assignee, QA, collaborators) plus comments drive the in-app inbox. Board-wide history is a separate activity log.
+People on a card (assignee, QA, code reviewer, collaborators) plus comments drive the in-app inbox. Board-wide history is a separate activity log.
 
 ![People, comments, notifications](./diagrams/collaboration.svg)
 
@@ -11,18 +11,18 @@ People on a card (assignee, QA, collaborators) plus comments drive the in-app in
 - Admins/owners can always assign.
 - Members only if `board.memberCanAssign`.
 - Clicking the current assignee **clears** them (toggle).
-- The new assignee must be able to open the board, or the answer is 400. Taking someone off never needs the check. The same applies to QA and collaborators, and to `assigneeId`, `qaId` and `epicId` in `PATCH /api/tasks/updateTask/[taskId]` (the epic must belong to the ticket's board). A label from another board is refused with 404.
+- The new assignee must be able to open the board, or the answer is 400. Taking someone off never needs the check. The same applies to QA, code reviewer and collaborators, and to `assigneeId`, `qaId`, `codeReviewerId` and `epicId` in `PATCH /api/tasks/updateTask/[taskId]` (the epic must belong to the ticket's board). A label from another board is refused with 404.
 - If the new assignee is not the actor → `Notification { type: "assigned" }`.
 - Activity `task_assigned` or `task_unassigned`.
 
-QA (`/qa`) and collaborators (`/collaborators`) follow the same notify-if-not-self pattern.
+QA (`/qa`), code reviewer (`/codeReviewer`) and collaborators (`/collaborators`) follow the same notify-if-not-self pattern.
 
 ## Comments
 
 `POST /api/tasks/[taskId]/comments`
 
 1. Board access required.
-2. Collect unique ids: assignee, QA, each collaborator, minus the commenter.
+2. Collect unique ids: assignee, QA, code reviewer, each collaborator, minus the commenter.
 3. Transaction: insert `Comment` + `notification.createMany` with `type: "comment"`.
 4. Messages are i18n keys encoded by `encodeLogMessage` (same helper as activity).
 

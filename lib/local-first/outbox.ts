@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/apiClient";
+import { isFunctionalStorageAllowed } from "@/lib/cookieConsent";
 import { getLocalFirstDb, type LocalFirstDb, type OutboxRow } from "./db";
 
 export type OutboxMutation = {
@@ -20,8 +21,9 @@ function sendMutation(
 
 export async function enqueueOutbox(
   mutation: OutboxMutation,
-  db: LocalFirstDb = getLocalFirstDb(),
+  db?: LocalFirstDb,
 ): Promise<OutboxRow> {
+  const store = db ?? getLocalFirstDb();
   const row: OutboxRow = {
     id: crypto.randomUUID(),
     method: mutation.method,
@@ -30,7 +32,7 @@ export async function enqueueOutbox(
     createdAt: Date.now(),
     attempts: 0,
   };
-  await db.outbox.put(row);
+  await store.outbox.put(row);
   return row;
 }
 
@@ -43,30 +45,40 @@ export async function enqueueOutbox(
 export async function enqueueAndSend(
   mutation: OutboxMutation,
   fetchImpl: typeof apiFetch = apiFetch,
-  db: LocalFirstDb = getLocalFirstDb(),
+  db?: LocalFirstDb,
 ): Promise<Response | null> {
+  if (!isFunctionalStorageAllowed()) {
+    return sendMutation(mutation, fetchImpl);
+  }
+  const store = db ?? getLocalFirstDb();
   let row: OutboxRow;
   try {
-    row = await enqueueOutbox(mutation, db);
+    row = await enqueueOutbox(mutation, store);
   } catch {
     return sendMutation(mutation, fetchImpl);
   }
 
   try {
     const response = await sendMutation(mutation, fetchImpl);
-    await db.outbox.delete(row.id);
+    await store.outbox.delete(row.id);
     return response;
   } catch {
-    await db.outbox.update(row.id, { attempts: row.attempts + 1 });
+    await store.outbox.update(row.id, { attempts: row.attempts + 1 });
     return null;
   }
 }
 
 export async function flushOutbox(
   fetchImpl: typeof apiFetch = apiFetch,
-  db: LocalFirstDb = getLocalFirstDb(),
+  db?: LocalFirstDb,
 ): Promise<{ sent: number; failed: number }> {
-  const pending = await db.outbox.orderBy("createdAt").toArray();
+  // Consent gate applies when opening the singleton. An explicit db is used for
+  // tests and for consent-revocation wipe (flush pending rows before IndexedDB delete).
+  if (!db && !isFunctionalStorageAllowed()) {
+    return { sent: 0, failed: 0 };
+  }
+  const store = db ?? getLocalFirstDb();
+  const pending = await store.outbox.orderBy("createdAt").toArray();
   let sent = 0;
   let failed = 0;
   for (const row of pending) {
@@ -76,11 +88,11 @@ export async function flushOutbox(
         headers: { "Content-Type": "application/json" },
         body: row.body,
       });
-      await db.outbox.delete(row.id);
+      await store.outbox.delete(row.id);
       if (response.ok) sent += 1;
       else failed += 1;
     } catch {
-      await db.outbox.update(row.id, { attempts: row.attempts + 1 });
+      await store.outbox.update(row.id, { attempts: row.attempts + 1 });
       failed += 1;
       break;
     }

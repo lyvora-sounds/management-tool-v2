@@ -135,7 +135,8 @@
     "analyticsTitle": "Analytics at marketing",
     "analyticsDesc": "Hindi naglo-load ang {platformName} ng third-party analytics, advertising pixels, o cross-site tracking cookies.",
     "notUsed": "Hindi ginagamit",
-    "savePreferences": "I-save ang mga kagustuhan"
+    "savePreferences": "I-save ang mga kagustuhan",
+    "consentProofText": "Mga setting ng cookie at storage: necessary=always; functional={functional}; analytics=off; marketing=off"
   },
   "home": {
     "heroBadge": "Pamamahala ng proyekto, pina-simple",
@@ -1226,7 +1227,7 @@
     "fieldGroupDetails": "Mga katangian",
     "fieldGroupDetailsHint": "Metadata ng ticket para sa planning at AI: priority, labels, custom fields, at wika ng description.",
     "fieldGroupPeople": "Mga tao",
-    "fieldGroupPeopleHint": "Reporter ang nag-uulat. Assignee ang gumagawa. Collaborators tumutulong. QA ang nagrereview.",
+    "fieldGroupPeopleHint": "Reporter ang nag-uulat. Assignee ang gumagawa. Collaborators tumutulong. QA ang nagrereview. Code Reviewer ang nagrereview ng pull request.",
     "attach": "Mag-attach",
     "noEpic": "Walang epic",
     "noQuarter": "Walang quarter",
@@ -1274,6 +1275,8 @@
     "collaboratorsCount": "Mga collaborator ({count})",
     "qaLabel": "QA",
     "qaQuality": "QA / Quality (1 tao)",
+    "codeReviewerLabel": "Code Reviewer",
+    "codeReviewerTitle": "Code Reviewer (GitHub PR reviewer)",
     "reporterLabel": "Reporter",
     "reporterTitle": "Reporter (nag-report ng issue)",
     "subtasks": "Mga subtask",
@@ -1585,6 +1588,12 @@
     "mfaTooMany": "Masyadong maraming subok. Magpadala ng bagong code.",
     "mfaTooSoon": "Maghintay sandali bago magpadala ng panibagong code.",
     "mfaSendFailed": "Hindi naipadala ang email. Subukan ulit.",
+    "dataExportTitle": "I-download ang iyong data",
+    "dataExportDesc": "Mag-export ng JSON na kopya ng iyong personal na data sa Kikiboard (profile, settings, boards na pag-aari mo, memberships, comments, notifications, at consent records). Hindi kasama ang secrets at credentials.",
+    "dataExportButton": "I-download ang JSON",
+    "dataExportBusy": "Inihahanda ang export…",
+    "dataExportError": "Hindi maihanda ang export. Subukan ulit.",
+    "dataExportSuccess": "Na-download ang export.",
     "tabAi": "Artificial intelligence",
     "tabCustomFields": "Custom fields",
     "tabAppearance": "Hitsura",
@@ -1817,6 +1826,8 @@
     "collaboratorRemoved": "Inalis ni {actor} si {name} bilang collaborator sa \"{ticket}\"",
     "qaAssigned": "Ini-assign ni {actor} si {name} bilang QA ng \"{ticket}\"",
     "qaRemoved": "Inalis ni {actor} ang QA sa ticket na \"{ticket}\"",
+    "codeReviewerAssigned": "Ini-assign ni {actor} si {name} bilang code reviewer ng \"{ticket}\"",
+    "codeReviewerRemoved": "Inalis ni {actor} ang code reviewer sa ticket na \"{ticket}\"",
     "reporterAssigned": "Itinakda ni {actor} si {name} bilang reporter ng \"{ticket}\"",
     "reporterRemoved": "Inalis ni {actor} ang reporter sa ticket na \"{ticket}\"",
     "relationAdded": "Iniugnay ni {actor} ang \"{ticket}\" at \"{other}\": {relation, select, blocks {hinaharang ng \"{ticket}\" ang \"{other}\"} depends_on {nakadepende ang \"{ticket}\" sa \"{other}\"} relates_to {magkaugnay sila} duplicates {magkaduplicate sila} other {magkaugnay sila}}",
@@ -1844,6 +1855,7 @@
     "commented": "Nag-comment si {actor} sa ticket na \"{ticket}\"",
     "assignedYouQa": "Ini-assign ka ni {actor} bilang QA sa ticket na \"{ticket}\"",
     "assignedYouReporter": "Itinakda ka ni {actor} bilang reporter sa ticket na \"{ticket}\"",
+    "assignedYouCodeReviewer": "Ini-assign ka ni {actor} bilang code reviewer sa ticket na \"{ticket}\"",
     "addedYouCollaborator": "Idinagdag ka ni {actor} bilang collaborator sa ticket na \"{ticket}\""
   },
   "invite": {

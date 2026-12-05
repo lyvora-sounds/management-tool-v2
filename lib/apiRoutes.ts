@@ -104,7 +104,7 @@ const MIGRATED: Route[] = [
   { method: "PATCH", pattern: /^\/api\/tasks\/updateOrder$/, to: () => "/v1/tasks/order" },
   { method: "DELETE", pattern: /^\/api\/tasks\/deleteTask\/[^/]+$/, to: (p) => `/v1/tasks/${id(p)}` },
   { method: "GET", pattern: /^\/api\/boards\/[^/]+\/tasks$/, to: sameUnderV1 },
-  ...["labels", "assignee", "qa", "reporter", "collaborators"].map((part) => ({ method: "POST", pattern: new RegExp(`^/api/tasks/[^/]+/${part}$`), to: sameUnderV1 })),
+  ...["labels", "assignee", "qa", "reporter", "codeReviewer", "collaborators"].map((part) => ({ method: "POST", pattern: new RegExp(`^/api/tasks/[^/]+/${part}$`), to: sameUnderV1 })),
   { method: "GET", pattern: /^\/api\/tasks\/[^/]+\/subtasks$/, to: sameUnderV1 },
   { method: "POST", pattern: /^\/api\/tasks\/[^/]+\/subtasks$/, to: sameUnderV1 },
   { method: "PATCH", pattern: /^\/api\/tasks\/[^/]+\/subtasks\/[^/]+$/, to: sameUnderV1 },
@@ -132,6 +132,11 @@ const MIGRATED: Route[] = [
 
   // Onboarding
   { method: "PATCH", pattern: /^\/api\/onboarding$/, to: sameUnderV1 },
+
+  // Legal consent proof (KQ-00010) — API lives in kiki-api; UI uses the old /api path name
+  { method: "POST", pattern: /^\/api\/legal\/consents$/, to: sameUnderV1 },
+  // Legal / DSAR (KQ-00021) — API lives in kiki-api; UI uses the old /api path name
+  { method: "GET", pattern: /^\/api\/legal\/export$/, to: sameUnderV1 },
 
   // GitHub: the organization's link and the install flow. The setup page GitHub redirects the browser to is not
   // here: it is a route of this app (the Clerk cookie lives here) that relays to the API itself.

@@ -135,7 +135,8 @@
     "analyticsTitle": "Analytics & marketing",
     "analyticsDesc": "{platformName} does not load third-party analytics, advertising pixels, or cross-site tracking cookies.",
     "notUsed": "Not used",
-    "savePreferences": "Save preferences"
+    "savePreferences": "Save preferences",
+    "consentProofText": "Cookie & storage preferences: necessary=always; functional={functional}; analytics=off; marketing=off"
   },
   "home": {
     "heroBadge": "Project management, simplified",
@@ -1226,7 +1227,7 @@
     "fieldGroupDetails": "Attributes",
     "fieldGroupDetailsHint": "Ticket metadata used for planning and AI: priority, labels, custom fields, and description language.",
     "fieldGroupPeople": "People",
-    "fieldGroupPeopleHint": "Reporter owns the report. Assignee does the work. Collaborators help. QA reviews the result.",
+    "fieldGroupPeopleHint": "Reporter owns the report. Assignee does the work. Collaborators help. QA reviews the result. Code Reviewer reviews the pull request.",
     "attach": "Attach",
     "noEpic": "No epic",
     "noQuarter": "No quarter",
@@ -1274,6 +1275,8 @@
     "collaboratorsCount": "Collaborators ({count})",
     "qaLabel": "QA",
     "qaQuality": "QA / Quality (1 person)",
+    "codeReviewerLabel": "Code Reviewer",
+    "codeReviewerTitle": "Code Reviewer (GitHub PR reviewer)",
     "reporterLabel": "Reporter",
     "reporterTitle": "Reporter (who filed the issue)",
     "subtasks": "Subtasks",
@@ -1585,6 +1588,12 @@
     "mfaTooMany": "Too many attempts. Send a new code.",
     "mfaTooSoon": "Wait a moment before sending another code.",
     "mfaSendFailed": "Couldn't send the email. Try again.",
+    "dataExportTitle": "Download your data",
+    "dataExportDesc": "Export a JSON copy of your Kikiboard personal data (profile, settings, boards you own, memberships, comments, notifications, and consent records). Secrets and credentials are never included.",
+    "dataExportButton": "Download JSON",
+    "dataExportBusy": "Preparing export…",
+    "dataExportError": "Couldn't prepare your export. Try again.",
+    "dataExportSuccess": "Export downloaded.",
     "tabAi": "Artificial intelligence",
     "tabCustomFields": "Custom fields",
     "tabAppearance": "Appearance",
@@ -1817,6 +1826,8 @@
     "collaboratorRemoved": "{actor} removed {name} as a collaborator on \"{ticket}\"",
     "qaAssigned": "{actor} assigned {name} as QA of \"{ticket}\"",
     "qaRemoved": "{actor} removed QA from the ticket \"{ticket}\"",
+    "codeReviewerAssigned": "{actor} assigned {name} as code reviewer of \"{ticket}\"",
+    "codeReviewerRemoved": "{actor} removed the code reviewer from the ticket \"{ticket}\"",
     "reporterAssigned": "{actor} set {name} as reporter of \"{ticket}\"",
     "reporterRemoved": "{actor} removed the reporter from the ticket \"{ticket}\"",
     "relationAdded": "{actor} linked \"{ticket}\" and \"{other}\": {relation, select, blocks {\"{ticket}\" blocks \"{other}\"} depends_on {\"{ticket}\" depends on \"{other}\"} relates_to {they are related} duplicates {they are duplicates} other {they are related}}",
@@ -1844,6 +1855,7 @@
     "commented": "{actor} commented on the ticket \"{ticket}\"",
     "assignedYouQa": "{actor} assigned you as QA on the ticket \"{ticket}\"",
     "assignedYouReporter": "{actor} set you as reporter on the ticket \"{ticket}\"",
+    "assignedYouCodeReviewer": "{actor} assigned you as code reviewer on the ticket \"{ticket}\"",
     "addedYouCollaborator": "{actor} added you as a collaborator on the ticket \"{ticket}\""
   },
   "invite": {

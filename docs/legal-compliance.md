@@ -55,7 +55,7 @@ All legal pages (`/terms`, `/privacy`, `/cookies`), footer copyright notices (`H
   - Re-openable from `HomeFooter.tsx` and `/cookies`.
 - **Sign-Up Separate Consent Gate:** `app/(auth)/sign-up/[[...sign-up]]/SignUpConsentGate.tsx`
   - Separate required Terms of Service and Privacy Policy checkboxes + separate optional unchecked-by-default Marketing Email checkbox (no SMS checkbox because SMS marketing does not exist).
-  - Persists pending consent proof payload in `sessionStorage` (`kiki_pending_signup_consent`) for backend persistence once Ticket 3 ships in `kiki-api`.
+  - Persists pending consent proof payload in `sessionStorage` (`kiki_pending_signup_consent`); `ConsentFlush` posts it to `/v1/legal/consents` on first authenticated load and clears the key only on `201`.
 - **Refund / Cancellation Product Gap:** Flagged explicitly — the repo currently has **zero payment, subscription, or refund code**. Paid-plan terms in `/terms` document the legal framework for future paid tiers (US FTC / CA ARL auto-renewal disclosure + EU 14-day B2C withdrawal right & immediate-performance waiver).
 
 ---
@@ -102,8 +102,8 @@ FOR EACH ROW EXECUTE FUNCTION prevent_legal_consent_log_mutation();
 ```
 
 ### API Contract (`kiki-api`)
-- `POST /v1/legal/consents`: accepts `{ consents: Array<{ consentType, granted, documentVersion, checkboxText, source }> }`, derives `userId`/`email` from verified Clerk JWT (or nullable for anonymous cookie banner), extracts `ipAddress` & `userAgent` via `auditRequestMeta`, and inserts immutable `LegalConsentLog` rows.
-- Frontend wiring: on first authenticated load after sign-up, read `sessionStorage.getItem("kiki_pending_signup_consent")`, POST to `/v1/legal/consents`, and clear `sessionStorage` on `201`.
+- `POST /v1/legal/consents`: accepts `{ consents: Array<{ consentType, granted, documentVersion, checkboxText, source }> }`, derives `userId`/`email` from verified Clerk JWT (requires an authenticated user row; returns `401` otherwise), extracts `ipAddress` & `userAgent` via `auditRequestMeta`, and inserts immutable `LegalConsentLog` rows.
+- Frontend wiring (`management-tool-v2`, KQ-00010): `ConsentFlush` on authenticated load reads `sessionStorage` key `kiki_pending_signup_consent`, `POST`s via `/api/legal/consents` → `/v1/legal/consents`, and clears the key only on `201`. `CookieBanner` records each preference change the same way; anonymous visits keep local consent and sync after sign-in because the shipped API requires an authenticated user row.
 
 ---
 
@@ -162,23 +162,22 @@ FOR EACH ROW EXECUTE FUNCTION prevent_legal_consent_log_mutation();
 - [x] Disclosed `SecurityAuditLog` and `TaskStateTransition` immutability in `/privacy` Section 6.
 - [x] Cookie banner (`CookieBanner.tsx`) offers Accept all / Reject non-essential / Customize, zero pre-ticked boxes, honors Global Privacy Control (GPC), and clears/suppresses optional functional storage (`kiki_appearance`, `sidebar_state`, `recent_boards`, `kiki.hierarchy.open`, `kiki.comments.open`) when `functional === false`.
 - [x] Sign-up (`SignUpConsentGate.tsx`) enforces separate, unbundled, unchecked-by-default Terms, Privacy, and optional Marketing Email checkboxes while passing Clerk OAuth/verification sub-routes (`/sign-up/sso-callback`, `/sign-up/verify-email-address`, etc.) straight through.
+- [x] **Server-side `LegalConsentLog` persistence (`Ticket 3`):** `kiki-api` model/trigger + `POST /v1/legal/consents` (KQ-00012); frontend flush + cookie-banner POST (KQ-00010). Anonymous cookie choices sync after authentication (API returns 401 without a user row).
 - [x] Security controls verified in code: AES-256-GCM encryption (`lib/crypto.ts`), SHA-256 MCP token hashing (`lib/externalAccess.ts`), Svix webhook verification (`app/api/webhooks/clerk/route.ts`), RBAC (`lib/boardAccess.ts`), private R2 storage (`lib/blobStore.ts`).
+- [x] **HTTP security headers & app-level rate limiting (PR #163):** `lib/securityHeaders.ts`, `next.config.ts`, `lib/rateLimit.ts`, and `middleware.ts` (including `/share/task/[token]` and `/api/mcp`); see `docs/production-security-checklist.md` SEC-20 / SEC-23 and `tests/unit/securityHeaders.test.ts` / `tests/unit/rateLimit.test.ts`.
+- [x] **Self-serve DSAR data export (KQ-00021 Tasks 1–2):** Settings → Account → `DataExportSettings` downloads JSON via `GET /api/legal/export` → `GET /v1/legal/export` (`kiki-api`).
+- [x] **Local-first IndexedDB & `NEXT_LOCALE` consent gating (KQ-00021 Task 3):** `assertLocalFirstStorageAllowed()` gates Dexie (`lib/local-first/db.ts`); `NEXT_LOCALE` is an optional functional cookie; `LanguageSwitcher` prompts when functional storage is off.
 
 ### In Docs but NOT Yet in Code (Must Implement)
-- [ ] **Server-side `LegalConsentLog` persistence (`Ticket 3`):** `SignUpConsentGate` captures proof in `sessionStorage`, but `POST /v1/legal/consents` and the `LegalConsentLog` Prisma model/trigger must be built in `kiki-api` first per `AGENTS.md`.
-- [ ] **Local-first IndexedDB & `NEXT_LOCALE` server-cookie consent gating (`Ticket 2 follow-up`):** Client-side optional writers (`AppearanceProvider.tsx`, `sidebar.tsx`, `BoardVisitTracker.tsx`, `TaskHierarchy.tsx`) now check `isFunctionalStorageAllowed()`, while `lib/local-first/db.ts` (when local-first is enabled) and `actions/locale.ts` (user-explicit language switch) should be reviewed if strict server-side gating is desired.
-- [ ] **Payment / Subscription / Refund flows (`Ticket 4`):** Documented as "future paid plans" in `/terms`; no Stripe/billing/refund code exists yet.
-- [ ] **Self-serve DSAR data export & `SecurityAuditLog` anonymization job (`Ticket 4`):** Account deletion deletes `User` via Clerk webhook, but `SecurityAuditLog.actorEmail` and `ipAddress` persist indefinitely.
-- [ ] **Security headers & app-level rate limiting:** `next.config.ts` / `middleware.ts` do not yet set CSP/HSTS/X-Frame-Options headers or app-level rate limits on `/share/task/[token]` and `/api/mcp` (tracked in `docs/production-security-checklist.md` SEC-20 / SEC-23).
+- [ ] **Payment / subscription / refund flows:** Documented as "future paid plans" in `/terms`; no Stripe/billing/refund code — **deferred** until paid tiers ship.
+- [ ] **`SecurityAuditLog` anonymization & retention job:** Account deletion removes `User` via Clerk webhook, but `SecurityAuditLog.actorEmail` and `ipAddress` persist until anonymized — **`kiki-api`** sibling plan `2026-12-06-kq-00011-security-audit-anonymization.md` (retention schedule remains `[TO CONFIRM]` item 6 above).
 
 ### In Code but Previously NOT in Docs (Now Disclosed)
 - [x] Cloudflare R2 (`lib/blobStore.ts`), Resend (`lib/resend.ts`), `SecurityAuditLog` IP/UA/email immutability, `UserMfa.phone`, `NEXT_LOCALE`, `kiki_appearance`, `sidebar_state`, `github_setup_result`, `recent_boards`, `kiki.hierarchy.open`, `kiki.comments.open`, and `IndexedDB` (`kikiboard-local-first`).
 
 ### Urgent Fixes Before Public Launch
-1. Fill all 8 `[TO CONFIRM]` placeholders in `messages/{en,es,tl}.json` and register the DMCA Designated Agent.
-2. Ship **Ticket 3** (`LegalConsentLog` + `POST /v1/legal/consents` in `kiki-api`, then wire frontend) so EU/CH/US consent proof is persisted server-side.
-3. Review remaining optional storage (`lib/local-first/db.ts` IndexedDB when local-first is enabled) to ensure full alignment with `isFunctionalStorageAllowed()`.
-4. Add HTTP security headers (CSP, HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`) and rate limiting on public routes (`/share/task/[token]`, `/api/mcp`).
+1. Fill all 8 `[TO CONFIRM]` placeholders in `messages/{en,es,tl}.json` (legal entity, DPO, hosting regions, US governing law, DMCA agent, audit retention, DPAs, paid-plan billing terms — **not** legal sign-off on KQ-00021 Task 4) and register the DMCA Designated Agent.
+2. Ship `SecurityAuditLog` anonymization/retention in `kiki-api` per the sibling anonymization plan.
 
 ### US vs. EU/Switzerland Stricter-Rule Matrix
 | Topic | USA | EU / Switzerland | Kikiboard Standard Applied |

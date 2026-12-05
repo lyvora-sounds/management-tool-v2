@@ -80,6 +80,7 @@ export type TaskModel = {
   assigneeId: string | null;
   qaId: string | null;
   reporterId: string | null;
+  codeReviewerId: string | null;
   createdAt: Date;
   updatedAt: Date;
 };

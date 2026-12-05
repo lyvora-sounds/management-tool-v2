@@ -8,6 +8,7 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { CookieBanner } from "@/components/CookieBanner";
+import { ConsentFlush } from "@/components/ConsentFlush";
 import { APPEARANCE_COOKIE } from "@/lib/appearance";
 
 // Aplica la apariencia guardada antes del primer pintado, solo en las rutas de
@@ -92,6 +93,7 @@ export default async function RootLayout({
           <NextIntlClientProvider key={locale} locale={locale} messages={messages}>
             {children}
             <Toaster richColors closeButton position="bottom-right" />
+            <ConsentFlush />
             <CookieBanner />
           </NextIntlClientProvider>
         </ClerkProvider>
