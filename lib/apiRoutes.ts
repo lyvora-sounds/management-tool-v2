@@ -114,6 +114,7 @@ const MIGRATED: Route[] = [
   ...["GET", "POST", "DELETE"].map((method) => ({ method, pattern: /^\/api\/tasks\/[^/]+\/share$/, to: sameUnderV1 })),
   { method: "GET", pattern: /^\/api\/tasks\/[^/]+\/comments$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/tasks\/[^/]+\/activity$/, to: sameUnderV1 },
+  { method: "GET", pattern: /^\/api\/tasks\/[^/]+\/state-history$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/tasks\/[^/]+\/summary$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/tasks\/resolve$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/tasks\/[^/]+\/relations$/, to: sameUnderV1 },
