@@ -46,10 +46,7 @@ export function TaskTimeline({
     setLoading(true);
     apiFetch(`/api/tasks/${taskId}/state-history?limit=100`)
       .then(async (res) => {
-        if (!res.ok) {
-          // Fallback to board-scoped history if task route is not deployed yet.
-          return null;
-        }
+        if (!res.ok) return null;
         return (await res.json()) as { transitions?: StateTransitionHistoryEntry[] };
       })
       .then((data) => {

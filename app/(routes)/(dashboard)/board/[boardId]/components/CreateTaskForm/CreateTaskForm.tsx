@@ -91,70 +91,36 @@ export function CreateTaskForm({ listId, boardQuarters = [] }: CreateTaskFormPro
 
     setLoading(true);
     try {
+      // Fail closed: never create title-only then PATCH. Timeline fields go on create.
       const res = await apiFetch("/api/tasks/createTask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
 
-      if (res.ok) {
-        const task = taskFromApi((await res.json()) as ApiCreatedTask);
-        addTask(listId, {
-          ...task,
-          labels: [],
-          collaborators: [],
-          assignee: null,
-          qa: null,
-          reporter: null,
-        });
-        handleClose();
+      if (!res.ok) {
+        const err = (await res.json().catch(() => null)) as { message?: string } | null;
+        toast.error(err?.message || t("createError"));
         return;
       }
 
-      // Until create accepts timeline fields, create then PATCH (legacy API).
-      if (res.status === 400) {
-        const legacy = await apiFetch("/api/tasks/createTask", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title: title.trim(), listId }),
-        });
-        if (!legacy.ok) {
-          toast.error(t("createError"));
-          return;
-        }
-        const created = taskFromApi((await legacy.json()) as ApiCreatedTask);
-        const patch = await apiFetch(`/api/tasks/updateTask/${created.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            dueDate: body.dueDate,
-            quarter: body.quarter ?? null,
-            deadlineKind: body.deadlineKind,
-            timeZone: body.timeZone,
-          }),
-        });
-        if (!patch.ok) {
-          toast.error(t("timelineRequired"));
-        }
-        const patched = {
-          ...created,
-          dueDate: body.dueDate ? new Date(body.dueDate) : created.dueDate,
-          quarter: body.quarter ?? created.quarter,
-          deadlineKind: body.deadlineKind ?? "date",
-        };
-        addTask(listId, {
-          ...patched,
-          labels: [],
-          collaborators: [],
-          assignee: null,
-          qa: null,
-          reporter: null,
-        });
-        handleClose();
+      const task = taskFromApi((await res.json()) as ApiCreatedTask);
+      if (!task.dueDate && task.deadlineKind !== "eoq") {
+        // API accepted the create but did not persist a deadline — refuse to keep it.
+        await apiFetch(`/api/tasks/deleteTask/${task.id}`, { method: "DELETE" }).catch(() => null);
+        toast.error(t("timelineRequired"));
         return;
       }
 
-      toast.error(t("createError"));
+      addTask(listId, {
+        ...task,
+        labels: [],
+        collaborators: [],
+        assignee: null,
+        qa: null,
+        reporter: null,
+      });
+      handleClose();
     } catch {
       toast.error(t("createError"));
     } finally {

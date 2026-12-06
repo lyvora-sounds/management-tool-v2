@@ -1413,6 +1413,7 @@ export function TaskModal({
                     {(!currentStartDate && !currentDueDate && currentDeadlineKind !== "eoq" && isShown("dates")) && (
                       <Prop k="dates" hint={`${t("dates")} (${TICKET_SHORTCUT_KEYS.dueDate.toUpperCase()})`}>
                       <TaskDatePicker
+                        key={`${currentTask.id}-dates-empty`}
                         taskId={currentTask.id}
                         listId={currentListId}
                         startDate={currentStartDate}
@@ -1421,8 +1422,8 @@ export function TaskModal({
                         deadlineKind={currentDeadlineKind}
                         boardQuarters={boardQuarters}
                         requireDeadline
-                        beforeSave={(s, d) =>
-                          assertQuarterDates(currentQuarter || null, {
+                        beforeSave={(s, d, meta) =>
+                          assertQuarterDates((meta?.quarter ?? currentQuarter) || null, {
                             startDate: s,
                             dueDate: d,
                           })
@@ -1440,6 +1441,7 @@ export function TaskModal({
                   {(currentStartDate || currentDueDate || currentDeadlineKind === "eoq") && (
                     <Prop k="dates" hint={canEdit ? `${t("dates")} (${TICKET_SHORTCUT_KEYS.dueDate.toUpperCase()})` : undefined}>
                     <TaskDatePicker
+                      key={`${currentTask.id}-dates`}
                       taskId={currentTask.id}
                       listId={currentListId}
                       startDate={currentStartDate}
@@ -1449,8 +1451,8 @@ export function TaskModal({
                       boardQuarters={boardQuarters}
                       hideTrigger
                       requireDeadline
-                      beforeSave={(s, d) =>
-                        assertQuarterDates(currentQuarter || null, {
+                      beforeSave={(s, d, meta) =>
+                        assertQuarterDates((meta?.quarter ?? currentQuarter) || null, {
                           startDate: s,
                           dueDate: d,
                         })

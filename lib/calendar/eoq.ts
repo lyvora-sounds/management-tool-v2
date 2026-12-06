@@ -32,7 +32,7 @@ export function isEoqDeadline(
   );
 }
 
-/** Planned timeline is present when the ticket has a due date, EoQ (quarter+due), or start+due. */
+/** Planned timeline is present when the ticket has a due date or an EoQ quarter. */
 export function hasMandatoryTimeline(input: {
   startDate?: Date | null;
   dueDate?: Date | null;
@@ -41,6 +41,7 @@ export function hasMandatoryTimeline(input: {
 }): boolean {
   if (input.deadlineKind === "eoq" && input.quarter?.trim()) return true;
   if (input.dueDate) return true;
-  if (input.startDate && input.dueDate) return true;
+  // Quarter alone (Brain Dump) is treated as end-of-quarter until the user picks a specific date.
+  if (input.quarter?.trim() && !input.dueDate) return true;
   return false;
 }

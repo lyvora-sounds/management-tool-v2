@@ -1,5 +1,6 @@
 import { apiFetch } from "@/lib/apiClient";
 import {
+  filterByKinds,
   kindsQueryParam,
   normalizeCalendarTask,
   type CalendarItem,
@@ -20,14 +21,15 @@ export type FetchCalendarOptions = {
 
 /**
  * Prefer view+anchor (+timeZone) + kinds per CAL-E01 contract.
- * Falls back to legacy year/month if the range endpoint returns 400
- * (API not deployed yet).
+ * Falls back to legacy year/month only when the range query is rejected (400)
+ * because the API is not deployed yet — not on auth/server errors.
  */
 export async function fetchCalendarItems(
   options: FetchCalendarOptions,
 ): Promise<CalendarItem[]> {
   const { view, anchor, timeZone, kinds } = options;
-  const kindsParam = kindsQueryParam(kinds.length > 0 ? kinds : ["tickets"]);
+  const selectedKinds = kinds.length > 0 ? kinds : (["tickets"] as CalendarKind[]);
+  const kindsParam = kindsQueryParam(selectedKinds);
 
   const rangeParams = new URLSearchParams({
     view,
@@ -41,15 +43,22 @@ export async function fetchCalendarItems(
     return parseCalendarPayload(await ranged.json());
   }
 
+  // Only treat 400 as "range params unsupported" (pre-KI-00119). Other errors fail closed.
+  if (ranged.status !== 400) {
+    return [];
+  }
+
   // Legacy month path while KI-00119 is not deployed.
+  // Use local calendar year/month of the view window (not UTC getters on a local Date).
   const range = rangeForView(view, anchor);
-  const year = range.from.getUTCFullYear();
-  const month = range.from.getUTCMonth() + 1;
+  const year = range.from.getFullYear();
+  const month = range.from.getMonth() + 1;
   const legacy = await apiFetch(`/api/calendar?year=${year}&month=${month}`);
   if (!legacy.ok) return [];
   const items = parseCalendarPayload(await legacy.json());
+  const kindFiltered = filterByKinds(items, new Set(selectedKinds));
   // Client-side filter for day/week when only month data is available.
-  return items.filter((item) => {
+  return kindFiltered.filter((item) => {
     const start = item.startDate ? new Date(item.startDate) : null;
     const due = item.dueDate ? new Date(item.dueDate) : null;
     const a = start ?? due;

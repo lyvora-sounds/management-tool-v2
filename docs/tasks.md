@@ -11,9 +11,9 @@ A task lives on a list. Members with board access can create, edit, move, commen
 1. List must exist and the caller must have access to its board (`hasBoardAccess`, kiki-api `src/lib/boardAccess.ts`).
 2. `order = lastTask.order + 1` (or 0).
 3. Activity `task_created`.
-4. **Timeline (CAL-E01):** a deadline is required — `deadlineKind: "date"` (default) needs `dueDate`, or `deadlineKind: "eoq"` needs `quarter` + `timeZone` (IANA). The API materialises EoQ as `dueDate` = board quarter `endDate` calendar day at local end-of-day. Missing timeline → 400. The UI blocks create without a deadline and falls back to create-then-PATCH while the API rolls out.
+4. **Timeline (CAL-E01):** a deadline is required — `deadlineKind: "date"` (default) needs `dueDate`, or `deadlineKind: "eoq"` needs `quarter` + `timeZone` (IANA). The API materialises EoQ as `dueDate` = board quarter `endDate` calendar day at local end-of-day. Missing timeline → 400. The UI **fail-closes**: create always sends timeline fields; it never creates title-only then PATCH. Brain Dump blocks insert unless every item has a due date or a quarter (EoQ).
 
-Bulk (AI brain dump, MCP): `POST /api/boards/[boardId]/batchTasks` creates many cards with optional description, priority, dates, quarter, epic, and nested subtasks, then logs `activity.brainDump`. Same deadline rules apply per item once the API ships.
+Bulk (AI brain dump, MCP): `POST /api/boards/[boardId]/batchTasks` creates many cards with description, priority, dates, quarter, `deadlineKind`, epic, and nested subtasks, then logs `activity.brainDump`. Same deadline rules apply per item.
 
 ## Update
 

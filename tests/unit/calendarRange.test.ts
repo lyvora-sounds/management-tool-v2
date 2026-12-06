@@ -63,9 +63,10 @@ describe("EoQ deadline", () => {
     expect(due.getMinutes()).toBe(59);
   });
 
-  it("requires dueDate or eoq+quarter for mandatory timeline", () => {
+  it("requires dueDate or quarter/EoQ for mandatory timeline", () => {
     expect(hasMandatoryTimeline({ dueDate: new Date() })).toBe(true);
     expect(hasMandatoryTimeline({ deadlineKind: "eoq", quarter: "2026-Q2" })).toBe(true);
+    expect(hasMandatoryTimeline({ quarter: "2026-Q2" })).toBe(true);
     expect(hasMandatoryTimeline({})).toBe(false);
   });
 });
