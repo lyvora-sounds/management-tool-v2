@@ -1083,12 +1083,18 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Tickets due in a month, on the boards the caller can read */
+        /** Tickets whose start or due intersects a day/week/month range on readable boards */
         get: {
             parameters: {
                 query?: {
                     year?: number;
                     month?: number;
+                    from?: string;
+                    to?: string;
+                    view?: "day" | "week" | "month";
+                    anchor?: string;
+                    timeZone?: string;
+                    kinds?: string;
                 };
                 header?: never;
                 path?: never;
@@ -5078,6 +5084,10 @@ export interface paths {
                         completed?: boolean;
                         startDate?: string | null;
                         dueDate?: string | null;
+                        /** @enum {string} */
+                        deadlineKind?: "date" | "eoq";
+                        /** @description IANA zone; required when setting deadlineKind eoq */
+                        timeZone?: string | null;
                         priority?: ("urgent" | "high" | "medium" | "low") | null;
                         epicId?: string | null;
                         quarter?: string | null;
@@ -5213,7 +5223,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create a ticket at the end of a list; editors of the board */
+        /** Create a ticket at the end of a list; editors of the board (timeline required) */
         post: {
             parameters: {
                 query?: never;
@@ -5226,6 +5236,18 @@ export interface paths {
                     "application/json": {
                         title: string;
                         listId: string;
+                        /** @description Required when deadlineKind is date */
+                        dueDate?: string | null;
+                        startDate?: string | null;
+                        /** @description e.g. 2026-Q4; required when deadlineKind is eoq */
+                        quarter?: string | null;
+                        /**
+                         * @description date (default) or eoq
+                         * @enum {string}
+                         */
+                        deadlineKind?: "date" | "eoq";
+                        /** @description IANA zone; required when deadlineKind is eoq */
+                        timeZone?: string | null;
                     };
                 };
             };
@@ -5301,12 +5323,19 @@ export interface paths {
                             description?: string | null;
                             /** @description urgent, high, medium or low; anything else becomes medium */
                             priority?: string | null;
-                            /** @description A date; one that cannot be read is ignored */
+                            /** @description A date; one that cannot be read is ignored (timeline still required) */
                             dueDate?: string | null;
                             /** @description A date; one that cannot be read is ignored */
                             startDate?: string | null;
-                            /** @description e.g. 2026-Q4 */
+                            /** @description e.g. 2026-Q4; required when deadlineKind is eoq */
                             quarter?: string | null;
+                            /**
+                             * @description date (default) or eoq
+                             * @enum {string}
+                             */
+                            deadlineKind?: "date" | "eoq";
+                            /** @description IANA zone; required when deadlineKind is eoq */
+                            timeZone?: string | null;
                             listId: string;
                             epicId?: string | null;
                             subtasks?: {
@@ -8864,6 +8893,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/tasks/{taskId}/state-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Immutable list/status transition history for one ticket (ticket timeline) */
+        get: {
+            parameters: {
+                query?: {
+                    startDate?: string;
+                    endDate?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path: {
+                    taskId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            transitions: {
+                                id: string;
+                                taskId: string;
+                                taskTitle: string | null;
+                                boardId: string;
+                                fromListId: string | null;
+                                fromListTitle: string | null;
+                                toListId: string;
+                                toListTitle: string;
+                                movedById: string | null;
+                                movedByName: string | null;
+                                assigneeIdAtMove: string | null;
+                                assigneeNameAtMove: string | null;
+                                storyPointsAtMove: number | null;
+                                completedAfterMove: boolean;
+                                durationMs: number | null;
+                                transitionedAt: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/tasks/{taskId}/summary": {
         parameters: {
             query?: never;
@@ -11121,6 +11238,11 @@ export interface components {
             priority: string | null;
             startDate: string | null;
             dueDate: string | null;
+            /**
+             * @description date = specific dueDate; eoq = end of board quarter
+             * @enum {string}
+             */
+            deadlineKind: "date" | "eoq";
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -11148,6 +11270,11 @@ export interface components {
             priority: string | null;
             startDate: string | null;
             dueDate: string | null;
+            /**
+             * @description date = specific dueDate; eoq = end of board quarter
+             * @enum {string}
+             */
+            deadlineKind: "date" | "eoq";
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -11177,6 +11304,11 @@ export interface components {
             priority: string | null;
             startDate: string | null;
             dueDate: string | null;
+            /**
+             * @description date = specific dueDate; eoq = end of board quarter
+             * @enum {string}
+             */
+            deadlineKind: "date" | "eoq";
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -11363,6 +11495,11 @@ export interface components {
             priority: string | null;
             startDate: string | null;
             dueDate: string | null;
+            /**
+             * @description date = specific dueDate; eoq = end of board quarter
+             * @enum {string}
+             */
+            deadlineKind: "date" | "eoq";
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -11508,6 +11645,11 @@ export interface components {
             priority: string | null;
             startDate: string | null;
             dueDate: string | null;
+            /**
+             * @description date = specific dueDate; eoq = end of board quarter
+             * @enum {string}
+             */
+            deadlineKind: "date" | "eoq";
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -12273,7 +12415,15 @@ export interface components {
             id: string;
             title: string;
             completed: boolean;
+            startDate: string | null;
             dueDate: string | null;
+            /** @enum {string} */
+            deadlineKind: "date" | "eoq";
+            quarter: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @constant */
+            kind: "tickets";
             list: {
                 title: string;
                 boardId: string;
@@ -12601,6 +12751,11 @@ export interface components {
             priority: string | null;
             startDate: string | null;
             dueDate: string | null;
+            /**
+             * @description date = specific dueDate; eoq = end of board quarter
+             * @enum {string}
+             */
+            deadlineKind: "date" | "eoq";
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -12628,6 +12783,11 @@ export interface components {
             priority: string | null;
             startDate: string | null;
             dueDate: string | null;
+            /**
+             * @description date = specific dueDate; eoq = end of board quarter
+             * @enum {string}
+             */
+            deadlineKind: "date" | "eoq";
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -12657,6 +12817,11 @@ export interface components {
             priority: string | null;
             startDate: string | null;
             dueDate: string | null;
+            /**
+             * @description date = specific dueDate; eoq = end of board quarter
+             * @enum {string}
+             */
+            deadlineKind: "date" | "eoq";
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -12843,6 +13008,11 @@ export interface components {
             priority: string | null;
             startDate: string | null;
             dueDate: string | null;
+            /**
+             * @description date = specific dueDate; eoq = end of board quarter
+             * @enum {string}
+             */
+            deadlineKind: "date" | "eoq";
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -12988,6 +13158,11 @@ export interface components {
             priority: string | null;
             startDate: string | null;
             dueDate: string | null;
+            /**
+             * @description date = specific dueDate; eoq = end of board quarter
+             * @enum {string}
+             */
+            deadlineKind: "date" | "eoq";
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -13753,7 +13928,15 @@ export interface components {
             id: string;
             title: string;
             completed: boolean;
+            startDate: string | null;
             dueDate: string | null;
+            /** @enum {string} */
+            deadlineKind: "date" | "eoq";
+            quarter: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @constant */
+            kind: "tickets";
             list: {
                 title: string;
                 boardId: string;
