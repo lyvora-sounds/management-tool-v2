@@ -70,6 +70,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useBoardStore } from "../../store/useBoardStore";
 import { TaskDatePicker } from "../TaskDatePicker/TaskDatePicker";
+import { TaskTimeline } from "../TaskTimeline/TaskTimeline";
 import { TaskLabels } from "../TaskLabels/TaskLabels";
 import { TaskComments } from "../TaskComments/TaskComments";
 import {
@@ -239,6 +240,9 @@ export function TaskModal({
   const [currentQuarter, setCurrentQuarter] = useState<string>(
     currentTask.quarter ?? "",
   );
+  const [currentDeadlineKind, setCurrentDeadlineKind] = useState<"date" | "eoq">(
+    currentTask.deadlineKind ?? "date",
+  );
   const [descriptionLanguage, setDescriptionLanguage] =
     useState<DescriptionLanguage>(
       locale === "es" || locale === "tl" ? locale : "en",
@@ -388,15 +392,9 @@ export function TaskModal({
     } else if (key === "quarter") {
       if (currentQuarter) await saveQuarter("none");
     } else if (key === "dates") {
-      if (!currentStartDate && !currentDueDate) return;
-      setCurrentStartDate(null);
-      setCurrentDueDate(null);
-      updateTask(currentListId, currentTask.id, { startDate: null, dueDate: null });
-      await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ startDate: null, dueDate: null }),
-      });
+      // CAL-E01: timeline is mandatory — clearing dates is blocked.
+      toast.error(t("timelineRequired"));
+      return;
     } else if (key === "labels") {
       const ids = activeLabels.map(({ label }) => label.id);
       setActiveLabels([]);
@@ -442,6 +440,7 @@ export function TaskModal({
       setCompleted(currentTask.completed);
       setCurrentStartDate(currentTask.startDate ?? null);
       setCurrentDueDate(currentTask.dueDate ?? null);
+      setCurrentDeadlineKind(currentTask.deadlineKind ?? "date");
       setActiveLabels(currentTask.labels);
       setAssignee(currentTask.assignee);
       setQa(currentTask.qa);
@@ -1411,49 +1410,73 @@ export function TaskModal({
                         {currentQuarter}
                       </Badge>
                     ) : null}
-                    {!currentStartDate && !currentDueDate && isShown("dates") && (
-                      <Prop k="dates" hint={`${t("dates")} (${TICKET_SHORTCUT_KEYS.dueDate.toUpperCase()})`} onRemove={canEdit ? () => void removeProperty("dates") : undefined} removeLabel={t("removeProperty", { name: t("dates") })}>
+                    {(!currentStartDate && !currentDueDate && currentDeadlineKind !== "eoq" && isShown("dates")) && (
+                      <Prop k="dates" hint={`${t("dates")} (${TICKET_SHORTCUT_KEYS.dueDate.toUpperCase()})`}>
                       <TaskDatePicker
+                        key={`${currentTask.id}-dates-empty`}
                         taskId={currentTask.id}
                         listId={currentListId}
                         startDate={currentStartDate}
                         dueDate={currentDueDate}
-                        beforeSave={(s, d) =>
-                          assertQuarterDates(currentQuarter || null, {
+                        quarter={currentQuarter || null}
+                        deadlineKind={currentDeadlineKind}
+                        boardQuarters={boardQuarters}
+                        requireDeadline
+                        beforeSave={(s, d, meta) =>
+                          assertQuarterDates((meta?.quarter ?? currentQuarter) || null, {
                             startDate: s,
                             dueDate: d,
                           })
                         }
-                        onSaved={(s, d) => {
+                        onSaved={(s, d, meta) => {
                           setCurrentStartDate(s);
                           setCurrentDueDate(d);
+                          if (meta?.deadlineKind) setCurrentDeadlineKind(meta.deadlineKind);
+                          if (meta?.quarter !== undefined) setCurrentQuarter(meta.quarter ?? "");
                         }}
                       />
                       </Prop>
                     )}
                   </div>
-                  {(currentStartDate || currentDueDate) && (
+                  {(currentStartDate || currentDueDate || currentDeadlineKind === "eoq") && (
                     <Prop k="dates" hint={canEdit ? `${t("dates")} (${TICKET_SHORTCUT_KEYS.dueDate.toUpperCase()})` : undefined}>
                     <TaskDatePicker
+                      key={`${currentTask.id}-dates`}
                       taskId={currentTask.id}
                       listId={currentListId}
                       startDate={currentStartDate}
                       dueDate={currentDueDate}
+                      quarter={currentQuarter || null}
+                      deadlineKind={currentDeadlineKind}
+                      boardQuarters={boardQuarters}
                       hideTrigger
-                      beforeSave={(s, d) =>
-                        assertQuarterDates(currentQuarter || null, {
+                      requireDeadline
+                      beforeSave={(s, d, meta) =>
+                        assertQuarterDates((meta?.quarter ?? currentQuarter) || null, {
                           startDate: s,
                           dueDate: d,
                         })
                       }
-                      onSaved={(s, d) => {
+                      onSaved={(s, d, meta) => {
                         setCurrentStartDate(s);
                         setCurrentDueDate(d);
+                        if (meta?.deadlineKind) setCurrentDeadlineKind(meta.deadlineKind);
+                        if (meta?.quarter !== undefined) setCurrentQuarter(meta.quarter ?? "");
                       }}
                     />
                     </Prop>
                   )}
                 </section>
+
+                <TaskTimeline
+                  taskId={currentTask.id}
+                  createdAt={currentTask.createdAt}
+                  startDate={currentStartDate}
+                  dueDate={currentDueDate}
+                  quarter={currentQuarter || null}
+                  deadlineKind={currentDeadlineKind}
+                  quarterCalendar={quarterCalendar}
+                />
 
                 <section
                   aria-labelledby="task-meta-details"

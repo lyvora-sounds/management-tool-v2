@@ -69,6 +69,8 @@ export type TaskModel = {
   priority: string | null;
   startDate: Date | null;
   dueDate: Date | null;
+  /** "date" | "eoq" — stub until OpenAPI regenerates (CAL-E01). */
+  deadlineKind: "date" | "eoq";
   archived: boolean;
   archivedAt: Date | null;
   quarter: string | null;

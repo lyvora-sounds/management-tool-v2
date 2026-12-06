@@ -1,3 +1,4 @@
+import type { BoardQuarterDto } from "@/lib/boardQuarters";
 import type { BoardUser, ListWithTasks } from "../TaskCard/TaskCard.types";
 
 export type ListItemProps = {
@@ -6,4 +7,5 @@ export type ListItemProps = {
   canManage: boolean;
   boardUsers: BoardUser[];
   memberCanAssign: boolean;
+  boardQuarters?: BoardQuarterDto[];
 }

@@ -8,6 +8,7 @@ export function ListContainer({
   canManage,
   boardUsers,
   memberCanAssign,
+  boardQuarters = [],
 }: ListContainerProps) {
   return (
     <div className="flex gap-4 overflow-x-auto pb-4 items-start">
@@ -19,6 +20,7 @@ export function ListContainer({
           canManage={canManage}
           boardUsers={boardUsers}
           memberCanAssign={memberCanAssign}
+          boardQuarters={boardQuarters}
         />
       ))}
       <CreateListForm boardId={boardId} />

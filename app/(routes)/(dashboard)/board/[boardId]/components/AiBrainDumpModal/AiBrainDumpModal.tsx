@@ -228,19 +228,41 @@ export function AiBrainDumpModal({
   const handleInsertAll = async () => {
     if (parsedTasks.length === 0 || creatingEpic) return;
 
+    const missingTimeline = parsedTasks.some(
+      (task) => !(task.dueDate?.trim() || task.quarter?.trim()),
+    );
+    if (missingTimeline) {
+      toast.error(tTask("timelineRequired"));
+      return;
+    }
+
+    let timeZone = "UTC";
+    try {
+      timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    } catch {
+      timeZone = "UTC";
+    }
+
     setInserting(true);
     try {
-      const payload = parsedTasks.map((t) => ({
-        title: t.title,
-        description: t.description,
-        priority: t.priority,
-        dueDate: t.dueDate,
-        startDate: t.startDate,
-        quarter: t.quarter,
-        listId: t.targetListId,
-        epicId: t.targetEpicId,
-        subtasks: t.subtasks,
-      }));
+      const payload = parsedTasks.map((task) => {
+        const hasDue = Boolean(task.dueDate?.trim());
+        const hasQuarter = Boolean(task.quarter?.trim());
+        const deadlineKind = !hasDue && hasQuarter ? "eoq" : "date";
+        return {
+          title: task.title,
+          description: task.description,
+          priority: task.priority,
+          dueDate: task.dueDate,
+          startDate: task.startDate,
+          quarter: task.quarter,
+          deadlineKind,
+          ...(deadlineKind === "eoq" ? { timeZone } : {}),
+          listId: task.targetListId,
+          epicId: task.targetEpicId,
+          subtasks: task.subtasks,
+        };
+      });
 
       const res = await apiFetch(`/api/boards/${boardId}/batchTasks`, {
         method: "POST",
@@ -378,8 +400,8 @@ export function AiBrainDumpModal({
                       </Button>
                     </div>
 
-                    {/* Metadata controls: List, Epic, Priority, Quarter */}
-                    <div className="grid gap-2 sm:grid-cols-4">
+                    {/* Metadata controls: List, Epic, Priority, Due, Quarter */}
+                    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
                       {/* Destination List */}
                       <div className="space-y-1 min-w-0">
                         <label className="text-xs font-semibold text-muted-foreground">
@@ -498,7 +520,27 @@ export function AiBrainDumpModal({
                         </Select>
                       </div>
 
-                      {/* Quarter */}
+                      {/* Due date (required unless quarter = EoQ) */}
+                      <div className="space-y-1 min-w-0">
+                        <label className="text-xs font-semibold text-muted-foreground">
+                          {tTask("dueDate")}
+                        </label>
+                        <Input
+                          type="date"
+                          value={item.dueDate?.slice(0, 10) || ""}
+                          onChange={(e) =>
+                            handleUpdateTaskField(
+                              idx,
+                              "dueDate",
+                              e.target.value ? e.target.value : null,
+                            )
+                          }
+                          className="h-7 text-xs"
+                          aria-label={tTask("dueDate")}
+                        />
+                      </div>
+
+                      {/* Quarter (EoQ when due date is empty) */}
                       <div className="space-y-1 min-w-0">
                         <label className="text-xs font-semibold text-muted-foreground">
                           {tBoard("quarter")}

@@ -115,6 +115,7 @@ describe("apiPathFor: the kiki-api route behind each call", () => {
     ["POST", "/api/tasks/t1/share", "/v1/tasks/t1/share"],
     ["DELETE", "/api/tasks/t1/share", "/v1/tasks/t1/share"],
     ["GET", "/api/tasks/t1/comments", "/v1/tasks/t1/comments"],
+    ["GET", "/api/tasks/t1/state-history", "/v1/tasks/t1/state-history"],
     ["DELETE", "/api/tasks/t1/comments/c1", "/v1/tasks/t1/comments/c1"],
     ["GET", "/api/tasks/t1/attachments", "/v1/tasks/t1/attachments"],
     ["POST", "/api/tasks/t1/attachments", "/v1/tasks/t1/attachments"],
