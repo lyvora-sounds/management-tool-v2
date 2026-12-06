@@ -16,6 +16,7 @@ import {
   SlidersHorizontal,
   Bot,
   Palette,
+  CalendarClock,
 } from "lucide-react";
 import { UserProfile } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
@@ -44,6 +45,7 @@ import {
 import { CustomFieldsSettings } from "./components/CustomFieldsSettings";
 import { McpSettings } from "./components/McpSettings";
 import { AppearanceSettings } from "./components/AppearanceSettings";
+import { AvailabilitySettings } from "./components/AvailabilitySettings";
 import { KikiSummarySetting } from "./components/KikiSummarySetting";
 import { TwoFactorSettings } from "./components/TwoFactorSettings";
 import { DataExportSettings } from "./components/DataExportSettings";
@@ -145,7 +147,7 @@ const clerkAppearance = {
   },
 };
 
-type SettingsTab = "account" | "appearance" | "ai" | "custom-fields" | "mcp";
+type SettingsTab = "account" | "appearance" | "ai" | "custom-fields" | "mcp" | "availability";
 
 const SETTINGS_TABS: SettingsTab[] = [
   "account",
@@ -153,6 +155,7 @@ const SETTINGS_TABS: SettingsTab[] = [
   "ai",
   "custom-fields",
   "mcp",
+  "availability",
 ];
 
 function isSettingsTab(value: string | null): value is SettingsTab {
@@ -260,6 +263,7 @@ export default function SettingsPage() {
     { id: "ai", label: t("tabAi"), icon: Sparkles },
     { id: "custom-fields", label: t("tabCustomFields"), icon: SlidersHorizontal },
     { id: "mcp", label: t("tabMcp"), icon: Bot },
+    { id: "availability", label: t("tabAvailability"), icon: CalendarClock },
   ];
 
   return (
@@ -329,6 +333,7 @@ export default function SettingsPage() {
         <McpSettings />
       )}
 
+      {activeTab === "availability" && <AvailabilitySettings />}
 
       {/* La configuración de IA se carga por fetch; la pestaña de cuenta no la
           necesita, así que el spinner se queda acotado aquí. */}

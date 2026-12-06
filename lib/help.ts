@@ -13,6 +13,7 @@ export const HELP_GUIDES = [
   { slug: "my-work", steps: 4 },
   { slug: "task-calendar", steps: 4 },
   { slug: "personalize", steps: 4 },
+  { slug: "availability-booking", steps: 4 },
   { slug: "support-impersonation", steps: 5 },
 ] as const;
 
@@ -77,6 +78,10 @@ export const HELP_IMAGES: Readonly<Record<string, { src: string; width: number; 
   "personalize:2": shot("settings-appearance"),
   "personalize:3": shot("settings-appearance"),
   "personalize:4": shot("dashboard"),
+  "availability-booking:1": shot("availability-settings"),
+  "availability-booking:2": shot("availability-slots"),
+  "availability-booking:3": shot("availability-book"),
+  "availability-booking:4": shot("availability-notify"),
   "support-impersonation:1": shot("admin-find-user"),
   "support-impersonation:2": shot("admin-start-impersonation"),
   "support-impersonation:3": shot("admin-impersonation-banner"),

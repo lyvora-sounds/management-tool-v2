@@ -13,6 +13,7 @@ import {
   normalizeCalendarTask,
   type CalendarItem,
 } from "@/lib/calendar/items";
+import { filterByCalendarKind } from "@/lib/availability/busy";
 
 describe("calendar range helpers", () => {
   it("builds Mon-first week ranges", () => {
@@ -118,5 +119,60 @@ describe("calendar items + discrete busy", () => {
     expect(filterByKinds(items, new Set(["tickets"]))).toHaveLength(1);
     expect(isBusyOnly(items[1]!)).toBe(true);
     expect(displayTitle(items[1]!, "Busy")).toBe("Busy");
+  });
+});
+
+describe("work / fun calendars on CAL-E01 items", () => {
+  const base = {
+    completed: false,
+    startDate: null,
+    dueDate: "2026-12-10T12:00:00.000Z",
+    list: {
+      title: "Todo",
+      boardId: "b1",
+      board: { id: "b1", title: "Board", color: null },
+    },
+  };
+
+  it("carries calendarKind from the API row for tickets", () => {
+    expect(normalizeCalendarTask({ id: "t1", title: "Fun", ...base, calendarKind: "fun" })?.calendarKind).toBe("fun");
+    expect(normalizeCalendarTask({ id: "t2", title: "Work", ...base, calendarKind: "work" })?.calendarKind).toBe("work");
+  });
+
+  it("treats tickets without a calendarKind as work, and rejects unknown values", () => {
+    expect(normalizeCalendarTask({ id: "t3", title: "Legacy", ...base })?.calendarKind).toBeUndefined();
+    expect(normalizeCalendarTask({ id: "t4", title: "Odd", ...base, calendarKind: "side-project" })?.calendarKind).toBeUndefined();
+  });
+
+  it("filters work / fun without disturbing the tickets/events/other filter", () => {
+    const task = (id: string, calendarKind?: "work" | "fun"): CalendarItem => ({
+      id,
+      title: id,
+      completed: false,
+      startDate: null,
+      dueDate: base.dueDate,
+      deadlineKind: "date",
+      quarter: null,
+      createdAt: "",
+      kind: "tickets",
+      calendarKind,
+      list: base.list,
+    });
+    const busy: CalendarItem = {
+      id: "e1",
+      kind: "events",
+      busyOnly: true,
+      startDate: base.dueDate,
+      dueDate: base.dueDate,
+      calendarKind: "fun",
+    };
+    const items = [task("t1"), task("t2", "fun"), busy];
+
+    // Only "fun": the untagged ticket counts as work and is hidden.
+    expect(filterByCalendarKind(items, new Set(["fun"])).map((i) => i.id)).toEqual(["t2", "e1"]);
+    // Only "work": the fun ticket and fun busy block are hidden.
+    expect(filterByCalendarKind(items, new Set(["work"])).map((i) => i.id)).toEqual(["t1"]);
+    // The kind filter is independent and still applies on top.
+    expect(filterByKinds(filterByCalendarKind(items, new Set(["fun"])), new Set(["tickets"])).map((i) => i.id)).toEqual(["t2"]);
   });
 });

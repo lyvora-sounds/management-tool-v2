@@ -1,4 +1,5 @@
 import { intervalIntersectsRange, type DateRange } from "@/lib/calendar/range";
+import type { CalendarKind as CalendarFlavor } from "@/lib/availability/types";
 
 /** Calendar filter kinds (CAL-E01 + future booking layers). */
 export type CalendarKind = "tickets" | "events" | "other";
@@ -16,6 +17,8 @@ export type CalendarTaskItem = {
   quarter: string | null;
   createdAt: string;
   kind: "tickets";
+  /** Work / fun calendar (CAL-E02). Missing = work. */
+  calendarKind?: CalendarFlavor;
   list: {
     title: string;
     boardId: string;
@@ -34,6 +37,8 @@ export type CalendarBusyItem = {
   busyOnly: true;
   startDate: string;
   dueDate: string;
+  /** Work / fun calendar this block belongs to (CAL-E02). Missing = work. */
+  calendarKind?: CalendarFlavor;
 };
 
 export type CalendarItem = CalendarTaskItem | CalendarBusyItem;
@@ -60,6 +65,8 @@ export function normalizeCalendarTask(raw: Record<string, unknown>): CalendarTas
     quarter: typeof raw.quarter === "string" ? raw.quarter : null,
     createdAt: typeof raw.createdAt === "string" ? raw.createdAt : "",
     kind: "tickets",
+    calendarKind:
+      raw.calendarKind === "fun" ? "fun" : raw.calendarKind === "work" ? "work" : undefined,
     list,
   };
 }

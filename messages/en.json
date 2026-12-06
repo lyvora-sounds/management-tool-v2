@@ -1061,6 +1061,28 @@
             "body": "Press Return to admin on the banner when you are done. That records IMPERSONATION_ENDED, then signs you out of the actor session and returns you to sign-in so you can open your own admin account again. Prefer the banner button over closing the tab so the end is audited."
           }
         }
+      },
+      "availability-booking": {
+        "title": "Availability booking",
+        "summary": "Publish open slots, share a booking link, control who can see your calendar, and keep private time discrete.",
+        "steps": {
+          "1": {
+            "title": "Open Availability in Settings",
+            "body": "Go to Settings and open the Availability tab. Here you set who may see your slots (private, organization, share link, or allow list), keep a block list for people who must never book, and choose whether new slots default to Work or Fun."
+          },
+          "2": {
+            "title": "Publish slots with location and price",
+            "body": "Add a one-off or weekly recurring slot, pick Work or Fun, and optionally set a location and a consult price. Price is informational only until billing exists. Save settings, enable the share link, and copy it for guests."
+          },
+          "3": {
+            "title": "Guests book from the share link",
+            "body": "Anyone with the link opens /book/…, filters Work or Fun, picks an open slot, reviews location and price, and confirms. Busy times from your calendar stay discrete: others only see Busy, never titles or notes."
+          },
+          "4": {
+            "title": "Notifications for both sides",
+            "body": "When a booking is created, cancelled, or rescheduled, both host and guest receive an in-app notification. Manage upcoming bookings from the same Availability settings page, and use the Work / Fun toggles on Calendar to focus your own view."
+          }
+        }
       }
     }
   },
@@ -1627,7 +1649,7 @@
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Manage your profile, personal AI keys, voice preferences, custom values, and MCP connections.",
+    "subtitle": "Manage your profile, personal AI keys, voice preferences, custom values, MCP connections, and availability booking.",
     "tabAccount": "Account",
     "mfaTitle": "Two-factor authentication",
     "mfaDesc": "Add an email code, a phone number, or an authenticator app.",
@@ -1834,7 +1856,8 @@
     "appearanceShortcuts": "One-letter shortcuts",
     "summaryTitle": "Kiki's summary",
     "summaryDesc": "A short sentence under the ticket's properties about where it stands, with next steps you can send to Kiki. It uses your AI key and never changes the ticket by itself. Saved on this device.",
-    "summaryToggle": "Show Kiki's summary on tickets"
+    "summaryToggle": "Show Kiki's summary on tickets",
+    "tabAvailability": "Availability"
   },
   "calendar": {
     "title": "Calendar",
@@ -1854,9 +1877,11 @@
     "filter_events": "Events",
     "filter_other": "Other",
     "busyBlock": "Busy",
-    "busyOnlyHint": "Details hidden",
+    "busy": "Busy",
+    "busyOnlyHint": "Details stay private",
     "eoqChip": "EoQ {quarter}",
-    "moreItems": "+{count} more"
+    "moreItems": "+{count} more",
+    "manageAvailability": "Availability"
   },
   "myTasks": {
     "title": "My tickets",
@@ -1937,7 +1962,11 @@
     "assignedYouQa": "{actor} assigned you as QA on the ticket \"{ticket}\"",
     "assignedYouReporter": "{actor} set you as reporter on the ticket \"{ticket}\"",
     "assignedYouCodeReviewer": "{actor} assigned you as code reviewer on the ticket \"{ticket}\"",
-    "addedYouCollaborator": "{actor} added you as a collaborator on the ticket \"{ticket}\""
+    "addedYouCollaborator": "{actor} added you as a collaborator on the ticket \"{ticket}\"",
+    "bookingCreated": "{actor} booked {when} with you",
+    "bookingCreatedGuest": "You booked {when} with {host}",
+    "bookingCancelled": "{actor} cancelled the booking for {when}",
+    "bookingRescheduled": "{actor} rescheduled the booking to {when}"
   },
   "invite": {
     "loadError": "Could not load the invitation",
@@ -2490,5 +2519,110 @@
     "unknownUser": "this user",
     "alreadyImpersonating": "You are already impersonating someone. End that session before starting another.",
     "helpLink": "Open the support impersonation help guide"
+  },
+  "availability": {
+    "title": "Availability & booking",
+    "subtitle": "Publish open slots, control who can see your calendar, and manage bookings. Guests only see Busy for private time — never the details.",
+    "loading": "Loading availability…",
+    "loadError": "Could not load availability settings.",
+    "saveError": "Could not save availability settings.",
+    "saveSuccess": "Availability settings saved.",
+    "saveSettings": "Save settings",
+    "apiPending": "Availability booking is ready in the app, but the API is not deployed yet. Settings will unlock once kiki-api ships the CAL-E02 routes.",
+    "notifyHint": "When someone books, cancels, or reschedules, both you and the guest get an in-app notification.",
+    "visibilityTitle": "Who can see bookable slots",
+    "visibilityHint": "Block list always wins. Discrete busy times never show titles or notes to other people.",
+    "visibilityPolicy": "Visibility",
+    "visibilityPrivate": "Private (only you)",
+    "visibilityOrganization": "Organization members",
+    "visibilityLink": "Anyone with the share link",
+    "visibilityAllowlist": "Allow list only",
+    "defaultKind": "Default calendar kind",
+    "kindWork": "Work",
+    "kindFun": "Fun",
+    "organizationId": "Organization id",
+    "organizationIdPlaceholder": "org_…",
+    "allowList": "Allow list",
+    "allowListHint": "User ids that may see and book when visibility is allow list (or as extras on a link).",
+    "blockList": "Block list",
+    "blockListHint": "These people never see your slots, even if they have a link or belong to the organization.",
+    "userIdPlaceholder": "user id",
+    "defaultsTitle": "Defaults for new slots",
+    "priceInformational": "Price is shown for paid consults but is informational only — Kikiboard does not charge yet.",
+    "defaultLocation": "Default location",
+    "locationPlaceholder": "Office, video link, café…",
+    "defaultPrice": "Default price",
+    "currency": "Currency",
+    "timeZone": "Time zone",
+    "shareTitle": "Share link for booking",
+    "shareHint": "Guests open this link to pick an open slot. Busy blocks stay discrete.",
+    "shareEnabled": "Enable public booking link",
+    "shareSaveFirst": "Save settings with the link enabled to mint a share token.",
+    "copyLink": "Copy link",
+    "linkCopied": "Booking link copied.",
+    "linkCopyFailed": "Could not copy the link.",
+    "rotateLink": "Rotate link",
+    "linkRotated": "Share link rotated.",
+    "slotsTitle": "Open slots",
+    "slotsHint": "Add one-off or weekly recurring availability. Choose Work or Fun for each slot.",
+    "slotStart": "Starts",
+    "slotEnd": "Ends",
+    "slotKind": "Calendar kind",
+    "slotLocation": "Location",
+    "slotPrice": "Price (optional)",
+    "recurringWeekly": "Repeat weekly on selected weekdays",
+    "weekdaysRequired": "Pick at least one weekday for a recurring slot.",
+    "addSlot": "Add slot",
+    "slotCreated": "Slot published.",
+    "slotCreateError": "Could not create the slot.",
+    "slotRangeInvalid": "Choose an end time after the start time.",
+    "priceInvalid": "Price must be zero or a positive number.",
+    "noSlots": "No open slots in the next two weeks.",
+    "deleteSlotTitle": "Remove slot",
+    "deleteSlotBody": "Remove this open slot? Existing bookings stay listed until you cancel them.",
+    "deleteSlotConfirm": "Remove",
+    "slotDeleted": "Slot removed.",
+    "slotDeleteError": "Could not remove the slot.",
+    "recurringBadge": "Weekly",
+    "free": "Free",
+    "bookingsTitle": "Upcoming bookings",
+    "bookingsHint": "Cancel a booking to free the time. Host and guest are both notified.",
+    "noBookings": "No bookings in the next two weeks.",
+    "cancelBooking": "Cancel",
+    "cancelBookingTitle": "Cancel booking",
+    "cancelBookingBody": "Cancel this booking? Both parties will be notified.",
+    "cancelBookingConfirm": "Cancel booking",
+    "bookingCancelled": "Booking cancelled. Both sides were notified.",
+    "bookingCancelError": "Could not cancel the booking.",
+    "bothNotified": "Both host and guest are notified."
+  },
+  "booking": {
+    "title": "Book a time",
+    "publicBooking": "Public booking",
+    "discreteBusyHint": "Private time shows as Busy only",
+    "loading": "Loading open slots…",
+    "loadError": "Could not load this booking page.",
+    "apiPending": "Booking links will work once the availability API is deployed.",
+    "notFoundTitle": "Link not available",
+    "notFoundBody": "This booking link is invalid, expired, or was turned off by the host.",
+    "withHost": "With {name}",
+    "filterAll": "All",
+    "kindWork": "Work",
+    "kindFun": "Fun",
+    "noSlots": "No open slots in the next two weeks.",
+    "free": "Free",
+    "confirmTitle": "Confirm booking",
+    "confirmSummary": "Review location and price, then confirm. You and the host both get a notification.",
+    "priceInformational": "price shown for information only",
+    "guestEmail": "Your email (optional if signed in)",
+    "guestEmailPlaceholder": "you@example.com",
+    "note": "Note for the host",
+    "notePlaceholder": "What should we cover?",
+    "bothNotified": "Both you and the host will be notified.",
+    "confirmBook": "Confirm booking",
+    "bookError": "Could not complete the booking. The slot may have just been taken.",
+    "bookSuccess": "Booking confirmed.",
+    "confirmedTitle": "You are booked",
+    "confirmedBody": "Your meeting is confirmed. Check your notifications for the details."
   }
 }

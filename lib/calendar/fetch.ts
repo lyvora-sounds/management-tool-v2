@@ -86,6 +86,12 @@ function parseCalendarPayload(data: unknown): CalendarItem[] {
           busyOnly: true,
           startDate: raw.startDate,
           dueDate: raw.dueDate,
+          calendarKind:
+            raw.calendarKind === "fun"
+              ? "fun"
+              : raw.calendarKind === "work"
+                ? "work"
+                : undefined,
         });
       }
       continue;

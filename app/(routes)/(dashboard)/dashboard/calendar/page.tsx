@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ChevronLeft,
@@ -8,6 +9,7 @@ import {
   CheckCircle2,
   Circle,
   ExternalLink,
+  Settings2,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -31,6 +33,8 @@ import {
   startOfLocalDay,
   type CalendarView,
 } from "@/lib/calendar/range";
+import { filterByCalendarKind } from "@/lib/availability/busy";
+import type { CalendarKind as CalendarFlavor } from "@/lib/availability/types";
 
 const WEEKDAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 const MONTH_KEYS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"] as const;
@@ -67,6 +71,7 @@ export default function CalendarPage() {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations("calendar");
+  const tAvail = useTranslations("availability");
   const tCommon = useTranslations("common");
   const tWeekdays = useTranslations("weekdays");
   const tMonths = useTranslations("months");
@@ -76,6 +81,9 @@ export default function CalendarPage() {
   const [view, setView] = useState<CalendarView>("month");
   const [anchor, setAnchor] = useState<Date>(() => startOfLocalDay(new Date()));
   const [kinds, setKinds] = useState<CalendarKind[]>(["tickets"]);
+  // Work / fun calendars (CAL-E02). Both shown by default.
+  const [showWork, setShowWork] = useState(true);
+  const [showFun, setShowFun] = useState(true);
   const [items, setItems] = useState<CalendarItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState<Date | null>(null);
@@ -92,6 +100,18 @@ export default function CalendarPage() {
     return () => clearTimeout(timeout);
   }, [load]);
 
+  // Rows without a calendar kind count as work, matching filterByCalendarKind.
+  const flavorSet = useMemo(() => {
+    const set = new Set<CalendarFlavor>();
+    if (showWork) set.add("work");
+    if (showFun) set.add("fun");
+    return set;
+  }, [showWork, showFun]);
+  const visibleItems = useMemo<CalendarItem[]>(
+    () => filterByCalendarKind(items, flavorSet),
+    [items, flavorSet],
+  );
+
   const range = useMemo(() => rangeForView(view, anchor), [view, anchor]);
   const weekDays = useMemo(() => daysInRange(range), [range]);
   const monthGrid = useMemo(
@@ -99,15 +119,15 @@ export default function CalendarPage() {
     [anchor],
   );
 
-  const selectedDayItems = selected ? itemsForLocalDay(items, selected) : [];
+  const selectedDayItems = selected ? itemsForLocalDay(visibleItems, selected) : [];
   const daysWithItems = useMemo(() => {
     const keys = new Set<string>();
-    for (const item of items) {
+    for (const item of visibleItems) {
       const due = item.dueDate ? new Date(item.dueDate) : item.startDate ? new Date(item.startDate) : null;
       if (due) keys.add(startOfLocalDay(due).toDateString());
     }
     return keys.size;
-  }, [items]);
+  }, [visibleItems]);
 
   const titleLabel = useMemo(() => {
     if (view === "day") {
@@ -211,7 +231,7 @@ export default function CalendarPage() {
 
   const dayPanelItems =
     view === "day"
-      ? itemsForLocalDay(items, selected ?? anchor)
+      ? itemsForLocalDay(visibleItems, selected ?? anchor)
       : selectedDayItems;
 
   return (
@@ -240,13 +260,22 @@ export default function CalendarPage() {
               {t("viewMonth")}
             </ToggleGroupItem>
           </ToggleGroup>
+          <Button
+            render={<Link href="/dashboard/settings?tab=availability" />}
+            nativeButton={false}
+            variant="outline"
+            size="sm"
+          >
+            <Settings2 className="h-4 w-4" />
+            {t("manageAvailability")}
+          </Button>
           {loading && (
             <span className="text-sm text-muted-foreground">{tCommon("loading")}</span>
           )}
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
         {ALL_KINDS.map((kind) => {
           const active = kinds.includes(kind);
           return (
@@ -266,6 +295,34 @@ export default function CalendarPage() {
             </button>
           );
         })}
+        <span className="hidden sm:block mx-1 h-4 w-px bg-border" aria-hidden="true" />
+        <button
+          type="button"
+          onClick={() => setShowWork((v) => !v)}
+          className={cn(
+            "text-xs rounded-md border px-2.5 py-1 transition-colors",
+            showWork
+              ? "bg-primary text-primary-foreground border-primary"
+              : "bg-background text-muted-foreground hover:bg-muted",
+          )}
+          aria-pressed={showWork}
+        >
+          {tAvail("kindWork")}
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowFun((v) => !v)}
+          className={cn(
+            "text-xs rounded-md border px-2.5 py-1 transition-colors",
+            showFun
+              ? "bg-primary text-primary-foreground border-primary"
+              : "bg-background text-muted-foreground hover:bg-muted",
+          )}
+          aria-pressed={showFun}
+        >
+          {tAvail("kindFun")}
+        </button>
+        <span className="text-xs text-muted-foreground self-center">{t("busyOnlyHint")}</span>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 flex-1 min-h-0">
@@ -292,7 +349,7 @@ export default function CalendarPage() {
               <div className="grid grid-cols-7 gap-1 flex-1">
                 {monthGrid.map((date, i) => {
                   if (!date) return <div key={`empty-${i}`} />;
-                  const dayItems = itemsForLocalDay(items, date);
+                  const dayItems = itemsForLocalDay(visibleItems, date);
                   const isToday = isSameDay(date, today);
                   const isSelected = selected ? isSameDay(date, selected) : false;
                   const pending = dayItems.filter((item) => !isBusyOnly(item) && !item.completed).length;
@@ -358,8 +415,8 @@ export default function CalendarPage() {
                               className={cn(
                                 "hidden sm:block text-xs leading-none px-1 py-0.5 rounded",
                                 isSelected
-                                  ? "bg-primary-foreground/10 text-primary-foreground/70"
-                                  : "bg-muted text-muted-foreground",
+                                  ? "bg-primary-foreground/10 text-primary-foreground/80"
+                                  : "bg-amber-500/15 text-amber-800 dark:text-amber-200",
                               )}
                             >
                               {t("busyCount", { count: busy })}
@@ -379,7 +436,7 @@ export default function CalendarPage() {
               {/* Desktop week columns */}
               <div className="hidden sm:grid grid-cols-7 gap-1 flex-1 min-h-0">
                 {weekDays.map((date) => {
-                  const dayItems = itemsForLocalDay(items, date);
+                  const dayItems = itemsForLocalDay(visibleItems, date);
                   const isToday = isSameDay(date, today);
                   const isSelected = selected ? isSameDay(date, selected) : false;
                   return (
@@ -434,7 +491,7 @@ export default function CalendarPage() {
               {/* Mobile week list */}
               <div className="sm:hidden flex flex-col gap-2">
                 {weekDays.map((date) => {
-                  const dayItems = itemsForLocalDay(items, date);
+                  const dayItems = itemsForLocalDay(visibleItems, date);
                   return (
                     <button
                       key={date.toDateString()}

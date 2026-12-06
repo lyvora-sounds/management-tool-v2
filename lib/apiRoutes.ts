@@ -164,6 +164,15 @@ const MIGRATED: Route[] = [
   ...["GET", "POST", "DELETE"].map((method) => ({ method, pattern: /^\/api\/settings\/mcp\/oauth-clients$/, to: sameUnderV1 })),
   // The consent screen of the MCP OAuth flow; the app has no route of its own for it.
   ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/mcp\/oauth\/consent$/, to: sameUnderV1 })),
+
+  // CAL-E02 availability booking (personal calendar slots, bookings, public share)
+  ...["GET", "PUT"].map((method) => ({ method, pattern: /^\/api\/availability\/settings$/, to: sameUnderV1 })),
+  ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/availability\/slots$/, to: sameUnderV1 })),
+  ...["PATCH", "DELETE"].map((method) => ({ method, pattern: /^\/api\/availability\/slots\/[^/]+$/, to: sameUnderV1 })),
+  ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/availability\/bookings$/, to: sameUnderV1 })),
+  { method: "PATCH", pattern: /^\/api\/availability\/bookings\/[^/]+$/, to: sameUnderV1 },
+  { method: "GET", pattern: /^\/api\/shared\/availability\/[^/]+$/, to: sameUnderV1 },
+  { method: "POST", pattern: /^\/api\/shared\/availability\/[^/]+\/bookings$/, to: sameUnderV1 },
 ];
 
 /** The kiki-api path for a request, or null when there is no such route. */
