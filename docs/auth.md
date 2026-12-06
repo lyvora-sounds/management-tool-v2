@@ -54,10 +54,23 @@ This app has no webhook handler any more (removed in KI-00059): `CLERK_WEBHOOK_S
 
 This is how a Clerk account deletion wipes the corresponding Kikiboard user.
 
+## Support impersonation (platform admin)
+
+KQ-00005 / SEC-13. Emails listed in kiki-api `PLATFORM_ADMIN_EMAILS` can open **Dashboard → Admin**, search users, and start a Clerk actor-token session as that user.
+
+- Start: `POST /v1/admin/impersonation` → one-time ticket → `signIn.create({ strategy: "ticket" })`. Session is time-bounded (default 30 minutes).
+- Banner: `ImpersonationBanner` in the dashboard shell when `session.actor` is set.
+- End: `POST /v1/admin/impersonation/end` (audit) then Clerk `signOut` back to `/sign-in`.
+- Audit: `SecurityAuditLog` `IMPERSONATION_STARTED` / `IMPERSONATION_ENDED` (who, whom, when, IP, UA). API authorization while impersonating uses the target user's permissions; JWT `act.sub` is the admin.
+
+UI: `/dashboard/admin`, sidebar link only when `GET /v1/admin/me` reports `isPlatformAdmin`.
+
 ## Code
 
 - `middleware.ts` — route matcher
 - kiki-api `src/lib/getOrCreateUser.ts` — first-touch sync + email linking; `src/routes/clerkWebhook.ts` — the signed webhook
+- kiki-api `src/routes/adminImpersonation.ts` — platform admin allowlist + actor tokens
+- `components/Shared/ImpersonationBanner`, `app/(routes)/(dashboard)/dashboard/admin`
 
 Users generate account-owned ChatGPT client credentials in Settings → MCP.
 The callback is allowlisted exactly, the secret is shown once and stored only

@@ -459,7 +459,8 @@
     "shared": "Shared",
     "noBoardsYet": "No boards yet",
     "signOut": "Sign out",
-    "signOutConfirm": "Are you sure you want to sign out?"
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "admin": "Admin"
   },
   "dashboard": {
     "unavailable": "Service temporarily unavailable",
@@ -2386,5 +2387,23 @@
     "reviewConsents": "Review consent choices",
     "alreadyHaveAccount": "Already have an account?",
     "signInLink": "Sign in"
+  },
+  "impersonation": {
+    "title": "Support impersonation",
+    "description": "Sign in as another user for troubleshooting. Sessions are time-bounded and every start/end is audited.",
+    "loading": "Checking access…",
+    "forbidden": "You do not have platform admin access for impersonation.",
+    "searchPlaceholder": "Search by email, name, or id",
+    "search": "Search",
+    "searchFailed": "Could not search users",
+    "noResults": "No users found. Try another query.",
+    "impersonate": "Impersonate",
+    "starting": "Starting…",
+    "startFailed": "Could not start impersonation",
+    "started": "Now viewing as {user}",
+    "banner": "Impersonating {user}",
+    "end": "End impersonation",
+    "ending": "Ending…",
+    "unknownUser": "this user"
   }
 }

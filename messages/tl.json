@@ -459,7 +459,8 @@
     "shared": "Shared",
     "noBoardsYet": "Wala pang boards",
     "signOut": "Mag-sign out",
-    "signOutConfirm": "Sigurado ka bang mag-sign out?"
+    "signOutConfirm": "Sigurado ka bang mag-sign out?",
+    "admin": "Admin"
   },
   "dashboard": {
     "unavailable": "Pansamantalang hindi available ang serbisyo",
@@ -2386,5 +2387,23 @@
     "reviewConsents": "Suriin ang mga pahintulot",
     "alreadyHaveAccount": "Mayroon ka nang account?",
     "signInLink": "Mag-sign in"
+  },
+  "impersonation": {
+    "title": "Support impersonation",
+    "description": "Mag-sign in bilang ibang user para sa troubleshooting. Time-bounded ang session at naa-audit ang bawat simula/tapós.",
+    "loading": "Tinitingnan ang access…",
+    "forbidden": "Wala kang platform admin access para mag-impersonate.",
+    "searchPlaceholder": "Maghanap ayon sa email, pangalan, o id",
+    "search": "Search",
+    "searchFailed": "Hindi ma-search ang mga user",
+    "noResults": "Walang nahanap na user. Subukan ang ibang query.",
+    "impersonate": "Impersonate",
+    "starting": "Nagsisimula…",
+    "startFailed": "Hindi masimulan ang impersonation",
+    "started": "Ngayon ikaw ay bilang si {user}",
+    "banner": "Impersonating si {user}",
+    "end": "Tapusin ang impersonation",
+    "ending": "Tinatapos…",
+    "unknownUser": "ang user na ito"
   }
 }
