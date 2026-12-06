@@ -984,7 +984,7 @@
           },
           "3": {
             "title": "Plan with the calendar",
-            "body": "The calendar has day, week and month views. Tickets appear when their start or due date intersects the range; end-of-quarter deadlines land on the quarter’s last local day. Filter by Tickets, Events or Other (busy blocks stay discrete). Click a day or an item to open the board ticket."
+            "body": "The calendar has day, week and month views. Tickets appear when their start or due date intersects the range; end-of-quarter deadlines land on the quarter’s last local day. Open the Filter button to show only work or fun, or narrow by board and person. Click a day or an item to open the board ticket."
           },
           "4": {
             "title": "Jump anywhere with search",
@@ -1001,8 +1001,8 @@
             "body": "Open Calendar from the sidebar. Use Day, Week or Month to change the range. Arrows move by one day, one week or one month. The month grid still shows pending and done counts; week view lists chips per day (a compact list on phones)."
           },
           "2": {
-            "title": "Filter tickets, events and other",
-            "body": "Above the grid, toggle Tickets, Events and Other. Tickets are your board due dates. Events and Other stay empty until booking lands; when busy blocks appear they show as Busy only, without titles or details."
+            "title": "Filter the calendar",
+            "body": "Above the grid, the Filter button has one panel: work or fun, boards, and people. Narrowing by board or person hides busy blocks, which never show titles or details."
           },
           "3": {
             "title": "Read the ticket timeline",
