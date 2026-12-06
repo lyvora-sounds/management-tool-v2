@@ -1013,6 +1013,28 @@
             "body": "The language button at the top (EN, ES or TL) switches the interface between English, Spanish and Tagalog. It changes the interface only: what you wrote in your tickets stays as you wrote it. Kiki can also write descriptions in any of the three languages."
           }
         }
+      },
+      "support-impersonation": {
+        "title": "Support impersonation for platform admins",
+        "summary": "How allowlisted platform admins find a user, start a time-bounded support session, read the banner, and end impersonation safely.",
+        "steps": {
+          "1": {
+            "title": "Open Admin and find the user",
+            "body": "Only emails on the platform allowlist see Admin in the sidebar. Open Dashboard → Admin. Type at least three characters of the person's email, name or id, then press Search. Results list matching people (agents and your own account are not impersonation targets)."
+          },
+          "2": {
+            "title": "Start impersonation",
+            "body": "Press Impersonate next to the person you need to help. Kikiboard asks the API for a one-time ticket, then signs you into a Clerk actor session as that user. The ticket never appears in the address bar. The session is time-bounded (about 30 minutes) and every start is audited."
+          },
+          "3": {
+            "title": "Work with the banner visible",
+            "body": "While impersonating, you see and do exactly what that person can: the same sidebar, pages, boards and Settings. Admin and other platform-admin chrome stay hidden. The only extras are an amber banner naming who you are viewing as, and Return to admin on that banner."
+          },
+          "4": {
+            "title": "Return to your admin account",
+            "body": "Press Return to admin on the banner when you are done. That records IMPERSONATION_ENDED, then signs you out of the actor session and returns you to sign-in so you can open your own admin account again. Prefer the banner button over closing the tab so the end is audited."
+          }
+        }
       }
     }
   },
@@ -2390,12 +2412,13 @@
   },
   "impersonation": {
     "title": "Support impersonation",
-    "description": "Sign in as another user for troubleshooting. Sessions are time-bounded and every start/end is audited.",
+    "description": "Sign in as another user for troubleshooting. Sessions are time-bounded and every start/end is audited. While impersonating you see exactly what that user sees — Admin stays hidden; only the banner and Return to admin are added.",
     "loading": "Checking access…",
     "forbidden": "You do not have platform admin access for impersonation.",
-    "searchPlaceholder": "Search by email, name, or id",
+    "searchPlaceholder": "Search by email, name, or id (at least 3 characters)",
     "search": "Search",
     "searchFailed": "Could not search users",
+    "searchTooShort": "Type at least {min} characters to search.",
     "noResults": "No users found. Try another query.",
     "impersonate": "Impersonate",
     "starting": "Starting…",
@@ -2403,7 +2426,11 @@
     "started": "Now viewing as {user}",
     "banner": "Impersonating {user}",
     "end": "End impersonation",
+    "returnToAdmin": "Return to admin",
     "ending": "Ending…",
-    "unknownUser": "this user"
+    "endFailed": "Could not record the end of impersonation. Signing out anyway.",
+    "unknownUser": "this user",
+    "alreadyImpersonating": "You are already impersonating someone. End that session before starting another.",
+    "helpLink": "Open the support impersonation help guide"
   }
 }

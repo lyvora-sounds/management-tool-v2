@@ -1013,6 +1013,28 @@
             "body": "Ang language button sa itaas (EN, ES o TL) ay nagpapalit ng interface sa pagitan ng English, Spanish at Tagalog. Interface lang ang binabago: mananatili ang isinulat mo sa mga tickets mo. Maaari ring magsulat si Kiki ng paglalarawan sa alinman sa tatlong wika."
           }
         }
+      },
+      "support-impersonation": {
+        "title": "Support impersonation para sa platform admins",
+        "summary": "Paano makahanap ang allowlisted na platform admins ng user, magsimula ng time-bounded na support session, basahin ang banner, at ligtas na tapusin ang impersonation.",
+        "steps": {
+          "1": {
+            "title": "Buksan ang Admin at hanapin ang user",
+            "body": "Ang mga email sa platform allowlist lang ang may Admin sa sidebar. Buksan ang Dashboard → Admin. Mag-type ng hindi bababa sa tatlong character ng email, pangalan o id ng tao, tapos pindutin ang Search. Ipinapakita ng results ang tumutugmang tao (hindi target ang agents at ang sarili mong account)."
+          },
+          "2": {
+            "title": "Simulan ang impersonation",
+            "body": "Pindutin ang Impersonate sa tabi ng taong tutulungan mo. Humihiling ang Kikiboard sa API ng one-time ticket, tapos sine-sign in ka sa Clerk actor session bilang user na iyon. Hindi lumalabas ang ticket sa address bar. Time-bounded ang session (mga 30 minuto) at naa-audit ang bawat simula."
+          },
+          "3": {
+            "title": "Magtrabaho nang nakikita ang banner",
+            "body": "Habang nag-iimpersonate, nakikita at ginagawa mo nang eksakto ang kaya ng taong iyon: parehong sidebar, pages, boards at Settings. Nakatago ang Admin at iba pang platform-admin chrome. Ang tanging dagdag ay amber banner na nagpapangalan kung sino ang tinitingnan mo, at Return to admin sa banner na iyon."
+          },
+          "4": {
+            "title": "Bumalik sa sarili mong admin account",
+            "body": "Pindutin ang Return to admin sa banner kapag tapos ka na. Nire-record nito ang IMPERSONATION_ENDED, magsa-sign out sa actor session, at ibabalik ka sa sign-in para mabuksan ulit ang sarili mong admin account. Mas mainam ang button sa banner kaysa isara ang tab para ma-audit ang pagtatapos."
+          }
+        }
       }
     }
   },
@@ -2390,12 +2412,13 @@
   },
   "impersonation": {
     "title": "Support impersonation",
-    "description": "Mag-sign in bilang ibang user para sa troubleshooting. Time-bounded ang session at naa-audit ang bawat simula/tapós.",
+    "description": "Mag-sign in bilang ibang user para sa troubleshooting. Time-bounded ang session at naa-audit ang bawat simula/tapós. Habang nag-iimpersonate, eksaktong nakikita mo ang nakikita ng user — nakatago ang Admin; banner at Return to admin lang ang dagdag.",
     "loading": "Tinitingnan ang access…",
     "forbidden": "Wala kang platform admin access para mag-impersonate.",
-    "searchPlaceholder": "Maghanap ayon sa email, pangalan, o id",
+    "searchPlaceholder": "Maghanap ayon sa email, pangalan, o id (hindi bababa sa 3 character)",
     "search": "Search",
     "searchFailed": "Hindi ma-search ang mga user",
+    "searchTooShort": "Mag-type ng hindi bababa sa {min} character para maghanap.",
     "noResults": "Walang nahanap na user. Subukan ang ibang query.",
     "impersonate": "Impersonate",
     "starting": "Nagsisimula…",
@@ -2403,7 +2426,11 @@
     "started": "Ngayon ikaw ay bilang si {user}",
     "banner": "Impersonating si {user}",
     "end": "Tapusin ang impersonation",
+    "returnToAdmin": "Return to admin",
     "ending": "Tinatapos…",
-    "unknownUser": "ang user na ito"
+    "endFailed": "Hindi marekord ang pagtatapos ng impersonation. Magsa-sign out pa rin.",
+    "unknownUser": "ang user na ito",
+    "alreadyImpersonating": "Nag-iimpersonate ka na. Tapusin muna ang session na iyon bago magsimula ng bago.",
+    "helpLink": "Buksan ang help guide para sa support impersonation"
   }
 }

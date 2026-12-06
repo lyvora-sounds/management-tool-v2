@@ -280,7 +280,8 @@ export default function SettingsPage() {
         ))}
       </div>
 
-      {/* Cuenta: perfil, email, contraseña y sesiones, gestionado por Clerk */}
+      {/* Cuenta: perfil, email, contraseña y sesiones, gestionado por Clerk.
+          While impersonating this is the *target* user's account UI (parity). */}
       {activeTab === "account" && (
         <div className="space-y-6">
           <TwoFactorSettings />
