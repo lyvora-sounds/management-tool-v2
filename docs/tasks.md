@@ -125,7 +125,8 @@ All client-side; nothing here reaches the API beyond the calls the controls alre
 ## Dashboard and calendar reads
 
 - Dashboard aggregates pending, overdue, completed-this-week, assigned-to-me.
-- `/api/calendar` feeds the month view with due-dated tasks.
+- `/api/calendar` feeds the month view with due-dated tasks. When the API returns event rows, non-owners see discrete **Busy** only (no titles). Work / Fun toggles filter personal booking layers; manage slots under **Settings → Availability**.
+- Public booking uses `/book/[token]` (share token from availability settings) → `/v1/shared/availability/...`.
 - Cmd+K hits `/api/search`.
 
 ### MCP task writes and history
