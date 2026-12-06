@@ -984,7 +984,7 @@
           },
           "3": {
             "title": "Planifica con el calendario",
-            "body": "El calendario tiene vistas de día, semana y mes. Los tickets aparecen cuando su inicio o vencimiento cruza el rango; los plazos de fin de trimestre caen en el último día local del trimestre. Filtra por Tickets, Eventos u Otros (los bloques ocupados se ven sin detalle). Haz clic en un día o un ítem para abrir el ticket del tablero."
+            "body": "El calendario tiene vistas de día, semana y mes. Los tickets aparecen cuando su inicio o vencimiento cruza el rango; los plazos de fin de trimestre caen en el último día local del trimestre. Abre el botón Filtrar para ver solo trabajo o diversión, o acota por tablero y persona. Haz clic en un día o un ítem para abrir el ticket del tablero."
           },
           "4": {
             "title": "Salta a cualquier sitio con la búsqueda",
@@ -1001,8 +1001,8 @@
             "body": "Abre Calendario en la barra lateral. Usa Día, Semana o Mes para cambiar el rango. Las flechas avanzan un día, una semana o un mes. La rejilla mensual sigue mostrando pendientes y hechos; la semana muestra chips por día (lista compacta en el móvil)."
           },
           "2": {
-            "title": "Filtra tickets, eventos y otros",
-            "body": "Encima de la rejilla, activa Tickets, Eventos u Otros. Los tickets son tus fechas de tablero. Eventos y Otros quedan vacíos hasta las reservas; cuando haya bloques ocupados se muestran solo como Ocupado, sin título ni detalle."
+            "title": "Filtra el calendario",
+            "body": "Encima de la rejilla, el botón Filtrar abre un solo panel: trabajo o diversión, tableros y personas. Al acotar por tablero o persona se ocultan los bloques ocupados, que nunca muestran título ni detalle."
           },
           "3": {
             "title": "Lee la línea de tiempo del ticket",
@@ -1873,9 +1873,11 @@
     "viewMonth": "Mes",
     "prev": "Anterior",
     "next": "Siguiente",
-    "filter_tickets": "Tickets",
-    "filter_events": "Eventos",
-    "filter_other": "Otros",
+    "filter": "Filtrar",
+    "filterWorkFun": "Trabajo / Diversión",
+    "filterBoards": "Tableros",
+    "filterPeople": "Personas",
+    "filterClear": "Limpiar filtros",
     "busyBlock": "Ocupado",
     "busy": "Ocupado",
     "busyOnlyHint": "Los detalles siguen siendo privados",

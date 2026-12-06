@@ -27,18 +27,24 @@ import {
   type CalendarKind,
 } from "@/lib/calendar/items";
 import {
+  EMPTY_CALENDAR_FILTERS,
+  applyCalendarFilters,
+  collectCalendarFilterOptions,
+  type CalendarFilters,
+} from "@/lib/calendar/filters";
+import {
   daysInRange,
   rangeForView,
   shiftAnchor,
   startOfLocalDay,
   type CalendarView,
 } from "@/lib/calendar/range";
-import { filterByCalendarKind } from "@/lib/availability/busy";
-import type { CalendarKind as CalendarFlavor } from "@/lib/availability/types";
+import { CalendarFilter } from "./CalendarFilter";
 
 const WEEKDAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 const MONTH_KEYS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"] as const;
-const ALL_KINDS: CalendarKind[] = ["tickets", "events", "other"];
+/** GET /v1/calendar only serves tickets (parseKinds defaults to them), so this never changes. */
+const CALENDAR_KINDS: CalendarKind[] = ["tickets"];
 
 function isSameDay(a: Date, b: Date) {
   return (
@@ -71,7 +77,6 @@ export default function CalendarPage() {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations("calendar");
-  const tAvail = useTranslations("availability");
   const tCommon = useTranslations("common");
   const tWeekdays = useTranslations("weekdays");
   const tMonths = useTranslations("months");
@@ -80,37 +85,30 @@ export default function CalendarPage() {
 
   const [view, setView] = useState<CalendarView>("month");
   const [anchor, setAnchor] = useState<Date>(() => startOfLocalDay(new Date()));
-  const [kinds, setKinds] = useState<CalendarKind[]>(["tickets"]);
-  // Work / fun calendars (CAL-E02). Both shown by default.
-  const [showWork, setShowWork] = useState(true);
-  const [showFun, setShowFun] = useState(true);
+  // GET /v1/calendar only ever returns tickets, so the kind is fixed.
+  const [filters, setFilters] = useState<CalendarFilters>(EMPTY_CALENDAR_FILTERS);
   const [items, setItems] = useState<CalendarItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState<Date | null>(null);
 
   const load = useCallback(() => {
     setLoading(true);
-    fetchCalendarItems({ view, anchor, timeZone, kinds })
+    fetchCalendarItems({ view, anchor, timeZone, kinds: CALENDAR_KINDS })
       .then(setItems)
       .finally(() => setLoading(false));
-  }, [view, anchor, timeZone, kinds]);
+  }, [view, anchor, timeZone]);
 
   useEffect(() => {
     const timeout = setTimeout(load, 0);
     return () => clearTimeout(timeout);
   }, [load]);
 
-  // Rows without a calendar kind count as work, matching filterByCalendarKind.
-  const flavorSet = useMemo(() => {
-    const set = new Set<CalendarFlavor>();
-    if (showWork) set.add("work");
-    if (showFun) set.add("fun");
-    return set;
-  }, [showWork, showFun]);
+  // Rows without a calendar kind count as work (see applyCalendarFilters).
   const visibleItems = useMemo<CalendarItem[]>(
-    () => filterByCalendarKind(items, flavorSet),
-    [items, flavorSet],
+    () => applyCalendarFilters(items, filters),
+    [items, filters],
   );
+  const filterOptions = useMemo(() => collectCalendarFilterOptions(items), [items]);
 
   const range = useMemo(() => rangeForView(view, anchor), [view, anchor]);
   const weekDays = useMemo(() => daysInRange(range), [range]);
@@ -153,16 +151,6 @@ export default function CalendarPage() {
   const goNext = () => {
     setSelected(null);
     setAnchor((a) => shiftAnchor(view, a, 1));
-  };
-
-  const toggleKind = (kind: CalendarKind) => {
-    setKinds((prev) => {
-      if (prev.includes(kind)) {
-        const next = prev.filter((k) => k !== kind);
-        return next.length === 0 ? prev : next;
-      }
-      return [...prev, kind];
-    });
   };
 
   const openItem = (item: CalendarItem) => {
@@ -275,55 +263,7 @@ export default function CalendarPage() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        {ALL_KINDS.map((kind) => {
-          const active = kinds.includes(kind);
-          return (
-            <button
-              key={kind}
-              type="button"
-              onClick={() => toggleKind(kind)}
-              className={cn(
-                "text-xs rounded-md border px-2.5 py-1 transition-colors",
-                active
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-background text-muted-foreground hover:bg-muted",
-              )}
-              aria-pressed={active}
-            >
-              {t(`filter_${kind}`)}
-            </button>
-          );
-        })}
-        <span className="hidden sm:block mx-1 h-4 w-px bg-border" aria-hidden="true" />
-        <button
-          type="button"
-          onClick={() => setShowWork((v) => !v)}
-          className={cn(
-            "text-xs rounded-md border px-2.5 py-1 transition-colors",
-            showWork
-              ? "bg-primary text-primary-foreground border-primary"
-              : "bg-background text-muted-foreground hover:bg-muted",
-          )}
-          aria-pressed={showWork}
-        >
-          {tAvail("kindWork")}
-        </button>
-        <button
-          type="button"
-          onClick={() => setShowFun((v) => !v)}
-          className={cn(
-            "text-xs rounded-md border px-2.5 py-1 transition-colors",
-            showFun
-              ? "bg-primary text-primary-foreground border-primary"
-              : "bg-background text-muted-foreground hover:bg-muted",
-          )}
-          aria-pressed={showFun}
-        >
-          {tAvail("kindFun")}
-        </button>
-        <span className="text-xs text-muted-foreground self-center">{t("busyOnlyHint")}</span>
-      </div>
+      <CalendarFilter filters={filters} onChange={setFilters} options={filterOptions} />
 
       <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 flex-1 min-h-0">
         <div className="workspace-calendar flex-1 min-w-0 flex flex-col gap-3 rounded-2xl border bg-card p-3 sm:p-4">

@@ -24,6 +24,11 @@ export type CalendarTaskItem = {
     boardId: string;
     board: { id: string; title: string; color: string | null };
   };
+  /**
+   * People attached to the ticket (assignee, QA, reporter, code reviewer,
+   * collaborators — de-duped by the API). Missing = none.
+   */
+  people?: { id: string; name: string | null; email: string }[];
 };
 
 /**
@@ -68,7 +73,25 @@ export function normalizeCalendarTask(raw: Record<string, unknown>): CalendarTas
     calendarKind:
       raw.calendarKind === "fun" ? "fun" : raw.calendarKind === "work" ? "work" : undefined,
     list,
+    people: parsePeople(raw.people),
   };
+}
+
+/** People rows are additive: ignore anything malformed instead of dropping the ticket. */
+function parsePeople(raw: unknown): CalendarTaskItem["people"] {
+  if (!Array.isArray(raw)) return [];
+  const people: NonNullable<CalendarTaskItem["people"]> = [];
+  for (const row of raw) {
+    if (!row || typeof row !== "object") continue;
+    const person = row as Record<string, unknown>;
+    if (typeof person.id !== "string" || typeof person.email !== "string") continue;
+    people.push({
+      id: person.id,
+      name: typeof person.name === "string" ? person.name : null,
+      email: person.email,
+    });
+  }
+  return people;
 }
 
 /** Filter by selected kinds; busy-only items keep no title exposure. */

@@ -984,7 +984,7 @@
           },
           "3": {
             "title": "Magplano gamit ang calendar",
-            "body": "May day, week, at month views ang calendar. Lumalabas ang tickets kapag nagsasalubong ang start o due date sa range; ang end-of-quarter deadlines ay nasa huling local day ng quarter. Mag-filter sa Tickets, Events, o Other (busy blocks ay discrete lang). I-click ang araw o item para buksan ang ticket sa board."
+            "body": "May day, week, at month views ang calendar. Lumalabas ang tickets kapag nagsasalubong ang start o due date sa range; ang end-of-quarter deadlines ay nasa huling local day ng quarter. Buksan ang Filter button para makita lang ang work o fun, o i-filter ayon sa board at tao. I-click ang araw o item para buksan ang ticket sa board."
           },
           "4": {
             "title": "Pumunta kahit saan gamit ang paghahanap",
@@ -1001,8 +1001,8 @@
             "body": "Buksan ang Calendar mula sa sidebar. Gamitin ang Day, Week, o Month para palitan ang range. Ang mga arrow ay gumagalaw ng isang araw, linggo, o buwan. Ang month grid ay nagpapakita pa rin ng pending at done counts; ang week view ay may chips bawat araw (compact list sa phone)."
           },
           "2": {
-            "title": "I-filter ang tickets, events, at other",
-            "body": "Sa itaas ng grid, i-toggle ang Tickets, Events, at Other. Ang tickets ay due dates ng board mo. Walang laman ang Events at Other hanggang sa booking; kapag may busy blocks, Busy lang ang makikita, walang title o detalye."
+            "title": "I-filter ang calendar",
+            "body": "Sa itaas ng grid, may isang panel ang Filter button: work o fun, mga boards, at mga tao. Kapag nag-filter ka ayon sa board o tao, nawawala ang busy blocks, at wala silang title o detalye."
           },
           "3": {
             "title": "Basahin ang ticket timeline",
@@ -1873,9 +1873,11 @@
     "viewMonth": "Buwan",
     "prev": "Nakaraan",
     "next": "Susunod",
-    "filter_tickets": "Tickets",
-    "filter_events": "Events",
-    "filter_other": "Iba pa",
+    "filter": "I-filter",
+    "filterWorkFun": "Trabaho / Libangan",
+    "filterBoards": "Mga boards",
+    "filterPeople": "Mga tao",
+    "filterClear": "I-clear ang mga filter",
     "busyBlock": "Abala",
     "busy": "Busy",
     "busyOnlyHint": "Private ang mga detalye",
