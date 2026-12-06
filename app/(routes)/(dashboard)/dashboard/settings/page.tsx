@@ -36,7 +36,6 @@ import {
   PROVIDER_BASE_URLS,
   PROVIDER_DEFAULT_MODELS,
 } from "@/lib/ai/types";
-import { useIsImpersonating } from "@/hooks/useIsImpersonating";
 import { CustomFieldsSettings } from "./components/CustomFieldsSettings";
 import { McpSettings } from "./components/McpSettings";
 import { AppearanceSettings } from "./components/AppearanceSettings";
@@ -159,7 +158,6 @@ export default function SettingsPage() {
   const t = useTranslations("settings");
   const tCommon = useTranslations("common");
   const searchParams = useSearchParams();
-  const { isImpersonating } = useIsImpersonating();
   // `?tab=ai` permite enlazar directo a una pestaña. Lo usa el onboarding para
   // dejar al usuario delante del campo de la clave y no en la pestaña de
   // cuenta, donde no hay nada que hacer.
@@ -212,10 +210,6 @@ export default function SettingsPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isImpersonating) {
-      toast.error(t("impersonationLocked"));
-      return;
-    }
     setSaving(true);
     try {
       const res = await apiFetch("/api/settings/ai", {
@@ -286,26 +280,15 @@ export default function SettingsPage() {
         ))}
       </div>
 
-      {/* Cuenta: perfil, email, contraseña y sesiones, gestionado por Clerk */}
+      {/* Cuenta: perfil, email, contraseña y sesiones, gestionado por Clerk.
+          While impersonating this is the *target* user's account UI (parity). */}
       {activeTab === "account" && (
         <div className="space-y-6">
-          {isImpersonating ? (
-            <p
-              role="status"
-              data-testid="settings-impersonation-locked"
-              className="rounded-md border border-amber-700/40 bg-amber-500/10 px-4 py-3 text-sm"
-            >
-              {t("impersonationLocked")}
-            </p>
-          ) : (
-            <>
-              <TwoFactorSettings />
-              <DataExportSettings />
-              <div className="w-full min-w-0 [&_.cl-rootBox]:w-full [&_.cl-rootBox]:max-w-full [&_.cl-cardBox]:w-full [&_.cl-cardBox]:max-w-full [&_.cl-cardBox]:shadow-none">
-                <UserProfile routing="hash" appearance={clerkAppearance} />
-              </div>
-            </>
-          )}
+          <TwoFactorSettings />
+          <DataExportSettings />
+          <div className="w-full min-w-0 [&_.cl-rootBox]:w-full [&_.cl-rootBox]:max-w-full [&_.cl-cardBox]:w-full [&_.cl-cardBox]:max-w-full [&_.cl-cardBox]:shadow-none">
+            <UserProfile routing="hash" appearance={clerkAppearance} />
+          </div>
         </div>
       )}
 
@@ -318,17 +301,7 @@ export default function SettingsPage() {
       )}
 
       {activeTab === "mcp" && (
-        isImpersonating ? (
-          <p
-            role="status"
-            data-testid="settings-mcp-impersonation-locked"
-            className="rounded-md border border-amber-700/40 bg-amber-500/10 px-4 py-3 text-sm"
-          >
-            {t("impersonationLocked")}
-          </p>
-        ) : (
-          <McpSettings />
-        )
+        <McpSettings />
       )}
 
 
@@ -342,15 +315,6 @@ export default function SettingsPage() {
 
       {activeTab === "ai" && !loading && (
       <div className="space-y-6">
-      {isImpersonating ? (
-        <p
-          role="status"
-          data-testid="settings-ai-impersonation-locked"
-          className="rounded-md border border-amber-700/40 bg-amber-500/10 px-4 py-3 text-sm"
-        >
-          {t("impersonationLocked")}
-        </p>
-      ) : null}
       <form onSubmit={handleSave} className="space-y-6">
         {/* AI Configuration Card */}
         <div className="rounded-xl border bg-card p-6 space-y-6 shadow-sm">
@@ -507,7 +471,7 @@ export default function SettingsPage() {
         </div>
 
         <div className="flex justify-end">
-          <Button type="submit" disabled={saving || isImpersonating} className="gap-2 px-6">
+          <Button type="submit" disabled={saving} className="gap-2 px-6">
             {saving ? (
               <Loader2 size={16} className="animate-spin" />
             ) : (

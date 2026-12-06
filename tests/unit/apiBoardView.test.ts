@@ -8,9 +8,9 @@ const person = { id: "u1", name: "Ana", email: "ana@example.com" };
 const task: ApiBoardViewTask = {
   id: "t1", number: 7, title: "Fix", description: null, completed: false, completedAt: null, completedById: null,
   priority: "high", startDate: null, dueDate: when, archived: false, archivedAt: null, quarter: null, epicId: "e1", order: 2, listId: "l1",
-  assigneeId: "u1", qaId: null, reporterId: "u1", createdAt: when, updatedAt: when,
+  assigneeId: "u1", qaId: null, reporterId: "u1", codeReviewerId: null, createdAt: when, updatedAt: when,
   labels: [{ taskId: "t1", labelId: "lb", label: { id: "lb", title: "bug", color: "#f00", boardId: "b1", createdAt: when, updatedAt: when } }],
-  assignee: person, qa: null, reporter: person,
+  assignee: person, qa: null, reporter: person, codeReviewer: null,
   collaborators: [{ taskId: "t1", userId: "u2", user: { id: "u2", name: null, email: "b@example.com" } }],
   subtasks: [{ completed: true }, { completed: false }],
   epic: { id: "e1", title: "Epic", color: "#0f0" },

@@ -96,10 +96,10 @@ export function ImpersonationBanner() {
         size="sm"
         variant="outline"
         disabled={ending}
-        data-testid="impersonation-end"
+        data-testid="impersonation-return"
         onClick={() => void endImpersonation()}
       >
-        {ending ? t("ending") : t("end")}
+        {ending ? t("ending") : t("returnToAdmin")}
       </Button>
     </div>
   );

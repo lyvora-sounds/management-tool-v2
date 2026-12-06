@@ -1028,11 +1028,11 @@
           },
           "3": {
             "title": "Work with the banner visible",
-            "body": "While impersonating, an amber banner stays at the top of the dashboard: it names who you are viewing as and keeps End impersonation in reach. Use the product as that person for troubleshooting. Account security, data export, MCP credentials and AI key changes stay blocked in Settings during the session."
+            "body": "While impersonating, you see and do exactly what that person can: the same sidebar, pages, boards and Settings. Admin and other platform-admin chrome stay hidden. The only extras are an amber banner naming who you are viewing as, and Return to admin on that banner."
           },
           "4": {
-            "title": "End impersonation",
-            "body": "Press End impersonation on the banner when you are done. That records IMPERSONATION_ENDED, then signs you out of the actor session and returns you to sign-in so you can open your own admin account again. Prefer the banner button over closing the tab so the end is audited."
+            "title": "Return to your admin account",
+            "body": "Press Return to admin on the banner when you are done. That records IMPERSONATION_ENDED, then signs you out of the actor session and returns you to sign-in so you can open your own admin account again. Prefer the banner button over closing the tab so the end is audited."
           }
         }
       }
@@ -1617,7 +1617,6 @@
     "dataExportBusy": "Preparing export…",
     "dataExportError": "Couldn't prepare your export. Try again.",
     "dataExportSuccess": "Export downloaded.",
-    "impersonationLocked": "While you are impersonating a user, account security, data export, MCP credentials, and AI key changes are blocked. End impersonation to change those settings on your own account.",
     "tabAi": "Artificial intelligence",
     "tabCustomFields": "Custom fields",
     "tabAppearance": "Appearance",
@@ -2413,7 +2412,7 @@
   },
   "impersonation": {
     "title": "Support impersonation",
-    "description": "Sign in as another user for troubleshooting. Sessions are time-bounded and every start/end is audited. Sensitive account, export, MCP, and AI-key actions stay blocked while you impersonate.",
+    "description": "Sign in as another user for troubleshooting. Sessions are time-bounded and every start/end is audited. While impersonating you see exactly what that user sees — Admin stays hidden; only the banner and Return to admin are added.",
     "loading": "Checking access…",
     "forbidden": "You do not have platform admin access for impersonation.",
     "searchPlaceholder": "Search by email, name, or id (at least 3 characters)",
@@ -2427,6 +2426,7 @@
     "started": "Now viewing as {user}",
     "banner": "Impersonating {user}",
     "end": "End impersonation",
+    "returnToAdmin": "Return to admin",
     "ending": "Ending…",
     "endFailed": "Could not record the end of impersonation. Signing out anyway.",
     "unknownUser": "this user",

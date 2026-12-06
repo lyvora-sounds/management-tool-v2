@@ -91,9 +91,25 @@ async function dismissChrome(page) {
     await accept.click().catch(() => undefined);
     await page.waitForTimeout(400);
   }
-  // Hide Next.js issues badge / tooling overlays if present
+  // Hide Next.js issues badge / tooling overlays / Clerk actor eye if present
   await page.evaluate(() => {
-    document.querySelectorAll("nextjs-portal, [data-nextjs-toast], [data-next-badge-root]").forEach((n) => n.remove());
+    document
+      .querySelectorAll(
+        "nextjs-portal, [data-nextjs-toast], [data-next-badge-root], .cl-internal-b3fm6y, [class*='cl-impersonation'], [aria-label*='Impersonat']",
+      )
+      .forEach((n) => n.remove());
+    // Clerk sometimes mounts a floating eye FAB for actor sessions — hide fixed red circles.
+    document.querySelectorAll("button, a, div").forEach((el) => {
+      const style = window.getComputedStyle(el);
+      if (style.position !== "fixed" && style.position !== "sticky") return;
+      const r = el.getBoundingClientRect();
+      if (r.width > 64 || r.height > 64 || r.width < 28) return;
+      if (r.right < window.innerWidth - 120 || r.top > 120) return;
+      const bg = style.backgroundColor || "";
+      if (/rgb\(\s*2?[0-5]?\d/.test(bg) && /eye|impersonat/i.test(el.outerHTML + (el.getAttribute("aria-label") || ""))) {
+        el.remove();
+      }
+    });
   });
 }
 
@@ -204,7 +220,7 @@ async function main() {
   await mark(page2, [{ q: "[data-testid='impersonation-banner']", n: 1, label: "Banner", dir: "bottom" }]);
   await shot(page2, "admin-impersonation-banner");
 
-  await mark(page2, [{ q: "[data-testid='impersonation-end']", n: 1, label: "End", dir: "bottom" }]);
+  await mark(page2, [{ q: "[data-testid='impersonation-return']", n: 1, label: "Return", dir: "bottom" }]);
   await shot(page2, "admin-end-impersonation");
 
   await browser.close();

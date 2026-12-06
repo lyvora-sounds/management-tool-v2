@@ -1028,11 +1028,11 @@
           },
           "3": {
             "title": "Trabaja con el banner visible",
-            "body": "Mientras suplantes, un banner ámbar permanece arriba del panel: indica a quién estás viendo y deja Terminar suplantación a mano. Usa el producto como esa persona para diagnosticar. La seguridad de la cuenta, la exportación de datos, las credenciales MCP y los cambios de claves de IA siguen bloqueados en Ajustes durante la sesión."
+            "body": "Mientras suplantes, ves y haces exactamente lo que esa persona puede: la misma barra lateral, páginas, tableros y Ajustes. Admin y el resto del chrome de administrador de plataforma quedan ocultos. Lo único de más es un banner ámbar con a quién estás viendo, y Volver a admin en ese banner."
           },
           "4": {
-            "title": "Termina la suplantación",
-            "body": "Pulsa Terminar suplantación en el banner cuando acabes. Eso registra IMPERSONATION_ENDED, cierra la sesión de actor y te devuelve al inicio de sesión para que abras de nuevo tu cuenta de admin. Prefiere el botón del banner a cerrar la pestaña para que el fin quede auditado."
+            "title": "Vuelve a tu cuenta de admin",
+            "body": "Pulsa Volver a admin en el banner cuando acabes. Eso registra IMPERSONATION_ENDED, cierra la sesión de actor y te devuelve al inicio de sesión para que abras de nuevo tu cuenta de admin. Prefiere el botón del banner a cerrar la pestaña para que el fin quede auditado."
           }
         }
       }
@@ -1617,7 +1617,6 @@
     "dataExportBusy": "Preparando exportación…",
     "dataExportError": "No se pudo preparar la exportación. Inténtalo de nuevo.",
     "dataExportSuccess": "Exportación descargada.",
-    "impersonationLocked": "Mientras suplantes a un usuario, la seguridad de la cuenta, la exportación de datos, las credenciales MCP y los cambios de claves de IA están bloqueados. Termina la suplantación para cambiar esos ajustes en tu propia cuenta.",
     "tabAi": "Inteligencia artificial",
     "tabCustomFields": "Campos personalizados",
     "tabAppearance": "Apariencia",
@@ -2413,7 +2412,7 @@
   },
   "impersonation": {
     "title": "Suplantación de soporte",
-    "description": "Inicia sesión como otro usuario para diagnosticar. Las sesiones tienen límite de tiempo y cada inicio/fin queda auditado. Las acciones sensibles de cuenta, exportación, MCP y claves de IA siguen bloqueadas mientras suplantes.",
+    "description": "Inicia sesión como otro usuario para diagnosticar. Las sesiones tienen límite de tiempo y cada inicio/fin queda auditado. Mientras suplantes ves exactamente lo que ese usuario ve: Admin queda oculto; solo se añaden el banner y Volver a admin.",
     "loading": "Comprobando acceso…",
     "forbidden": "No tienes acceso de administrador de plataforma para suplantar.",
     "searchPlaceholder": "Buscar por correo, nombre o id (al menos 3 caracteres)",
@@ -2427,6 +2426,7 @@
     "started": "Ahora ves como {user}",
     "banner": "Suplantando a {user}",
     "end": "Terminar suplantación",
+    "returnToAdmin": "Volver a admin",
     "ending": "Terminando…",
     "endFailed": "No se pudo registrar el fin de la suplantación. Cerrando sesión de todos modos.",
     "unknownUser": "este usuario",

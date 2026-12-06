@@ -1028,11 +1028,11 @@
           },
           "3": {
             "title": "Magtrabaho nang nakikita ang banner",
-            "body": "Habang nag-iimpersonate, may amber banner sa itaas ng dashboard: pinangalanan nito kung sino ang tinitingnan mo at laging abot ang End impersonation. Gamitin ang produkto bilang taong iyon para sa troubleshooting. Naka-block pa rin sa Settings ang account security, data export, MCP credentials at AI key changes sa session."
+            "body": "Habang nag-iimpersonate, nakikita at ginagawa mo nang eksakto ang kaya ng taong iyon: parehong sidebar, pages, boards at Settings. Nakatago ang Admin at iba pang platform-admin chrome. Ang tanging dagdag ay amber banner na nagpapangalan kung sino ang tinitingnan mo, at Return to admin sa banner na iyon."
           },
           "4": {
-            "title": "Tapusin ang impersonation",
-            "body": "Pindutin ang End impersonation sa banner kapag tapos ka na. Nire-record nito ang IMPERSONATION_ENDED, magsa-sign out sa actor session, at ibabalik ka sa sign-in para mabuksan ulit ang sarili mong admin account. Mas mainam ang button sa banner kaysa isara ang tab para ma-audit ang pagtatapos."
+            "title": "Bumalik sa sarili mong admin account",
+            "body": "Pindutin ang Return to admin sa banner kapag tapos ka na. Nire-record nito ang IMPERSONATION_ENDED, magsa-sign out sa actor session, at ibabalik ka sa sign-in para mabuksan ulit ang sarili mong admin account. Mas mainam ang button sa banner kaysa isara ang tab para ma-audit ang pagtatapos."
           }
         }
       }
@@ -1617,7 +1617,6 @@
     "dataExportBusy": "Inihahanda ang export…",
     "dataExportError": "Hindi maihanda ang export. Subukan ulit.",
     "dataExportSuccess": "Na-download ang export.",
-    "impersonationLocked": "Habang nag-iimpersonate ka ng user, naka-block ang account security, data export, MCP credentials, at AI key changes. Tapusin ang impersonation para baguhin ang settings na iyon sa sarili mong account.",
     "tabAi": "Artificial intelligence",
     "tabCustomFields": "Custom fields",
     "tabAppearance": "Hitsura",
@@ -2413,7 +2412,7 @@
   },
   "impersonation": {
     "title": "Support impersonation",
-    "description": "Mag-sign in bilang ibang user para sa troubleshooting. Time-bounded ang session at naa-audit ang bawat simula/tapós. Naka-block ang sensitive na account, export, MCP, at AI-key actions habang nag-iimpersonate ka.",
+    "description": "Mag-sign in bilang ibang user para sa troubleshooting. Time-bounded ang session at naa-audit ang bawat simula/tapós. Habang nag-iimpersonate, eksaktong nakikita mo ang nakikita ng user — nakatago ang Admin; banner at Return to admin lang ang dagdag.",
     "loading": "Tinitingnan ang access…",
     "forbidden": "Wala kang platform admin access para mag-impersonate.",
     "searchPlaceholder": "Maghanap ayon sa email, pangalan, o id (hindi bababa sa 3 character)",
@@ -2427,6 +2426,7 @@
     "started": "Ngayon ikaw ay bilang si {user}",
     "banner": "Impersonating si {user}",
     "end": "Tapusin ang impersonation",
+    "returnToAdmin": "Return to admin",
     "ending": "Tinatapos…",
     "endFailed": "Hindi marekord ang pagtatapos ng impersonation. Magsa-sign out pa rin.",
     "unknownUser": "ang user na ito",
