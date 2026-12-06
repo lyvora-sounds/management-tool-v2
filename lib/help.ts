@@ -11,6 +11,7 @@ export const HELP_GUIDES = [
   { slug: "access", steps: 4 },
   { slug: "integrations", steps: 3 },
   { slug: "my-work", steps: 4 },
+  { slug: "task-calendar", steps: 4 },
   { slug: "personalize", steps: 4 },
   { slug: "support-impersonation", steps: 5 },
 ] as const;
@@ -68,6 +69,10 @@ export const HELP_IMAGES: Readonly<Record<string, { src: string; width: number; 
   "my-work:2": shot("my-tickets"),
   "my-work:3": shot("calendar"),
   "my-work:4": shot("search"),
+  "task-calendar:1": shot("calendar-month"),
+  "task-calendar:2": shot("calendar-week"),
+  "task-calendar:3": shot("ticket-timeline"),
+  "task-calendar:4": shot("ticket-deadline-eoq"),
   "personalize:1": shot("settings-appearance"),
   "personalize:2": shot("settings-appearance"),
   "personalize:3": shot("settings-appearance"),

@@ -6,19 +6,20 @@ A task lives on a list. Members with board access can create, edit, move, commen
 
 ## Create
 
-`POST /api/tasks/createTask` `{ title, listId }`
+`POST /api/tasks/createTask` `{ title, listId, startDate?, dueDate?, quarter?, deadlineKind?, timeZone? }`
 
 1. List must exist and the caller must have access to its board (`hasBoardAccess`, kiki-api `src/lib/boardAccess.ts`).
 2. `order = lastTask.order + 1` (or 0).
 3. Activity `task_created`.
+4. **Timeline (CAL-E01):** a deadline is required — `deadlineKind: "date"` (default) needs `dueDate`, or `deadlineKind: "eoq"` needs `quarter` + `timeZone` (IANA). The API materialises EoQ as `dueDate` = board quarter `endDate` calendar day at local end-of-day. Missing timeline → 400. The UI blocks create without a deadline and falls back to create-then-PATCH while the API rolls out.
 
-Bulk (AI brain dump, MCP): `POST /api/boards/[boardId]/batchTasks` creates many cards with optional description, priority, dates, quarter, epic, and nested subtasks, then logs `activity.brainDump`.
+Bulk (AI brain dump, MCP): `POST /api/boards/[boardId]/batchTasks` creates many cards with optional description, priority, dates, quarter, epic, and nested subtasks, then logs `activity.brainDump`. Same deadline rules apply per item once the API ships.
 
 ## Update
 
 `PATCH /api/tasks/updateTask/[taskId]`
 
-Writable fields: title, description, completed, startDate, dueDate, priority, epicId, quarter, archived, assigneeId, qaId, listId.
+Writable fields: title, description, completed, startDate, dueDate, deadlineKind, priority, epicId, quarter, archived, assigneeId, qaId, listId. Clearing the deadline (no `dueDate` and no EoQ) is refused.
 
 This route (`PATCH /v1/tasks/:taskId`) does **not** re-check `memberCanAssign` when `assigneeId` / `qaId` are sent here. The dedicated assign/QA routes do.
 
@@ -55,6 +56,14 @@ All tasks and lists must belong to **one** board (cross-board updates 400). On a
 | Public share link | `/api/tasks/[taskId]/share` (session required; reading needs read access to the board, switching the link on or off needs edit access; anyone else gets 404) |
 
 Priority values used in the UI: Urgent, High, Medium, Low.
+
+### Ticket timeline
+
+Every ticket sheet shows a **Timeline**: `createdAt`, the planned window (start/due or EoQ), and status/list moves from `GET /v1/tasks/:taskId/state-history` (same `TaskStateTransition` rows as board Observability). Creation is not a transition row.
+
+### Personal calendar
+
+`/dashboard/calendar` supports day / week / month views via `GET /v1/calendar` (`view`+`anchor`+`timeZone` or `from`/`to`, optional `kinds=tickets,events,other`). Until booking lands, non-ticket kinds are empty; busy blocks (when present) render discrete “Busy” only.
 
 Subtasks are a checklist (`completed` + `order`). The card shows `completed/total`.
 

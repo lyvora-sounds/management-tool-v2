@@ -984,11 +984,33 @@
           },
           "3": {
             "title": "Plan with the calendar",
-            "body": "The calendar shows your tickets by due date. Days with tickets show how many are pending; click a day to see them on the right and open any of them. Use the arrows to change month."
+            "body": "The calendar has day, week and month views. Tickets appear when their start or due date intersects the range; end-of-quarter deadlines land on the quarter’s last local day. Filter by Tickets, Events or Other (busy blocks stay discrete). Click a day or an item to open the board ticket."
           },
           "4": {
             "title": "Jump anywhere with search",
             "body": "From any page press Command or Control and K (or click Search) and type part of a title: tickets and boards you can open appear at once. The arrows move, Enter opens and Escape closes."
+          }
+        }
+      },
+      "task-calendar": {
+        "title": "Task calendar, deadlines and ticket timeline",
+        "summary": "Day, week and month views; mandatory deadlines; creation and status history on every ticket.",
+        "steps": {
+          "1": {
+            "title": "Switch day, week or month",
+            "body": "Open Calendar from the sidebar. Use Day, Week or Month to change the range. Arrows move by one day, one week or one month. The month grid still shows pending and done counts; week view lists chips per day (a compact list on phones)."
+          },
+          "2": {
+            "title": "Filter tickets, events and other",
+            "body": "Above the grid, toggle Tickets, Events and Other. Tickets are your board due dates. Events and Other stay empty until booking lands; when busy blocks appear they show as Busy only, without titles or details."
+          },
+          "3": {
+            "title": "Read the ticket timeline",
+            "body": "Every open ticket shows a Timeline: when it was created, its planned window (start, due, or end of quarter), and each list or status move with who moved it and when. Brand-new tickets have creation plus the planned window and an empty status history."
+          },
+          "4": {
+            "title": "Set a date or end-of-quarter deadline",
+            "body": "Creating a ticket requires a deadline: pick a specific due date, or End of quarter and a board quarter. End of quarter stores the quarter’s last local day as the due date so calendar, My tickets and the roadmap agree. You cannot clear the deadline after create."
           }
         }
       },
@@ -1314,6 +1336,24 @@
     "includeStartDate": "Include start date",
     "includeDueDate": "Include due date",
     "time": "Time:",
+    "deadlineKindDate": "Specific date",
+    "deadlineKindEoq": "End of quarter",
+    "eoqQuarterLabel": "Quarter deadline",
+    "deadlineEoqSummary": "EoQ {quarter}",
+    "timelineRequired": "A deadline is required: set a due date or an end-of-quarter deadline.",
+    "unknownQuarter": "That quarter is not on this board.",
+    "timelineTitle": "Timeline",
+    "timelineCreated": "Ticket created",
+    "timelinePlannedWindow": "Planned window",
+    "timelineEoq": "Deadline: end of {quarter}",
+    "timelineStartDue": "Planned {start} → {due}",
+    "timelineDue": "Due {due}",
+    "timelineStart": "Starts {start}",
+    "timelineMoved": "{who}: {from} → {to}",
+    "timelineNoList": "—",
+    "timelineUnknownActor": "Someone",
+    "timelineNoMoves": "No status moves yet.",
+    "timelineLoading": "Loading status history…",
     "assigneePrefix": "Assignee: {name}",
     "collaboratorPrefix": "Collaborator: {name}",
     "qaPrefix": "QA: {name}",
@@ -1801,9 +1841,22 @@
     "loading": "Loading...",
     "pendingCount": "{count, plural, one {# pending} other {# pending}}",
     "doneCount": "{count, plural, one {# done} other {# done}}",
+    "busyCount": "{count, plural, one {# busy} other {# busy}}",
     "noTasksForDay": "No tickets for this day",
     "selectDay": "Select a day to see its tickets",
-    "daysWithTasks": "{count, plural, one {# day with tickets this month} other {# days with tickets this month}}"
+    "daysWithTasks": "{count, plural, one {# day with tickets this month} other {# days with tickets this month}}",
+    "viewDay": "Day",
+    "viewWeek": "Week",
+    "viewMonth": "Month",
+    "prev": "Previous",
+    "next": "Next",
+    "filter_tickets": "Tickets",
+    "filter_events": "Events",
+    "filter_other": "Other",
+    "busyBlock": "Busy",
+    "busyOnlyHint": "Details hidden",
+    "eoqChip": "EoQ {quarter}",
+    "moreItems": "+{count} more"
   },
   "myTasks": {
     "title": "My tickets",
@@ -2077,7 +2130,7 @@
       },
       "export": {
         "q": "Can I connect it to my own tools?",
-        "a": "Yes. Board activity can go to Slack or Discord through a webhook, due dates can sync to Google Calendar, and there is an MCP server so an AI assistant can work on your boards directly."
+        "a": "Yes. Board activity can go to Slack or Discord through a webhook, and there is an MCP server so an AI assistant can work on your boards directly. Google Calendar sync is not active in the product UI today."
       }
     },
     "ctaTitle": "Your first board takes about a minute",

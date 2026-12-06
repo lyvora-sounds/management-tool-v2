@@ -984,11 +984,33 @@
           },
           "3": {
             "title": "Planifica con el calendario",
-            "body": "El calendario muestra tus tickets por fecha límite. Los días con tickets indican cuántos están pendientes; haz clic en un día para verlos a la derecha y abrir cualquiera. Usa las flechas para cambiar de mes."
+            "body": "El calendario tiene vistas de día, semana y mes. Los tickets aparecen cuando su inicio o vencimiento cruza el rango; los plazos de fin de trimestre caen en el último día local del trimestre. Filtra por Tickets, Eventos u Otros (los bloques ocupados se ven sin detalle). Haz clic en un día o un ítem para abrir el ticket del tablero."
           },
           "4": {
             "title": "Salta a cualquier sitio con la búsqueda",
             "body": "Desde cualquier página pulsa Comando o Control y K (o haz clic en Buscar) y escribe parte de un título: aparecen al instante los tickets y tableros que puedes abrir. Las flechas mueven, Enter abre y Escape cierra."
+          }
+        }
+      },
+      "task-calendar": {
+        "title": "Calendario de tickets, plazos y línea de tiempo",
+        "summary": "Vistas de día, semana y mes; plazos obligatorios; creación e historial de estado en cada ticket.",
+        "steps": {
+          "1": {
+            "title": "Cambia entre día, semana o mes",
+            "body": "Abre Calendario en la barra lateral. Usa Día, Semana o Mes para cambiar el rango. Las flechas avanzan un día, una semana o un mes. La rejilla mensual sigue mostrando pendientes y hechos; la semana muestra chips por día (lista compacta en el móvil)."
+          },
+          "2": {
+            "title": "Filtra tickets, eventos y otros",
+            "body": "Encima de la rejilla, activa Tickets, Eventos u Otros. Los tickets son tus fechas de tablero. Eventos y Otros quedan vacíos hasta las reservas; cuando haya bloques ocupados se muestran solo como Ocupado, sin título ni detalle."
+          },
+          "3": {
+            "title": "Lee la línea de tiempo del ticket",
+            "body": "Cada ticket abierto muestra una Línea de tiempo: cuándo se creó, su ventana planificada (inicio, vencimiento o fin de trimestre) y cada cambio de lista o estado con quién lo movió y cuándo. Los tickets nuevos tienen creación más la ventana planificada e historial de estado vacío."
+          },
+          "4": {
+            "title": "Fija una fecha o un fin de trimestre",
+            "body": "Crear un ticket exige un plazo: elige una fecha concreta o Fin de trimestre y un trimestre del tablero. El fin de trimestre guarda el último día local del trimestre como vencimiento para que calendario, Mis tickets y el roadmap coincidan. No puedes quitar el plazo después de crearlo."
           }
         }
       },
@@ -1314,6 +1336,24 @@
     "includeStartDate": "Incluir fecha de inicio",
     "includeDueDate": "Incluir fecha de vencimiento",
     "time": "Hora:",
+    "deadlineKindDate": "Fecha concreta",
+    "deadlineKindEoq": "Fin de trimestre",
+    "eoqQuarterLabel": "Plazo del trimestre",
+    "deadlineEoqSummary": "FdT {quarter}",
+    "timelineRequired": "Hace falta un plazo: fija una fecha de vencimiento o un fin de trimestre.",
+    "unknownQuarter": "Ese trimestre no está en este tablero.",
+    "timelineTitle": "Línea de tiempo",
+    "timelineCreated": "Ticket creado",
+    "timelinePlannedWindow": "Ventana planificada",
+    "timelineEoq": "Plazo: fin de {quarter}",
+    "timelineStartDue": "Planificado {start} → {due}",
+    "timelineDue": "Vence {due}",
+    "timelineStart": "Empieza {start}",
+    "timelineMoved": "{who}: {from} → {to}",
+    "timelineNoList": "—",
+    "timelineUnknownActor": "Alguien",
+    "timelineNoMoves": "Aún no hay cambios de estado.",
+    "timelineLoading": "Cargando historial de estado…",
     "assigneePrefix": "Asignado: {name}",
     "collaboratorPrefix": "Colaborador: {name}",
     "qaPrefix": "QA: {name}",
@@ -1801,9 +1841,22 @@
     "loading": "Cargando...",
     "pendingCount": "{count, plural, one {# pendiente} other {# pendientes}}",
     "doneCount": "{count, plural, one {# hecha} other {# hechas}}",
+    "busyCount": "{count, plural, one {# ocupado} other {# ocupados}}",
     "noTasksForDay": "Sin tickets para este día",
     "selectDay": "Selecciona un día para ver sus tickets",
-    "daysWithTasks": "{count, plural, one {# día con tickets este mes} other {# días con tickets este mes}}"
+    "daysWithTasks": "{count, plural, one {# día con tickets este mes} other {# días con tickets este mes}}",
+    "viewDay": "Día",
+    "viewWeek": "Semana",
+    "viewMonth": "Mes",
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "filter_tickets": "Tickets",
+    "filter_events": "Eventos",
+    "filter_other": "Otros",
+    "busyBlock": "Ocupado",
+    "busyOnlyHint": "Detalles ocultos",
+    "eoqChip": "FdT {quarter}",
+    "moreItems": "+{count} más"
   },
   "myTasks": {
     "title": "Mis tickets",

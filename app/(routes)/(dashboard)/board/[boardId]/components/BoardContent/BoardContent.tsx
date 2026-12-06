@@ -441,6 +441,7 @@ export function BoardContent({
                   canManage={canManage}
                   boardUsers={boardUsers}
                   memberCanAssign={memberCanAssign}
+                  boardQuarters={boardQuarters}
                 />
               ))}
               {canEdit && <CreateListForm boardId={boardId} />}

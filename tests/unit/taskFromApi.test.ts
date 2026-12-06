@@ -27,4 +27,12 @@ describe("a ticket the API created, as the board screens hold it", () => {
   it("has no share token or calendar event, because a new ticket has neither", () => {
     expect(taskFromApi(created)).toMatchObject({ shareToken: null, googleEventId: null });
   });
+
+  it("defaults deadlineKind to date and reads eoq when the API sends it", () => {
+    expect(taskFromApi(created).deadlineKind).toBe("date");
+    expect(
+      taskFromApi({ ...created, deadlineKind: "eoq" } as ApiCreatedTask & { deadlineKind: "eoq" })
+        .deadlineKind,
+    ).toBe("eoq");
+  });
 });

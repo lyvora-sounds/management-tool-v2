@@ -1,0 +1,92 @@
+import { intervalIntersectsRange, type DateRange } from "@/lib/calendar/range";
+
+/** Calendar filter kinds (CAL-E01 + future booking layers). */
+export type CalendarKind = "tickets" | "events" | "other";
+
+export type DeadlineKind = "date" | "eoq";
+
+/** Stub-compatible CalendarTask shape from GET /v1/calendar (additive vs legacy). */
+export type CalendarTaskItem = {
+  id: string;
+  title: string;
+  completed: boolean;
+  startDate: string | null;
+  dueDate: string | null;
+  deadlineKind: DeadlineKind;
+  quarter: string | null;
+  createdAt: string;
+  kind: "tickets";
+  list: {
+    title: string;
+    boardId: string;
+    board: { id: string; title: string; color: string | null };
+  };
+};
+
+/**
+ * Discrete busy block for kinds the viewer may not read in detail (KI-00130).
+ * Until CAL-E02 the API returns no events/other rows; FE still filters by kind.
+ */
+export type CalendarBusyItem = {
+  id: string;
+  kind: "events" | "other";
+  /** Always true for discrete busy — title/details must not be shown. */
+  busyOnly: true;
+  startDate: string;
+  dueDate: string;
+};
+
+export type CalendarItem = CalendarTaskItem | CalendarBusyItem;
+
+export function isBusyOnly(item: CalendarItem): item is CalendarBusyItem {
+  return item.kind !== "tickets" && "busyOnly" in item && item.busyOnly === true;
+}
+
+export function normalizeCalendarTask(raw: Record<string, unknown>): CalendarTaskItem | null {
+  if (typeof raw.id !== "string" || typeof raw.title !== "string") return null;
+  const list = raw.list as CalendarTaskItem["list"] | undefined;
+  if (!list?.board?.id) return null;
+  const dueDate =
+    typeof raw.dueDate === "string" ? raw.dueDate : raw.dueDate === null ? null : null;
+  const startDate =
+    typeof raw.startDate === "string" ? raw.startDate : raw.startDate == null ? null : null;
+  return {
+    id: raw.id,
+    title: raw.title,
+    completed: Boolean(raw.completed),
+    startDate,
+    dueDate,
+    deadlineKind: raw.deadlineKind === "eoq" ? "eoq" : "date",
+    quarter: typeof raw.quarter === "string" ? raw.quarter : null,
+    createdAt: typeof raw.createdAt === "string" ? raw.createdAt : "",
+    kind: "tickets",
+    list,
+  };
+}
+
+/** Filter by selected kinds; busy-only items keep no title exposure. */
+export function filterByKinds(items: CalendarItem[], kinds: Set<CalendarKind>): CalendarItem[] {
+  if (kinds.size === 0) return [];
+  return items.filter((item) => kinds.has(item.kind));
+}
+
+export function itemIntersectsRange(item: CalendarItem, range: DateRange): boolean {
+  const start = item.startDate ? new Date(item.startDate) : null;
+  const due = item.dueDate ? new Date(item.dueDate) : null;
+  return intervalIntersectsRange(start, due, range);
+}
+
+export function itemsForLocalDay(items: CalendarItem[], day: Date): CalendarItem[] {
+  const from = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, 0, 0, 0);
+  const to = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 23, 59, 59, 999);
+  return items.filter((item) => itemIntersectsRange(item, { from, to }));
+}
+
+export function displayTitle(item: CalendarItem, busyLabel: string): string {
+  if (isBusyOnly(item)) return busyLabel;
+  return item.title;
+}
+
+export function kindsQueryParam(kinds: CalendarKind[]): string {
+  return kinds.join(",");
+}

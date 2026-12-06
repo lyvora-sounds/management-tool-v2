@@ -984,11 +984,33 @@
           },
           "3": {
             "title": "Magplano gamit ang calendar",
-            "body": "Ipinapakita ng calendar ang mga tickets mo ayon sa due date. Ang mga araw na may ticket ay nagpapakita kung ilan ang pending; i-click ang araw para makita ang mga ito sa kanan at buksan ang alinman. Gamitin ang mga arrow para magpalit ng buwan."
+            "body": "May day, week, at month views ang calendar. Lumalabas ang tickets kapag nagsasalubong ang start o due date sa range; ang end-of-quarter deadlines ay nasa huling local day ng quarter. Mag-filter sa Tickets, Events, o Other (busy blocks ay discrete lang). I-click ang araw o item para buksan ang ticket sa board."
           },
           "4": {
             "title": "Pumunta kahit saan gamit ang paghahanap",
             "body": "Sa anumang pahina, pindutin ang Command o Control at K (o i-click ang Search) at mag-type ng bahagi ng pamagat: lalabas agad ang mga tickets at boards na mabubuksan mo. Gumagalaw ang mga arrow, nagbubukas ang Enter at nagsasara ang Escape."
+          }
+        }
+      },
+      "task-calendar": {
+        "title": "Task calendar, deadlines, at ticket timeline",
+        "summary": "Day, week, at month views; mandatory deadlines; creation at status history sa bawat ticket.",
+        "steps": {
+          "1": {
+            "title": "Lumipat sa day, week, o month",
+            "body": "Buksan ang Calendar mula sa sidebar. Gamitin ang Day, Week, o Month para palitan ang range. Ang mga arrow ay gumagalaw ng isang araw, linggo, o buwan. Ang month grid ay nagpapakita pa rin ng pending at done counts; ang week view ay may chips bawat araw (compact list sa phone)."
+          },
+          "2": {
+            "title": "I-filter ang tickets, events, at other",
+            "body": "Sa itaas ng grid, i-toggle ang Tickets, Events, at Other. Ang tickets ay due dates ng board mo. Walang laman ang Events at Other hanggang sa booking; kapag may busy blocks, Busy lang ang makikita, walang title o detalye."
+          },
+          "3": {
+            "title": "Basahin ang ticket timeline",
+            "body": "Bawat bukas na ticket ay may Timeline: kailan ito ginawa, ang planadong window (start, due, o end of quarter), at bawat list o status move kung sino ang naglipat at kailan. Ang bagong tickets ay may creation plus planned window at walang status history pa."
+          },
+          "4": {
+            "title": "Magtakda ng petsa o end-of-quarter deadline",
+            "body": "Kailangan ng deadline ang paggawa ng ticket: pumili ng specific due date, o End of quarter at board quarter. Ang end of quarter ay iniimbak ang huling local day ng quarter bilang due date para magkasundo ang calendar, My tickets, at roadmap. Hindi mo maaaring tanggalin ang deadline pagkatapos gumawa."
           }
         }
       },
@@ -1314,6 +1336,24 @@
     "includeStartDate": "Isama ang start date",
     "includeDueDate": "Isama ang due date",
     "time": "Oras:",
+    "deadlineKindDate": "Takdang petsa",
+    "deadlineKindEoq": "Wakas ng quarter",
+    "eoqQuarterLabel": "Deadline ng quarter",
+    "deadlineEoqSummary": "EoQ {quarter}",
+    "timelineRequired": "Kailangan ng deadline: magtakda ng due date o end-of-quarter.",
+    "unknownQuarter": "Wala ang quarter na iyon sa board na ito.",
+    "timelineTitle": "Timeline",
+    "timelineCreated": "Nagawa ang ticket",
+    "timelinePlannedWindow": "Planadong window",
+    "timelineEoq": "Deadline: wakas ng {quarter}",
+    "timelineStartDue": "Plano {start} → {due}",
+    "timelineDue": "Due {due}",
+    "timelineStart": "Magsisimula {start}",
+    "timelineMoved": "{who}: {from} → {to}",
+    "timelineNoList": "—",
+    "timelineUnknownActor": "May tao",
+    "timelineNoMoves": "Wala pang status move.",
+    "timelineLoading": "Nilo-load ang status history…",
     "assigneePrefix": "Assignee: {name}",
     "collaboratorPrefix": "Collaborator: {name}",
     "qaPrefix": "QA: {name}",
@@ -1801,9 +1841,22 @@
     "loading": "Naglo-load...",
     "pendingCount": "{count, plural, one {# pending} other {# pending}}",
     "doneCount": "{count, plural, one {# tapos} other {# tapos}}",
+    "busyCount": "{count, plural, one {# abala} other {# abala}}",
     "noTasksForDay": "Walang tickets para sa araw na ito",
     "selectDay": "Pumili ng araw para makita ang tickets",
-    "daysWithTasks": "{count, plural, one {# araw na may tickets ngayong buwan} other {# araw na may tickets ngayong buwan}}"
+    "daysWithTasks": "{count, plural, one {# araw na may tickets ngayong buwan} other {# araw na may tickets ngayong buwan}}",
+    "viewDay": "Araw",
+    "viewWeek": "Linggo",
+    "viewMonth": "Buwan",
+    "prev": "Nakaraan",
+    "next": "Susunod",
+    "filter_tickets": "Tickets",
+    "filter_events": "Events",
+    "filter_other": "Iba pa",
+    "busyBlock": "Abala",
+    "busyOnlyHint": "Nakatago ang detalye",
+    "eoqChip": "EoQ {quarter}",
+    "moreItems": "+{count} pa"
   },
   "myTasks": {
     "title": "Mga tickets ko",
