@@ -1,12 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSignIn } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
 import { Loader2, Search, UserRoundSearch } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/apiClient";
+import { ADMIN_USER_SEARCH_MIN_QUERY } from "@/lib/impersonation";
+import { useIsImpersonating } from "@/hooks/useIsImpersonating";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -17,9 +20,9 @@ type AdminUser = {
   name: string | null;
 };
 
+/** Start response: only the one-time ticket is used (never navigate to a ticket-bearing URL). */
 type ImpersonationStart = {
   token: string;
-  url: string | null;
   expiresInSeconds: number;
   sessionMaxDurationInSeconds: number;
   target: AdminUser;
@@ -30,6 +33,7 @@ export function AdminImpersonationClient() {
   const router = useRouter();
   // Clerk v7 custom-flow API (`SignInFutureResource`): ticket + finalize.
   const { signIn, fetchStatus } = useSignIn();
+  const { isImpersonating, isLoaded: impersonationLoaded } = useIsImpersonating();
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [query, setQuery] = useState("");
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -58,8 +62,9 @@ export function AdminImpersonationClient() {
 
   const search = useCallback(async () => {
     const q = query.trim();
-    if (q.length < 1) {
+    if (q.length < ADMIN_USER_SEARCH_MIN_QUERY) {
       setUsers([]);
+      if (q.length > 0) toast.error(t("searchTooShort", { min: ADMIN_USER_SEARCH_MIN_QUERY }));
       return;
     }
     setSearching(true);
@@ -79,7 +84,7 @@ export function AdminImpersonationClient() {
   }, [query, t]);
 
   const impersonate = async (target: AdminUser) => {
-    if (!signIn || startingId || fetchStatus === "fetching") return;
+    if (!signIn || startingId || fetchStatus === "fetching" || isImpersonating) return;
     setStartingId(target.id);
     try {
       const res = await apiFetch("/api/admin/impersonation", {
@@ -93,7 +98,13 @@ export function AdminImpersonationClient() {
         return;
       }
       const data = (await res.json()) as ImpersonationStart;
-      const ticketResult = await signIn.ticket({ ticket: data.token });
+      // Never use a ticket-bearing URL from the response — only the opaque ticket token.
+      const ticket = data.token;
+      if (!ticket || typeof ticket !== "string") {
+        toast.error(t("startFailed"));
+        return;
+      }
+      const ticketResult = await signIn.ticket({ ticket });
       if (ticketResult.error) {
         toast.error(ticketResult.error.message || t("startFailed"));
         return;
@@ -117,7 +128,7 @@ export function AdminImpersonationClient() {
     }
   };
 
-  if (allowed === null) {
+  if (allowed === null || !impersonationLoaded) {
     return (
       <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
         <Loader2 className="animate-spin" size={16} aria-hidden />
@@ -128,7 +139,7 @@ export function AdminImpersonationClient() {
 
   if (!allowed) {
     return (
-      <div className="mx-auto max-w-2xl space-y-2 p-6">
+      <div className="mx-auto max-w-2xl space-y-2 p-6" data-testid="admin-impersonation-forbidden">
         <h1 className="text-xl font-semibold">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("forbidden")}</p>
       </div>
@@ -136,14 +147,25 @@ export function AdminImpersonationClient() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-6">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-6" data-testid="admin-impersonation">
       <div className="space-y-1">
         <h1 className="flex items-center gap-2 text-xl font-semibold">
           <UserRoundSearch size={20} aria-hidden />
           {t("title")}
         </h1>
         <p className="text-sm text-muted-foreground">{t("description")}</p>
+        <p className="text-sm text-muted-foreground">
+          <Link href="/help/support-impersonation" className="underline underline-offset-2 hover:text-foreground">
+            {t("helpLink")}
+          </Link>
+        </p>
       </div>
+
+      {isImpersonating ? (
+        <p className="rounded-md border border-amber-700/40 bg-amber-500/10 px-3 py-2 text-sm" role="status">
+          {t("alreadyImpersonating")}
+        </p>
+      ) : null}
 
       <form
         className="flex gap-2"
@@ -157,8 +179,16 @@ export function AdminImpersonationClient() {
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t("searchPlaceholder")}
           aria-label={t("searchPlaceholder")}
+          data-testid="admin-user-search"
+          disabled={isImpersonating}
         />
-        <Button type="submit" disabled={searching || query.trim().length < 1}>
+        <Button
+          type="submit"
+          disabled={
+            searching || isImpersonating || query.trim().length < ADMIN_USER_SEARCH_MIN_QUERY
+          }
+          data-testid="admin-user-search-submit"
+        >
           {searching ? <Loader2 className="animate-spin" size={16} /> : <Search size={16} />}
           <span className="ml-2">{t("search")}</span>
         </Button>
@@ -167,7 +197,7 @@ export function AdminImpersonationClient() {
       {users.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("noResults")}</p>
       ) : (
-        <ul className="divide-y rounded-md border">
+        <ul className="divide-y rounded-md border" data-testid="admin-user-results">
           {users.map((user) => (
             <li key={user.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
@@ -177,7 +207,10 @@ export function AdminImpersonationClient() {
               <Button
                 type="button"
                 variant="secondary"
-                disabled={startingId === user.id || fetchStatus === "fetching"}
+                disabled={
+                  isImpersonating || startingId === user.id || fetchStatus === "fetching"
+                }
+                data-testid={`admin-impersonate-${user.id}`}
                 onClick={() => void impersonate(user)}
               >
                 {startingId === user.id ? t("starting") : t("impersonate")}

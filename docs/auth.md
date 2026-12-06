@@ -58,12 +58,13 @@ This is how a Clerk account deletion wipes the corresponding Kikiboard user.
 
 KQ-00005 / SEC-13. Emails listed in kiki-api `PLATFORM_ADMIN_EMAILS` can open **Dashboard → Admin**, search users, and start a Clerk actor-token session as that user.
 
-- Start: `POST /v1/admin/impersonation` → one-time ticket → `signIn.create({ strategy: "ticket" })`. Session is time-bounded (default 30 minutes).
-- Banner: `ImpersonationBanner` in the dashboard shell when `session.actor` is set.
-- End: `POST /v1/admin/impersonation/end` (audit) then Clerk `signOut` back to `/sign-in`.
+- Start: `POST /v1/admin/impersonation` → one-time ticket → Clerk v7 `signIn.ticket({ ticket })` then `signIn.finalize()`. Session is time-bounded (default 30 minutes). The UI uses only the ticket token (never a ticket-bearing URL).
+- Banner: sticky `ImpersonationBanner` in the dashboard shell when `session.actor` is set; best-effort END on `pagehide`.
+- End: `POST /v1/admin/impersonation/end` (audit) then Clerk `signOut` back to `/sign-in`. End API failures are surfaced before sign-out continues.
+- While impersonating, Settings blocks account security (Clerk `UserProfile` / 2FA), DSAR export, MCP credential mint/revoke, and AI key changes in the UI (API must still enforce).
 - Audit: `SecurityAuditLog` `IMPERSONATION_STARTED` / `IMPERSONATION_ENDED` (who, whom, when, IP, UA). API authorization while impersonating uses the target user's permissions; JWT `act.sub` is the admin.
 
-UI: `/dashboard/admin`, sidebar link only when `GET /v1/admin/me` reports `isPlatformAdmin`.
+UI: `/dashboard/admin` is server-gated via `GET /v1/admin/me` (non-admins get 404); sidebar link only when that call reports `isPlatformAdmin`. In-app Help: `/help/support-impersonation`.
 
 ## Code
 

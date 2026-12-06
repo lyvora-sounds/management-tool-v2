@@ -1013,6 +1013,28 @@
             "body": "El botón de idioma de arriba (EN, ES o TL) cambia la interfaz entre inglés, español y tagalo. Solo cambia la interfaz: lo que escribiste en tus tickets queda como lo escribiste. Kiki también puede redactar descripciones en cualquiera de los tres idiomas."
           }
         }
+      },
+      "support-impersonation": {
+        "title": "Suplantación de soporte para administradores de plataforma",
+        "summary": "Cómo los administradores de plataforma en la lista encuentran a un usuario, inician una sesión acotada en el tiempo, leen el banner y terminan la suplantación con seguridad.",
+        "steps": {
+          "1": {
+            "title": "Abre Admin y encuentra al usuario",
+            "body": "Solo los correos de la lista de la plataforma ven Admin en la barra lateral. Abre Panel → Admin. Escribe al menos tres caracteres del correo, nombre o id de la persona y pulsa Buscar. Los resultados listan coincidencias (los agentes y tu propia cuenta no son objetivos de suplantación)."
+          },
+          "2": {
+            "title": "Inicia la suplantación",
+            "body": "Pulsa Suplantar junto a la persona a la que ayudas. Kikiboard pide a la API un ticket de un solo uso y te inicia una sesión de actor de Clerk como ese usuario. El ticket no aparece en la barra de dirección. La sesión tiene límite de tiempo (unos 30 minutos) y cada inicio queda auditado."
+          },
+          "3": {
+            "title": "Trabaja con el banner visible",
+            "body": "Mientras suplantes, un banner ámbar permanece arriba del panel: indica a quién estás viendo y deja Terminar suplantación a mano. Usa el producto como esa persona para diagnosticar. La seguridad de la cuenta, la exportación de datos, las credenciales MCP y los cambios de claves de IA siguen bloqueados en Ajustes durante la sesión."
+          },
+          "4": {
+            "title": "Termina la suplantación",
+            "body": "Pulsa Terminar suplantación en el banner cuando acabes. Eso registra IMPERSONATION_ENDED, cierra la sesión de actor y te devuelve al inicio de sesión para que abras de nuevo tu cuenta de admin. Prefiere el botón del banner a cerrar la pestaña para que el fin quede auditado."
+          }
+        }
       }
     }
   },
@@ -1595,6 +1617,7 @@
     "dataExportBusy": "Preparando exportación…",
     "dataExportError": "No se pudo preparar la exportación. Inténtalo de nuevo.",
     "dataExportSuccess": "Exportación descargada.",
+    "impersonationLocked": "Mientras suplantes a un usuario, la seguridad de la cuenta, la exportación de datos, las credenciales MCP y los cambios de claves de IA están bloqueados. Termina la suplantación para cambiar esos ajustes en tu propia cuenta.",
     "tabAi": "Inteligencia artificial",
     "tabCustomFields": "Campos personalizados",
     "tabAppearance": "Apariencia",
@@ -2390,12 +2413,13 @@
   },
   "impersonation": {
     "title": "Suplantación de soporte",
-    "description": "Inicia sesión como otro usuario para diagnosticar. Las sesiones tienen límite de tiempo y cada inicio/fin queda auditado.",
+    "description": "Inicia sesión como otro usuario para diagnosticar. Las sesiones tienen límite de tiempo y cada inicio/fin queda auditado. Las acciones sensibles de cuenta, exportación, MCP y claves de IA siguen bloqueadas mientras suplantes.",
     "loading": "Comprobando acceso…",
     "forbidden": "No tienes acceso de administrador de plataforma para suplantar.",
-    "searchPlaceholder": "Buscar por correo, nombre o id",
+    "searchPlaceholder": "Buscar por correo, nombre o id (al menos 3 caracteres)",
     "search": "Buscar",
     "searchFailed": "No se pudo buscar usuarios",
+    "searchTooShort": "Escribe al menos {min} caracteres para buscar.",
     "noResults": "No hay usuarios. Prueba otra búsqueda.",
     "impersonate": "Suplantar",
     "starting": "Iniciando…",
@@ -2404,6 +2428,9 @@
     "banner": "Suplantando a {user}",
     "end": "Terminar suplantación",
     "ending": "Terminando…",
-    "unknownUser": "este usuario"
+    "endFailed": "No se pudo registrar el fin de la suplantación. Cerrando sesión de todos modos.",
+    "unknownUser": "este usuario",
+    "alreadyImpersonating": "Ya estás suplantando a alguien. Termina esa sesión antes de iniciar otra.",
+    "helpLink": "Abrir la guía de ayuda de suplantación de soporte"
   }
 }
