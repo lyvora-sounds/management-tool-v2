@@ -1016,7 +1016,7 @@
       },
       "support-impersonation": {
         "title": "Suplantación de soporte para administradores de plataforma",
-        "summary": "Cómo los administradores de plataforma en la lista encuentran a un usuario, inician una sesión acotada en el tiempo, leen el banner y terminan la suplantación con seguridad.",
+        "summary": "Cómo los administradores de plataforma en la lista encuentran a un usuario, inician una sesión acotada en el tiempo, leen el banner, respetan los bloqueos de seguridad de la cuenta y terminan la suplantación con seguridad.",
         "steps": {
           "1": {
             "title": "Abre Admin y encuentra al usuario",
@@ -1024,13 +1024,17 @@
           },
           "2": {
             "title": "Inicia la suplantación",
-            "body": "Pulsa Suplantar junto a la persona a la que ayudas. Kikiboard pide a la API un ticket de un solo uso y te inicia una sesión de actor de Clerk como ese usuario. El ticket no aparece en la barra de dirección. La sesión tiene límite de tiempo (unos 30 minutos) y cada inicio queda auditado."
+            "body": "Pulsa Suplantar junto a la persona a la que ayudas. Kikiboard pide a la API un ticket de un solo uso y te inicia una sesión de actor de Clerk como ese usuario. El ticket no aparece en la barra de dirección. La sesión tiene límite de tiempo (unos 30 minutos) y cada inicio queda auditado. La persona recibe un correo de que un admin de soporte inició una sesión como ella (quién y cuándo; sin ids internos)."
           },
           "3": {
             "title": "Trabaja con el banner visible",
-            "body": "Mientras suplantes, ves y haces exactamente lo que esa persona puede: la misma barra lateral, páginas, tableros y Ajustes. Admin y el resto del chrome de administrador de plataforma quedan ocultos. Lo único de más es un banner ámbar con a quién estás viendo, y Volver a admin en ese banner."
+            "body": "Mientras suplantes, ves y haces exactamente lo que esa persona puede: la misma barra lateral, páginas, tableros y Ajustes. Admin y el resto del chrome de administrador de plataforma quedan ocultos. Los extras incluyen un banner ámbar con a quién estás viendo y Volver a admin en ese banner; los controles de seguridad de la cuenta quedan bloqueados (paso siguiente)."
           },
           "4": {
+            "title": "La seguridad de la cuenta queda bloqueada",
+            "body": "En Ajustes → Cuenta, Kikiboard oculta o desactiva el cambio de contraseña, añadir/quitar/cambiar email, la autenticación en dos pasos, las cuentas conectadas y passkeys, y el borrado de cuenta, con una explicación breve. El resto de ajustes (apariencia, claves de IA, MCP, exportación de datos, tableros) sigue siendo exacto al del usuario. La API de Kikiboard rechaza los cambios de MFA (POST /v1/settings/security) mientras la sesión de actor esté activa. Contraseña, email, cuentas conectadas, passkeys y borrado de cuenta son controles de Clerk Frontend: ocultarlos en la UI es solo defensa en profundidad y no sustituye la aplicación en el servidor de Clerk."
+          },
+          "5": {
             "title": "Vuelve a tu cuenta de admin",
             "body": "Pulsa Volver a admin en el banner cuando acabes. Eso registra IMPERSONATION_ENDED, cierra la sesión de actor y te devuelve al inicio de sesión para que abras de nuevo tu cuenta de admin. Prefiere el botón del banner a cerrar la pestaña para que el fin quede auditado."
           }
@@ -1789,7 +1793,8 @@
     "appearanceShortcuts": "Atajos de una letra",
     "summaryTitle": "Resumen de Kiki",
     "summaryDesc": "Una frase breve bajo las propiedades del ticket sobre cómo va, con pasos que puedes enviar a Kiki. Usa tu clave de IA y nunca cambia el ticket por sí sola. Se guarda en este dispositivo.",
-    "summaryToggle": "Mostrar el resumen de Kiki en los tickets"
+    "summaryToggle": "Mostrar el resumen de Kiki en los tickets",
+    "accountSecurityLocked": "No permitido mientras has iniciado sesión como otro usuario. Contraseña, email, autenticación en dos pasos, cuentas conectadas, passkeys y borrado de cuenta quedan bloqueados durante la suplantación de soporte. El resto de ajustes sigue disponible."
   },
   "calendar": {
     "title": "Calendario",
@@ -2412,7 +2417,7 @@
   },
   "impersonation": {
     "title": "Suplantación de soporte",
-    "description": "Inicia sesión como otro usuario para diagnosticar. Las sesiones tienen límite de tiempo y cada inicio/fin queda auditado. Mientras suplantes ves exactamente lo que ese usuario ve: Admin queda oculto; solo se añaden el banner y Volver a admin.",
+    "description": "Inicia sesión como otro usuario para resolver incidencias. Las sesiones tienen límite de tiempo y cada inicio/fin se audita. Mientras suplantes ves exactamente lo que ve ese usuario — Admin queda oculto; se añaden el banner y Volver a admin; los cambios de seguridad de la cuenta quedan bloqueados.",
     "loading": "Comprobando acceso…",
     "forbidden": "No tienes acceso de administrador de plataforma para suplantar.",
     "searchPlaceholder": "Buscar por correo, nombre o id (al menos 3 caracteres)",

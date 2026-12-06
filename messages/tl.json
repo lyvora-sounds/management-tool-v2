@@ -1016,7 +1016,7 @@
       },
       "support-impersonation": {
         "title": "Support impersonation para sa platform admins",
-        "summary": "Paano makahanap ang allowlisted na platform admins ng user, magsimula ng time-bounded na support session, basahin ang banner, at ligtas na tapusin ang impersonation.",
+        "summary": "Paano makahanap ang allowlisted na platform admins ng user, magsimula ng time-bounded na support session, basahin ang banner, igalang ang account-security locks, at ligtas na tapusin ang impersonation.",
         "steps": {
           "1": {
             "title": "Buksan ang Admin at hanapin ang user",
@@ -1024,13 +1024,17 @@
           },
           "2": {
             "title": "Simulan ang impersonation",
-            "body": "Pindutin ang Impersonate sa tabi ng taong tutulungan mo. Humihiling ang Kikiboard sa API ng one-time ticket, tapos sine-sign in ka sa Clerk actor session bilang user na iyon. Hindi lumalabas ang ticket sa address bar. Time-bounded ang session (mga 30 minuto) at naa-audit ang bawat simula."
+            "body": "Pindutin ang Impersonate sa tabi ng taong tutulungan mo. Humihiling ang Kikiboard sa API ng one-time ticket, tapos sine-sign in ka sa Clerk actor session bilang user na iyon. Hindi lumalabas ang ticket sa address bar. Time-bounded ang session (mga 30 minuto) at naa-audit ang bawat simula. May email ang target na may support admin na nag-sign in bilang sila (sino at kailan; walang internal ids)."
           },
           "3": {
             "title": "Magtrabaho nang nakikita ang banner",
-            "body": "Habang nag-iimpersonate, nakikita at ginagawa mo nang eksakto ang kaya ng taong iyon: parehong sidebar, pages, boards at Settings. Nakatago ang Admin at iba pang platform-admin chrome. Ang tanging dagdag ay amber banner na nagpapangalan kung sino ang tinitingnan mo, at Return to admin sa banner na iyon."
+            "body": "Habang nag-iimpersonate, nakikita at ginagawa mo nang eksakto ang kaya ng taong iyon: parehong sidebar, pages, boards at Settings. Nakatago ang Admin at iba pang platform-admin chrome. Kasama sa extras ang amber banner na nagpapangalan kung sino ang tinitingnan mo at Return to admin sa banner na iyon; naka-lock ang account-security controls (susunod na step)."
           },
           "4": {
+            "title": "Naka-lock ang account security",
+            "body": "Sa Settings → Account, hini-hide o dine-disable ng Kikiboard ang password set/change, email add/remove/change, two-factor authentication, connected accounts at passkeys, at account deletion, na may maikling paliwanag. Ang iba pang settings (appearance, AI keys, MCP, data export, boards) ay exact match pa rin sa target. Tinatanggihan ng API ng Kikiboard ang MFA security changes (POST /v1/settings/security) habang aktibo ang actor session. Ang password, email, connected accounts, passkeys, at account deletion ay Clerk Frontend controls — ang UI hide ay defense-in-depth lang at hindi kapalit ng Clerk server-side enforcement."
+          },
+          "5": {
             "title": "Bumalik sa sarili mong admin account",
             "body": "Pindutin ang Return to admin sa banner kapag tapos ka na. Nire-record nito ang IMPERSONATION_ENDED, magsa-sign out sa actor session, at ibabalik ka sa sign-in para mabuksan ulit ang sarili mong admin account. Mas mainam ang button sa banner kaysa isara ang tab para ma-audit ang pagtatapos."
           }
@@ -1789,7 +1793,8 @@
     "appearanceShortcuts": "Mga single-letter shortcut",
     "summaryTitle": "Buod ni Kiki",
     "summaryDesc": "Isang maikling pangungusap sa ilalim ng mga property ng ticket tungkol sa kalagayan nito, may mga susunod na hakbang na maaari mong ipadala kay Kiki. Gumagamit ito ng iyong AI key at hindi kailanman nagbabago ng ticket nang mag-isa. Naka-save sa device na ito.",
-    "summaryToggle": "Ipakita ang buod ni Kiki sa mga tickets"
+    "summaryToggle": "Ipakita ang buod ni Kiki sa mga tickets",
+    "accountSecurityLocked": "Hindi pinapayagan habang naka-sign in bilang ibang user. Naka-lock ang password, email, two-factor authentication, connected accounts, passkeys, at account deletion sa support impersonation. Available pa rin ang ibang settings."
   },
   "calendar": {
     "title": "Calendar",
@@ -2412,7 +2417,7 @@
   },
   "impersonation": {
     "title": "Support impersonation",
-    "description": "Mag-sign in bilang ibang user para sa troubleshooting. Time-bounded ang session at naa-audit ang bawat simula/tapós. Habang nag-iimpersonate, eksaktong nakikita mo ang nakikita ng user — nakatago ang Admin; banner at Return to admin lang ang dagdag.",
+    "description": "Mag-sign in bilang ibang user para sa troubleshooting. Time-bounded ang session at naa-audit ang bawat simula/tapós. Habang nag-iimpersonate, eksaktong nakikita mo ang nakikita ng user — nakatago ang Admin; banner at Return to admin ang dagdag; naka-lock ang account-security changes.",
     "loading": "Tinitingnan ang access…",
     "forbidden": "Wala kang platform admin access para mag-impersonate.",
     "searchPlaceholder": "Maghanap ayon sa email, pangalan, o id (hindi bababa sa 3 character)",

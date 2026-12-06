@@ -36,6 +36,11 @@ import {
   PROVIDER_BASE_URLS,
   PROVIDER_DEFAULT_MODELS,
 } from "@/lib/ai/types";
+import { useIsImpersonating } from "@/hooks/useIsImpersonating";
+import {
+  areAccountSecurityControlsLocked,
+  clerkUserProfileLockElements,
+} from "@/lib/impersonation";
 import { CustomFieldsSettings } from "./components/CustomFieldsSettings";
 import { McpSettings } from "./components/McpSettings";
 import { AppearanceSettings } from "./components/AppearanceSettings";
@@ -158,6 +163,8 @@ export default function SettingsPage() {
   const t = useTranslations("settings");
   const tCommon = useTranslations("common");
   const searchParams = useSearchParams();
+  const { isImpersonating } = useIsImpersonating();
+  const accountSecurityLocked = areAccountSecurityControlsLocked(isImpersonating);
   // `?tab=ai` permite enlazar directo a una pestaña. Lo usa el onboarding para
   // dejar al usuario delante del campo de la clave y no en la pestaña de
   // cuenta, donde no hay nada que hacer.
@@ -280,14 +287,32 @@ export default function SettingsPage() {
         ))}
       </div>
 
-      {/* Cuenta: perfil, email, contraseña y sesiones, gestionado por Clerk.
-          While impersonating this is the *target* user's account UI (parity). */}
+      {/* Cuenta: perfil + Clerk UserProfile. While impersonating, only
+          account-security controls are locked (API parity); AI/MCP/export stay open. */}
       {activeTab === "account" && (
         <div className="space-y-6">
-          <TwoFactorSettings />
+          {accountSecurityLocked ? (
+            <p
+              role="status"
+              data-testid="settings-account-security-locked"
+              className="rounded-md border border-amber-700/40 bg-amber-500/10 px-4 py-3 text-sm"
+            >
+              {t("accountSecurityLocked")}
+            </p>
+          ) : null}
+          <TwoFactorSettings locked={accountSecurityLocked} />
           <DataExportSettings />
           <div className="w-full min-w-0 [&_.cl-rootBox]:w-full [&_.cl-rootBox]:max-w-full [&_.cl-cardBox]:w-full [&_.cl-cardBox]:max-w-full [&_.cl-cardBox]:shadow-none">
-            <UserProfile routing="hash" appearance={clerkAppearance} />
+            <UserProfile
+              routing="hash"
+              appearance={{
+                ...clerkAppearance,
+                elements: {
+                  ...clerkAppearance.elements,
+                  ...(accountSecurityLocked ? clerkUserProfileLockElements() : {}),
+                },
+              }}
+            />
           </div>
         </div>
       )}

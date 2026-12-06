@@ -223,6 +223,53 @@ async function main() {
   await mark(page2, [{ q: "[data-testid='impersonation-return']", n: 1, label: "Return", dir: "bottom" }]);
   await shot(page2, "admin-end-impersonation");
 
+  // Account tab: account-security locks + short explanation (KQ-00005 follow-up).
+  await page2.goto("http://localhost:3000/dashboard/settings?tab=account", {
+    waitUntil: "domcontentloaded",
+  });
+  await page2.waitForSelector("[data-testid='settings-account-security-locked']", {
+    timeout: 30000,
+  });
+  await dismissChrome(page2);
+  await anon(page2);
+  // Bring Clerk UserProfile into view so the shot shows security chrome is gone.
+  await page2.evaluate(() => {
+    const profile = document.querySelector(".cl-rootBox, .cl-cardBox, [class*='cl-userProfile']");
+    profile?.scrollIntoView({ block: "center" });
+  });
+  // Taller frame so notice + MFA lock + Clerk profile (security chrome hidden) fit.
+  await page2.setViewportSize({ width: 1120, height: 980 });
+  await page2.evaluate(() => {
+    const notice = document.querySelector("[data-testid='settings-account-security-locked']");
+    notice?.scrollIntoView({ block: "start" });
+  });
+  await page2.waitForTimeout(500);
+  const hasClerk = await page2.locator(".cl-rootBox, .cl-cardBox").count();
+  const marks = [
+    {
+      q: "[data-testid='settings-account-security-locked']",
+      n: 1,
+      label: "Locked",
+      dir: "bottom",
+    },
+    {
+      q: "[data-testid='settings-mfa-impersonation-locked']",
+      n: 2,
+      label: "2FA locked",
+      dir: "right",
+    },
+  ];
+  if (hasClerk) {
+    marks.push({
+      q: ".cl-rootBox, .cl-cardBox",
+      n: 3,
+      label: "Clerk (no Security)",
+      dir: "bottom",
+    });
+  }
+  await mark(page2, marks);
+  await shot(page2, "admin-account-security-locked");
+
   await browser.close();
   console.log("done");
 }

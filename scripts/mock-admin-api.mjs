@@ -60,6 +60,34 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && url.pathname === "/v1/notifications") {
     return json(200, []);
   }
+  if (req.method === "GET" && url.pathname === "/v1/settings/security") {
+    return json(200, {
+      email: "teammate@acme.test",
+      emailEnabled: false,
+      phone: null,
+      phoneEnabled: false,
+      totpEnabled: false,
+    });
+  }
+  if (req.method === "POST" && url.pathname === "/v1/settings/security") {
+    return json(403, {
+      error: "impersonating",
+      message: "Not allowed while signed in as another user",
+    });
+  }
+  if (req.method === "GET" && url.pathname === "/v1/settings/ai") {
+    return json(200, {
+      provider: "openai",
+      hasApiKey: false,
+      maskedApiKey: "",
+      model: "",
+      baseUrl: "",
+      voiceLanguage: "en-US",
+    });
+  }
+  if (req.method === "GET" && url.pathname === "/v1/legal/export") {
+    return json(200, { ok: true });
+  }
   if (req.method === "GET" && url.pathname === "/v1/me/dashboard") {
     return json(200, {
       userId: "usr_demo",

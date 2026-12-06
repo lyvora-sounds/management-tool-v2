@@ -33,7 +33,7 @@ async function postSecurity(body: Record<string, string>) {
   return { ok: res.ok, data };
 }
 
-export function TwoFactorSettings() {
+export function TwoFactorSettings({ locked = false }: { locked?: boolean } = {}) {
   const t = useTranslations("settings");
   const [status, setStatus] = useState<Status | null>(null);
   const [setup, setSetup] = useState<Setup>({ kind: "idle" });
@@ -54,6 +54,9 @@ export function TwoFactorSettings() {
   }, []);
 
   function explain(errorCode: string) {
+    if (errorCode === "impersonating" || errorCode === "forbidden_impersonating") {
+      return t("accountSecurityLocked");
+    }
     if (errorCode === "invalid_phone") return t("mfaInvalidPhone");
     if (errorCode === "too_many") return t("mfaTooMany");
     if (errorCode === "send_failed") return t("mfaSendFailed");
@@ -62,12 +65,16 @@ export function TwoFactorSettings() {
   }
 
   async function run(body: Record<string, string>, onOk?: (data: Record<string, unknown>) => void) {
+    if (locked) {
+      setError(t("accountSecurityLocked"));
+      return;
+    }
     setBusy(true);
     setError("");
     try {
       const { ok, data } = await postSecurity(body);
       if (!ok) {
-        setError(explain(String(data.error ?? "")));
+        setError(explain(String(data.error ?? data.message ?? "")));
         return;
       }
       if (data.emailEnabled !== undefined || data.totpEnabled !== undefined) {
@@ -105,6 +112,11 @@ export function TwoFactorSettings() {
             <InfoBubble text={t("mfaDesc")} align="start" />
           </div>
         </div>
+        {locked ? (
+          <p className="mt-3 text-sm text-muted-foreground" data-testid="settings-mfa-impersonation-locked">
+            {t("accountSecurityLocked")}
+          </p>
+        ) : null}
       </div>
 
       <FactorRow
@@ -114,7 +126,7 @@ export function TwoFactorSettings() {
         statusText={status.emailEnabled ? t("mfaEmailOn") : undefined}
         enabled={status.emailEnabled}
         actionLabel={status.emailEnabled ? t("mfaDisable") : t("mfaSetUp")}
-        disabled={busy}
+        disabled={busy || locked}
         onAction={() => {
           setError("");
           setCode("");
@@ -125,7 +137,7 @@ export function TwoFactorSettings() {
           }
         }}
       >
-        {setup.kind === "email-code" && !status.emailEnabled && (
+        {setup.kind === "email-code" && !status.emailEnabled && !locked && (
           <CodeForm
             hint={t("mfaCodeSent", { email: status.email })}
             code={code}
@@ -156,7 +168,7 @@ export function TwoFactorSettings() {
         }
         enabled={status.phoneEnabled}
         actionLabel={status.phoneEnabled ? t("mfaDisable") : t("mfaSetUp")}
-        disabled={busy}
+        disabled={busy || locked}
         onAction={() => {
           setError("");
           setCode("");
@@ -168,7 +180,7 @@ export function TwoFactorSettings() {
           }
         }}
       >
-        {setup.kind === "phone" && (
+        {setup.kind === "phone" && !locked && (
           <div className="mt-3 flex flex-col gap-2 sm:flex-row">
             <Input
               value={phone}
@@ -194,7 +206,7 @@ export function TwoFactorSettings() {
             </div>
           </div>
         )}
-        {setup.kind === "phone-code" && (
+        {setup.kind === "phone-code" && !locked && (
           <CodeForm
             hint={t("mfaCodeSentPhone", { email: status.email, phone: setup.phone })}
             code={code}
@@ -221,7 +233,7 @@ export function TwoFactorSettings() {
         statusText={status.totpEnabled ? t("mfaTotpOn") : undefined}
         enabled={status.totpEnabled}
         actionLabel={status.totpEnabled ? t("mfaDisable") : t("mfaSetUp")}
-        disabled={busy}
+        disabled={busy || locked}
         onAction={() => {
           setError("");
           setCode("");
@@ -238,7 +250,7 @@ export function TwoFactorSettings() {
           }
         }}
       >
-        {setup.kind === "totp" && !status.totpEnabled && (
+        {setup.kind === "totp" && !status.totpEnabled && !locked && (
           <div className="mt-3 space-y-3">
             {setup.qr && (
               // The QR is a local data URL, so the image optimizer cannot fetch it.
