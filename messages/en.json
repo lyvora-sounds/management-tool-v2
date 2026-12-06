@@ -1028,11 +1028,11 @@
           },
           "3": {
             "title": "Work with the banner visible",
-            "body": "While impersonating, you see and do exactly what that person can: the same sidebar, pages, boards and Settings. Admin and other platform-admin chrome stay hidden. The only extras are an amber banner naming who you are viewing as, and Return to admin on that banner."
+            "body": "While impersonating, you see and do exactly what that person can: the same sidebar, pages, boards and Settings. Admin and other platform-admin chrome stay hidden. Extras include an amber banner naming who you are viewing as and Return to admin on that banner; account-security controls stay locked (next step)."
           },
           "4": {
             "title": "Account security stays locked",
-            "body": "In Settings → Account, password set/change, email add/remove/change, two-factor authentication, connected accounts and passkeys, and account deletion are hidden or disabled with a short explanation. Other settings (appearance, AI keys, MCP, data export, boards) stay exact match with the target. The API also refuses those account-security changes while the actor session is active."
+            "body": "In Settings → Account, Kikiboard hides or disables password set/change, email add/remove/change, two-factor authentication, connected accounts and passkeys, and account deletion, with a short explanation. Other settings (appearance, AI keys, MCP, data export, boards) stay exact match with the target. Kikiboard's API refuses MFA security changes (POST /v1/settings/security) while the actor session is active. Password, email, connected accounts, passkeys, and account deletion are Clerk Frontend controls — the UI hide is defense-in-depth only and does not replace Clerk server-side enforcement."
           },
           "5": {
             "title": "Return to your admin account",

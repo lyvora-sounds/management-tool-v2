@@ -300,7 +300,7 @@ export default function SettingsPage() {
               {t("accountSecurityLocked")}
             </p>
           ) : null}
-          <TwoFactorSettings />
+          <TwoFactorSettings locked={accountSecurityLocked} />
           <DataExportSettings />
           <div className="w-full min-w-0 [&_.cl-rootBox]:w-full [&_.cl-rootBox]:max-w-full [&_.cl-cardBox]:w-full [&_.cl-cardBox]:max-w-full [&_.cl-cardBox]:shadow-none">
             <UserProfile

@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   ACCOUNT_SECURITY_LOCKS,
@@ -46,7 +48,7 @@ describe("canShowPlatformAdminUi / shouldHideAdminPage", () => {
 describe("impersonation UI parity extras", () => {
   it("allows banner, return-to-admin, and account-security lock only", () => {
     // Contract: exact-match product UI, plus banner/return and the narrow
-    // account-security locks that mirror the API. Do not reintroduce broad
+    // account-security locks that mirror the brief. Do not reintroduce broad
     // Settings locks (MCP / AI / DSAR).
     const allowedExtras = [
       "impersonation-banner",
@@ -82,6 +84,27 @@ describe("impersonation UI parity extras", () => {
       ).toBe(c.showAdmin);
     }
   });
+
+  it("scans Settings sources for account-security lock ids and no broad MCP/AI locks", () => {
+    const settingsRoot = join(process.cwd(), "app/(routes)/(dashboard)/dashboard/settings");
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (/\.(tsx|ts)$/.test(name)) files.push(path);
+      }
+    };
+    walk(settingsRoot);
+    const joined = files.map((f) => readFileSync(f, "utf8")).join("\n");
+
+    expect(joined).toContain("settings-account-security-locked");
+    expect(joined).toContain("settings-mfa-impersonation-locked");
+    expect(joined).toContain("disabled={busy || locked}");
+    expect(joined).toContain("<TwoFactorSettings locked={accountSecurityLocked} />");
+    expect(joined).not.toContain("settings-mcp-impersonation-locked");
+    expect(joined).not.toContain("settings-ai-impersonation-locked");
+  });
 });
 
 describe("account-security locks while impersonating", () => {
@@ -90,7 +113,7 @@ describe("account-security locks while impersonating", () => {
     expect(areAccountSecurityControlsLocked(true)).toBe(true);
   });
 
-  it("lists the API-aligned controls", () => {
+  it("lists the brief-aligned controls", () => {
     expect([...ACCOUNT_SECURITY_LOCKS]).toEqual([
       "password",
       "email",
@@ -110,6 +133,10 @@ describe("account-security locks while impersonating", () => {
     expect(elements.passkeysSection?.display).toBe("none");
     expect(elements.dangerSection?.display).toBe("none");
     expect(elements.navbarButton__security?.display).toBe("none");
+    // Belt-and-suspenders adjacent identity sections (documented L-FE4).
+    expect(elements.phoneNumbersSection?.display).toBe("none");
+    expect(elements.enterpriseAccountsSection?.display).toBe("none");
+    expect(elements.web3WalletsSection?.display).toBe("none");
   });
 });
 

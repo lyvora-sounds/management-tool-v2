@@ -7,8 +7,6 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
-import { useIsImpersonating } from "@/hooks/useIsImpersonating";
-import { areAccountSecurityControlsLocked } from "@/lib/impersonation";
 
 type Status = {
   email: string;
@@ -35,10 +33,8 @@ async function postSecurity(body: Record<string, string>) {
   return { ok: res.ok, data };
 }
 
-export function TwoFactorSettings() {
+export function TwoFactorSettings({ locked = false }: { locked?: boolean } = {}) {
   const t = useTranslations("settings");
-  const { isImpersonating } = useIsImpersonating();
-  const locked = areAccountSecurityControlsLocked(isImpersonating);
   const [status, setStatus] = useState<Status | null>(null);
   const [setup, setSetup] = useState<Setup>({ kind: "idle" });
   const [code, setCode] = useState("");
