@@ -12,6 +12,7 @@ export const HELP_GUIDES = [
   { slug: "integrations", steps: 3 },
   { slug: "my-work", steps: 4 },
   { slug: "personalize", steps: 4 },
+  { slug: "support-impersonation", steps: 5 },
 ] as const;
 
 export type HelpSlug = (typeof HELP_GUIDES)[number]["slug"];
@@ -71,6 +72,11 @@ export const HELP_IMAGES: Readonly<Record<string, { src: string; width: number; 
   "personalize:2": shot("settings-appearance"),
   "personalize:3": shot("settings-appearance"),
   "personalize:4": shot("dashboard"),
+  "support-impersonation:1": shot("admin-find-user"),
+  "support-impersonation:2": shot("admin-start-impersonation"),
+  "support-impersonation:3": shot("admin-impersonation-banner"),
+  "support-impersonation:4": shot("admin-account-security-locked"),
+  "support-impersonation:5": shot("admin-end-impersonation"),
 };
 
 export function neighbours(slug: HelpSlug) {

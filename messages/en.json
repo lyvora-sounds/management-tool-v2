@@ -459,7 +459,8 @@
     "shared": "Shared",
     "noBoardsYet": "No boards yet",
     "signOut": "Sign out",
-    "signOutConfirm": "Are you sure you want to sign out?"
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "admin": "Admin"
   },
   "dashboard": {
     "unavailable": "Service temporarily unavailable",
@@ -1010,6 +1011,32 @@
           "4": {
             "title": "Change the language",
             "body": "The language button at the top (EN, ES or TL) switches the interface between English, Spanish and Tagalog. It changes the interface only: what you wrote in your tickets stays as you wrote it. Kiki can also write descriptions in any of the three languages."
+          }
+        }
+      },
+      "support-impersonation": {
+        "title": "Support impersonation for platform admins",
+        "summary": "How allowlisted platform admins find a user, start a time-bounded support session, read the banner, respect account-security locks, and end impersonation safely.",
+        "steps": {
+          "1": {
+            "title": "Open Admin and find the user",
+            "body": "Only emails on the platform allowlist see Admin in the sidebar. Open Dashboard → Admin. Type at least three characters of the person's email, name or id, then press Search. Results list matching people (agents and your own account are not impersonation targets)."
+          },
+          "2": {
+            "title": "Start impersonation",
+            "body": "Press Impersonate next to the person you need to help. Kikiboard asks the API for a one-time ticket, then signs you into a Clerk actor session as that user. The ticket never appears in the address bar. The session is time-bounded (about 30 minutes) and every start is audited. The person you signed in as receives an email that a support admin started a session as them (who and when; no internal ids)."
+          },
+          "3": {
+            "title": "Work with the banner visible",
+            "body": "While impersonating, you see and do exactly what that person can: the same sidebar, pages, boards and Settings. Admin and other platform-admin chrome stay hidden. Extras include an amber banner naming who you are viewing as and Return to admin on that banner; account-security controls stay locked (next step)."
+          },
+          "4": {
+            "title": "Account security stays locked",
+            "body": "In Settings → Account, Kikiboard hides or disables password set/change, email add/remove/change, two-factor authentication, connected accounts and passkeys, and account deletion, with a short explanation. Other settings (appearance, AI keys, MCP, data export, boards) stay exact match with the target. Kikiboard's API refuses MFA security changes (POST /v1/settings/security) while the actor session is active. Password, email, connected accounts, passkeys, and account deletion are Clerk Frontend controls — the UI hide is defense-in-depth only and does not replace Clerk server-side enforcement."
+          },
+          "5": {
+            "title": "Return to your admin account",
+            "body": "Press Return to admin on the banner when you are done. That records IMPERSONATION_ENDED, then signs you out of the actor session and returns you to sign-in so you can open your own admin account again. Prefer the banner button over closing the tab so the end is audited."
           }
         }
       }
@@ -1594,6 +1621,7 @@
     "dataExportBusy": "Preparing export…",
     "dataExportError": "Couldn't prepare your export. Try again.",
     "dataExportSuccess": "Export downloaded.",
+    "accountSecurityLocked": "Not allowed while signed in as another user. Password, email, two-factor authentication, connected accounts, passkeys, and account deletion stay locked during support impersonation. Other settings stay available.",
     "tabAi": "Artificial intelligence",
     "tabCustomFields": "Custom fields",
     "tabAppearance": "Appearance",
@@ -2386,5 +2414,28 @@
     "reviewConsents": "Review consent choices",
     "alreadyHaveAccount": "Already have an account?",
     "signInLink": "Sign in"
+  },
+  "impersonation": {
+    "title": "Support impersonation",
+    "description": "Sign in as another user for troubleshooting. Sessions are time-bounded and every start/end is audited. While impersonating you see exactly what that user sees — Admin stays hidden; banner and Return to admin are added; account-security changes stay locked.",
+    "loading": "Checking access…",
+    "forbidden": "You do not have platform admin access for impersonation.",
+    "searchPlaceholder": "Search by email, name, or id (at least 3 characters)",
+    "search": "Search",
+    "searchFailed": "Could not search users",
+    "searchTooShort": "Type at least {min} characters to search.",
+    "noResults": "No users found. Try another query.",
+    "impersonate": "Impersonate",
+    "starting": "Starting…",
+    "startFailed": "Could not start impersonation",
+    "started": "Now viewing as {user}",
+    "banner": "Impersonating {user}",
+    "end": "End impersonation",
+    "returnToAdmin": "Return to admin",
+    "ending": "Ending…",
+    "endFailed": "Could not record the end of impersonation. Signing out anyway.",
+    "unknownUser": "this user",
+    "alreadyImpersonating": "You are already impersonating someone. End that session before starting another.",
+    "helpLink": "Open the support impersonation help guide"
   }
 }

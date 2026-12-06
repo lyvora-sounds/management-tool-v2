@@ -54,10 +54,25 @@ This app has no webhook handler any more (removed in KI-00059): `CLERK_WEBHOOK_S
 
 This is how a Clerk account deletion wipes the corresponding Kikiboard user.
 
+## Support impersonation (platform admin)
+
+KQ-00005 / SEC-13. Emails listed in kiki-api `PLATFORM_ADMIN_EMAILS` can open **Dashboard → Admin**, search users, and start a Clerk actor-token session as that user.
+
+- Start: `POST /v1/admin/impersonation` → one-time ticket → Clerk v7 `signIn.ticket({ ticket })` then `signIn.finalize()`. Session is time-bounded (default 30 minutes). The UI uses only the ticket token (never a ticket-bearing URL).
+- While impersonating: **exact target-user parity** — same nav, pages, Settings and permissions as the target (`sub`). Zero platform-admin chrome. Extras: sticky amber banner, **Return to admin** (END → audit → `signOut` → `/sign-in`), and Settings account-security UI locks (password, email, 2FA/MFA, connected accounts / passkeys, account deletion — FE hide/disable with a short explanation). Best-effort END on `pagehide`.
+- Account-security enforcement split: **FE** hides/disables those controls while `session.actor` is set (defense-in-depth; Clerk section hide is CSS appearance, not a hard revoke). **kiki-api** refuses MFA mutations (`POST /v1/settings/security`) under `act.sub`. Password / email / connected accounts / passkeys / account deletion are Clerk Frontend controls — **Clerk server-side** enforcement is a separate follow-up and is **not** satisfied by FE CSS hide.
+- On start, the **target** is emailed (who signed in as them and when; no internal ids); the notification is also recorded on the impersonation audit.
+- Admin UI is suppressed when `session.actor` / Clerk `auth().actor` is present (sidebar + `/dashboard/admin` → `notFound`), not only when `/v1/admin/me` is false.
+- Audit: `SecurityAuditLog` `IMPERSONATION_STARTED` / `IMPERSONATION_ENDED` (who, whom, when, IP, UA). API authorization while impersonating uses the target user's permissions; JWT `act.sub` is the admin.
+
+UI: `/dashboard/admin` is server-gated (non-admins and any impersonation session get 404); sidebar Admin only when platform-admin **and** not impersonating. In-app Help: `/help/support-impersonation`.
+
 ## Code
 
 - `middleware.ts` — route matcher
 - kiki-api `src/lib/getOrCreateUser.ts` — first-touch sync + email linking; `src/routes/clerkWebhook.ts` — the signed webhook
+- kiki-api `src/routes/adminImpersonation.ts` — platform admin allowlist + actor tokens
+- `components/Shared/ImpersonationBanner`, `app/(routes)/(dashboard)/dashboard/admin`
 
 Users generate account-owned ChatGPT client credentials in Settings → MCP.
 The callback is allowlisted exactly, the secret is shown once and stored only

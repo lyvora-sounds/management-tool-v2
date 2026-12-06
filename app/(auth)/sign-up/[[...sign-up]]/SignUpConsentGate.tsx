@@ -13,6 +13,7 @@ import {
 } from "@/lib/cookieConsent";
 import {
   DEFAULT_POST_AUTH_REDIRECT,
+  resolveAllowedRedirectOrigins,
   resolvePostAuthRedirect,
 } from "@/lib/loginRedirect";
 
@@ -35,10 +36,19 @@ export function SignUpConsentGate({ children }: SignUpConsentGateProps) {
   const [confirmed, setConfirmed] = useState(false);
   const [attempted, setAttempted] = useState(false);
 
-  const postAuthRedirect = resolvePostAuthRedirect({
-    redirect_url: searchParams.get("redirect_url"),
-    returnUrl: searchParams.get("returnUrl"),
-  });
+  const requestOrigin =
+    typeof window !== "undefined" ? window.location.origin : undefined;
+  const postAuthRedirect = resolvePostAuthRedirect(
+    {
+      redirect_url: searchParams.get("redirect_url"),
+      returnUrl: searchParams.get("returnUrl"),
+    },
+    {
+      allowedOrigins: resolveAllowedRedirectOrigins(
+        requestOrigin ? [requestOrigin] : [],
+      ),
+    },
+  );
   const signInHref =
     postAuthRedirect === DEFAULT_POST_AUTH_REDIRECT
       ? "/sign-in"

@@ -1,5 +1,10 @@
+import { headers } from "next/headers";
 import { SignIn } from "@clerk/nextjs";
-import { resolvePostAuthRedirect } from "@/lib/loginRedirect";
+import {
+  originFromHostHeaders,
+  resolveAllowedRedirectOrigins,
+  resolvePostAuthRedirect,
+} from "@/lib/loginRedirect";
 
 const appearance = {
   layout: {
@@ -53,7 +58,17 @@ export default async function SignInPage({
 }: {
   searchParams: Promise<SignInSearchParams>;
 }) {
-  const redirectUrl = resolvePostAuthRedirect(await searchParams);
+  const h = await headers();
+  const requestOrigin = originFromHostHeaders({
+    host: h.get("host"),
+    forwardedHost: h.get("x-forwarded-host"),
+    forwardedProto: h.get("x-forwarded-proto"),
+  });
+  const redirectUrl = resolvePostAuthRedirect(await searchParams, {
+    allowedOrigins: resolveAllowedRedirectOrigins(
+      requestOrigin ? [requestOrigin] : [],
+    ),
+  });
   return (
     <SignIn
       appearance={appearance}

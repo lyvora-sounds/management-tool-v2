@@ -21,6 +21,17 @@ export function useSearchParams() {
   return new URLSearchParams();
 }
 
+/** Stub for Clerk / App Router callers in Playwright component tests. */
+export function useSelectedLayoutSegments(): string[] {
+  return [];
+}
+
+/** Next.js redirect type enum stub used by @clerk/nextjs. */
+export const RedirectType = {
+  push: "push",
+  replace: "replace",
+} as const;
+
 export function redirect(href: string): never {
   throw new Error(href);
 }
