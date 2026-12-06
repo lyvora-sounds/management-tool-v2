@@ -223,6 +223,31 @@ async function main() {
   await mark(page2, [{ q: "[data-testid='impersonation-return']", n: 1, label: "Return", dir: "bottom" }]);
   await shot(page2, "admin-end-impersonation");
 
+  // Account tab: account-security locks + short explanation (KQ-00005 follow-up).
+  await page2.goto("http://localhost:3000/dashboard/settings?tab=account", {
+    waitUntil: "domcontentloaded",
+  });
+  await page2.waitForSelector("[data-testid='settings-account-security-locked']", {
+    timeout: 30000,
+  });
+  await dismissChrome(page2);
+  await anon(page2);
+  await mark(page2, [
+    {
+      q: "[data-testid='settings-account-security-locked']",
+      n: 1,
+      label: "Locked",
+      dir: "bottom",
+    },
+    {
+      q: "[data-testid='settings-mfa-impersonation-locked']",
+      n: 2,
+      label: "2FA locked",
+      dir: "right",
+    },
+  ]);
+  await shot(page2, "admin-account-security-locked");
+
   await browser.close();
   console.log("done");
 }

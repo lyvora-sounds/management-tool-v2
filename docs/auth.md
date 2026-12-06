@@ -59,7 +59,8 @@ This is how a Clerk account deletion wipes the corresponding Kikiboard user.
 KQ-00005 / SEC-13. Emails listed in kiki-api `PLATFORM_ADMIN_EMAILS` can open **Dashboard → Admin**, search users, and start a Clerk actor-token session as that user.
 
 - Start: `POST /v1/admin/impersonation` → one-time ticket → Clerk v7 `signIn.ticket({ ticket })` then `signIn.finalize()`. Session is time-bounded (default 30 minutes). The UI uses only the ticket token (never a ticket-bearing URL).
-- While impersonating: **exact target-user parity** — same nav, pages, Settings and permissions as the target (`sub`). Zero platform-admin chrome. The only extras are the sticky amber banner and **Return to admin** (END → audit → `signOut` → `/sign-in`). Best-effort END on `pagehide`.
+- While impersonating: **exact target-user parity** — same nav, pages, Settings and permissions as the target (`sub`). Zero platform-admin chrome. Extras: sticky amber banner, **Return to admin** (END → audit → `signOut` → `/sign-in`), and Settings account-security locks that mirror the API (password, email, 2FA/MFA, connected accounts / passkeys, account deletion). Best-effort END on `pagehide`.
+- On start, the **target** is emailed (who signed in as them and when; no internal ids); the notification is also recorded on the impersonation audit.
 - Admin UI is suppressed when `session.actor` / Clerk `auth().actor` is present (sidebar + `/dashboard/admin` → `notFound`), not only when `/v1/admin/me` is false.
 - Audit: `SecurityAuditLog` `IMPERSONATION_STARTED` / `IMPERSONATION_ENDED` (who, whom, when, IP, UA). API authorization while impersonating uses the target user's permissions; JWT `act.sub` is the admin.
 
