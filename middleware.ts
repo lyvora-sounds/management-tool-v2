@@ -18,6 +18,7 @@ const isPublicRoute = createRouteMatcher([
   "/cookies",
   "/help(.*)",
   "/share/task(.*)",
+  "/book(.*)",
   // MCP authenticates machine clients with board-scoped bearer credentials.
   "/api/mcp(.*)",
   "/.well-known/oauth-protected-resource(.*)",
@@ -28,11 +29,14 @@ const isPublicRoute = createRouteMatcher([
 ]);
 
 const isShareTaskRoute = createRouteMatcher(["/share/task(.*)"]);
+const isBookRoute = createRouteMatcher(["/book(.*)"]);
 const shareTaskLimiter = createRateLimiter({ limit: 60, windowMs: 60_000 });
+const bookLimiter = createRateLimiter({ limit: 60, windowMs: 60_000 });
 
 export default clerkMiddleware(async (auth, req) => {
-  if (isShareTaskRoute(req)) {
-    const result = shareTaskLimiter.check(extractClientIp(req.headers));
+  if (isShareTaskRoute(req) || isBookRoute(req)) {
+    const limiter = isBookRoute(req) ? bookLimiter : shareTaskLimiter;
+    const result = limiter.check(extractClientIp(req.headers));
     if (!result.allowed) {
       return new NextResponse("Too many requests", {
         status: 429,
