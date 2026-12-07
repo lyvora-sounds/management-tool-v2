@@ -18,7 +18,12 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { dateLocale } from "@/i18n/routing";
-import { fetchCalendarItems } from "@/lib/calendar/fetch";
+import { useBoardsStore } from "@/store/useBoardsStore";
+import {
+  fetchCalendarFilterOptions,
+  fetchCalendarItems,
+  type CalendarFilterApiOptions,
+} from "@/lib/calendar/fetch";
 import {
   displayTitle,
   isBusyOnly,
@@ -29,7 +34,7 @@ import {
 import {
   EMPTY_CALENDAR_FILTERS,
   applyCalendarFilters,
-  collectCalendarFilterOptions,
+  mergeCalendarFilterOptions,
   type CalendarFilters,
 } from "@/lib/calendar/filters";
 import {
@@ -88,8 +93,10 @@ export default function CalendarPage() {
   // GET /v1/calendar only ever returns tickets, so the kind is fixed.
   const [filters, setFilters] = useState<CalendarFilters>(EMPTY_CALENDAR_FILTERS);
   const [items, setItems] = useState<CalendarItem[]>([]);
+  const [apiOptions, setApiOptions] = useState<CalendarFilterApiOptions | null>(null);
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState<Date | null>(null);
+  const storeBoards = useBoardsStore((s) => s.boards);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -103,12 +110,25 @@ export default function CalendarPage() {
     return () => clearTimeout(timeout);
   }, [load]);
 
+  useEffect(() => {
+    let active = true;
+    fetchCalendarFilterOptions().then((opts) => {
+      if (active && opts) setApiOptions(opts);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const filterOptions = useMemo(
+    () => mergeCalendarFilterOptions(items, storeBoards, apiOptions),
+    [items, storeBoards, apiOptions],
+  );
   // Rows without a calendar kind count as work (see applyCalendarFilters).
   const visibleItems = useMemo<CalendarItem[]>(
-    () => applyCalendarFilters(items, filters),
-    [items, filters],
+    () => applyCalendarFilters(items, filters, filterOptions),
+    [items, filters, filterOptions],
   );
-  const filterOptions = useMemo(() => collectCalendarFilterOptions(items), [items]);
 
   const range = useMemo(() => rangeForView(view, anchor), [view, anchor]);
   const weekDays = useMemo(() => daysInRange(range), [range]);
@@ -223,47 +243,50 @@ export default function CalendarPage() {
       : selectedDayItems;
 
   return (
-    <div className="flex flex-col h-full p-3 sm:p-6 gap-4 sm:gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">{t("title")}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <ToggleGroup
-            value={[view]}
-            onValueChange={(val: string[]) => {
-              const next = val.find((v) => v !== view) as CalendarView | undefined;
-              if (!next) return;
-              setView(next);
-              setSelected(null);
-              if (next === "day") setSelected(startOfLocalDay(anchor));
-            }}
-            className="border rounded-lg bg-background p-0.5"
-          >
-            <ToggleGroupItem value="day" className="text-xs h-7 px-2.5">
-              {t("viewDay")}
-            </ToggleGroupItem>
-            <ToggleGroupItem value="week" className="text-xs h-7 px-2.5">
-              {t("viewWeek")}
-            </ToggleGroupItem>
-            <ToggleGroupItem value="month" className="text-xs h-7 px-2.5">
-              {t("viewMonth")}
-            </ToggleGroupItem>
-          </ToggleGroup>
-          <Button
-            render={<Link href="/dashboard/settings?tab=availability" />}
-            nativeButton={false}
-            variant="outline"
-            size="sm"
-          >
-            <Settings2 className="h-4 w-4" />
-            {t("manageAvailability")}
-          </Button>
+    <div className="flex flex-col h-full p-3 sm:p-6 gap-4 sm:gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-bold">{t("title")}</h1>
           {loading && (
             <span className="text-sm text-muted-foreground">{tCommon("loading")}</span>
           )}
         </div>
+        <Button
+          render={<Link href="/dashboard/settings?tab=availability" />}
+          nativeButton={false}
+          variant="outline"
+          size="sm"
+          className="h-8 text-xs gap-1.5"
+        >
+          <Settings2 className="h-3.5 w-3.5" />
+          {t("manageAvailability")}
+        </Button>
       </div>
 
-      <CalendarFilter filters={filters} onChange={setFilters} options={filterOptions} />
+      <div className="flex flex-wrap items-center gap-2">
+        <CalendarFilter filters={filters} onChange={setFilters} options={filterOptions} />
+        <ToggleGroup
+          value={[view]}
+          onValueChange={(val: string[]) => {
+            const next = val.find((v) => v !== view) as CalendarView | undefined;
+            if (!next) return;
+            setView(next);
+            setSelected(null);
+            if (next === "day") setSelected(startOfLocalDay(anchor));
+          }}
+          className="border rounded-full bg-background p-0.5 sm:ml-auto shrink-0"
+        >
+          <ToggleGroupItem value="day" className="text-xs h-7 px-2.5">
+            {t("viewDay")}
+          </ToggleGroupItem>
+          <ToggleGroupItem value="week" className="text-xs h-7 px-2.5">
+            {t("viewWeek")}
+          </ToggleGroupItem>
+          <ToggleGroupItem value="month" className="text-xs h-7 px-2.5">
+            {t("viewMonth")}
+          </ToggleGroupItem>
+        </ToggleGroup>
+      </div>
 
       <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 flex-1 min-h-0">
         <div className="workspace-calendar flex-1 min-w-0 flex flex-col gap-3 rounded-2xl border bg-card p-3 sm:p-4">

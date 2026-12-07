@@ -984,7 +984,7 @@
           },
           "3": {
             "title": "Planifica con el calendario",
-            "body": "El calendario tiene vistas de día, semana y mes. Los tickets aparecen cuando su inicio o vencimiento cruza el rango; los plazos de fin de trimestre caen en el último día local del trimestre. Abre el botón Filtrar para ver solo trabajo o diversión, o acota por tablero y persona. Haz clic en un día o un ítem para abrir el ticket del tablero."
+            "body": "El calendario tiene vistas de día, semana y mes. Los tickets aparecen cuando su inicio o vencimiento cruza el rango; los plazos de fin de trimestre caen en el último día local del trimestre. Abre el botón Filtrar para acotar por trabajo/diversión, estado, archivo, tablero, persona, prioridad, plazo, trimestre, épica o etiquetas. Haz clic en un día o un ítem para abrir el ticket del tablero."
           },
           "4": {
             "title": "Salta a cualquier sitio con la búsqueda",
@@ -1002,7 +1002,7 @@
           },
           "2": {
             "title": "Filtra el calendario",
-            "body": "Encima de la rejilla, el botón Filtrar abre un solo panel: trabajo o diversión, tableros y personas. Al acotar por tablero o persona se ocultan los bloques ocupados, que nunca muestran título ni detalle."
+            "body": "Encima de la rejilla, el botón Filtrar abre un solo panel: trabajo o diversión, estado, archivo, tablero, persona, prioridad, tipo de plazo, trimestre, épica y etiquetas, con chips activos al lado. Al acotar por campos de ticket se ocultan los bloques ocupados, que nunca muestran título ni detalle."
           },
           "3": {
             "title": "Lee la línea de tiempo del ticket",
@@ -1875,8 +1875,17 @@
     "next": "Siguiente",
     "filter": "Filtrar",
     "filterWorkFun": "Trabajo / Diversión",
+    "filterStatus": "Estado",
+    "filterBoard": "Tablero",
+    "filterAllBoards": "Todos los tableros",
     "filterBoards": "Tableros",
+    "filterPerson": "Persona",
+    "filterAllPeople": "Todas las personas",
     "filterPeople": "Personas",
+    "filterDeadline": "Plazo",
+    "filterAllDeadlines": "Todos los plazos",
+    "filterDeadlineDate": "Fecha concreta",
+    "filterDeadlineEoq": "Fin de trimestre",
     "filterClear": "Limpiar filtros",
     "busyBlock": "Ocupado",
     "busy": "Ocupado",

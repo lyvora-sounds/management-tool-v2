@@ -101,3 +101,90 @@ function parseCalendarPayload(data: unknown): CalendarItem[] {
   }
   return items;
 }
+
+export type CalendarFilterApiOptions = {
+  boards: { id: string; title: string; color: string | null }[];
+  people: { id: string; name: string | null; email: string }[];
+  epics: { id: string; title: string; color: string; boardId: string }[];
+  labels: { id: string; title: string; color: string; boardId: string }[];
+  quarters: string[];
+};
+
+export async function fetchCalendarFilterOptions(): Promise<CalendarFilterApiOptions | null> {
+  try {
+    const res = await apiFetch("/api/calendar/options");
+    if (!res.ok) return null;
+    const raw = (await res.json()) as Record<string, unknown> | null;
+    if (!raw || typeof raw !== "object") return null;
+
+    const boards: CalendarFilterApiOptions["boards"] = [];
+    if (Array.isArray(raw.boards)) {
+      for (const b of raw.boards) {
+        if (!b || typeof b !== "object") continue;
+        const row = b as Record<string, unknown>;
+        if (typeof row.id !== "string" || typeof row.title !== "string") continue;
+        boards.push({
+          id: row.id,
+          title: row.title,
+          color: typeof row.color === "string" ? row.color : null,
+        });
+      }
+    }
+
+    const people: CalendarFilterApiOptions["people"] = [];
+    if (Array.isArray(raw.people)) {
+      for (const p of raw.people) {
+        if (!p || typeof p !== "object") continue;
+        const row = p as Record<string, unknown>;
+        if (typeof row.id !== "string" || typeof row.email !== "string") continue;
+        people.push({
+          id: row.id,
+          name: typeof row.name === "string" ? row.name : null,
+          email: row.email,
+        });
+      }
+    }
+
+    const epics: CalendarFilterApiOptions["epics"] = [];
+    if (Array.isArray(raw.epics)) {
+      for (const e of raw.epics) {
+        if (!e || typeof e !== "object") continue;
+        const row = e as Record<string, unknown>;
+        if (
+          typeof row.id !== "string" ||
+          typeof row.title !== "string" ||
+          typeof row.color !== "string" ||
+          typeof row.boardId !== "string"
+        ) {
+          continue;
+        }
+        epics.push({ id: row.id, title: row.title, color: row.color, boardId: row.boardId });
+      }
+    }
+
+    const labels: CalendarFilterApiOptions["labels"] = [];
+    if (Array.isArray(raw.labels)) {
+      for (const l of raw.labels) {
+        if (!l || typeof l !== "object") continue;
+        const row = l as Record<string, unknown>;
+        if (
+          typeof row.id !== "string" ||
+          typeof row.title !== "string" ||
+          typeof row.color !== "string" ||
+          typeof row.boardId !== "string"
+        ) {
+          continue;
+        }
+        labels.push({ id: row.id, title: row.title, color: row.color, boardId: row.boardId });
+      }
+    }
+
+    const quarters: string[] = Array.isArray(raw.quarters)
+      ? raw.quarters.filter((q): q is string => typeof q === "string" && q.length > 0)
+      : [];
+
+    return { boards, people, epics, labels, quarters };
+  } catch {
+    return null;
+  }
+}

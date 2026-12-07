@@ -984,7 +984,7 @@
           },
           "3": {
             "title": "Plan with the calendar",
-            "body": "The calendar has day, week and month views. Tickets appear when their start or due date intersects the range; end-of-quarter deadlines land on the quarter’s last local day. Open the Filter button to show only work or fun, or narrow by board and person. Click a day or an item to open the board ticket."
+            "body": "The calendar has day, week and month views. Tickets appear when their start or due date intersects the range; end-of-quarter deadlines land on the quarter’s last local day. Open the Filter button to narrow by work/fun, status, archive, board, person, priority, deadline, quarter, epic or labels. Click a day or an item to open the board ticket."
           },
           "4": {
             "title": "Jump anywhere with search",
@@ -1002,7 +1002,7 @@
           },
           "2": {
             "title": "Filter the calendar",
-            "body": "Above the grid, the Filter button has one panel: work or fun, boards, and people. Narrowing by board or person hides busy blocks, which never show titles or details."
+            "body": "Above the grid, the Filter button opens one panel: work or fun, status, archive, board, person, priority, deadline type, quarter, epic and labels, with active chips beside it. Narrowing by ticket fields hides busy blocks, which never show titles or details."
           },
           "3": {
             "title": "Read the ticket timeline",
@@ -1875,8 +1875,17 @@
     "next": "Next",
     "filter": "Filter",
     "filterWorkFun": "Work / Fun",
+    "filterStatus": "Status",
+    "filterBoard": "Board",
+    "filterAllBoards": "All boards",
     "filterBoards": "Boards",
+    "filterPerson": "Person",
+    "filterAllPeople": "All people",
     "filterPeople": "People",
+    "filterDeadline": "Deadline",
+    "filterAllDeadlines": "All deadlines",
+    "filterDeadlineDate": "Specific date",
+    "filterDeadlineEoq": "End of quarter",
     "filterClear": "Clear filters",
     "busyBlock": "Busy",
     "busy": "Busy",

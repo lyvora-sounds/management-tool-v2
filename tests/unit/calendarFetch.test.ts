@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const apiFetch = vi.fn();
 vi.mock("@/lib/apiClient", () => ({ apiFetch: (...args: unknown[]) => apiFetch(...args) }));
 
-import { fetchCalendarItems } from "@/lib/calendar/fetch";
+import { fetchCalendarFilterOptions, fetchCalendarItems } from "@/lib/calendar/fetch";
 
 afterEach(() => {
   apiFetch.mockReset();
@@ -62,5 +62,50 @@ describe("fetchCalendarItems", () => {
     });
     expect(items).toEqual([]);
     expect(apiFetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("fetchCalendarFilterOptions", () => {
+  it("parses valid options and drops malformed entries", async () => {
+    apiFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        boards: [
+          { id: "b1", title: "Alpha", color: "#6366f1" },
+          { id: 123, title: "Bad" },
+        ],
+        people: [
+          { id: "u1", name: "Ana", email: "ana@example.com" },
+          { id: "u2", email: 42 },
+        ],
+        epics: [
+          { id: "e1", title: "Core", color: "#10b981", boardId: "b1" },
+          { id: "e2", title: "NoBoard", color: "#10b981" },
+        ],
+        labels: [
+          { id: "l1", title: "Bug", color: "#ef4444", boardId: "b1" },
+          null,
+        ],
+        quarters: ["2026-Q4", "", 99],
+      }),
+    });
+
+    const opts = await fetchCalendarFilterOptions();
+    expect(apiFetch).toHaveBeenCalledWith("/api/calendar/options");
+    expect(opts).toEqual({
+      boards: [{ id: "b1", title: "Alpha", color: "#6366f1" }],
+      people: [{ id: "u1", name: "Ana", email: "ana@example.com" }],
+      epics: [{ id: "e1", title: "Core", color: "#10b981", boardId: "b1" }],
+      labels: [{ id: "l1", title: "Bug", color: "#ef4444", boardId: "b1" }],
+      quarters: ["2026-Q4"],
+    });
+  });
+
+  it("returns null on non-ok response or fetch error", async () => {
+    apiFetch.mockResolvedValueOnce({ ok: false, status: 404 });
+    expect(await fetchCalendarFilterOptions()).toBeNull();
+
+    apiFetch.mockRejectedValueOnce(new Error("network"));
+    expect(await fetchCalendarFilterOptions()).toBeNull();
   });
 });

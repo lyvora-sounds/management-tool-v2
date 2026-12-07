@@ -29,6 +29,10 @@ export type CalendarTaskItem = {
    * collaborators — de-duped by the API). Missing = none.
    */
   people?: { id: string; name: string | null; email: string }[];
+  priority?: string | null;
+  archived?: boolean;
+  epic?: { id: string; title: string; color: string } | null;
+  labels?: { id: string; title: string; color: string }[];
 };
 
 /**
@@ -74,7 +78,38 @@ export function normalizeCalendarTask(raw: Record<string, unknown>): CalendarTas
       raw.calendarKind === "fun" ? "fun" : raw.calendarKind === "work" ? "work" : undefined,
     list,
     people: parsePeople(raw.people),
+    priority: typeof raw.priority === "string" && raw.priority.length > 0 ? raw.priority : null,
+    archived: Boolean(raw.archived),
+    epic: parseEpic(raw.epic),
+    labels: parseLabels(raw.labels),
   };
+}
+
+function parseEpic(raw: unknown): CalendarTaskItem["epic"] {
+  if (!raw || typeof raw !== "object") return null;
+  const epic = raw as Record<string, unknown>;
+  if (typeof epic.id !== "string" || typeof epic.title !== "string" || typeof epic.color !== "string") {
+    return null;
+  }
+  return { id: epic.id, title: epic.title, color: epic.color };
+}
+
+function parseLabels(raw: unknown): NonNullable<CalendarTaskItem["labels"]> {
+  if (!Array.isArray(raw)) return [];
+  const labels: NonNullable<CalendarTaskItem["labels"]> = [];
+  for (const row of raw) {
+    if (!row || typeof row !== "object") continue;
+    const label = row as Record<string, unknown>;
+    if (
+      typeof label.id !== "string" ||
+      typeof label.title !== "string" ||
+      typeof label.color !== "string"
+    ) {
+      continue;
+    }
+    labels.push({ id: label.id, title: label.title, color: label.color });
+  }
+  return labels;
 }
 
 /** People rows are additive: ignore anything malformed instead of dropping the ticket. */
