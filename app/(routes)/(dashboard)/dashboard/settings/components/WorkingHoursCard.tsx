@@ -105,16 +105,25 @@ export function WorkingHoursCard() {
   };
 
   const handleSave = async () => {
+    const normalized: WorkingHoursSchedule = { ...schedule };
     for (const key of WEEKDAY_KEYS) {
       const day = schedule[key];
-      if (day.enabled && day.start >= day.end) {
-        toast.error(t("workingHoursInvalidRange"));
-        return;
+      if (day.enabled) {
+        if (!day.start || !day.end || day.start >= day.end) {
+          toast.error(t("workingHoursInvalidRange"));
+          return;
+        }
+      } else {
+        normalized[key] = {
+          enabled: false,
+          start: day.start || DEFAULT_WORKING_HOURS[key].start,
+          end: day.end || DEFAULT_WORKING_HOURS[key].end,
+        };
       }
     }
     setSaving(true);
     try {
-      const res = await saveWorkingHours({ timeZone, workingHours: schedule });
+      const res = await saveWorkingHours({ timeZone, workingHours: normalized });
       if (!res.ok) {
         toast.error(res.error || t("workingHoursSaveError"));
         return;

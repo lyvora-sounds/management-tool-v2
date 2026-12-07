@@ -1,80 +1,106 @@
 /**
- * CAL-E02 availability / booking shapes (provisional until pnpm api:types).
- * Aligned with Project store internal/calendar-e02-api-contract.md.
+ * CAL-E02 availability / booking shapes aligned strictly with kiki-api (`src/schemas/availability.ts`).
  */
 
 export type CalendarKind = "work" | "fun";
 
-export type VisibilityPolicy = "private" | "organization" | "link" | "allowlist";
+export type VisibilityPolicy = "private" | "org" | "link" | "allowlist";
 
-export type SlotStatus = "open" | "closed";
+export type VisibilityRuleType = "allow" | "block";
+export type VisibilityRuleKind = "work" | "fun" | "all";
 
-export type BookingStatus = "confirmed" | "cancelled" | "rescheduled";
+export type SlotStatus = "open" | "booked" | "cancelled";
 
-export type AvailabilitySettings = {
-  visibility: VisibilityPolicy;
-  organizationId: string | null;
-  allowUserIds: string[];
-  blockUserIds: string[];
-  shareToken: string | null;
-  shareEnabled: boolean;
-  defaultCalendarKind: CalendarKind;
-  defaultLocation: string | null;
-  defaultPriceAmount: number | null;
-  defaultPriceCurrency: string | null;
-  timeZone: string;
+export type BookingStatus = "confirmed" | "cancelled";
+
+export type AvailabilityPerson = {
+  id: string;
+  name: string | null;
+  email: string;
 };
 
-export type SlotRecurrence = {
-  freq: "weekly";
-  interval: number;
-  byWeekday: number[];
-  until: string | null;
+export type AvailabilitySettings = {
+  visibilityMode: VisibilityPolicy;
+  shareEnabled: boolean;
+  shareToken: string | null;
+  shareUrl: string | null;
+};
+
+export type CalendarVisibilityRule = {
+  id: string;
+  ruleType: VisibilityRuleType;
+  kind: VisibilityRuleKind;
+  subjectUserId: string;
+  subject: AvailabilityPerson;
+  createdAt: string;
 };
 
 export type AvailabilitySlot = {
   id: string;
-  startAt: string;
-  endAt: string;
-  calendarKind: CalendarKind;
-  recurrence: SlotRecurrence | null;
-  meetingUrl?: string | null;
-  location: string | null;
-  priceAmount: number | null;
-  priceCurrency: string | null;
+  ownerId: string;
+  kind: CalendarKind;
+  title: string | null;
+  startsAt: string;
+  endsAt: string;
   status: SlotStatus;
+  location: string | null;
+  meetingUrl: string | null;
+  priceAmountCents: number | null;
+  priceCurrency: string | null;
+  createdAt: string;
+  updatedAt: string;
 };
 
-export type AvailabilityBooking = {
+export type DiscreteBusyBlock = {
   id: string;
-  hostUserId: string;
-  guestUserId: string | null;
-  guestEmail: string | null;
-  startAt: string;
-  endAt: string;
-  calendarKind: CalendarKind;
-  meetingUrl?: string | null;
-  location: string | null;
-  priceAmount: number | null;
-  priceCurrency: string | null;
-  status: BookingStatus;
+  ownerId: string;
+  kind: CalendarKind;
+  startsAt: string;
+  endsAt: string;
+  busy: true;
+};
+
+export type OwnerBusyBlock = {
+  id: string;
+  ownerId: string;
+  kind: CalendarKind;
+  startsAt: string;
+  endsAt: string;
   note: string | null;
   createdAt: string;
   updatedAt: string;
 };
 
+export type AvailabilityBooking = {
+  id: string;
+  slotId: string;
+  hostId: string;
+  guestId: string;
+  status: BookingStatus;
+  kind: CalendarKind;
+  title: string | null;
+  startsAt: string;
+  endsAt: string;
+  location: string | null;
+  meetingUrl: string | null;
+  priceAmountCents: number | null;
+  priceCurrency: string | null;
+  notes: string | null;
+  cancelledAt: string | null;
+  cancelledById: string | null;
+  rescheduledFromStartsAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  host?: AvailabilityPerson;
+  guest?: AvailabilityPerson;
+};
+
 export type SharedAvailabilityPayload = {
-  host: { displayName: string };
-  timeZone: string;
-  slots: Array<{
-    id: string;
-    startAt: string;
-    endAt: string;
-    calendarKind: CalendarKind;
-    location: string | null;
-    priceAmount: number | null;
-    priceCurrency: string | null;
-  }>;
+  host: { id: string; name: string | null };
+  timeZone?: string;
+  kind: CalendarKind | null;
+  slots: AvailabilitySlot[];
+  busy: DiscreteBusyBlock[];
 };
 
 /** Discrete busy row on GET /v1/calendar (KI-00130). */
@@ -88,34 +114,31 @@ export type CalendarBusyItem = {
 };
 
 export type CreateSlotBody = {
-  startAt: string;
-  endAt: string;
-  calendarKind: CalendarKind;
-  recurrence?: SlotRecurrence | null;
-  meetingUrl?: string | null;
+  startsAt: string;
+  endsAt: string;
+  kind?: CalendarKind;
+  title?: string | null;
   location?: string | null;
-  priceAmount?: number | null;
+  meetingUrl?: string | null;
+  priceAmountCents?: number | null;
   priceCurrency?: string | null;
-  status?: SlotStatus;
+};
+
+export type CreateVisibilityRuleBody = {
+  ruleType: VisibilityRuleType;
+  subjectUserId: string;
+  kind?: VisibilityRuleKind;
 };
 
 export type CreateBookingBody = {
-  slotId?: string;
-  hostUserId?: string;
-  startAt: string;
-  endAt: string;
-  calendarKind?: CalendarKind;
-  meetingUrl?: string | null;
+  slotId: string;
+  notes?: string | null;
   location?: string | null;
-  priceAmount?: number | null;
-  priceCurrency?: string | null;
-  note?: string | null;
-  guestEmail?: string | null;
+  meetingUrl?: string | null;
+  shareToken?: string | null;
 };
 
-export type PatchBookingBody = {
-  status?: BookingStatus;
-  startAt?: string;
-  endAt?: string;
-  note?: string | null;
+export type RescheduleBookingBody = {
+  slotId: string;
+  shareToken?: string | null;
 };

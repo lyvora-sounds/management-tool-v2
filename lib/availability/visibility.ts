@@ -1,4 +1,4 @@
-import type { AvailabilitySettings, VisibilityPolicy } from "./types";
+import type { VisibilityPolicy } from "./types";
 
 export type VisibilityViewer = {
   userId: string | null;
@@ -10,24 +10,31 @@ export type VisibilityViewer = {
   viaShareToken: boolean;
 };
 
+export type ClientVisibilityPolicy = VisibilityPolicy | "organization";
+
+export type VisibilityRuleSubjectSet = {
+  visibility: ClientVisibilityPolicy;
+  organizationId: string | null;
+  allowUserIds: string[];
+  blockUserIds: string[];
+};
+
 /**
  * Server-enforced rules mirrored for UX (disable book / hide slots).
  * Blocklist always wins. Link visibility only allows the share-token path
  * unless the viewer is also on the allowlist.
  */
 export function canViewAvailability(
-  settings: Pick<
-    AvailabilitySettings,
-    "visibility" | "organizationId" | "allowUserIds" | "blockUserIds"
-  >,
+  settings: VisibilityRuleSubjectSet,
   viewer: VisibilityViewer,
 ): boolean {
   if (viewer.isOwner) return true;
   if (viewer.userId && settings.blockUserIds.includes(viewer.userId)) return false;
 
-  switch (settings.visibility as VisibilityPolicy) {
+  switch (settings.visibility) {
     case "private":
       return false;
+    case "org":
     case "organization": {
       if (!settings.organizationId) return false;
       return viewer.organizationIds.includes(settings.organizationId);
@@ -43,13 +50,14 @@ export function canViewAvailability(
 }
 
 export function visibilityLabelKey(
-  visibility: VisibilityPolicy,
+  visibility: ClientVisibilityPolicy,
 ):
   | "visibilityPrivate"
   | "visibilityOrganization"
   | "visibilityLink"
   | "visibilityAllowlist" {
   switch (visibility) {
+    case "org":
     case "organization":
       return "visibilityOrganization";
     case "link":

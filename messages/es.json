@@ -2048,9 +2048,14 @@
     "assignedYouCodeReviewer": "{actor} te asignó como code reviewer en el ticket \"{ticket}\"",
     "addedYouCollaborator": "{actor} te agregó como colaborador en el ticket \"{ticket}\"",
     "bookingCreated": "{actor} reservó {when} contigo",
-    "bookingCreatedGuest": "Reservaste {when} con {host}",
+    "bookingCreatedHost": "{actor} reservó \"{title}\" contigo para {startsAt}",
+    "bookingCreatedGuest": "Reservaste \"{title}\" con {actor} para {startsAt}",
     "bookingCancelled": "{actor} canceló la reserva de {when}",
-    "bookingRescheduled": "{actor} reagendó la reserva a {when}"
+    "bookingCancelledHost": "{actor} canceló \"{title}\" ({startsAt})",
+    "bookingCancelledGuest": "{actor} canceló \"{title}\" ({startsAt})",
+    "bookingRescheduled": "{actor} reagendó la reserva a {when}",
+    "bookingRescheduledHost": "{actor} reagendó \"{title}\" a {startsAt}",
+    "bookingRescheduledGuest": "{actor} reagendó \"{title}\" a {startsAt}"
   },
   "invite": {
     "loadError": "Error al cargar la invitación",
@@ -2685,7 +2690,22 @@
     "workingHoursSave": "Guardar horario",
     "workingHoursSaved": "Horario laboral guardado.",
     "workingHoursSaveError": "No se pudo guardar el horario laboral.",
-    "workingHoursInvalidRange": "La hora de fin debe ser posterior a la de inicio en cada día activo."
+    "workingHoursInvalidRange": "La hora de fin debe ser posterior a la de inicio en cada día activo.",
+    "slotTitle": "Título (opcional)",
+    "slotTitlePlaceholder": "Consulta, charla…",
+    "slotMeetingUrl": "Enlace de reunión (opcional)",
+    "slotMeetingUrlPlaceholder": "https://zoom.us/j/... o enlace de Meet, Teams, Slack, Discord",
+    "slotMeetingUrlInvalid": "Introduce una URL https:// válida.",
+    "joinMeeting": "Unirse a la reunión",
+    "ruleScopeAll": "Todo",
+    "addAllowRule": "Permitir",
+    "addBlockRule": "Bloquear",
+    "pickPersonPlaceholder": "Elegir compañero...",
+    "noVisibilityRules": "Aún no hay reglas de permitir o bloquear.",
+    "ruleAdded": "Regla de visibilidad añadida.",
+    "ruleAddError": "No se pudo añadir la regla.",
+    "ruleRemoved": "Regla de visibilidad eliminada.",
+    "ruleRemoveError": "No se pudo eliminar la regla."
   },
   "booking": {
     "title": "Reservar un horario",
@@ -2714,6 +2734,11 @@
     "bookError": "No se pudo completar la reserva. Puede que el hueco acaba de ocuparse.",
     "bookSuccess": "Reserva confirmada.",
     "confirmedTitle": "Estás reservado",
-    "confirmedBody": "Tu reunión está confirmada. Revisa tus notificaciones para los detalles."
+    "confirmedBody": "Tu reunión está confirmada. Revisa tus notificaciones para los detalles.",
+    "signInRequired": "Inicia sesión para completar tu reserva.",
+    "signInButton": "Iniciar sesión",
+    "busyBlocksTitle": "Horas no disponibles del anfitrión",
+    "busyLabel": "Ocupado",
+    "hostFallbackName": "Anfitrión"
   }
 }

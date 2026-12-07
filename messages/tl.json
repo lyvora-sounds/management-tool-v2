@@ -2048,9 +2048,14 @@
     "assignedYouCodeReviewer": "Ini-assign ka ni {actor} bilang code reviewer sa ticket na \"{ticket}\"",
     "addedYouCollaborator": "Idinagdag ka ni {actor} bilang collaborator sa ticket na \"{ticket}\"",
     "bookingCreated": "Nag-book si {actor} ng {when} sa iyo",
-    "bookingCreatedGuest": "Nag-book ka ng {when} kay {host}",
+    "bookingCreatedHost": "Nag-book si {actor} ng \"{title}\" para sa {startsAt}",
+    "bookingCreatedGuest": "Nag-book ka ng \"{title}\" kay {actor} para sa {startsAt}",
     "bookingCancelled": "Kino-cancel ni {actor} ang booking para sa {when}",
-    "bookingRescheduled": "Ni-reschedule ni {actor} ang booking sa {when}"
+    "bookingCancelledHost": "Kinansela ni {actor} ang \"{title}\" ({startsAt})",
+    "bookingCancelledGuest": "Kinansela ni {actor} ang \"{title}\" ({startsAt})",
+    "bookingRescheduled": "Ni-reschedule ni {actor} ang booking sa {when}",
+    "bookingRescheduledHost": "Ni-reschedule ni {actor} ang \"{title}\" sa {startsAt}",
+    "bookingRescheduledGuest": "Ni-reschedule ni {actor} ang \"{title}\" sa {startsAt}"
   },
   "invite": {
     "loadError": "Hindi ma-load ang imbitasyon",
@@ -2685,7 +2690,22 @@
     "workingHoursSave": "I-save ang working hours",
     "workingHoursSaved": "Na-save ang working hours.",
     "workingHoursSaveError": "Hindi ma-save ang working hours.",
-    "workingHoursInvalidRange": "Dapat mas huli ang end time kaysa start time sa bawat araw na naka-on."
+    "workingHoursInvalidRange": "Dapat mas huli ang end time kaysa start time sa bawat araw na naka-on.",
+    "slotTitle": "Pamagat (opsyonal)",
+    "slotTitlePlaceholder": "Consult, coffee chat…",
+    "slotMeetingUrl": "Meeting link (opsyonal)",
+    "slotMeetingUrlPlaceholder": "https://zoom.us/j/... o link sa Meet, Teams, Slack, Discord",
+    "slotMeetingUrlInvalid": "Maglagay ng wastong https:// meeting URL.",
+    "joinMeeting": "Sumali sa meeting",
+    "ruleScopeAll": "Lahat",
+    "addAllowRule": "Payagan",
+    "addBlockRule": "I-block",
+    "pickPersonPlaceholder": "Pumili ng kasamahan...",
+    "noVisibilityRules": "Wala pang allow o block rules.",
+    "ruleAdded": "Naidagdag ang visibility rule.",
+    "ruleAddError": "Hindi maidagdag ang visibility rule.",
+    "ruleRemoved": "Naalis ang visibility rule.",
+    "ruleRemoveError": "Hindi maalis ang visibility rule."
   },
   "booking": {
     "title": "Mag-book ng oras",
@@ -2714,6 +2734,11 @@
     "bookError": "Hindi makumpleto ang booking. Baka kaka-take lang ng slot.",
     "bookSuccess": "Kumpirmado ang booking.",
     "confirmedTitle": "Naka-book ka na",
-    "confirmedBody": "Kumpirmado ang meeting mo. Tingnan ang notifications para sa detalye."
+    "confirmedBody": "Kumpirmado ang meeting mo. Tingnan ang notifications para sa detalye.",
+    "signInRequired": "Mag-sign in para makumpleto ang booking mo.",
+    "signInButton": "Mag-sign in",
+    "busyBlocksTitle": "Mga oras na hindi available ang host",
+    "busyLabel": "Abala",
+    "hostFallbackName": "Host"
   }
 }

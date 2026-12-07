@@ -2048,9 +2048,14 @@
     "assignedYouCodeReviewer": "{actor} assigned you as code reviewer on the ticket \"{ticket}\"",
     "addedYouCollaborator": "{actor} added you as a collaborator on the ticket \"{ticket}\"",
     "bookingCreated": "{actor} booked {when} with you",
-    "bookingCreatedGuest": "You booked {when} with {host}",
+    "bookingCreatedHost": "{actor} booked \"{title}\" with you for {startsAt}",
+    "bookingCreatedGuest": "You booked \"{title}\" with {actor} for {startsAt}",
     "bookingCancelled": "{actor} cancelled the booking for {when}",
-    "bookingRescheduled": "{actor} rescheduled the booking to {when}"
+    "bookingCancelledHost": "{actor} cancelled \"{title}\" ({startsAt})",
+    "bookingCancelledGuest": "{actor} cancelled \"{title}\" ({startsAt})",
+    "bookingRescheduled": "{actor} rescheduled the booking to {when}",
+    "bookingRescheduledHost": "{actor} rescheduled \"{title}\" to {startsAt}",
+    "bookingRescheduledGuest": "{actor} rescheduled \"{title}\" to {startsAt}"
   },
   "invite": {
     "loadError": "Could not load the invitation",
@@ -2685,7 +2690,22 @@
     "workingHoursSave": "Save working hours",
     "workingHoursSaved": "Working hours saved.",
     "workingHoursSaveError": "Could not save working hours.",
-    "workingHoursInvalidRange": "End time must be after start time for each enabled day."
+    "workingHoursInvalidRange": "End time must be after start time for each enabled day.",
+    "slotTitle": "Title (optional)",
+    "slotTitlePlaceholder": "Consult, coffee chat…",
+    "slotMeetingUrl": "Meeting link (optional)",
+    "slotMeetingUrlPlaceholder": "https://zoom.us/j/... or Meet, Teams, Slack, Discord",
+    "slotMeetingUrlInvalid": "Enter a valid https:// meeting URL.",
+    "joinMeeting": "Join meeting",
+    "ruleScopeAll": "All",
+    "addAllowRule": "Allow",
+    "addBlockRule": "Block",
+    "pickPersonPlaceholder": "Choose teammate...",
+    "noVisibilityRules": "No allow or block rules yet.",
+    "ruleAdded": "Visibility rule added.",
+    "ruleAddError": "Could not add visibility rule.",
+    "ruleRemoved": "Visibility rule removed.",
+    "ruleRemoveError": "Could not remove visibility rule."
   },
   "booking": {
     "title": "Book a time",
@@ -2714,6 +2734,11 @@
     "bookError": "Could not complete the booking. The slot may have just been taken.",
     "bookSuccess": "Booking confirmed.",
     "confirmedTitle": "You are booked",
-    "confirmedBody": "Your meeting is confirmed. Check your notifications for the details."
+    "confirmedBody": "Your meeting is confirmed. Check your notifications for the details.",
+    "signInRequired": "Sign in to complete your booking.",
+    "signInButton": "Sign in",
+    "busyBlocksTitle": "Host unavailable times",
+    "busyLabel": "Busy",
+    "hostFallbackName": "Host"
   }
 }
