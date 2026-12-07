@@ -325,16 +325,41 @@ export async function fetchCalendarFilterOptions(): Promise<CalendarFilterApiOpt
   }
 }
 
+export type CalendarTicketPerson = {
+  id: string;
+  name: string | null;
+  email: string;
+};
+
 export type CalendarBoardTicketOption = {
   id: string;
   title: string;
   completed: boolean;
+  listId: string;
   listTitle: string;
+  ticketKey: string | null;
+  priority: string | null;
+  assignee: CalendarTicketPerson | null;
+  qa: CalendarTicketPerson | null;
+  reporter: CalendarTicketPerson | null;
+  epic: { id: string; title: string; color: string } | null;
+  labels: { id: string; title: string; color: string }[];
   startDate: string | null;
   dueDate: string | null;
   deadlineKind: "date" | "eoq";
   quarter: string | null;
 };
+
+function parseTicketPerson(raw: unknown): CalendarTicketPerson | null {
+  if (!raw || typeof raw !== "object") return null;
+  const row = raw as Record<string, unknown>;
+  if (typeof row.id !== "string" || typeof row.email !== "string") return null;
+  return {
+    id: row.id,
+    name: typeof row.name === "string" ? row.name : null,
+    email: row.email,
+  };
+}
 
 export function ticketHasExistingDates(
   ticket: Pick<CalendarBoardTicketOption, "startDate" | "dueDate" | "deadlineKind">,
@@ -363,11 +388,44 @@ export async function fetchBoardTicketsForCalendar(
       ) {
         continue;
       }
+
+      const epicRaw = row.epic as Record<string, unknown> | null | undefined;
+      const epic =
+        epicRaw &&
+        typeof epicRaw.id === "string" &&
+        typeof epicRaw.title === "string" &&
+        typeof epicRaw.color === "string"
+          ? { id: epicRaw.id, title: epicRaw.title, color: epicRaw.color }
+          : null;
+
+      const labels: { id: string; title: string; color: string }[] = [];
+      if (Array.isArray(row.labels)) {
+        for (const item of row.labels) {
+          if (!item || typeof item !== "object") continue;
+          const lbl = item as Record<string, unknown>;
+          if (
+            typeof lbl.id === "string" &&
+            typeof lbl.title === "string" &&
+            typeof lbl.color === "string"
+          ) {
+            labels.push({ id: lbl.id, title: lbl.title, color: lbl.color });
+          }
+        }
+      }
+
       out.push({
         id: row.id,
         title: row.title,
         completed: Boolean(row.completed),
+        listId: typeof row.listId === "string" ? row.listId : "",
         listTitle: row.listTitle,
+        ticketKey: typeof row.ticketKey === "string" ? row.ticketKey : null,
+        priority: typeof row.priority === "string" && row.priority ? row.priority : null,
+        assignee: parseTicketPerson(row.assignee),
+        qa: parseTicketPerson(row.qa),
+        reporter: parseTicketPerson(row.reporter),
+        epic,
+        labels,
         startDate: typeof row.startDate === "string" ? row.startDate : null,
         dueDate: typeof row.dueDate === "string" ? row.dueDate : null,
         deadlineKind: row.deadlineKind === "eoq" ? "eoq" : "date",

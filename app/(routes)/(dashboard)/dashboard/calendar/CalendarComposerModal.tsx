@@ -56,6 +56,7 @@ import {
   type MeetingProvider,
 } from "@/lib/calendar/meetingUrl";
 import { checkWorkingHours, type WorkingHoursWarning } from "@/lib/calendar/workingHours";
+import { CalendarTicketPicker } from "./CalendarTicketPicker";
 
 type Props = {
   open: boolean;
@@ -162,7 +163,6 @@ export function CalendarComposerModal({
   const [boardTickets, setBoardTickets] = useState<CalendarBoardTicketOption[]>([]);
   const [loadingBoardTickets, setLoadingBoardTickets] = useState(false);
   const [selectedTicketId, setSelectedTicketId] = useState<string>("");
-  const [ticketSearch, setTicketSearch] = useState<string>("");
 
   const [warnings, setWarnings] = useState<WorkingHoursWarning[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -230,27 +230,6 @@ export function CalendarComposerModal({
     [boardTickets, selectedTicketId],
   );
 
-  const filteredBoardTickets = useMemo(() => {
-    const q = ticketSearch.trim().toLowerCase();
-    if (!q) return boardTickets;
-    return boardTickets.filter(
-      (ticket) =>
-        ticket.title.toLowerCase().includes(q) ||
-        ticket.listTitle.toLowerCase().includes(q),
-    );
-  }, [boardTickets, ticketSearch]);
-
-  const ticketItems: Record<string, ReactNode> = useMemo(() => {
-    const map: Record<string, ReactNode> = {};
-    for (const ticket of filteredBoardTickets) {
-      map[ticket.id] = `${ticket.title} · ${ticket.listTitle}`;
-    }
-    if (selectedExistingTicket && !map[selectedExistingTicket.id]) {
-      map[selectedExistingTicket.id] = `${selectedExistingTicket.title} · ${selectedExistingTicket.listTitle}`;
-    }
-    return map;
-  }, [filteredBoardTickets, selectedExistingTicket]);
-
   const existingTicketDateSummary = useMemo(() => {
     if (!selectedExistingTicket || !ticketHasExistingDates(selectedExistingTicket)) return null;
     if (selectedExistingTicket.deadlineKind === "eoq" && selectedExistingTicket.quarter) {
@@ -271,7 +250,6 @@ export function CalendarComposerModal({
     let cancelled = false;
     const timer = setTimeout(() => {
       setSelectedTicketId("");
-      setTicketSearch("");
       setLoadingBoardTickets(true);
       void fetchBoardTicketsForCalendar(taskBoardId).then((tickets) => {
         if (cancelled) return;
@@ -510,7 +488,9 @@ export function CalendarComposerModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto p-5 gap-4">
+      <DialogContent
+        className={`${isSchedulingExistingTicket ? "sm:max-w-xl" : "sm:max-w-lg"} max-h-[90vh] overflow-y-auto p-5 gap-4`}
+      >
         <DialogHeader>
           <DialogTitle className="text-base font-semibold">
             {isEditing ? t("composerEditTitle") : t("composerNewTitle")}
@@ -859,48 +839,13 @@ export function CalendarComposerModal({
                         </div>
                       ) : (
                         <div className="flex flex-col gap-2">
-                          <Label className="text-xs font-medium text-muted-foreground">
-                            {t("composerSelectTicket")}
-                          </Label>
-                          {boardTickets.length > 6 && (
-                            <Input
-                              value={ticketSearch}
-                              onChange={(e) => setTicketSearch(e.target.value)}
-                              placeholder={t("composerSearchTicketsPlaceholder")}
-                              className="h-8 text-xs bg-background"
-                            />
-                          )}
-                          {loadingBoardTickets ? (
-                            <p className="text-xs text-muted-foreground">{t("loading")}</p>
-                          ) : boardTickets.length === 0 ? (
-                            <p className="text-xs text-muted-foreground">{t("composerNoTickets")}</p>
-                          ) : (
-                            <Select
-                              items={ticketItems}
-                              value={selectedTicketId}
-                              onValueChange={(val) => setSelectedTicketId(val ?? "")}
-                            >
-                              <SelectTrigger className="h-8 text-xs w-full bg-background">
-                                <SelectValue placeholder={t("composerSelectTicketPlaceholder")} />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {filteredBoardTickets.map((ticket) => (
-                                  <SelectItem key={ticket.id} value={ticket.id} className="text-xs">
-                                    <span className="flex items-center justify-between gap-2 w-full">
-                                      <span className="truncate">
-                                        {ticket.title} · {ticket.listTitle}
-                                      </span>
-                                      {ticketHasExistingDates(ticket) && (
-                                        <span className="text-xs text-amber-600 dark:text-amber-400 shrink-0">
-                                          {t("composerTicketScheduledBadge")}
-                                        </span>
-                                      )}
-                                    </span>
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          )}
+                          <CalendarTicketPicker
+                            tickets={boardTickets}
+                            loading={loadingBoardTickets}
+                            selectedTicketId={selectedTicketId}
+                            onSelect={setSelectedTicketId}
+                            locale={locale}
+                          />
 
                           {selectedExistingTicket && existingTicketDateSummary && (
                             <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-amber-200 space-y-1">
