@@ -30,6 +30,9 @@ const MIGRATED: Route[] = [
   { method: "GET", pattern: /^\/api\/search$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/calendar$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/calendar\/options$/, to: sameUnderV1 },
+  ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/calendar\/events$/, to: sameUnderV1 })),
+  ...["PATCH", "DELETE"].map((method) => ({ method, pattern: /^\/api\/calendar\/events\/[^/]+$/, to: sameUnderV1 })),
+  { method: "POST", pattern: /^\/api\/calendar\/check-working-hours$/, to: sameUnderV1 },
 
   // Boards
   { method: "GET", pattern: /^\/api\/boards\/getBoards$/, to: () => "/v1/boards" },
@@ -168,6 +171,7 @@ const MIGRATED: Route[] = [
 
   // CAL-E02 availability booking (personal calendar slots, bookings, public share)
   ...["GET", "PUT"].map((method) => ({ method, pattern: /^\/api\/availability\/settings$/, to: sameUnderV1 })),
+  ...["GET", "PUT"].map((method) => ({ method, pattern: /^\/api\/availability\/working-hours$/, to: sameUnderV1 })),
   ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/availability\/slots$/, to: sameUnderV1 })),
   ...["PATCH", "DELETE"].map((method) => ({ method, pattern: /^\/api\/availability\/slots\/[^/]+$/, to: sameUnderV1 })),
   ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/availability\/bookings$/, to: sameUnderV1 })),

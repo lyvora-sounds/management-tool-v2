@@ -4,12 +4,20 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  CalendarClock,
+  Check,
   ChevronLeft,
   ChevronRight,
   CheckCircle2,
   Circle,
   ExternalLink,
+  MapPin,
+  Pencil,
+  Plus,
   Settings2,
+  Users,
+  Video,
+  X,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -20,17 +28,25 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { dateLocale } from "@/i18n/routing";
 import { useBoardsStore } from "@/store/useBoardsStore";
 import {
+  fetchCalendarEvents,
   fetchCalendarFilterOptions,
   fetchCalendarItems,
+  updateCalendarEvent,
   type CalendarFilterApiOptions,
 } from "@/lib/calendar/fetch";
 import {
   displayTitle,
   isBusyOnly,
+  isEventItem,
   itemsForLocalDay,
+  type CalendarEventItem,
   type CalendarItem,
   type CalendarKind,
 } from "@/lib/calendar/items";
+import {
+  detectMeetingProvider,
+  meetingProviderLabel,
+} from "@/lib/calendar/meetingUrl";
 import {
   EMPTY_CALENDAR_FILTERS,
   applyCalendarFilters,
@@ -44,6 +60,7 @@ import {
   startOfLocalDay,
   type CalendarView,
 } from "@/lib/calendar/range";
+import { CalendarComposerModal } from "./CalendarComposerModal";
 import { CalendarFilter } from "./CalendarFilter";
 
 const WEEKDAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
@@ -78,10 +95,28 @@ function viewerTimeZone(): string {
   }
 }
 
+function formatEventTimeRange(
+  item: CalendarEventItem,
+  loc: string,
+  allDayLabel: string,
+): string {
+  if (item.allDay) return allDayLabel;
+  const start = new Date(item.startDate);
+  const end = new Date(item.dueDate);
+  if (Number.isNaN(start.getTime())) return "";
+  const timeOpts: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
+  const startStr = start.toLocaleTimeString(dateLocale(loc), timeOpts);
+  if (Number.isNaN(end.getTime()) || end.getTime() === start.getTime()) {
+    return startStr;
+  }
+  return `${startStr} – ${end.toLocaleTimeString(dateLocale(loc), timeOpts)}`;
+}
+
 export default function CalendarPage() {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations("calendar");
+  const tAvail = useTranslations("availability");
   const tCommon = useTranslations("common");
   const tWeekdays = useTranslations("weekdays");
   const tMonths = useTranslations("months");
@@ -90,18 +125,27 @@ export default function CalendarPage() {
 
   const [view, setView] = useState<CalendarView>("month");
   const [anchor, setAnchor] = useState<Date>(() => startOfLocalDay(new Date()));
-  // GET /v1/calendar only ever returns tickets, so the kind is fixed.
+  // GET /v1/calendar only ever returns tickets, while GET /v1/calendar/events serves calendar events & tasks.
   const [filters, setFilters] = useState<CalendarFilters>(EMPTY_CALENDAR_FILTERS);
   const [items, setItems] = useState<CalendarItem[]>([]);
   const [apiOptions, setApiOptions] = useState<CalendarFilterApiOptions | null>(null);
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState<Date | null>(null);
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [composerDate, setComposerDate] = useState<Date>(() => startOfLocalDay(new Date()));
+  const [editingEvent, setEditingEvent] = useState<CalendarEventItem | null>(null);
   const storeBoards = useBoardsStore((s) => s.boards);
+  const ownUserId = useBoardsStore((s) => s.ownUserId);
 
   const load = useCallback(() => {
     setLoading(true);
-    fetchCalendarItems({ view, anchor, timeZone, kinds: CALENDAR_KINDS })
-      .then(setItems)
+    Promise.all([
+      fetchCalendarItems({ view, anchor, timeZone, kinds: CALENDAR_KINDS }),
+      fetchCalendarEvents({ view, anchor, timeZone }),
+    ])
+      .then(([ticketItems, eventItems]) => {
+        setItems([...ticketItems, ...eventItems]);
+      })
       .finally(() => setLoading(false));
   }, [view, anchor, timeZone]);
 
@@ -174,13 +218,168 @@ export default function CalendarPage() {
   };
 
   const openItem = (item: CalendarItem) => {
-    if (isBusyOnly(item)) return;
+    if (isBusyOnly(item) || isEventItem(item)) return;
     router.push(`/board/${item.list.board.id}?taskId=${item.id}`);
+  };
+
+  const openNewComposer = (date?: Date) => {
+    setEditingEvent(null);
+    setComposerDate(date ?? selected ?? anchor);
+    setComposerOpen(true);
+  };
+
+  const openEditComposer = (event: CalendarEventItem) => {
+    setEditingEvent(event);
+    const parsed = new Date(event.startDate);
+    setComposerDate(Number.isNaN(parsed.getTime()) ? anchor : parsed);
+    setComposerOpen(true);
+  };
+
+  const togglePersonalTask = async (item: CalendarEventItem) => {
+    const res = await updateCalendarEvent(item.id, { completed: !item.completed });
+    if (res.ok) load();
+  };
+
+  const respondInvite = async (
+    item: CalendarEventItem,
+    rsvpStatus: "accepted" | "declined",
+  ) => {
+    const res = await updateCalendarEvent(item.id, { rsvpStatus });
+    if (res.ok) load();
   };
 
   const renderItemRow = (item: CalendarItem) => {
     const busy = isBusyOnly(item);
     const title = displayTitle(item, t("busyBlock"));
+
+    if (!busy && isEventItem(item)) {
+      const isOwner = ownUserId != null && item.owner.id === ownUserId;
+      const myInvite = !isOwner && ownUserId
+        ? item.guests.find((g) => g.userId === ownUserId)
+        : undefined;
+      const timeLabel = formatEventTimeRange(item, locale, t("composerAllDay"));
+      const flavorLabel =
+        item.calendarKind === "fun" ? tAvail("kindFun") : tAvail("kindWork");
+      const providerLabel = item.meetingUrl
+        ? meetingProviderLabel(
+            item.meetingProvider ?? detectMeetingProvider(item.meetingUrl),
+            { other: t("providerOther") },
+          )
+        : null;
+
+      return (
+        <div
+          key={`${item.kind}-${item.id}`}
+          className="flex items-start gap-2 rounded-lg border p-2.5 bg-background"
+        >
+          {item.itemType === "task" && isOwner ? (
+            <button
+              type="button"
+              onClick={() => togglePersonalTask(item)}
+              aria-label={title}
+              className="shrink-0 mt-0.5 text-muted-foreground hover:text-primary"
+            >
+              {item.completed ? (
+                <CheckCircle2 size={15} className="text-primary" />
+              ) : (
+                <Circle size={15} />
+              )}
+            </button>
+          ) : item.itemType === "task" ? (
+            item.completed ? (
+              <CheckCircle2 size={15} className="text-primary shrink-0 mt-0.5" />
+            ) : (
+              <Circle size={15} className="text-muted-foreground shrink-0 mt-0.5" />
+            )
+          ) : (
+            <CalendarClock size={15} className="text-primary shrink-0 mt-0.5" />
+          )}
+
+          <div className="flex flex-col min-w-0 flex-1 gap-1">
+            <span
+              className={cn(
+                "text-sm leading-snug",
+                item.completed && "line-through text-muted-foreground",
+              )}
+            >
+              {title}
+            </span>
+
+            <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+              {timeLabel && <span>{timeLabel}</span>}
+              <Badge variant="secondary" className="text-xs h-5 px-1.5 font-normal">
+                {flavorLabel}
+              </Badge>
+            </div>
+
+            {item.meetingUrl && providerLabel && (
+              <a
+                href={item.meetingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline w-fit"
+              >
+                <Video size={12} className="shrink-0" />
+                <span>{t("joinMeeting", { provider: providerLabel })}</span>
+              </a>
+            )}
+
+            {item.location && (
+              <div className="flex items-center gap-1 text-xs text-muted-foreground truncate">
+                <MapPin size={12} className="shrink-0" />
+                <span className="truncate">{item.location}</span>
+              </div>
+            )}
+
+            {item.guests.length > 0 && (
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                <Users size={12} className="shrink-0" />
+                <span>{t("guestCount", { count: item.guests.length })}</span>
+              </div>
+            )}
+
+            {myInvite && (
+              <div className="flex items-center gap-1.5 pt-0.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={myInvite.status === "accepted" ? "default" : "outline"}
+                  className="h-6 px-2 text-xs gap-1"
+                  onClick={() => respondInvite(item, "accepted")}
+                >
+                  <Check size={11} />
+                  <span>{t("rsvpAccept")}</span>
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={myInvite.status === "declined" ? "secondary" : "outline"}
+                  className="h-6 px-2 text-xs gap-1"
+                  onClick={() => respondInvite(item, "declined")}
+                >
+                  <X size={11} />
+                  <span>{t("rsvpDecline")}</span>
+                </Button>
+              </div>
+            )}
+          </div>
+
+          {isOwner && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={t("composerEditTitle")}
+              className="shrink-0 h-6 w-6"
+              onClick={() => openEditComposer(item)}
+            >
+              <Pencil size={12} />
+            </Button>
+          )}
+        </div>
+      );
+    }
+
     return (
       <div
         key={`${item.kind}-${item.id}`}
@@ -251,16 +450,27 @@ export default function CalendarPage() {
             <span className="text-sm text-muted-foreground">{tCommon("loading")}</span>
           )}
         </div>
-        <Button
-          render={<Link href="/dashboard/settings?tab=availability" />}
-          nativeButton={false}
-          variant="outline"
-          size="sm"
-          className="h-8 text-xs gap-1.5"
-        >
-          <Settings2 className="h-3.5 w-3.5" />
-          {t("manageAvailability")}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => openNewComposer(selected ?? anchor)}
+            className="h-8 text-xs gap-1.5"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            {t("newEvent")}
+          </Button>
+          <Button
+            render={<Link href="/dashboard/settings?tab=availability" />}
+            nativeButton={false}
+            variant="outline"
+            size="sm"
+            className="h-8 text-xs gap-1.5"
+          >
+            <Settings2 className="h-3.5 w-3.5" />
+            {t("manageAvailability")}
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -495,15 +705,27 @@ export default function CalendarPage() {
             <div className="workspace-feature sm:w-72 sm:shrink-0 flex flex-col gap-3 rounded-2xl border p-4">
               {selected ? (
                 <>
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-semibold capitalize">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-sm font-semibold capitalize truncate">
                       {selected.toLocaleDateString(dateLocale(locale), {
                         weekday: "long",
                         day: "numeric",
                         month: "long",
                       })}
                     </h2>
-                    <Badge variant="secondary">{selectedDayItems.length}</Badge>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <Badge variant="secondary">{selectedDayItems.length}</Badge>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-6 w-6"
+                        aria-label={t("newEvent")}
+                        onClick={() => openNewComposer(selected)}
+                      >
+                        <Plus size={14} />
+                      </Button>
+                    </div>
                   </div>
                   {selectedDayItems.length === 0 ? (
                     <p className="text-sm text-muted-foreground">{t("noTasksForDay")}</p>
@@ -525,6 +747,18 @@ export default function CalendarPage() {
           </>
         )}
       </div>
+
+      <CalendarComposerModal
+        key={composerOpen ? (editingEvent?.id ?? `new-${composerDate.toDateString()}`) : "closed"}
+        open={composerOpen}
+        onOpenChange={setComposerOpen}
+        initialDate={composerDate}
+        editingEvent={editingEvent}
+        options={filterOptions}
+        ownUserId={ownUserId}
+        timeZone={timeZone}
+        onSaved={load}
+      />
     </div>
   );
 }
