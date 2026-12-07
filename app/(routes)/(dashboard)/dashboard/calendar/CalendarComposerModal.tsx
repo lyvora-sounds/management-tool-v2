@@ -13,8 +13,9 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { dateLocale } from "@/i18n/routing";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,7 +42,10 @@ import type { CalendarKind as CalendarFlavor } from "@/lib/availability/types";
 import {
   createCalendarEvent,
   deleteCalendarEvent,
+  fetchBoardTicketsForCalendar,
+  ticketHasExistingDates,
   updateCalendarEvent,
+  type CalendarBoardTicketOption,
 } from "@/lib/calendar/fetch";
 import type { CalendarFilterOptions } from "@/lib/calendar/filters";
 import type { CalendarEventItem } from "@/lib/calendar/items";
@@ -88,6 +92,17 @@ function combineLocalDateTime(dateStr: string, timeStr: string): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+function formatShortDate(iso: string | null, loc: string): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString(dateLocale(loc), {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function CalendarComposerModal({
@@ -100,6 +115,7 @@ export function CalendarComposerModal({
   timeZone,
   onSaved,
 }: Props) {
+  const locale = useLocale();
   const t = useTranslations("calendar");
   const tAvail = useTranslations("availability");
   const tCommon = useTranslations("common");
@@ -142,6 +158,11 @@ export function CalendarComposerModal({
 
   const [taskBoardId, setTaskBoardId] = useState<string>("personal");
   const [taskListId, setTaskListId] = useState<string>("");
+  const [taskSource, setTaskSource] = useState<"new" | "existing">("new");
+  const [boardTickets, setBoardTickets] = useState<CalendarBoardTicketOption[]>([]);
+  const [loadingBoardTickets, setLoadingBoardTickets] = useState(false);
+  const [selectedTicketId, setSelectedTicketId] = useState<string>("");
+  const [ticketSearch, setTicketSearch] = useState<string>("");
 
   const [warnings, setWarnings] = useState<WorkingHoursWarning[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -200,6 +221,69 @@ export function CalendarComposerModal({
     () => Object.fromEntries(availablePeers.map((p) => [p.id, p.label])),
     [availablePeers],
   );
+
+  const isBoardTask = !isEditing && itemType === "task" && taskBoardId !== "personal";
+  const isSchedulingExistingTicket = isBoardTask && taskSource === "existing";
+
+  const selectedExistingTicket = useMemo(
+    () => boardTickets.find((ticket) => ticket.id === selectedTicketId) ?? null,
+    [boardTickets, selectedTicketId],
+  );
+
+  const filteredBoardTickets = useMemo(() => {
+    const q = ticketSearch.trim().toLowerCase();
+    if (!q) return boardTickets;
+    return boardTickets.filter(
+      (ticket) =>
+        ticket.title.toLowerCase().includes(q) ||
+        ticket.listTitle.toLowerCase().includes(q),
+    );
+  }, [boardTickets, ticketSearch]);
+
+  const ticketItems: Record<string, ReactNode> = useMemo(() => {
+    const map: Record<string, ReactNode> = {};
+    for (const ticket of filteredBoardTickets) {
+      map[ticket.id] = `${ticket.title} · ${ticket.listTitle}`;
+    }
+    if (selectedExistingTicket && !map[selectedExistingTicket.id]) {
+      map[selectedExistingTicket.id] = `${selectedExistingTicket.title} · ${selectedExistingTicket.listTitle}`;
+    }
+    return map;
+  }, [filteredBoardTickets, selectedExistingTicket]);
+
+  const existingTicketDateSummary = useMemo(() => {
+    if (!selectedExistingTicket || !ticketHasExistingDates(selectedExistingTicket)) return null;
+    if (selectedExistingTicket.deadlineKind === "eoq" && selectedExistingTicket.quarter) {
+      return t("eoqChip", { quarter: selectedExistingTicket.quarter });
+    }
+    const startLabel = formatShortDate(selectedExistingTicket.startDate, locale);
+    const dueLabel = formatShortDate(selectedExistingTicket.dueDate, locale);
+    if (startLabel && dueLabel && startLabel !== dueLabel) {
+      return `${startLabel} – ${dueLabel}`;
+    }
+    return dueLabel || startLabel;
+  }, [selectedExistingTicket, locale, t]);
+
+  useEffect(() => {
+    if (!open || !isSchedulingExistingTicket) {
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      setSelectedTicketId("");
+      setTicketSearch("");
+      setLoadingBoardTickets(true);
+      void fetchBoardTicketsForCalendar(taskBoardId).then((tickets) => {
+        if (cancelled) return;
+        setBoardTickets(tickets);
+        setLoadingBoardTickets(false);
+      });
+    }, 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [open, isSchedulingExistingTicket, taskBoardId]);
 
   const guestUserIds = useMemo(
     () => guests.map((g) => g.userId).filter((id): id is string => Boolean(id)),
@@ -275,7 +359,7 @@ export function CalendarComposerModal({
     setError(null);
 
     const trimmedTitle = title.trim();
-    if (!trimmedTitle) {
+    if (!isSchedulingExistingTicket && !trimmedTitle) {
       setError(t("composerTitleRequired"));
       return;
     }
@@ -304,19 +388,52 @@ export function CalendarComposerModal({
 
     setSubmitting(true);
     try {
+      if (isSchedulingExistingTicket) {
+        if (!selectedExistingTicket) {
+          setError(t("composerTicketRequired"));
+          return;
+        }
+        const effectiveEndDate = endDate || startDate;
+        const hasRange = effectiveEndDate !== startDate;
+        const res = await apiFetch(
+          `/api/tasks/updateTask/${encodeURIComponent(selectedExistingTicket.id)}`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              startDate: hasRange ? start.toISOString() : null,
+              dueDate: end.toISOString(),
+              deadlineKind: "date",
+              timeZone,
+            }),
+          },
+        );
+        if (!res.ok) {
+          const body = (await res.json().catch(() => null)) as { message?: string } | null;
+          setError(body?.message || t("composerSaveError"));
+          return;
+        }
+        toast.success(t("composerTicketScheduled"));
+        onSaved();
+        onOpenChange(false);
+        return;
+      }
+
       if (!isEditing && itemType === "task" && taskBoardId !== "personal") {
         if (!effectiveListId) {
           setError(t("composerListRequired"));
           return;
         }
-        const dueLocal = combineLocalDateTime(startDate, "23:59");
+        const effectiveEndDate = endDate || startDate;
+        const hasRange = effectiveEndDate !== startDate;
         const res = await apiFetch("/api/tasks/createTask", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             title: trimmedTitle,
             listId: effectiveListId,
-            dueDate: (dueLocal ?? end).toISOString(),
+            ...(hasRange ? { startDate: start.toISOString() } : {}),
+            dueDate: end.toISOString(),
             deadlineKind: "date",
             timeZone,
           }),
@@ -401,13 +518,15 @@ export function CalendarComposerModal({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <Input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder={t("composerTitlePlaceholder")}
-            className="text-base font-medium h-10"
-            autoFocus
-          />
+          {!isSchedulingExistingTicket && (
+            <Input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder={t("composerTitlePlaceholder")}
+              className="text-base font-medium h-10"
+              autoFocus
+            />
+          )}
 
           <div className="flex flex-wrap items-center gap-2">
             {!isEditing && (
@@ -476,7 +595,7 @@ export function CalendarComposerModal({
                   className="h-8 text-xs bg-background"
                 />
               </div>
-              {itemType === "event" && (
+              {(itemType === "event" || isBoardTask) && (
                 <div className="flex flex-col gap-1">
                   <Label className="text-xs text-muted-foreground">{t("composerEndDate")}</Label>
                   <Input
@@ -692,31 +811,113 @@ export function CalendarComposerModal({
                   </div>
 
                   {taskBoardId !== "personal" && (
-                    <div className="flex flex-col gap-1.5">
-                      <Label className="text-xs font-medium text-muted-foreground">
-                        {t("composerBoardList")}
-                      </Label>
-                      {boardLists.length > 0 ? (
-                        <Select
-                          items={listItems}
-                          value={effectiveListId}
-                          onValueChange={(val) => setTaskListId(val ?? "")}
-                        >
-                          <SelectTrigger className="h-8 text-xs w-full bg-background">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {boardLists.map((l) => (
-                              <SelectItem key={l.id} value={l.id} className="text-xs">
-                                {l.title}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                    <>
+                      <ToggleGroup
+                        value={[taskSource]}
+                        onValueChange={(val: string[]) => {
+                          const next = val.find((v) => v !== taskSource) as
+                            | "new"
+                            | "existing"
+                            | undefined;
+                          if (next) setTaskSource(next);
+                        }}
+                        className="border rounded-full bg-background p-0.5 self-start"
+                      >
+                        <ToggleGroupItem value="new" className="text-xs h-7 px-3">
+                          {t("composerTaskSourceNew")}
+                        </ToggleGroupItem>
+                        <ToggleGroupItem value="existing" className="text-xs h-7 px-3">
+                          {t("composerTaskSourceExisting")}
+                        </ToggleGroupItem>
+                      </ToggleGroup>
+
+                      {taskSource === "new" ? (
+                        <div className="flex flex-col gap-1.5">
+                          <Label className="text-xs font-medium text-muted-foreground">
+                            {t("composerBoardList")}
+                          </Label>
+                          {boardLists.length > 0 ? (
+                            <Select
+                              items={listItems}
+                              value={effectiveListId}
+                              onValueChange={(val) => setTaskListId(val ?? "")}
+                            >
+                              <SelectTrigger className="h-8 text-xs w-full bg-background">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {boardLists.map((l) => (
+                                  <SelectItem key={l.id} value={l.id} className="text-xs">
+                                    {l.title}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          ) : (
+                            <p className="text-xs text-muted-foreground">{t("composerNoLists")}</p>
+                          )}
+                        </div>
                       ) : (
-                        <p className="text-xs text-muted-foreground">{t("composerNoLists")}</p>
+                        <div className="flex flex-col gap-2">
+                          <Label className="text-xs font-medium text-muted-foreground">
+                            {t("composerSelectTicket")}
+                          </Label>
+                          {boardTickets.length > 6 && (
+                            <Input
+                              value={ticketSearch}
+                              onChange={(e) => setTicketSearch(e.target.value)}
+                              placeholder={t("composerSearchTicketsPlaceholder")}
+                              className="h-8 text-xs bg-background"
+                            />
+                          )}
+                          {loadingBoardTickets ? (
+                            <p className="text-xs text-muted-foreground">{t("loading")}</p>
+                          ) : boardTickets.length === 0 ? (
+                            <p className="text-xs text-muted-foreground">{t("composerNoTickets")}</p>
+                          ) : (
+                            <Select
+                              items={ticketItems}
+                              value={selectedTicketId}
+                              onValueChange={(val) => setSelectedTicketId(val ?? "")}
+                            >
+                              <SelectTrigger className="h-8 text-xs w-full bg-background">
+                                <SelectValue placeholder={t("composerSelectTicketPlaceholder")} />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {filteredBoardTickets.map((ticket) => (
+                                  <SelectItem key={ticket.id} value={ticket.id} className="text-xs">
+                                    <span className="flex items-center justify-between gap-2 w-full">
+                                      <span className="truncate">
+                                        {ticket.title} · {ticket.listTitle}
+                                      </span>
+                                      {ticketHasExistingDates(ticket) && (
+                                        <span className="text-xs text-amber-600 dark:text-amber-400 shrink-0">
+                                          {t("composerTicketScheduledBadge")}
+                                        </span>
+                                      )}
+                                    </span>
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          )}
+
+                          {selectedExistingTicket && existingTicketDateSummary && (
+                            <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-amber-200 space-y-1">
+                              <div className="flex items-center gap-1.5 font-medium">
+                                <AlertTriangle size={13} className="shrink-0" />
+                                <span>{t("existingTicketDatesWarningHeading")}</span>
+                              </div>
+                              <p>
+                                {t("existingTicketDatesWarningBody", {
+                                  dates: existingTicketDateSummary,
+                                })}
+                              </p>
+                            </div>
+                          )}
+                        </div>
                       )}
-                    </div>
+                    </>
                   )}
                 </div>
               )}
