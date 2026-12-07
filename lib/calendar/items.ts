@@ -20,6 +20,8 @@ export type CalendarTaskItem = {
   kind: "tickets";
   /** Work / fun calendar (CAL-E02). Missing = work. */
   calendarKind?: CalendarFlavor;
+  /** Optional per-item hex color override. */
+  calendarColor?: string | null;
   list: {
     title: string;
     boardId: string;
@@ -29,7 +31,7 @@ export type CalendarTaskItem = {
    * People attached to the ticket (assignee, QA, reporter, code reviewer,
    * collaborators — de-duped by the API). Missing = none.
    */
-  people?: { id: string; name: string | null; email: string }[];
+  people?: { id: string; name: string | null; email: string; timeZone?: string | null }[];
   priority?: string | null;
   archived?: boolean;
   epic?: { id: string; title: string; color: string } | null;
@@ -57,6 +59,7 @@ export type CalendarEventGuest = {
   email: string;
   name: string | null;
   status: "invited" | "accepted" | "declined";
+  timeZone?: string | null;
 };
 
 export type CalendarEventItem = {
@@ -64,6 +67,7 @@ export type CalendarEventItem = {
   kind: "events";
   itemType: "event" | "task";
   calendarKind: CalendarFlavor;
+  color?: string | null;
   title: string;
   description: string | null;
   startDate: string;
@@ -74,7 +78,7 @@ export type CalendarEventItem = {
   meetingUrl: string | null;
   meetingProvider: MeetingProvider | null;
   location: string | null;
-  owner: { id: string; name: string | null; email: string };
+  owner: { id: string; name: string | null; email: string; timeZone?: string | null };
   guests: CalendarEventGuest[];
 };
 
@@ -121,6 +125,7 @@ export function normalizeCalendarEvent(raw: Record<string, unknown>): CalendarEv
         name: typeof guest.name === "string" ? guest.name : null,
         status:
           guest.status === "accepted" || guest.status === "declined" ? guest.status : "invited",
+        timeZone: typeof guest.timeZone === "string" ? guest.timeZone : null,
       });
     }
   }
@@ -130,6 +135,7 @@ export function normalizeCalendarEvent(raw: Record<string, unknown>): CalendarEv
     kind: "events",
     itemType: raw.itemType === "task" ? "task" : "event",
     calendarKind: raw.calendarKind === "fun" ? "fun" : "work",
+    color: typeof raw.color === "string" ? raw.color : null,
     title: raw.title,
     description: typeof raw.description === "string" ? raw.description : null,
     startDate: raw.startsAt,
@@ -144,6 +150,7 @@ export function normalizeCalendarEvent(raw: Record<string, unknown>): CalendarEv
       id: ownerRaw.id,
       name: typeof ownerRaw.name === "string" ? ownerRaw.name : null,
       email: ownerRaw.email,
+      timeZone: typeof ownerRaw.timeZone === "string" ? ownerRaw.timeZone : null,
     },
     guests,
   };
@@ -169,6 +176,7 @@ export function normalizeCalendarTask(raw: Record<string, unknown>): CalendarTas
     kind: "tickets",
     calendarKind:
       raw.calendarKind === "fun" ? "fun" : raw.calendarKind === "work" ? "work" : undefined,
+    calendarColor: typeof raw.calendarColor === "string" ? raw.calendarColor : null,
     list,
     people: parsePeople(raw.people),
     priority: typeof raw.priority === "string" && raw.priority.length > 0 ? raw.priority : null,
@@ -213,11 +221,15 @@ function parsePeople(raw: unknown): CalendarTaskItem["people"] {
     if (!row || typeof row !== "object") continue;
     const person = row as Record<string, unknown>;
     if (typeof person.id !== "string" || typeof person.email !== "string") continue;
-    people.push({
+    const entry: NonNullable<CalendarTaskItem["people"]>[number] = {
       id: person.id,
       name: typeof person.name === "string" ? person.name : null,
       email: person.email,
-    });
+    };
+    if ("timeZone" in person) {
+      entry.timeZone = typeof person.timeZone === "string" ? person.timeZone : null;
+    }
+    people.push(entry);
   }
   return people;
 }

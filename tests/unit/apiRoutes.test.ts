@@ -20,6 +20,8 @@ describe("apiPathFor: the kiki-api route behind each call", () => {
     ["GET", "/api/search", "/v1/search"],
     ["GET", "/api/calendar", "/v1/calendar"],
     ["GET", "/api/calendar/options", "/v1/calendar/options"],
+    ["GET", "/api/calendar/colors", "/v1/calendar/colors"],
+    ["PUT", "/api/calendar/colors", "/v1/calendar/colors"],
     ["GET", "/api/calendar/events", "/v1/calendar/events"],
     ["POST", "/api/calendar/events", "/v1/calendar/events"],
     ["PATCH", "/api/calendar/events/ev-1", "/v1/calendar/events/ev-1"],
