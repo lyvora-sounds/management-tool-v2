@@ -1942,7 +1942,18 @@
     "workingHoursWarningHeading": "Outside working hours",
     "workingHoursWarningWindow": "{name} only schedules Work meetings between {window} ({timeZone}).",
     "workingHoursWarningDayOff": "{name} is off on that day ({timeZone}).",
-    "workingHoursWarningToast": "Saved with {count, plural, one {# working-hours warning} other {# working-hours warnings}}."
+    "workingHoursWarningToast": "Saved with {count, plural, one {# working-hours warning} other {# working-hours warnings}}.",
+    "composerTaskSourceNew": "New ticket",
+    "composerTaskSourceExisting": "Existing ticket",
+    "composerSelectTicket": "Ticket",
+    "composerSelectTicketPlaceholder": "Select a ticket...",
+    "composerSearchTicketsPlaceholder": "Search tickets...",
+    "composerNoTickets": "No open tickets on this board.",
+    "composerTicketRequired": "Select an existing ticket to schedule.",
+    "composerTicketScheduled": "Ticket dates updated on calendar.",
+    "composerTicketScheduledBadge": "Scheduled",
+    "existingTicketDatesWarningHeading": "This ticket already has dates",
+    "existingTicketDatesWarningBody": "Currently scheduled for {dates}. Saving will overwrite those dates."
   },
   "myTasks": {
     "title": "My tickets",

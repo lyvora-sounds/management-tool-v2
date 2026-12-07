@@ -324,3 +324,58 @@ export async function fetchCalendarFilterOptions(): Promise<CalendarFilterApiOpt
     return null;
   }
 }
+
+export type CalendarBoardTicketOption = {
+  id: string;
+  title: string;
+  completed: boolean;
+  listTitle: string;
+  startDate: string | null;
+  dueDate: string | null;
+  deadlineKind: "date" | "eoq";
+  quarter: string | null;
+};
+
+export function ticketHasExistingDates(
+  ticket: Pick<CalendarBoardTicketOption, "startDate" | "dueDate" | "deadlineKind">,
+): boolean {
+  return Boolean(ticket.startDate || ticket.dueDate || ticket.deadlineKind === "eoq");
+}
+
+export async function fetchBoardTicketsForCalendar(
+  boardId: string,
+): Promise<CalendarBoardTicketOption[]> {
+  if (!boardId) return [];
+  try {
+    const res = await apiFetch(`/api/boards/${encodeURIComponent(boardId)}/tasks`);
+    if (!res.ok) return [];
+    const raw = (await res.json()) as { tasks?: unknown } | null;
+    if (!raw || !Array.isArray(raw.tasks)) return [];
+
+    const out: CalendarBoardTicketOption[] = [];
+    for (const entry of raw.tasks) {
+      if (!entry || typeof entry !== "object") continue;
+      const row = entry as Record<string, unknown>;
+      if (
+        typeof row.id !== "string" ||
+        typeof row.title !== "string" ||
+        typeof row.listTitle !== "string"
+      ) {
+        continue;
+      }
+      out.push({
+        id: row.id,
+        title: row.title,
+        completed: Boolean(row.completed),
+        listTitle: row.listTitle,
+        startDate: typeof row.startDate === "string" ? row.startDate : null,
+        dueDate: typeof row.dueDate === "string" ? row.dueDate : null,
+        deadlineKind: row.deadlineKind === "eoq" ? "eoq" : "date",
+        quarter: typeof row.quarter === "string" ? row.quarter : null,
+      });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
