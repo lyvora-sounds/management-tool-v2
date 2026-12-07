@@ -1,5 +1,6 @@
 import { intervalIntersectsRange, type DateRange } from "@/lib/calendar/range";
 import type { CalendarKind as CalendarFlavor } from "@/lib/availability/types";
+import { detectMeetingProvider, type MeetingProvider } from "@/lib/calendar/meetingUrl";
 
 /** Calendar filter kinds (CAL-E01 + future booking layers). */
 export type CalendarKind = "tickets" | "events" | "other";
@@ -50,10 +51,102 @@ export type CalendarBusyItem = {
   calendarKind?: CalendarFlavor;
 };
 
-export type CalendarItem = CalendarTaskItem | CalendarBusyItem;
+export type CalendarEventGuest = {
+  id: string;
+  userId: string | null;
+  email: string;
+  name: string | null;
+  status: "invited" | "accepted" | "declined";
+};
+
+export type CalendarEventItem = {
+  id: string;
+  kind: "events";
+  itemType: "event" | "task";
+  calendarKind: CalendarFlavor;
+  title: string;
+  description: string | null;
+  startDate: string;
+  dueDate: string;
+  allDay: boolean;
+  completed: boolean;
+  completedAt: string | null;
+  meetingUrl: string | null;
+  meetingProvider: MeetingProvider | null;
+  location: string | null;
+  owner: { id: string; name: string | null; email: string };
+  guests: CalendarEventGuest[];
+};
+
+export type CalendarItem = CalendarTaskItem | CalendarEventItem | CalendarBusyItem;
 
 export function isBusyOnly(item: CalendarItem): item is CalendarBusyItem {
   return item.kind !== "tickets" && "busyOnly" in item && item.busyOnly === true;
+}
+
+export function isEventItem(item: CalendarItem): item is CalendarEventItem {
+  return item.kind === "events" && !isBusyOnly(item) && "itemType" in item;
+}
+
+export function normalizeCalendarEvent(raw: Record<string, unknown>): CalendarEventItem | null {
+  if (typeof raw.id !== "string" || typeof raw.title !== "string") return null;
+  if (typeof raw.startsAt !== "string" || typeof raw.endsAt !== "string") return null;
+  const ownerRaw = raw.owner as Record<string, unknown> | undefined;
+  if (!ownerRaw || typeof ownerRaw.id !== "string" || typeof ownerRaw.email !== "string") return null;
+
+  const meetingUrl = typeof raw.meetingUrl === "string" && raw.meetingUrl ? raw.meetingUrl : null;
+  const rawProvider = raw.meetingProvider;
+  const meetingProvider: MeetingProvider | null =
+    rawProvider === "zoom" ||
+    rawProvider === "google_meet" ||
+    rawProvider === "teams" ||
+    rawProvider === "slack" ||
+    rawProvider === "discord" ||
+    rawProvider === "other"
+      ? rawProvider
+      : meetingUrl
+        ? detectMeetingProvider(meetingUrl)
+        : null;
+
+  const guests: CalendarEventGuest[] = [];
+  if (Array.isArray(raw.guests)) {
+    for (const g of raw.guests) {
+      if (!g || typeof g !== "object") continue;
+      const guest = g as Record<string, unknown>;
+      if (typeof guest.id !== "string" || typeof guest.email !== "string") continue;
+      guests.push({
+        id: guest.id,
+        userId: typeof guest.userId === "string" ? guest.userId : null,
+        email: guest.email,
+        name: typeof guest.name === "string" ? guest.name : null,
+        status:
+          guest.status === "accepted" || guest.status === "declined" ? guest.status : "invited",
+      });
+    }
+  }
+
+  return {
+    id: raw.id,
+    kind: "events",
+    itemType: raw.itemType === "task" ? "task" : "event",
+    calendarKind: raw.calendarKind === "fun" ? "fun" : "work",
+    title: raw.title,
+    description: typeof raw.description === "string" ? raw.description : null,
+    startDate: raw.startsAt,
+    dueDate: raw.endsAt,
+    allDay: Boolean(raw.allDay),
+    completed: Boolean(raw.completed),
+    completedAt: typeof raw.completedAt === "string" ? raw.completedAt : null,
+    meetingUrl,
+    meetingProvider,
+    location: typeof raw.location === "string" ? raw.location : null,
+    owner: {
+      id: ownerRaw.id,
+      name: typeof ownerRaw.name === "string" ? ownerRaw.name : null,
+      email: ownerRaw.email,
+    },
+    guests,
+  };
 }
 
 export function normalizeCalendarTask(raw: Record<string, unknown>): CalendarTaskItem | null {

@@ -38,6 +38,7 @@ export type AvailabilitySlot = {
   endAt: string;
   calendarKind: CalendarKind;
   recurrence: SlotRecurrence | null;
+  meetingUrl?: string | null;
   location: string | null;
   priceAmount: number | null;
   priceCurrency: string | null;
@@ -52,6 +53,7 @@ export type AvailabilityBooking = {
   startAt: string;
   endAt: string;
   calendarKind: CalendarKind;
+  meetingUrl?: string | null;
   location: string | null;
   priceAmount: number | null;
   priceCurrency: string | null;
@@ -90,6 +92,7 @@ export type CreateSlotBody = {
   endAt: string;
   calendarKind: CalendarKind;
   recurrence?: SlotRecurrence | null;
+  meetingUrl?: string | null;
   location?: string | null;
   priceAmount?: number | null;
   priceCurrency?: string | null;
@@ -102,6 +105,7 @@ export type CreateBookingBody = {
   startAt: string;
   endAt: string;
   calendarKind?: CalendarKind;
+  meetingUrl?: string | null;
   location?: string | null;
   priceAmount?: number | null;
   priceCurrency?: string | null;

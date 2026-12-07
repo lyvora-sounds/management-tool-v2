@@ -7,7 +7,11 @@ import {
   mergeCalendarFilterOptions,
   type CalendarFilters,
 } from "@/lib/calendar/filters";
-import { normalizeCalendarTask, type CalendarItem } from "@/lib/calendar/items";
+import {
+  normalizeCalendarTask,
+  type CalendarEventItem,
+  type CalendarItem,
+} from "@/lib/calendar/items";
 
 function task(overrides: Partial<CalendarItem> & Record<string, unknown>): CalendarItem {
   return {
@@ -43,6 +47,44 @@ const busyEvent = {
   dueDate: "2026-12-10T11:00:00.000Z",
   calendarKind: "work",
 } as CalendarItem;
+
+const workEvent: CalendarEventItem = {
+  id: "ev-work",
+  kind: "events",
+  itemType: "event",
+  calendarKind: "work",
+  title: "Sprint sync",
+  description: null,
+  startDate: "2026-12-10T09:00:00.000Z",
+  dueDate: "2026-12-10T10:00:00.000Z",
+  allDay: false,
+  completed: false,
+  completedAt: null,
+  meetingUrl: "https://zoom.us/j/123",
+  meetingProvider: "zoom",
+  location: null,
+  owner: { id: "u1", name: "Alice Ng", email: "alice@example.com" },
+  guests: [{ id: "g1", userId: "u2", email: "bob@example.com", name: null, status: "invited" }],
+};
+
+const personalTask: CalendarEventItem = {
+  id: "ev-task",
+  kind: "events",
+  itemType: "task",
+  calendarKind: "fun",
+  title: "Dentist appointment",
+  description: null,
+  startDate: "2026-12-10T00:00:00.000Z",
+  dueDate: "2026-12-10T23:59:00.000Z",
+  allDay: true,
+  completed: true,
+  completedAt: "2026-12-10T12:00:00.000Z",
+  meetingUrl: null,
+  meetingProvider: null,
+  location: "Downtown clinic",
+  owner: { id: "u2", name: null, email: "bob@example.com" },
+  guests: [],
+};
 
 const alice = { id: "u1", name: "Alice Ng", email: "alice@example.com" };
 const bob = { id: "u2", name: null, email: "bob@example.com" };
@@ -261,6 +303,37 @@ describe("applyCalendarFilters", () => {
     };
     expect(ids(applyCalendarFilters(items, filters))).toEqual(["a2"]);
   });
+
+  it("filters by itemType and handles CalendarEventItem flavor/person/status/board filters", () => {
+    const ticket = task({ id: "t1" });
+    const items: CalendarItem[] = [ticket, workEvent, personalTask];
+
+    expect(ids(applyCalendarFilters(items, { ...EMPTY_CALENDAR_FILTERS, itemType: "tickets" }))).toEqual([
+      "t1",
+    ]);
+    expect(ids(applyCalendarFilters(items, { ...EMPTY_CALENDAR_FILTERS, itemType: "events" }))).toEqual([
+      "ev-work",
+    ]);
+    expect(ids(applyCalendarFilters(items, { ...EMPTY_CALENDAR_FILTERS, itemType: "tasks" }))).toEqual([
+      "ev-task",
+    ]);
+    expect(ids(applyCalendarFilters(items, { ...EMPTY_CALENDAR_FILTERS, flavor: "fun" }))).toEqual([
+      "ev-task",
+    ]);
+    expect(ids(applyCalendarFilters(items, { ...EMPTY_CALENDAR_FILTERS, personId: "u1" }))).toEqual([
+      "ev-work",
+    ]);
+    expect(ids(applyCalendarFilters(items, { ...EMPTY_CALENDAR_FILTERS, personId: "u2" }))).toEqual([
+      "ev-work",
+      "ev-task",
+    ]);
+    expect(ids(applyCalendarFilters(items, { ...EMPTY_CALENDAR_FILTERS, status: "completed" }))).toEqual([
+      "ev-task",
+    ]);
+    expect(ids(applyCalendarFilters(items, { ...EMPTY_CALENDAR_FILTERS, boardId: "b1" }))).toEqual([
+      "t1",
+    ]);
+  });
 });
 
 describe("collectCalendarFilterOptions & mergeCalendarFilterOptions", () => {
@@ -271,6 +344,7 @@ describe("collectCalendarFilterOptions & mergeCalendarFilterOptions", () => {
         { id: "b1", title: "Board one", color: "#6366f1" },
         { id: "b2", title: "Board two", color: "#22c55e" },
       ],
+      lists: [],
       people: [
         { id: "u1", label: "Alice Ng" },
         { id: "u2", label: "bob@example.com" },
@@ -288,12 +362,13 @@ describe("collectCalendarFilterOptions & mergeCalendarFilterOptions", () => {
     });
   });
 
-  it("merges API options, store boards, and items even when items are empty", () => {
+  it("merges API options, store boards, lists, and event participants", () => {
     const options = mergeCalendarFilterOptions(
-      [],
+      [workEvent],
       [{ id: "b3", title: "Store board", color: null }],
       {
         boards: [{ id: "b1", title: "API board", color: "#6366f1" }],
+        lists: [{ id: "li1", title: "To do", boardId: "b1" }],
         people: [alice, bob],
         epics: [{ ...epicLaunch, boardId: "b1" }],
         labels: [{ ...labelBug, boardId: "b1" }],
@@ -305,6 +380,7 @@ describe("collectCalendarFilterOptions & mergeCalendarFilterOptions", () => {
         { id: "b1", title: "API board", color: "#6366f1" },
         { id: "b3", title: "Store board", color: null },
       ],
+      lists: [{ id: "li1", title: "To do", boardId: "b1" }],
       people: [
         { id: "u1", label: "Alice Ng" },
         { id: "u2", label: "bob@example.com" },
@@ -322,12 +398,13 @@ describe("activeFilterCount", () => {
     expect(
       activeFilterCount({
         ...EMPTY_CALENDAR_FILTERS,
+        itemType: "events",
         flavor: "fun",
         boardId: "b1",
         personId: "u1",
         labelIds: ["lb1", "lb2"],
       }),
-    ).toBe(4);
+    ).toBe(5);
   });
 });
 

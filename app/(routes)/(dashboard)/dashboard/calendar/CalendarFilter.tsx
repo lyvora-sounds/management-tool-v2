@@ -37,6 +37,7 @@ import {
   type CalendarFilterOptions,
   type CalendarFilters,
   type CalendarFlavorFilter,
+  type CalendarItemTypeFilter,
   type CalendarPriorityFilter,
   type CalendarStatusFilter,
 } from "@/lib/calendar/filters";
@@ -70,6 +71,13 @@ export function CalendarFilter({
   const tPriority = useTranslations("priority");
 
   const count = activeFilterCount(filters);
+
+  const ITEM_TYPE_OPTIONS: { value: CalendarItemTypeFilter; label: string }[] = [
+    { value: "all", label: tFilters("all") },
+    { value: "tickets", label: t("filterTypeTickets") },
+    { value: "events", label: t("filterTypeEvents") },
+    { value: "tasks", label: t("filterTypeTasks") },
+  ];
 
   const FLAVOR_OPTIONS: { value: CalendarFlavorFilter; label: string }[] = [
     { value: "all", label: tFilters("all") },
@@ -261,6 +269,28 @@ export function CalendarFilter({
           className="w-80 max-h-[min(75vh,34rem)] overflow-y-auto p-3 flex flex-col gap-3"
         >
           <p className="text-sm font-semibold">{tFilters("title")}</p>
+
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              {t("filterType")}
+            </span>
+            <ToggleGroup
+              variant="outline"
+              size="sm"
+              className="w-full grid grid-cols-4"
+              value={[filters.itemType]}
+              onValueChange={(next) => {
+                const value = next[0] as CalendarItemTypeFilter | undefined;
+                if (value) onChange({ ...filters, itemType: value });
+              }}
+            >
+              {ITEM_TYPE_OPTIONS.map((option) => (
+                <ToggleGroupItem key={option.value} value={option.value} className="w-full text-xs">
+                  {option.label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
 
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
@@ -595,6 +625,22 @@ export function CalendarFilter({
           )}
         </PopoverContent>
       </Popover>
+
+      {filters.itemType !== "all" && (() => {
+        const text =
+          ITEM_TYPE_OPTIONS.find((opt) => opt.value === filters.itemType)?.label ?? filters.itemType;
+        return (
+          <Badge
+            render={<button type="button" />}
+            aria-label={`${tCommon("clear")}: ${text}`}
+            className="h-7 gap-1 text-xs cursor-pointer border-transparent bg-primary text-primary-foreground hover:bg-primary/90"
+            onClick={() => onChange({ ...filters, itemType: "all" })}
+          >
+            {text}
+            <X size={11} />
+          </Badge>
+        );
+      })()}
 
       {filters.flavor !== "all" && (() => {
         const text = filters.flavor === "work" ? tAvail("kindWork") : tAvail("kindFun");

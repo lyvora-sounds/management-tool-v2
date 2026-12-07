@@ -2,10 +2,13 @@ import { apiFetch } from "@/lib/apiClient";
 import {
   filterByKinds,
   kindsQueryParam,
+  normalizeCalendarEvent,
   normalizeCalendarTask,
+  type CalendarEventItem,
   type CalendarItem,
   type CalendarKind,
 } from "@/lib/calendar/items";
+import type { WorkingHoursWarning } from "@/lib/calendar/workingHours";
 import {
   rangeForView,
   toIsoDateParam,
@@ -104,11 +107,128 @@ function parseCalendarPayload(data: unknown): CalendarItem[] {
 
 export type CalendarFilterApiOptions = {
   boards: { id: string; title: string; color: string | null }[];
+  lists?: { id: string; title: string; boardId: string }[];
   people: { id: string; name: string | null; email: string }[];
   epics: { id: string; title: string; color: string; boardId: string }[];
   labels: { id: string; title: string; color: string; boardId: string }[];
   quarters: string[];
 };
+
+export async function fetchCalendarEvents(options: {
+  view: CalendarView;
+  anchor: Date;
+  timeZone: string;
+}): Promise<CalendarEventItem[]> {
+  try {
+    const params = new URLSearchParams({
+      view: options.view,
+      anchor: toIsoDateParam(options.anchor),
+      timeZone: options.timeZone,
+    });
+    const res = await apiFetch(`/api/calendar/events?${params.toString()}`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (!Array.isArray(data)) return [];
+    const out: CalendarEventItem[] = [];
+    for (const row of data) {
+      if (!row || typeof row !== "object") continue;
+      const item = normalizeCalendarEvent(row as Record<string, unknown>);
+      if (item) out.push(item);
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+export type CreateCalendarEventInput = {
+  itemType: "event" | "task";
+  calendarKind: "work" | "fun";
+  title: string;
+  description?: string | null;
+  startsAt: string;
+  endsAt: string;
+  allDay?: boolean;
+  meetingUrl?: string | null;
+  location?: string | null;
+  guestUserIds?: string[];
+  guestEmails?: string[];
+};
+
+export type UpdateCalendarEventInput = Partial<Omit<CreateCalendarEventInput, "itemType">> & {
+  completed?: boolean;
+  rsvpStatus?: "accepted" | "declined";
+};
+
+export type EventMutationResult =
+  | { ok: true; event: CalendarEventItem; workingHoursWarnings: WorkingHoursWarning[] }
+  | { ok: false; error: string };
+
+async function parseMutationResponse(res: Response): Promise<EventMutationResult> {
+  const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!res.ok || !body) {
+    const msg =
+      (typeof body?.message === "string" && body.message) ||
+      (typeof body?.error === "string" && body.error) ||
+      `http_${res.status}`;
+    return { ok: false, error: msg };
+  }
+  const event =
+    body.event && typeof body.event === "object"
+      ? normalizeCalendarEvent(body.event as Record<string, unknown>)
+      : null;
+  if (!event) return { ok: false, error: "invalid_response" };
+  const warnings = Array.isArray(body.workingHoursWarnings)
+    ? (body.workingHoursWarnings as WorkingHoursWarning[])
+    : [];
+  return { ok: true, event, workingHoursWarnings: warnings };
+}
+
+export async function createCalendarEvent(
+  input: CreateCalendarEventInput,
+): Promise<EventMutationResult> {
+  try {
+    const res = await apiFetch("/api/calendar/events", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    return parseMutationResponse(res);
+  } catch {
+    return { ok: false, error: "connection_error" };
+  }
+}
+
+export async function updateCalendarEvent(
+  eventId: string,
+  input: UpdateCalendarEventInput,
+): Promise<EventMutationResult> {
+  try {
+    const res = await apiFetch(`/api/calendar/events/${encodeURIComponent(eventId)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    return parseMutationResponse(res);
+  } catch {
+    return { ok: false, error: "connection_error" };
+  }
+}
+
+export async function deleteCalendarEvent(
+  eventId: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    const res = await apiFetch(`/api/calendar/events/${encodeURIComponent(eventId)}`, {
+      method: "DELETE",
+    });
+    if (res.ok) return { ok: true };
+    const body = (await res.json().catch(() => null)) as { message?: string; error?: string } | null;
+    return { ok: false, error: body?.message || body?.error || `http_${res.status}` };
+  } catch {
+    return { ok: false, error: "connection_error" };
+  }
+}
 
 export async function fetchCalendarFilterOptions(): Promise<CalendarFilterApiOptions | null> {
   try {
@@ -128,6 +248,22 @@ export async function fetchCalendarFilterOptions(): Promise<CalendarFilterApiOpt
           title: row.title,
           color: typeof row.color === "string" ? row.color : null,
         });
+      }
+    }
+
+    const lists: NonNullable<CalendarFilterApiOptions["lists"]> = [];
+    if (Array.isArray(raw.lists)) {
+      for (const l of raw.lists) {
+        if (!l || typeof l !== "object") continue;
+        const row = l as Record<string, unknown>;
+        if (
+          typeof row.id !== "string" ||
+          typeof row.title !== "string" ||
+          typeof row.boardId !== "string"
+        ) {
+          continue;
+        }
+        lists.push({ id: row.id, title: row.title, boardId: row.boardId });
       }
     }
 
@@ -183,7 +319,7 @@ export async function fetchCalendarFilterOptions(): Promise<CalendarFilterApiOpt
       ? raw.quarters.filter((q): q is string => typeof q === "string" && q.length > 0)
       : [];
 
-    return { boards, people, epics, labels, quarters };
+    return { boards, lists, people, epics, labels, quarters };
   } catch {
     return null;
   }

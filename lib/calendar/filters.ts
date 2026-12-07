@@ -1,7 +1,8 @@
 import type { CalendarKind as CalendarFlavor } from "@/lib/availability/types";
 import type { CalendarFilterApiOptions } from "./fetch";
-import { isBusyOnly, type CalendarItem, type CalendarTaskItem } from "./items";
+import { isBusyOnly, isEventItem, type CalendarItem, type CalendarTaskItem } from "./items";
 
+export type CalendarItemTypeFilter = "all" | "tickets" | "events" | "tasks";
 export type CalendarFlavorFilter = "all" | CalendarFlavor;
 export type CalendarStatusFilter = "all" | "pending" | "completed";
 export type CalendarArchiveFilter = "active" | "archived" | "all";
@@ -14,6 +15,7 @@ export type CalendarPriorityFilter = "all" | "urgent" | "high" | "medium" | "low
  * selecting a board can scope them cleanly.
  */
 export type CalendarFilterBoardOption = { id: string; title: string; color: string | null };
+export type CalendarFilterListOption = { id: string; title: string; boardId: string };
 export type CalendarFilterPersonOption = { id: string; label: string };
 export type CalendarFilterEpicOption = {
   id: string;
@@ -30,6 +32,7 @@ export type CalendarFilterLabelOption = {
 export type CalendarFilterOption = CalendarFilterBoardOption | CalendarFilterPersonOption;
 
 export type CalendarFilters = {
+  itemType: CalendarItemTypeFilter;
   /** Work / fun calendars. "all" = both. Rows without a kind count as work. */
   flavor: CalendarFlavorFilter;
   status: CalendarStatusFilter;
@@ -49,6 +52,7 @@ export type CalendarFilters = {
 };
 
 export const EMPTY_CALENDAR_FILTERS: CalendarFilters = {
+  itemType: "all",
   flavor: "all",
   status: "all",
   archiveStatus: "active",
@@ -63,6 +67,7 @@ export const EMPTY_CALENDAR_FILTERS: CalendarFilters = {
 
 export type CalendarFilterOptions = {
   boards: CalendarFilterBoardOption[];
+  lists: CalendarFilterListOption[];
   people: CalendarFilterPersonOption[];
   epics: CalendarFilterEpicOption[];
   labels: CalendarFilterLabelOption[];
@@ -83,18 +88,22 @@ export function applyCalendarFilters(
   filters: CalendarFilters,
   options?: Pick<CalendarFilterOptions, "labels">,
 ): CalendarItem[] {
-  const needsTicketConstraint =
-    filters.status !== "all" ||
+  const needsBoardTicketConstraint =
     filters.archiveStatus === "archived" ||
     filters.boardId !== "all" ||
-    filters.personId !== "all" ||
     filters.priority !== "all" ||
     filters.quarter !== "all" ||
     filters.deadlineKind !== "all" ||
     filters.epicId !== "all" ||
     filters.labelIds.length > 0;
 
+  const needsTicketConstraint =
+    needsBoardTicketConstraint ||
+    filters.status !== "all" ||
+    filters.personId !== "all";
+
   if (
+    filters.itemType === "all" &&
     filters.flavor === "all" &&
     filters.archiveStatus === "active" &&
     !needsTicketConstraint
@@ -107,9 +116,34 @@ export function applyCalendarFilters(
       return false;
     }
 
+    if (isEventItem(item)) {
+      if (filters.itemType === "tickets") return false;
+      if (filters.itemType === "events" && item.itemType !== "event") return false;
+      if (filters.itemType === "tasks" && item.itemType !== "task") return false;
+      if (needsBoardTicketConstraint) return false;
+
+      if (filters.status !== "all") {
+        if (item.itemType !== "task") return false;
+        if (filters.status === "pending" && item.completed) return false;
+        if (filters.status === "completed" && !item.completed) return false;
+      }
+
+      if (filters.personId !== "all") {
+        if (filters.personId === "unassigned") return false;
+        const matchesOwner = item.owner.id === filters.personId;
+        const matchesGuest = item.guests.some((g) => g.userId === filters.personId);
+        if (!matchesOwner && !matchesGuest) return false;
+      }
+
+      return true;
+    }
+
     if (!isTaskItem(item)) {
+      if (filters.itemType === "tickets" || filters.itemType === "tasks") return false;
       return !needsTicketConstraint;
     }
+
+    if (filters.itemType === "events" || filters.itemType === "tasks") return false;
 
     const isArchived = Boolean(item.archived);
     if (filters.archiveStatus === "active" && isArchived) return false;
@@ -191,6 +225,7 @@ export function mergeCalendarFilterOptions(
   apiOptions: CalendarFilterApiOptions | null,
 ): CalendarFilterOptions {
   const boards = new Map<string, CalendarFilterBoardOption>();
+  const lists = new Map<string, CalendarFilterListOption>();
   const people = new Map<string, CalendarFilterPersonOption>();
   const epics = new Map<string, CalendarFilterEpicOption>();
   const labels = new Map<string, CalendarFilterLabelOption>();
@@ -199,6 +234,9 @@ export function mergeCalendarFilterOptions(
   if (apiOptions) {
     for (const b of apiOptions.boards) {
       if (!boards.has(b.id)) boards.set(b.id, { id: b.id, title: b.title, color: b.color ?? null });
+    }
+    for (const l of apiOptions.lists ?? []) {
+      if (!lists.has(l.id)) lists.set(l.id, l);
     }
     for (const p of apiOptions.people) {
       if (!people.has(p.id)) {
@@ -223,6 +261,23 @@ export function mergeCalendarFilterOptions(
   }
 
   for (const item of items) {
+    if (isEventItem(item)) {
+      if (!people.has(item.owner.id)) {
+        people.set(item.owner.id, {
+          id: item.owner.id,
+          label: item.owner.name?.trim() || item.owner.email,
+        });
+      }
+      for (const guest of item.guests) {
+        if (guest.userId && !people.has(guest.userId)) {
+          people.set(guest.userId, {
+            id: guest.userId,
+            label: guest.name?.trim() || guest.email,
+          });
+        }
+      }
+      continue;
+    }
     if (!isTaskItem(item)) continue;
     const { id, title, color } = item.list.board;
     if (!boards.has(id)) boards.set(id, { id, title, color: color ?? null });
@@ -244,6 +299,7 @@ export function mergeCalendarFilterOptions(
 
   return {
     boards: [...boards.values()].sort((a, b) => a.title.localeCompare(b.title)),
+    lists: [...lists.values()],
     people: [...people.values()].sort((a, b) => a.label.localeCompare(b.label)),
     epics: [...epics.values()].sort((a, b) => a.title.localeCompare(b.title)),
     labels: [...labels.values()].sort((a, b) => a.title.localeCompare(b.title)),
@@ -254,6 +310,7 @@ export function mergeCalendarFilterOptions(
 /** Number of active filter dimensions, shown on the trigger badge (matches BoardFilters). */
 export function activeFilterCount(filters: CalendarFilters): number {
   return [
+    filters.itemType !== "all",
     filters.flavor !== "all",
     filters.status !== "all",
     filters.archiveStatus !== "active",

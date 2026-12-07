@@ -47,6 +47,7 @@ import type {
   CalendarKind,
   VisibilityPolicy,
 } from "@/lib/availability/types";
+import { WorkingHoursCard } from "./WorkingHoursCard";
 
 const WEEKDAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
@@ -346,12 +347,15 @@ export function AvailabilitySettings() {
 
   if (apiMissing || !settings) {
     return (
-      <div className="rounded-lg border border-dashed p-6 space-y-2 max-w-2xl">
-        <h2 className="text-lg font-semibold flex items-center gap-2">
-          <CalendarClock className="h-5 w-5" />
-          {t("title")}
-        </h2>
-        <p className="text-sm text-muted-foreground">{t("apiPending")}</p>
+      <div className="space-y-6 max-w-3xl">
+        <WorkingHoursCard />
+        <div className="rounded-lg border border-dashed p-6 space-y-2 max-w-2xl">
+          <h2 className="text-lg font-semibold flex items-center gap-2">
+            <CalendarClock className="h-5 w-5" />
+            {t("title")}
+          </h2>
+          <p className="text-sm text-muted-foreground">{t("apiPending")}</p>
+        </div>
       </div>
     );
   }
@@ -365,6 +369,8 @@ export function AvailabilitySettings() {
         </div>
         <p className="text-sm text-muted-foreground mt-1">{t("notifyHint")}</p>
       </div>
+
+      <WorkingHoursCard />
 
       {/* Visibility */}
       <section className="space-y-4 rounded-lg border p-4">
