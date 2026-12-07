@@ -30,6 +30,7 @@ const MIGRATED: Route[] = [
   { method: "GET", pattern: /^\/api\/search$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/calendar$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/calendar\/options$/, to: sameUnderV1 },
+  ...["GET", "PUT"].map((method) => ({ method, pattern: /^\/api\/calendar\/colors$/, to: sameUnderV1 })),
   ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/calendar\/events$/, to: sameUnderV1 })),
   ...["PATCH", "DELETE"].map((method) => ({ method, pattern: /^\/api\/calendar\/events\/[^/]+$/, to: sameUnderV1 })),
   { method: "POST", pattern: /^\/api\/calendar\/check-working-hours$/, to: sameUnderV1 },

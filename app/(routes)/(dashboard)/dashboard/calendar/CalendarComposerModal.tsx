@@ -4,10 +4,14 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   AlertTriangle,
   CalendarDays,
+  Check,
+  Globe,
   Link2,
   Loader2,
   MapPin,
+  Palette,
   Plus,
+  RotateCcw,
   Trash2,
   Users,
   Video,
@@ -38,7 +42,12 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { apiFetch } from "@/lib/apiClient";
+import { cn } from "@/lib/utils";
 import type { CalendarKind as CalendarFlavor } from "@/lib/availability/types";
+import {
+  CALENDAR_COLOR_PALETTE,
+  contrastTextOnHex,
+} from "@/lib/calendar/colors";
 import {
   createCalendarEvent,
   deleteCalendarEvent,
@@ -55,6 +64,11 @@ import {
   meetingProviderLabel,
   type MeetingProvider,
 } from "@/lib/calendar/meetingUrl";
+import {
+  formatRangeInZone,
+  getZoneAbbreviation,
+  isValidTimeZone,
+} from "@/lib/calendar/timeZones";
 import { checkWorkingHours, type WorkingHoursWarning } from "@/lib/calendar/workingHours";
 import { CalendarTicketPicker } from "./CalendarTicketPicker";
 
@@ -62,12 +76,80 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialDate: Date;
+  initialStartTime?: string;
+  initialEndTime?: string;
   editingEvent: CalendarEventItem | null;
   options: CalendarFilterOptions;
   ownUserId: string | null;
   timeZone: string;
+  secondaryTimeZone?: string | null;
   onSaved: () => void;
 };
+
+export function CalendarColorSwatches({
+  value,
+  onChange,
+  label,
+  defaultLabel,
+  disabled = false,
+  compact = false,
+}: {
+  value: string | null;
+  onChange: (next: string | null) => void;
+  label: string;
+  defaultLabel: string;
+  disabled?: boolean;
+  compact?: boolean;
+}) {
+  const activeHex = value?.toLowerCase() ?? null;
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label={label}>
+      {CALENDAR_COLOR_PALETTE.map((swatch) => {
+        const selected = activeHex === swatch.hex.toLowerCase();
+        return (
+          <button
+            key={swatch.hex}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            aria-label={`${label}: ${swatch.name}`}
+            disabled={disabled}
+            onClick={() => onChange(selected ? null : swatch.hex)}
+            className={cn(
+              "rounded-full flex items-center justify-center transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 cursor-pointer disabled:opacity-50",
+              compact ? "size-5" : "size-6",
+              selected ? "ring-2 ring-foreground ring-offset-1 scale-105" : "hover:scale-105",
+            )}
+            style={{ backgroundColor: swatch.hex }}
+          >
+            {selected && (
+              <Check
+                size={compact ? 11 : 12}
+                strokeWidth={2.5}
+                style={{ color: contrastTextOnHex(swatch.hex) }}
+              />
+            )}
+          </button>
+        );
+      })}
+      {activeHex && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="xs"
+          disabled={disabled}
+          onClick={() => onChange(null)}
+          aria-label={defaultLabel}
+          className="h-6 px-1.5 text-xs gap-1 text-muted-foreground"
+        >
+          <RotateCcw size={11} />
+          {!compact && <span>{defaultLabel}</span>}
+        </Button>
+      )}
+    </div>
+  );
+}
 
 type SelectedGuest = {
   userId: string | null;
@@ -110,13 +192,17 @@ export function CalendarComposerModal({
   open,
   onOpenChange,
   initialDate,
+  initialStartTime,
+  initialEndTime,
   editingEvent,
   options,
   ownUserId,
   timeZone,
+  secondaryTimeZone = null,
   onSaved,
 }: Props) {
   const locale = useLocale();
+  const loc = dateLocale(locale);
   const t = useTranslations("calendar");
   const tAvail = useTranslations("availability");
   const tCommon = useTranslations("common");
@@ -131,6 +217,7 @@ export function CalendarComposerModal({
   const [calendarKind, setCalendarKind] = useState<CalendarFlavor>(
     editingEvent?.calendarKind ?? "work",
   );
+  const [itemColor, setItemColor] = useState<string | null>(editingEvent?.color ?? null);
   const [title, setTitle] = useState(editingEvent?.title ?? "");
   const [description, setDescription] = useState(editingEvent?.description ?? "");
   const [startDate, setStartDate] = useState(() => toDateInputValue(initialStart));
@@ -139,10 +226,10 @@ export function CalendarComposerModal({
     editingEvent ? editingEvent.allDay : false,
   );
   const [startTime, setStartTime] = useState(() =>
-    editingEvent && !editingEvent.allDay ? toTimeInputValue(initialStart) : "09:00",
+    editingEvent && !editingEvent.allDay ? toTimeInputValue(initialStart) : (initialStartTime ?? "09:00"),
   );
   const [endTime, setEndTime] = useState(() =>
-    editingEvent && !editingEvent.allDay ? toTimeInputValue(initialEnd) : "10:00",
+    editingEvent && !editingEvent.allDay ? toTimeInputValue(initialEnd) : (initialEndTime ?? "10:00"),
   );
   const [meetingUrl, setMeetingUrl] = useState(editingEvent?.meetingUrl ?? "");
   const [location, setLocation] = useState(editingEvent?.location ?? "");
@@ -218,9 +305,55 @@ export function CalendarComposerModal({
   );
 
   const peerItems: Record<string, ReactNode> = useMemo(
-    () => Object.fromEntries(availablePeers.map((p) => [p.id, p.label])),
-    [availablePeers],
+    () =>
+      Object.fromEntries(
+        availablePeers.map((p) => {
+          const abbr =
+            p.timeZone && isValidTimeZone(p.timeZone)
+              ? getZoneAbbreviation(new Date(), p.timeZone, loc)
+              : null;
+          return [p.id, abbr ? `${p.label} (${abbr})` : p.label];
+        }),
+      ),
+    [availablePeers, loc],
   );
+
+  const timeZonePreviews = useMemo(() => {
+    if (itemType !== "event" || allDay) return [];
+    const start = combineLocalDateTime(startDate, startTime);
+    const end = combineLocalDateTime(endDate || startDate, endTime);
+    if (!start || !end || start.getTime() >= end.getTime()) return [];
+
+    const rows: { key: string; label: string; timeText: string; abbr: string; shiftTag: string }[] = [];
+    const addPreview = (key: string, label: string, tz: string) => {
+      const formatted = formatRangeInZone(start, end, tz, {
+        locale: loc,
+        referenceTimeZone: timeZone,
+      });
+      const abbr = getZoneAbbreviation(start, tz, loc);
+      const shiftTag =
+        formatted.dayShift === 0
+          ? ""
+          : formatted.dayShift > 0
+            ? `+${formatted.dayShift}d`
+            : `${formatted.dayShift}d`;
+      rows.push({ key, label, timeText: formatted.label, abbr, shiftTag });
+    };
+
+    if (secondaryTimeZone && isValidTimeZone(secondaryTimeZone) && secondaryTimeZone !== timeZone) {
+      addPreview(`compare-${secondaryTimeZone}`, secondaryTimeZone.replace(/_/g, " "), secondaryTimeZone);
+    }
+
+    for (const guest of guests) {
+      if (!guest.userId) continue;
+      const peer = options.people.find((p) => p.id === guest.userId);
+      if (peer?.timeZone && isValidTimeZone(peer.timeZone)) {
+        addPreview(`guest-${guest.userId}`, guest.label, peer.timeZone);
+      }
+    }
+
+    return rows;
+  }, [itemType, allDay, startDate, endDate, startTime, endTime, secondaryTimeZone, timeZone, guests, options.people, loc]);
 
   const isBoardTask = !isEditing && itemType === "task" && taskBoardId !== "personal";
   const isSchedulingExistingTicket = isBoardTask && taskSource === "existing";
@@ -383,6 +516,7 @@ export function CalendarComposerModal({
               dueDate: end.toISOString(),
               deadlineKind: "date",
               timeZone,
+              ...(itemColor !== null ? { calendarColor: itemColor } : {}),
             }),
           },
         );
@@ -414,6 +548,7 @@ export function CalendarComposerModal({
             dueDate: end.toISOString(),
             deadlineKind: "date",
             timeZone,
+            ...(itemColor !== null ? { calendarColor: itemColor } : {}),
           }),
         });
         if (!res.ok) {
@@ -429,6 +564,7 @@ export function CalendarComposerModal({
 
       const payload = {
         calendarKind,
+        color: itemColor,
         title: trimmedTitle,
         description: description.trim() || null,
         startsAt: start.toISOString(),
@@ -610,6 +746,34 @@ export function CalendarComposerModal({
                 </>
               )}
             </div>
+            {timeZonePreviews.length > 0 && (
+              <div className="mt-1 pt-2 border-t border-border/50 flex flex-col gap-1">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <Globe size={12} />
+                  <span>{t("composerTimeZonePreview")}</span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  {timeZonePreviews.map((row) => (
+                    <div
+                      key={row.key}
+                      className="flex items-center justify-between gap-2 text-xs text-muted-foreground"
+                    >
+                      <span className="truncate font-medium text-foreground/85">{row.label}</span>
+                      <span className="shrink-0 flex items-center gap-1">
+                        <span>
+                          {row.timeText} {row.abbr}
+                        </span>
+                        {row.shiftTag && (
+                          <Badge variant="secondary" className="text-xs h-5 px-1.5">
+                            {row.shiftTag}
+                          </Badge>
+                        )}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {itemType === "event" ? (
@@ -656,11 +820,17 @@ export function CalendarComposerModal({
                       <SelectValue placeholder={t("composerAddPersonPlaceholder")} />
                     </SelectTrigger>
                     <SelectContent>
-                      {availablePeers.map((peer) => (
-                        <SelectItem key={peer.id} value={peer.id} className="text-xs">
-                          {peer.label}
-                        </SelectItem>
-                      ))}
+                      {availablePeers.map((peer) => {
+                        const abbr =
+                          peer.timeZone && isValidTimeZone(peer.timeZone)
+                            ? getZoneAbbreviation(new Date(), peer.timeZone, loc)
+                            : null;
+                        return (
+                          <SelectItem key={peer.id} value={peer.id} className="text-xs">
+                            {abbr ? `${peer.label} (${abbr})` : peer.label}
+                          </SelectItem>
+                        );
+                      })}
                     </SelectContent>
                   </Select>
                 )}
@@ -883,6 +1053,20 @@ export function CalendarComposerModal({
               )}
             </>
           )}
+
+          <div className="flex flex-col gap-1.5">
+            <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+              <Palette size={13} />
+              <span>{t("composerColor")}</span>
+            </Label>
+            <CalendarColorSwatches
+              value={itemColor}
+              onChange={setItemColor}
+              label={t("composerColor")}
+              defaultLabel={t("itemColorDefault")}
+              disabled={submitting}
+            />
+          </div>
 
           {error && <p className="text-xs text-destructive">{error}</p>}
 

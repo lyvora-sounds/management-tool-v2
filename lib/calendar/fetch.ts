@@ -108,7 +108,7 @@ function parseCalendarPayload(data: unknown): CalendarItem[] {
 export type CalendarFilterApiOptions = {
   boards: { id: string; title: string; color: string | null }[];
   lists?: { id: string; title: string; boardId: string }[];
-  people: { id: string; name: string | null; email: string }[];
+  people: { id: string; name: string | null; email: string; timeZone?: string | null }[];
   epics: { id: string; title: string; color: string; boardId: string }[];
   labels: { id: string; title: string; color: string; boardId: string }[];
   quarters: string[];
@@ -144,6 +144,7 @@ export async function fetchCalendarEvents(options: {
 export type CreateCalendarEventInput = {
   itemType: "event" | "task";
   calendarKind: "work" | "fun";
+  color?: string | null;
   title: string;
   description?: string | null;
   startsAt: string;
@@ -273,11 +274,15 @@ export async function fetchCalendarFilterOptions(): Promise<CalendarFilterApiOpt
         if (!p || typeof p !== "object") continue;
         const row = p as Record<string, unknown>;
         if (typeof row.id !== "string" || typeof row.email !== "string") continue;
-        people.push({
+        const person: CalendarFilterApiOptions["people"][number] = {
           id: row.id,
           name: typeof row.name === "string" ? row.name : null,
           email: row.email,
-        });
+        };
+        if ("timeZone" in row) {
+          person.timeZone = typeof row.timeZone === "string" ? row.timeZone : null;
+        }
+        people.push(person);
       }
     }
 
@@ -329,6 +334,7 @@ export type CalendarTicketPerson = {
   id: string;
   name: string | null;
   email: string;
+  timeZone?: string | null;
 };
 
 export type CalendarBoardTicketOption = {
@@ -354,11 +360,15 @@ function parseTicketPerson(raw: unknown): CalendarTicketPerson | null {
   if (!raw || typeof raw !== "object") return null;
   const row = raw as Record<string, unknown>;
   if (typeof row.id !== "string" || typeof row.email !== "string") return null;
-  return {
+  const person: CalendarTicketPerson = {
     id: row.id,
     name: typeof row.name === "string" ? row.name : null,
     email: row.email,
   };
+  if ("timeZone" in row) {
+    person.timeZone = typeof row.timeZone === "string" ? row.timeZone : null;
+  }
+  return person;
 }
 
 export function ticketHasExistingDates(

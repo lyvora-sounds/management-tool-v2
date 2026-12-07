@@ -16,7 +16,11 @@ export type CalendarPriorityFilter = "all" | "urgent" | "high" | "medium" | "low
  */
 export type CalendarFilterBoardOption = { id: string; title: string; color: string | null };
 export type CalendarFilterListOption = { id: string; title: string; boardId: string };
-export type CalendarFilterPersonOption = { id: string; label: string };
+export type CalendarFilterPersonOption = {
+  id: string;
+  label: string;
+  timeZone?: string | null;
+};
 export type CalendarFilterEpicOption = {
   id: string;
   title: string;
@@ -231,6 +235,21 @@ export function mergeCalendarFilterOptions(
   const labels = new Map<string, CalendarFilterLabelOption>();
   const quarters = new Set<string>();
 
+  const upsertPerson = (id: string, label: string, timeZone?: string | null, hasTzField = false) => {
+    const existing = people.get(id);
+    if (!existing) {
+      const entry: CalendarFilterPersonOption = { id, label };
+      if (hasTzField || typeof timeZone === "string") {
+        entry.timeZone = typeof timeZone === "string" ? timeZone : null;
+      }
+      people.set(id, entry);
+      return;
+    }
+    if (!existing.timeZone && typeof timeZone === "string" && timeZone) {
+      existing.timeZone = timeZone;
+    }
+  };
+
   if (apiOptions) {
     for (const b of apiOptions.boards) {
       if (!boards.has(b.id)) boards.set(b.id, { id: b.id, title: b.title, color: b.color ?? null });
@@ -239,9 +258,7 @@ export function mergeCalendarFilterOptions(
       if (!lists.has(l.id)) lists.set(l.id, l);
     }
     for (const p of apiOptions.people) {
-      if (!people.has(p.id)) {
-        people.set(p.id, { id: p.id, label: p.name?.trim() || p.email });
-      }
+      upsertPerson(p.id, p.name?.trim() || p.email, p.timeZone, "timeZone" in p && p.timeZone !== undefined);
     }
     for (const e of apiOptions.epics) {
       if (!epics.has(e.id)) epics.set(e.id, e);
@@ -262,18 +279,14 @@ export function mergeCalendarFilterOptions(
 
   for (const item of items) {
     if (isEventItem(item)) {
-      if (!people.has(item.owner.id)) {
-        people.set(item.owner.id, {
-          id: item.owner.id,
-          label: item.owner.name?.trim() || item.owner.email,
-        });
-      }
+      upsertPerson(
+        item.owner.id,
+        item.owner.name?.trim() || item.owner.email,
+        item.owner.timeZone,
+      );
       for (const guest of item.guests) {
-        if (guest.userId && !people.has(guest.userId)) {
-          people.set(guest.userId, {
-            id: guest.userId,
-            label: guest.name?.trim() || guest.email,
-          });
+        if (guest.userId) {
+          upsertPerson(guest.userId, guest.name?.trim() || guest.email, guest.timeZone);
         }
       }
       continue;
@@ -282,9 +295,7 @@ export function mergeCalendarFilterOptions(
     const { id, title, color } = item.list.board;
     if (!boards.has(id)) boards.set(id, { id, title, color: color ?? null });
     for (const person of item.people ?? []) {
-      if (!people.has(person.id)) {
-        people.set(person.id, { id: person.id, label: person.name?.trim() || person.email });
-      }
+      upsertPerson(person.id, person.name?.trim() || person.email, person.timeZone);
     }
     if (item.epic && !epics.has(item.epic.id)) {
       epics.set(item.epic.id, { ...item.epic, boardId: item.list.boardId });
