@@ -19,6 +19,7 @@ describe("apiPathFor: the kiki-api route behind each call", () => {
     ["PATCH", "/api/notifications/n1", "/v1/notifications/n1"],
     ["GET", "/api/search", "/v1/search"],
     ["GET", "/api/calendar", "/v1/calendar"],
+    ["GET", "/api/calendar/options", "/v1/calendar/options"],
     ["GET", "/api/availability/settings", "/v1/availability/settings"],
     ["PUT", "/api/availability/settings", "/v1/availability/settings"],
     ["GET", "/api/availability/slots", "/v1/availability/slots"],

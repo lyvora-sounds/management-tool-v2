@@ -984,7 +984,7 @@
           },
           "3": {
             "title": "Magplano gamit ang calendar",
-            "body": "May day, week, at month views ang calendar. Lumalabas ang tickets kapag nagsasalubong ang start o due date sa range; ang end-of-quarter deadlines ay nasa huling local day ng quarter. Buksan ang Filter button para makita lang ang work o fun, o i-filter ayon sa board at tao. I-click ang araw o item para buksan ang ticket sa board."
+            "body": "May day, week, at month views ang calendar. Lumalabas ang tickets kapag nagsasalubong ang start o due date sa range; ang end-of-quarter deadlines ay nasa huling local day ng quarter. Buksan ang Filter button para mag-filter ayon sa work/fun, status, archive, board, tao, priority, deadline, quarter, epic, o labels. I-click ang araw o item para buksan ang ticket sa board."
           },
           "4": {
             "title": "Pumunta kahit saan gamit ang paghahanap",
@@ -1002,7 +1002,7 @@
           },
           "2": {
             "title": "I-filter ang calendar",
-            "body": "Sa itaas ng grid, may isang panel ang Filter button: work o fun, mga boards, at mga tao. Kapag nag-filter ka ayon sa board o tao, nawawala ang busy blocks, at wala silang title o detalye."
+            "body": "Sa itaas ng grid, may isang panel ang Filter button: work o fun, status, archive, board, tao, priority, uri ng deadline, quarter, epic, at labels, na may active chips sa tabi. Kapag nag-filter ayon sa ticket fields, nawawala ang busy blocks, at wala silang title o detalye."
           },
           "3": {
             "title": "Basahin ang ticket timeline",
@@ -1875,8 +1875,17 @@
     "next": "Susunod",
     "filter": "I-filter",
     "filterWorkFun": "Trabaho / Libangan",
+    "filterStatus": "Status",
+    "filterBoard": "Board",
+    "filterAllBoards": "Lahat ng boards",
     "filterBoards": "Mga boards",
+    "filterPerson": "Tao",
+    "filterAllPeople": "Lahat ng tao",
     "filterPeople": "Mga tao",
+    "filterDeadline": "Deadline",
+    "filterAllDeadlines": "Lahat ng deadlines",
+    "filterDeadlineDate": "Tiyak na petsa",
+    "filterDeadlineEoq": "Katapusan ng quarter",
     "filterClear": "I-clear ang mga filter",
     "busyBlock": "Abala",
     "busy": "Busy",
