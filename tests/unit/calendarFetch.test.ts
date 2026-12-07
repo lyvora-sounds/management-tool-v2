@@ -249,7 +249,7 @@ describe("calendar events API helpers", () => {
 });
 
 describe("board ticket picker helpers", () => {
-  it("fetches board tickets with schedule fields and detects existing dates", async () => {
+  it("fetches board tickets with picker metadata, schedule fields, and graceful fallbacks", async () => {
     apiFetch.mockResolvedValueOnce({
       ok: true,
       json: async () => ({
@@ -258,7 +258,15 @@ describe("board ticket picker helpers", () => {
             id: "t1",
             title: "Dated ticket",
             completed: false,
+            listId: "l1",
             listTitle: "To do",
+            ticketKey: "KI-00012",
+            priority: "high",
+            assignee: { id: "u1", name: "Ana", email: "ana@example.com" },
+            qa: { id: "u2", name: "Luis", email: "luis@example.com" },
+            reporter: null,
+            epic: { id: "e1", title: "Cloud Run", color: "#6366f1" },
+            labels: [{ id: "lb1", title: "Bug", color: "#ef4444" }],
             startDate: "2026-12-10T00:00:00.000Z",
             dueDate: "2026-12-12T23:59:00.000Z",
             deadlineKind: "date",
@@ -292,6 +300,26 @@ describe("board ticket picker helpers", () => {
     const tickets = await fetchBoardTicketsForCalendar("b1");
     expect(apiFetch).toHaveBeenCalledWith("/api/boards/b1/tasks");
     expect(tickets).toHaveLength(3);
+    expect(tickets[0]).toMatchObject({
+      id: "t1",
+      listId: "l1",
+      ticketKey: "KI-00012",
+      priority: "high",
+      assignee: { id: "u1", name: "Ana", email: "ana@example.com" },
+      qa: { id: "u2", name: "Luis", email: "luis@example.com" },
+      epic: { id: "e1", title: "Cloud Run", color: "#6366f1" },
+      labels: [{ id: "lb1", title: "Bug", color: "#ef4444" }],
+    });
+    expect(tickets[1]).toMatchObject({
+      id: "t2",
+      listId: "",
+      ticketKey: null,
+      priority: null,
+      assignee: null,
+      qa: null,
+      epic: null,
+      labels: [],
+    });
     expect(ticketHasExistingDates(tickets[0]!)).toBe(true);
     expect(ticketHasExistingDates(tickets[1]!)).toBe(true);
     expect(ticketHasExistingDates(tickets[2]!)).toBe(false);
