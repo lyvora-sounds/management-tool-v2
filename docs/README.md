@@ -39,9 +39,9 @@ The code and kiki-api's Prisma schema are authoritative. When behavior changes, 
 | `/sign-in` `/sign-up` | Public | Clerk |
 | `/dashboard` | Signed in | Personal stats, upcoming work, recent boards |
 | `/dashboard/boards` | Signed in | Board list |
-| `/dashboard/calendar` | Signed in | Month view of due dates |
+| `/dashboard/calendar` | Signed in | Day / week / month calendar of due dates and busy blocks |
 | `/dashboard/tasks` | Signed in | My tasks |
-| `/dashboard/settings` | Signed in | AI key, custom fields, calendar connect |
+| `/dashboard/settings` | Signed in | AI key, custom fields, appearance, MCP, availability booking |
 | `/board/[boardId]` | Board member | Kanban / list, activity, invites |
 | `/invite/[token]` | Clerk-protected | Join a board (sign-in required before the page) |
 | `/share/task/[token]` | Public | Read-only task |

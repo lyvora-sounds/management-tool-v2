@@ -984,11 +984,33 @@
           },
           "3": {
             "title": "Planifica con el calendario",
-            "body": "El calendario muestra tus tickets por fecha límite. Los días con tickets indican cuántos están pendientes; haz clic en un día para verlos a la derecha y abrir cualquiera. Usa las flechas para cambiar de mes."
+            "body": "El calendario tiene vistas de día, semana y mes. Los tickets aparecen cuando su inicio o vencimiento cruza el rango; los plazos de fin de trimestre caen en el último día local del trimestre. Abre el botón Filtrar para ver solo trabajo o diversión, o acota por tablero y persona. Haz clic en un día o un ítem para abrir el ticket del tablero."
           },
           "4": {
             "title": "Salta a cualquier sitio con la búsqueda",
             "body": "Desde cualquier página pulsa Comando o Control y K (o haz clic en Buscar) y escribe parte de un título: aparecen al instante los tickets y tableros que puedes abrir. Las flechas mueven, Enter abre y Escape cierra."
+          }
+        }
+      },
+      "task-calendar": {
+        "title": "Calendario de tickets, plazos y línea de tiempo",
+        "summary": "Vistas de día, semana y mes; plazos obligatorios; creación e historial de estado en cada ticket.",
+        "steps": {
+          "1": {
+            "title": "Cambia entre día, semana o mes",
+            "body": "Abre Calendario en la barra lateral. Usa Día, Semana o Mes para cambiar el rango. Las flechas avanzan un día, una semana o un mes. La rejilla mensual sigue mostrando pendientes y hechos; la semana muestra chips por día (lista compacta en el móvil)."
+          },
+          "2": {
+            "title": "Filtra el calendario",
+            "body": "Encima de la rejilla, el botón Filtrar abre un solo panel: trabajo o diversión, tableros y personas. Al acotar por tablero o persona se ocultan los bloques ocupados, que nunca muestran título ni detalle."
+          },
+          "3": {
+            "title": "Lee la línea de tiempo del ticket",
+            "body": "Cada ticket abierto muestra una Línea de tiempo: cuándo se creó, su ventana planificada (inicio, vencimiento o fin de trimestre) y cada cambio de lista o estado con quién lo movió y cuándo. Los tickets nuevos tienen creación más la ventana planificada e historial de estado vacío."
+          },
+          "4": {
+            "title": "Fija una fecha o un fin de trimestre",
+            "body": "Crear un ticket exige un plazo: elige una fecha concreta o Fin de trimestre y un trimestre del tablero. El fin de trimestre guarda el último día local del trimestre como vencimiento para que calendario, Mis tickets y el roadmap coincidan. No puedes quitar el plazo después de crearlo."
           }
         }
       },
@@ -1037,6 +1059,28 @@
           "5": {
             "title": "Vuelve a tu cuenta de admin",
             "body": "Pulsa Volver a admin en el banner cuando acabes. Eso registra IMPERSONATION_ENDED, cierra la sesión de actor y te devuelve al inicio de sesión para que abras de nuevo tu cuenta de admin. Prefiere el botón del banner a cerrar la pestaña para que el fin quede auditado."
+          }
+        }
+      },
+      "availability-booking": {
+        "title": "Reserva de disponibilidad",
+        "summary": "Publica huecos, comparte un enlace de reserva, controla quién ve tu calendario y mantén el tiempo privado en modo discreto.",
+        "steps": {
+          "1": {
+            "title": "Abre Disponibilidad en Ajustes",
+            "body": "Ve a Ajustes y abre la pestaña Disponibilidad. Ahí defines quién puede ver tus huecos (privado, organización, enlace o lista de permitidos), mantienes una lista de bloqueo y eliges si los huecos nuevos son Trabajo u Ocio por defecto."
+          },
+          "2": {
+            "title": "Publica huecos con ubicación y precio",
+            "body": "Añade un hueco puntual o semanal, elige Trabajo u Ocio y, si quieres, una ubicación y un precio de consulta. El precio es solo informativo hasta que exista facturación. Guarda, activa el enlace y cópialo para los invitados."
+          },
+          "3": {
+            "title": "Los invitados reservan desde el enlace",
+            "body": "Quien tenga el enlace abre /book/…, filtra Trabajo u Ocio, elige un hueco libre, revisa ubicación y precio y confirma. Los bloqueos ocupados de tu calendario siguen siendo discretos: los demás solo ven Ocupado, nunca títulos ni notas."
+          },
+          "4": {
+            "title": "Notificaciones para ambas partes",
+            "body": "Cuando se crea, cancela o reagenda una reserva, anfitrión e invitado reciben una notificación en la app. Gestiona las próximas reservas en la misma pestaña de Disponibilidad y usa los filtros Trabajo / Ocio del Calendario para tu propia vista."
           }
         }
       }
@@ -1314,6 +1358,24 @@
     "includeStartDate": "Incluir fecha de inicio",
     "includeDueDate": "Incluir fecha de vencimiento",
     "time": "Hora:",
+    "deadlineKindDate": "Fecha concreta",
+    "deadlineKindEoq": "Fin de trimestre",
+    "eoqQuarterLabel": "Plazo del trimestre",
+    "deadlineEoqSummary": "FdT {quarter}",
+    "timelineRequired": "Hace falta un plazo: fija una fecha de vencimiento o un fin de trimestre.",
+    "unknownQuarter": "Ese trimestre no está en este tablero.",
+    "timelineTitle": "Línea de tiempo",
+    "timelineCreated": "Ticket creado",
+    "timelinePlannedWindow": "Ventana planificada",
+    "timelineEoq": "Plazo: fin de {quarter}",
+    "timelineStartDue": "Planificado {start} → {due}",
+    "timelineDue": "Vence {due}",
+    "timelineStart": "Empieza {start}",
+    "timelineMoved": "{who}: {from} → {to}",
+    "timelineNoList": "—",
+    "timelineUnknownActor": "Alguien",
+    "timelineNoMoves": "Aún no hay cambios de estado.",
+    "timelineLoading": "Cargando historial de estado…",
     "assigneePrefix": "Asignado: {name}",
     "collaboratorPrefix": "Colaborador: {name}",
     "qaPrefix": "QA: {name}",
@@ -1587,7 +1649,7 @@
   },
   "settings": {
     "title": "Ajustes",
-    "subtitle": "Gestiona tu perfil, tus claves personales de IA, preferencias de voz, valores personalizados y las conexiones MCP.",
+    "subtitle": "Gestiona tu perfil, claves de IA, voz, valores personalizados, conexiones MCP y la reserva de disponibilidad.",
     "tabAccount": "Cuenta",
     "mfaTitle": "Autenticación de dos factores",
     "mfaDesc": "Añade un código por email, un teléfono o una app de autenticación.",
@@ -1794,16 +1856,34 @@
     "summaryTitle": "Resumen de Kiki",
     "summaryDesc": "Una frase breve bajo las propiedades del ticket sobre cómo va, con pasos que puedes enviar a Kiki. Usa tu clave de IA y nunca cambia el ticket por sí sola. Se guarda en este dispositivo.",
     "summaryToggle": "Mostrar el resumen de Kiki en los tickets",
-    "accountSecurityLocked": "No permitido mientras has iniciado sesión como otro usuario. Contraseña, email, autenticación en dos pasos, cuentas conectadas, passkeys y borrado de cuenta quedan bloqueados durante la suplantación de soporte. El resto de ajustes sigue disponible."
+    "accountSecurityLocked": "No permitido mientras has iniciado sesión como otro usuario. Contraseña, email, autenticación en dos pasos, cuentas conectadas, passkeys y borrado de cuenta quedan bloqueados durante la suplantación de soporte. El resto de ajustes sigue disponible.",
+    "tabAvailability": "Disponibilidad"
   },
   "calendar": {
     "title": "Calendario",
     "loading": "Cargando...",
     "pendingCount": "{count, plural, one {# pendiente} other {# pendientes}}",
     "doneCount": "{count, plural, one {# hecha} other {# hechas}}",
+    "busyCount": "{count, plural, one {# ocupado} other {# ocupados}}",
     "noTasksForDay": "Sin tickets para este día",
     "selectDay": "Selecciona un día para ver sus tickets",
-    "daysWithTasks": "{count, plural, one {# día con tickets este mes} other {# días con tickets este mes}}"
+    "daysWithTasks": "{count, plural, one {# día con tickets este mes} other {# días con tickets este mes}}",
+    "viewDay": "Día",
+    "viewWeek": "Semana",
+    "viewMonth": "Mes",
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "filter": "Filtrar",
+    "filterWorkFun": "Trabajo / Diversión",
+    "filterBoards": "Tableros",
+    "filterPeople": "Personas",
+    "filterClear": "Limpiar filtros",
+    "busyBlock": "Ocupado",
+    "busy": "Ocupado",
+    "busyOnlyHint": "Los detalles siguen siendo privados",
+    "eoqChip": "FdT {quarter}",
+    "moreItems": "+{count} más",
+    "manageAvailability": "Disponibilidad"
   },
   "myTasks": {
     "title": "Mis tickets",
@@ -1884,7 +1964,11 @@
     "assignedYouQa": "{actor} te asignó como QA en el ticket \"{ticket}\"",
     "assignedYouReporter": "{actor} te asignó como reporter en el ticket \"{ticket}\"",
     "assignedYouCodeReviewer": "{actor} te asignó como code reviewer en el ticket \"{ticket}\"",
-    "addedYouCollaborator": "{actor} te agregó como colaborador en el ticket \"{ticket}\""
+    "addedYouCollaborator": "{actor} te agregó como colaborador en el ticket \"{ticket}\"",
+    "bookingCreated": "{actor} reservó {when} contigo",
+    "bookingCreatedGuest": "Reservaste {when} con {host}",
+    "bookingCancelled": "{actor} canceló la reserva de {when}",
+    "bookingRescheduled": "{actor} reagendó la reserva a {when}"
   },
   "invite": {
     "loadError": "Error al cargar la invitación",
@@ -2437,5 +2521,110 @@
     "unknownUser": "este usuario",
     "alreadyImpersonating": "Ya estás suplantando a alguien. Termina esa sesión antes de iniciar otra.",
     "helpLink": "Abrir la guía de ayuda de suplantación de soporte"
+  },
+  "availability": {
+    "title": "Disponibilidad y reservas",
+    "subtitle": "Publica huecos libres, controla quién ve tu calendario y gestiona las reservas. Los demás solo ven Ocupado en el tiempo privado — nunca los detalles.",
+    "loading": "Cargando disponibilidad…",
+    "loadError": "No se pudo cargar la disponibilidad.",
+    "saveError": "No se pudo guardar la disponibilidad.",
+    "saveSuccess": "Disponibilidad guardada.",
+    "saveSettings": "Guardar ajustes",
+    "apiPending": "La reserva de disponibilidad está lista en la app, pero la API aún no está desplegada. Los ajustes se desbloquearán cuando kiki-api publique las rutas de CAL-E02.",
+    "notifyHint": "Cuando alguien reserva, cancela o reagenda, tú y el invitado recibís una notificación en la app.",
+    "visibilityTitle": "Quién puede ver huecos reservables",
+    "visibilityHint": "La lista de bloqueo siempre gana. El tiempo ocupado discreto nunca muestra títulos ni notas a otras personas.",
+    "visibilityPolicy": "Visibilidad",
+    "visibilityPrivate": "Privado (solo tú)",
+    "visibilityOrganization": "Miembros de la organización",
+    "visibilityLink": "Cualquiera con el enlace",
+    "visibilityAllowlist": "Solo lista de permitidos",
+    "defaultKind": "Tipo de calendario por defecto",
+    "kindWork": "Trabajo",
+    "kindFun": "Ocio",
+    "organizationId": "Id de organización",
+    "organizationIdPlaceholder": "org_…",
+    "allowList": "Lista de permitidos",
+    "allowListHint": "Ids de usuario que pueden ver y reservar cuando la visibilidad es lista de permitidos (o como extras en un enlace).",
+    "blockList": "Lista de bloqueo",
+    "blockListHint": "Estas personas nunca ven tus huecos, aunque tengan un enlace o pertenezcan a la organización.",
+    "userIdPlaceholder": "id de usuario",
+    "defaultsTitle": "Valores por defecto de los huecos",
+    "priceInformational": "El precio se muestra para consultas de pago, pero es solo informativo: Kikiboard aún no cobra.",
+    "defaultLocation": "Ubicación por defecto",
+    "locationPlaceholder": "Oficina, enlace de vídeo, café…",
+    "defaultPrice": "Precio por defecto",
+    "currency": "Moneda",
+    "timeZone": "Zona horaria",
+    "shareTitle": "Enlace para reservar",
+    "shareHint": "Los invitados abren este enlace para elegir un hueco libre. Los bloqueos ocupados siguen siendo discretos.",
+    "shareEnabled": "Activar enlace público de reserva",
+    "shareSaveFirst": "Guarda los ajustes con el enlace activado para crear un token de compartir.",
+    "copyLink": "Copiar enlace",
+    "linkCopied": "Enlace de reserva copiado.",
+    "linkCopyFailed": "No se pudo copiar el enlace.",
+    "rotateLink": "Rotar enlace",
+    "linkRotated": "Enlace rotado.",
+    "slotsTitle": "Huecos abiertos",
+    "slotsHint": "Añade disponibilidad puntual o semanal. Elige Trabajo u Ocio en cada hueco.",
+    "slotStart": "Empieza",
+    "slotEnd": "Termina",
+    "slotKind": "Tipo de calendario",
+    "slotLocation": "Ubicación",
+    "slotPrice": "Precio (opcional)",
+    "recurringWeekly": "Repetir semanalmente en los días elegidos",
+    "weekdaysRequired": "Elige al menos un día de la semana para un hueco recurrente.",
+    "addSlot": "Añadir hueco",
+    "slotCreated": "Hueco publicado.",
+    "slotCreateError": "No se pudo crear el hueco.",
+    "slotRangeInvalid": "Elige una hora de fin posterior a la de inicio.",
+    "priceInvalid": "El precio debe ser cero o un número positivo.",
+    "noSlots": "No hay huecos abiertos en las próximas dos semanas.",
+    "deleteSlotTitle": "Quitar hueco",
+    "deleteSlotBody": "¿Quitar este hueco abierto? Las reservas existentes siguen listadas hasta que las canceles.",
+    "deleteSlotConfirm": "Quitar",
+    "slotDeleted": "Hueco quitado.",
+    "slotDeleteError": "No se pudo quitar el hueco.",
+    "recurringBadge": "Semanal",
+    "free": "Gratis",
+    "bookingsTitle": "Próximas reservas",
+    "bookingsHint": "Cancela una reserva para liberar el tiempo. Se notifica al anfitrión y al invitado.",
+    "noBookings": "No hay reservas en las próximas dos semanas.",
+    "cancelBooking": "Cancelar",
+    "cancelBookingTitle": "Cancelar reserva",
+    "cancelBookingBody": "¿Cancelar esta reserva? Se avisará a ambas partes.",
+    "cancelBookingConfirm": "Cancelar reserva",
+    "bookingCancelled": "Reserva cancelada. Se avisó a ambas partes.",
+    "bookingCancelError": "No se pudo cancelar la reserva.",
+    "bothNotified": "Se notifica al anfitrión y al invitado."
+  },
+  "booking": {
+    "title": "Reservar un horario",
+    "publicBooking": "Reserva pública",
+    "discreteBusyHint": "El tiempo privado solo se muestra como Ocupado",
+    "loading": "Cargando huecos libres…",
+    "loadError": "No se pudo cargar esta página de reserva.",
+    "apiPending": "Los enlaces de reserva funcionarán cuando se despliegue la API de disponibilidad.",
+    "notFoundTitle": "Enlace no disponible",
+    "notFoundBody": "Este enlace de reserva no es válido, caducó o el anfitrión lo desactivó.",
+    "withHost": "Con {name}",
+    "filterAll": "Todos",
+    "kindWork": "Trabajo",
+    "kindFun": "Ocio",
+    "noSlots": "No hay huecos abiertos en las próximas dos semanas.",
+    "free": "Gratis",
+    "confirmTitle": "Confirmar reserva",
+    "confirmSummary": "Revisa ubicación y precio, y confirma. Tú y el anfitrión recibiréis una notificación.",
+    "priceInformational": "precio solo informativo",
+    "guestEmail": "Tu correo (opcional si has iniciado sesión)",
+    "guestEmailPlaceholder": "you@example.com",
+    "note": "Nota para el anfitrión",
+    "notePlaceholder": "¿De qué hablamos?",
+    "bothNotified": "Se avisará a ti y al anfitrión.",
+    "confirmBook": "Confirmar reserva",
+    "bookError": "No se pudo completar la reserva. Puede que el hueco acaba de ocuparse.",
+    "bookSuccess": "Reserva confirmada.",
+    "confirmedTitle": "Estás reservado",
+    "confirmedBody": "Tu reunión está confirmada. Revisa tus notificaciones para los detalles."
   }
 }

@@ -984,11 +984,33 @@
           },
           "3": {
             "title": "Magplano gamit ang calendar",
-            "body": "Ipinapakita ng calendar ang mga tickets mo ayon sa due date. Ang mga araw na may ticket ay nagpapakita kung ilan ang pending; i-click ang araw para makita ang mga ito sa kanan at buksan ang alinman. Gamitin ang mga arrow para magpalit ng buwan."
+            "body": "May day, week, at month views ang calendar. Lumalabas ang tickets kapag nagsasalubong ang start o due date sa range; ang end-of-quarter deadlines ay nasa huling local day ng quarter. Buksan ang Filter button para makita lang ang work o fun, o i-filter ayon sa board at tao. I-click ang araw o item para buksan ang ticket sa board."
           },
           "4": {
             "title": "Pumunta kahit saan gamit ang paghahanap",
             "body": "Sa anumang pahina, pindutin ang Command o Control at K (o i-click ang Search) at mag-type ng bahagi ng pamagat: lalabas agad ang mga tickets at boards na mabubuksan mo. Gumagalaw ang mga arrow, nagbubukas ang Enter at nagsasara ang Escape."
+          }
+        }
+      },
+      "task-calendar": {
+        "title": "Task calendar, deadlines, at ticket timeline",
+        "summary": "Day, week, at month views; mandatory deadlines; creation at status history sa bawat ticket.",
+        "steps": {
+          "1": {
+            "title": "Lumipat sa day, week, o month",
+            "body": "Buksan ang Calendar mula sa sidebar. Gamitin ang Day, Week, o Month para palitan ang range. Ang mga arrow ay gumagalaw ng isang araw, linggo, o buwan. Ang month grid ay nagpapakita pa rin ng pending at done counts; ang week view ay may chips bawat araw (compact list sa phone)."
+          },
+          "2": {
+            "title": "I-filter ang calendar",
+            "body": "Sa itaas ng grid, may isang panel ang Filter button: work o fun, mga boards, at mga tao. Kapag nag-filter ka ayon sa board o tao, nawawala ang busy blocks, at wala silang title o detalye."
+          },
+          "3": {
+            "title": "Basahin ang ticket timeline",
+            "body": "Bawat bukas na ticket ay may Timeline: kailan ito ginawa, ang planadong window (start, due, o end of quarter), at bawat list o status move kung sino ang naglipat at kailan. Ang bagong tickets ay may creation plus planned window at walang status history pa."
+          },
+          "4": {
+            "title": "Magtakda ng petsa o end-of-quarter deadline",
+            "body": "Kailangan ng deadline ang paggawa ng ticket: pumili ng specific due date, o End of quarter at board quarter. Ang end of quarter ay iniimbak ang huling local day ng quarter bilang due date para magkasundo ang calendar, My tickets, at roadmap. Hindi mo maaaring tanggalin ang deadline pagkatapos gumawa."
           }
         }
       },
@@ -1037,6 +1059,28 @@
           "5": {
             "title": "Bumalik sa sarili mong admin account",
             "body": "Pindutin ang Return to admin sa banner kapag tapos ka na. Nire-record nito ang IMPERSONATION_ENDED, magsa-sign out sa actor session, at ibabalik ka sa sign-in para mabuksan ulit ang sarili mong admin account. Mas mainam ang button sa banner kaysa isara ang tab para ma-audit ang pagtatapos."
+          }
+        }
+      },
+      "availability-booking": {
+        "title": "Availability booking",
+        "summary": "Mag-publish ng open slots, mag-share ng booking link, kontrolin kung sino ang makakakita sa calendar, at panatilihing discrete ang private time.",
+        "steps": {
+          "1": {
+            "title": "Buksan ang Availability sa Settings",
+            "body": "Pumunta sa Settings at buksan ang Availability tab. Dito mo isa-set kung sino ang puwedeng makakita ng slots mo (private, organization, share link, o allow list), pananatilihin ang block list, at pipiliin kung Work o Fun ang default ng mga bagong slot."
+          },
+          "2": {
+            "title": "Mag-publish ng slots na may location at price",
+            "body": "Magdagdag ng one-off o weekly recurring slot, pumili ng Work o Fun, at opsyonal na maglagay ng location at consult price. Informational lang ang price hangga't wala pang billing. I-save, i-enable ang share link, at kopyahin para sa guests."
+          },
+          "3": {
+            "title": "Nagbo-book ang guests mula sa share link",
+            "body": "Ang may link ay bubukas ng /book/…, magsa-filter ng Work o Fun, pipili ng open slot, susuriin ang location at price, at magkukonfirma. Discrete ang busy times sa calendar mo: Busy lang ang makikita ng iba, hindi titles o notes."
+          },
+          "4": {
+            "title": "Notifications para sa magkabilang panig",
+            "body": "Kapag may created, cancelled, o rescheduled na booking, parehong host at guest ang makakatanggap ng in-app notification. Pamahalaan ang paparating na bookings sa Availability settings, at gamitin ang Work / Fun toggles sa Calendar para sa sarili mong view."
           }
         }
       }
@@ -1314,6 +1358,24 @@
     "includeStartDate": "Isama ang start date",
     "includeDueDate": "Isama ang due date",
     "time": "Oras:",
+    "deadlineKindDate": "Takdang petsa",
+    "deadlineKindEoq": "Wakas ng quarter",
+    "eoqQuarterLabel": "Deadline ng quarter",
+    "deadlineEoqSummary": "EoQ {quarter}",
+    "timelineRequired": "Kailangan ng deadline: magtakda ng due date o end-of-quarter.",
+    "unknownQuarter": "Wala ang quarter na iyon sa board na ito.",
+    "timelineTitle": "Timeline",
+    "timelineCreated": "Nagawa ang ticket",
+    "timelinePlannedWindow": "Planadong window",
+    "timelineEoq": "Deadline: wakas ng {quarter}",
+    "timelineStartDue": "Plano {start} → {due}",
+    "timelineDue": "Due {due}",
+    "timelineStart": "Magsisimula {start}",
+    "timelineMoved": "{who}: {from} → {to}",
+    "timelineNoList": "—",
+    "timelineUnknownActor": "May tao",
+    "timelineNoMoves": "Wala pang status move.",
+    "timelineLoading": "Nilo-load ang status history…",
     "assigneePrefix": "Assignee: {name}",
     "collaboratorPrefix": "Collaborator: {name}",
     "qaPrefix": "QA: {name}",
@@ -1587,7 +1649,7 @@
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "I-manage ang profile, personal AI keys, voice preferences, custom values, at MCP connections.",
+    "subtitle": "Pamahalaan ang profile, personal AI keys, voice preferences, custom values, MCP connections, at availability booking.",
     "tabAccount": "Account",
     "mfaTitle": "Dalawang-hakbang na pagpapatunay",
     "mfaDesc": "Magdagdag ng email code, numero ng telepono, o authenticator app.",
@@ -1794,16 +1856,34 @@
     "summaryTitle": "Buod ni Kiki",
     "summaryDesc": "Isang maikling pangungusap sa ilalim ng mga property ng ticket tungkol sa kalagayan nito, may mga susunod na hakbang na maaari mong ipadala kay Kiki. Gumagamit ito ng iyong AI key at hindi kailanman nagbabago ng ticket nang mag-isa. Naka-save sa device na ito.",
     "summaryToggle": "Ipakita ang buod ni Kiki sa mga tickets",
-    "accountSecurityLocked": "Hindi pinapayagan habang naka-sign in bilang ibang user. Naka-lock ang password, email, two-factor authentication, connected accounts, passkeys, at account deletion sa support impersonation. Available pa rin ang ibang settings."
+    "accountSecurityLocked": "Hindi pinapayagan habang naka-sign in bilang ibang user. Naka-lock ang password, email, two-factor authentication, connected accounts, passkeys, at account deletion sa support impersonation. Available pa rin ang ibang settings.",
+    "tabAvailability": "Availability"
   },
   "calendar": {
     "title": "Calendar",
     "loading": "Naglo-load...",
     "pendingCount": "{count, plural, one {# pending} other {# pending}}",
     "doneCount": "{count, plural, one {# tapos} other {# tapos}}",
+    "busyCount": "{count, plural, one {# abala} other {# abala}}",
     "noTasksForDay": "Walang tickets para sa araw na ito",
     "selectDay": "Pumili ng araw para makita ang tickets",
-    "daysWithTasks": "{count, plural, one {# araw na may tickets ngayong buwan} other {# araw na may tickets ngayong buwan}}"
+    "daysWithTasks": "{count, plural, one {# araw na may tickets ngayong buwan} other {# araw na may tickets ngayong buwan}}",
+    "viewDay": "Araw",
+    "viewWeek": "Linggo",
+    "viewMonth": "Buwan",
+    "prev": "Nakaraan",
+    "next": "Susunod",
+    "filter": "I-filter",
+    "filterWorkFun": "Trabaho / Libangan",
+    "filterBoards": "Mga boards",
+    "filterPeople": "Mga tao",
+    "filterClear": "I-clear ang mga filter",
+    "busyBlock": "Abala",
+    "busy": "Busy",
+    "busyOnlyHint": "Private ang mga detalye",
+    "eoqChip": "EoQ {quarter}",
+    "moreItems": "+{count} pa",
+    "manageAvailability": "Availability"
   },
   "myTasks": {
     "title": "Mga tickets ko",
@@ -1884,7 +1964,11 @@
     "assignedYouQa": "Ini-assign ka ni {actor} bilang QA sa ticket na \"{ticket}\"",
     "assignedYouReporter": "Itinakda ka ni {actor} bilang reporter sa ticket na \"{ticket}\"",
     "assignedYouCodeReviewer": "Ini-assign ka ni {actor} bilang code reviewer sa ticket na \"{ticket}\"",
-    "addedYouCollaborator": "Idinagdag ka ni {actor} bilang collaborator sa ticket na \"{ticket}\""
+    "addedYouCollaborator": "Idinagdag ka ni {actor} bilang collaborator sa ticket na \"{ticket}\"",
+    "bookingCreated": "Nag-book si {actor} ng {when} sa iyo",
+    "bookingCreatedGuest": "Nag-book ka ng {when} kay {host}",
+    "bookingCancelled": "Kino-cancel ni {actor} ang booking para sa {when}",
+    "bookingRescheduled": "Ni-reschedule ni {actor} ang booking sa {when}"
   },
   "invite": {
     "loadError": "Hindi ma-load ang imbitasyon",
@@ -2437,5 +2521,110 @@
     "unknownUser": "ang user na ito",
     "alreadyImpersonating": "Nag-iimpersonate ka na. Tapusin muna ang session na iyon bago magsimula ng bago.",
     "helpLink": "Buksan ang help guide para sa support impersonation"
+  },
+  "availability": {
+    "title": "Availability at booking",
+    "subtitle": "Mag-publish ng open slots, kontrolin kung sino ang makakakita sa calendar mo, at pamahalaan ang mga booking. Busy lang ang makikita ng iba sa private time — hindi ang detalye.",
+    "loading": "Nilo-load ang availability…",
+    "loadError": "Hindi ma-load ang availability settings.",
+    "saveError": "Hindi ma-save ang availability settings.",
+    "saveSuccess": "Na-save ang availability settings.",
+    "saveSettings": "I-save ang settings",
+    "apiPending": "Handa na ang availability booking sa app, pero hindi pa naka-deploy ang API. Mag-uunlock ang settings kapag nailabas ng kiki-api ang CAL-E02 routes.",
+    "notifyHint": "Kapag may nag-book, nag-cancel, o nag-reschedule, parehong makakatanggap kayo ng in-app notification — ikaw at ang guest.",
+    "visibilityTitle": "Sino ang makakakita ng bookable slots",
+    "visibilityHint": "Laging panalo ang block list. Ang discrete busy times ay hindi kailanman nagpapakita ng titles o notes sa iba.",
+    "visibilityPolicy": "Visibility",
+    "visibilityPrivate": "Private (ikaw lang)",
+    "visibilityOrganization": "Mga miyembro ng organization",
+    "visibilityLink": "Kahit sino na may share link",
+    "visibilityAllowlist": "Allow list lang",
+    "defaultKind": "Default na uri ng calendar",
+    "kindWork": "Work",
+    "kindFun": "Fun",
+    "organizationId": "Organization id",
+    "organizationIdPlaceholder": "org_…",
+    "allowList": "Allow list",
+    "allowListHint": "Mga user id na puwedeng makakita at mag-book kapag allow list ang visibility (o bilang extras sa link).",
+    "blockList": "Block list",
+    "blockListHint": "Hindi kailanman makikita ng mga taong ito ang slots mo, kahit may link sila o miyembro sila ng organization.",
+    "userIdPlaceholder": "user id",
+    "defaultsTitle": "Defaults para sa bagong slots",
+    "priceInformational": "Ipinapakita ang price para sa bayad na consult pero informational lang — hindi pa naniningil ang Kikiboard.",
+    "defaultLocation": "Default location",
+    "locationPlaceholder": "Office, video link, café…",
+    "defaultPrice": "Default price",
+    "currency": "Currency",
+    "timeZone": "Time zone",
+    "shareTitle": "Share link para sa booking",
+    "shareHint": "Binubuksan ng guests ang link na ito para pumili ng open slot. Discrete pa rin ang busy blocks.",
+    "shareEnabled": "I-enable ang public booking link",
+    "shareSaveFirst": "I-save ang settings na naka-enable ang link para gumawa ng share token.",
+    "copyLink": "Kopyahin ang link",
+    "linkCopied": "Nakopya ang booking link.",
+    "linkCopyFailed": "Hindi makopya ang link.",
+    "rotateLink": "I-rotate ang link",
+    "linkRotated": "Na-rotate ang share link.",
+    "slotsTitle": "Open slots",
+    "slotsHint": "Magdagdag ng one-off o weekly recurring availability. Pumili ng Work o Fun sa bawat slot.",
+    "slotStart": "Magsisimula",
+    "slotEnd": "Magtatapos",
+    "slotKind": "Uri ng calendar",
+    "slotLocation": "Location",
+    "slotPrice": "Price (opsyonal)",
+    "recurringWeekly": "Ulitin linggo-linggo sa mga napiling araw",
+    "weekdaysRequired": "Pumili ng kahit isang araw para sa recurring slot.",
+    "addSlot": "Magdagdag ng slot",
+    "slotCreated": "Na-publish ang slot.",
+    "slotCreateError": "Hindi magawa ang slot.",
+    "slotRangeInvalid": "Dapat mas huli ang end time kaysa start time.",
+    "priceInvalid": "Ang price ay dapat zero o positibong numero.",
+    "noSlots": "Walang open slots sa susunod na dalawang linggo.",
+    "deleteSlotTitle": "Alisin ang slot",
+    "deleteSlotBody": "Alisin ang open slot na ito? Mananatili ang existing bookings hanggang kanselahin mo sila.",
+    "deleteSlotConfirm": "Alisin",
+    "slotDeleted": "Naalis ang slot.",
+    "slotDeleteError": "Hindi maalis ang slot.",
+    "recurringBadge": "Weekly",
+    "free": "Libre",
+    "bookingsTitle": "Mga paparating na booking",
+    "bookingsHint": "I-cancel ang booking para magbakante ang oras. Nano-notify ang host at guest.",
+    "noBookings": "Walang booking sa susunod na dalawang linggo.",
+    "cancelBooking": "Cancel",
+    "cancelBookingTitle": "I-cancel ang booking",
+    "cancelBookingBody": "I-cancel ang booking na ito? Mano-notify ang magkabilang panig.",
+    "cancelBookingConfirm": "I-cancel ang booking",
+    "bookingCancelled": "Na-cancel ang booking. Na-notify ang magkabilang panig.",
+    "bookingCancelError": "Hindi ma-cancel ang booking.",
+    "bothNotified": "Nano-notify ang host at guest."
+  },
+  "booking": {
+    "title": "Mag-book ng oras",
+    "publicBooking": "Public booking",
+    "discreteBusyHint": "Busy lang ang makikita sa private time",
+    "loading": "Nilo-load ang open slots…",
+    "loadError": "Hindi ma-load ang booking page na ito.",
+    "apiPending": "Gagana ang booking links kapag naka-deploy na ang availability API.",
+    "notFoundTitle": "Hindi available ang link",
+    "notFoundBody": "Invalid, expired, o naka-off ang booking link na ito mula sa host.",
+    "withHost": "Kasama si {name}",
+    "filterAll": "Lahat",
+    "kindWork": "Work",
+    "kindFun": "Fun",
+    "noSlots": "Walang open slots sa susunod na dalawang linggo.",
+    "free": "Libre",
+    "confirmTitle": "Kumpirmahin ang booking",
+    "confirmSummary": "Suriin ang location at price, tapos kumpirmahin. Parehong makakatanggap kayo ng notification — ikaw at ang host.",
+    "priceInformational": "informational lang ang price",
+    "guestEmail": "Email mo (opsyonal kung naka-sign in)",
+    "guestEmailPlaceholder": "you@example.com",
+    "note": "Note para sa host",
+    "notePlaceholder": "Ano ang pag-uusapan?",
+    "bothNotified": "Parehong ma-notify kayo — ikaw at ang host.",
+    "confirmBook": "Kumpirmahin ang booking",
+    "bookError": "Hindi makumpleto ang booking. Baka kaka-take lang ng slot.",
+    "bookSuccess": "Kumpirmado ang booking.",
+    "confirmedTitle": "Naka-book ka na",
+    "confirmedBody": "Kumpirmado ang meeting mo. Tingnan ang notifications para sa detalye."
   }
 }
