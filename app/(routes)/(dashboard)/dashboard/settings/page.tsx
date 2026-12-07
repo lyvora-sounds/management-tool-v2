@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { UserProfile } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -166,15 +166,16 @@ export default function SettingsPage() {
   const t = useTranslations("settings");
   const tCommon = useTranslations("common");
   const searchParams = useSearchParams();
+  const router = useRouter();
   const { isImpersonating } = useIsImpersonating();
   const accountSecurityLocked = areAccountSecurityControlsLocked(isImpersonating);
-  // `?tab=ai` permite enlazar directo a una pestaña. Lo usa el onboarding para
-  // dejar al usuario delante del campo de la clave y no en la pestaña de
-  // cuenta, donde no hay nada que hacer.
-  const [activeTab, setActiveTab] = useState<SettingsTab>(() => {
-    const requested = searchParams.get("tab");
-    return isSettingsTab(requested) ? requested : "account";
-  });
+  const requestedTab = searchParams.get("tab");
+  const activeTab: SettingsTab = isSettingsTab(requestedTab) ? requestedTab : "account";
+  const setActiveTab = (tab: SettingsTab) => {
+    router.replace(tab === "account" ? "/dashboard/settings" : `/dashboard/settings?tab=${tab}`, {
+      scroll: false,
+    });
+  };
   const [provider, setProvider] = useState<AiProvider>("openai");
   const [apiKey, setApiKey] = useState("");
   const [maskedApiKey, setMaskedApiKey] = useState("");
