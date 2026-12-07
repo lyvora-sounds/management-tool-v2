@@ -188,6 +188,59 @@ describe("applyCalendarFilters", () => {
     ).toEqual(["a1"]);
   });
 
+  it("applies AND within a board and OR across boards when labels from multiple boards are selected", () => {
+    const bugBoard1 = { id: "lb-b1-bug", title: "Bug", color: "#ef4444" };
+    const uiBoard1 = { id: "lb-b1-ui", title: "UI", color: "#8b5cf6" };
+    const bugBoard2 = { id: "lb-b2-bug", title: "Bug", color: "#ef4444" };
+
+    const t1 = task({
+      id: "t-b1-bug",
+      labels: [bugBoard1],
+      list: { title: "Todo", boardId: "b1", board: { id: "b1", title: "Board one", color: "#6366f1" } },
+    });
+    const t2 = task({
+      id: "t-b1-both",
+      labels: [bugBoard1, uiBoard1],
+      list: { title: "Todo", boardId: "b1", board: { id: "b1", title: "Board one", color: "#6366f1" } },
+    });
+    const t3 = task({
+      id: "t-b2-bug",
+      labels: [bugBoard2],
+      list: { title: "Doing", boardId: "b2", board: { id: "b2", title: "Board two", color: "#22c55e" } },
+    });
+
+    const labelOptions = {
+      labels: [
+        { ...bugBoard1, boardId: "b1" },
+        { ...uiBoard1, boardId: "b1" },
+        { ...bugBoard2, boardId: "b2" },
+      ],
+    };
+
+    // Selecting "Bug" on Board 1 AND "Bug" on Board 2 matches tickets with Bug on either board.
+    expect(
+      ids(
+        applyCalendarFilters(
+          [t1, t2, t3],
+          { ...EMPTY_CALENDAR_FILTERS, labelIds: ["lb-b1-bug", "lb-b2-bug"] },
+          labelOptions,
+        ),
+      ),
+    ).toEqual(["t-b1-bug", "t-b1-both", "t-b2-bug"]);
+
+    // Selecting Bug + UI on Board 1 AND Bug on Board 2 still requires both Bug + UI on Board 1,
+    // while keeping Board 2 tickets matching Board 2's selected label.
+    expect(
+      ids(
+        applyCalendarFilters(
+          [t1, t2, t3],
+          { ...EMPTY_CALENDAR_FILTERS, labelIds: ["lb-b1-bug", "lb-b1-ui", "lb-b2-bug"] },
+          labelOptions,
+        ),
+      ),
+    ).toEqual(["t-b1-both", "t-b2-bug"]);
+  });
+
   it("combines multiple filter dimensions with AND", () => {
     const sameBoardOtherPerson = task({
       id: "a3",

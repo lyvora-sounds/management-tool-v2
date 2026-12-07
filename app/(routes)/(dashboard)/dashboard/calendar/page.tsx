@@ -120,14 +120,14 @@ export default function CalendarPage() {
     };
   }, []);
 
-  // Rows without a calendar kind count as work (see applyCalendarFilters).
-  const visibleItems = useMemo<CalendarItem[]>(
-    () => applyCalendarFilters(items, filters),
-    [items, filters],
-  );
   const filterOptions = useMemo(
     () => mergeCalendarFilterOptions(items, storeBoards, apiOptions),
     [items, storeBoards, apiOptions],
+  );
+  // Rows without a calendar kind count as work (see applyCalendarFilters).
+  const visibleItems = useMemo<CalendarItem[]>(
+    () => applyCalendarFilters(items, filters, filterOptions),
+    [items, filters, filterOptions],
   );
 
   const range = useMemo(() => rangeForView(view, anchor), [view, anchor]);

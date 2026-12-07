@@ -81,6 +81,7 @@ function isTaskItem(item: CalendarItem): item is CalendarTaskItem {
 export function applyCalendarFilters(
   items: CalendarItem[],
   filters: CalendarFilters,
+  options?: Pick<CalendarFilterOptions, "labels">,
 ): CalendarItem[] {
   const needsTicketConstraint =
     filters.status !== "all" ||
@@ -146,6 +147,28 @@ export function applyCalendarFilters(
 
     if (filters.labelIds.length > 0) {
       const taskLabelIds = (item.labels ?? []).map((l) => l.id);
+      if (options?.labels) {
+        const labelBoardById = new Map(options.labels.map((l) => [l.id, l.boardId]));
+        const byBoard = new Map<string, string[]>();
+        let allMapped = true;
+        for (const id of filters.labelIds) {
+          const boardId = labelBoardById.get(id);
+          if (!boardId) {
+            allMapped = false;
+            break;
+          }
+          const group = byBoard.get(boardId) ?? [];
+          group.push(id);
+          byBoard.set(boardId, group);
+        }
+        if (allMapped && byBoard.size > 1) {
+          const requiredForBoard = byBoard.get(item.list.boardId);
+          if (!requiredForBoard || !requiredForBoard.every((id) => taskLabelIds.includes(id))) {
+            return false;
+          }
+          return true;
+        }
+      }
       if (!filters.labelIds.every((id) => taskLabelIds.includes(id))) return false;
     }
 

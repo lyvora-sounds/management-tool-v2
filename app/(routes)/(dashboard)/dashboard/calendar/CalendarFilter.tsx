@@ -114,6 +114,43 @@ export function CalendarFilter({
       ? options.labels
       : options.labels.filter((label) => label.boardId === filters.boardId);
 
+  const boardById = new Map(options.boards.map((board) => [board.id, board]));
+  const epicTitleCounts = new Map<string, number>();
+  for (const epic of options.epics) {
+    epicTitleCounts.set(epic.title, (epicTitleCounts.get(epic.title) ?? 0) + 1);
+  }
+  const labelTitleCounts = new Map<string, number>();
+  for (const label of options.labels) {
+    const name = label.title || tCommon("unnamed");
+    labelTitleCounts.set(name, (labelTitleCounts.get(name) ?? 0) + 1);
+  }
+  const formatEpicLabel = (epic: { title: string; boardId: string }) => {
+    if (filters.boardId !== "all") return epic.title;
+    const board = boardById.get(epic.boardId);
+    if (!board || (epicTitleCounts.get(epic.title) ?? 0) <= 1) return epic.title;
+    return `${epic.title} · ${board.title}`;
+  };
+  const formatLabelChip = (label: { title: string; boardId: string }) => {
+    const name = label.title || tCommon("unnamed");
+    if (filters.boardId !== "all") return name;
+    const board = boardById.get(label.boardId);
+    if (!board || (labelTitleCounts.get(name) ?? 0) <= 1) return name;
+    return `${name} · ${board.title}`;
+  };
+  const labelGroups = (() => {
+    const groups = new Map<string, typeof scopedLabels>();
+    for (const label of scopedLabels) {
+      const group = groups.get(label.boardId) ?? [];
+      group.push(label);
+      groups.set(label.boardId, group);
+    }
+    return [...groups.entries()].map(([boardId, labels]) => ({
+      boardId,
+      board: boardById.get(boardId) ?? null,
+      labels,
+    }));
+  })();
+
   // Base UI Select renders the raw value when closed unless `items` maps every value to its display node.
   const boardItems: Record<string, ReactNode> = {
     all: t("filterAllBoards"),
@@ -160,7 +197,7 @@ export function CalendarFilter({
             className="h-2 w-2 shrink-0 rounded-full"
             style={{ backgroundColor: epic.color }}
           />
-          <span className="truncate">{epic.title}</span>
+          <span className="truncate">{formatEpicLabel(epic)}</span>
         </span>,
       ]),
     ),
@@ -465,10 +502,10 @@ export function CalendarFilter({
                     <SelectItem key={epic.id} value={epic.id} className="text-xs">
                       <div className="flex items-center gap-1.5">
                         <span
-                          className="w-2 h-2 rounded-full"
+                          className="w-2 h-2 rounded-full shrink-0"
                           style={{ backgroundColor: epic.color }}
                         />
-                        <span>{epic.title}</span>
+                        <span className="truncate">{formatEpicLabel(epic)}</span>
                       </div>
                     </SelectItem>
                   ))}
@@ -482,25 +519,66 @@ export function CalendarFilter({
               <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 {tFilters("labels")}
               </span>
-              <div className="flex flex-wrap gap-1">
-                {scopedLabels.map((label) => {
-                  const active = filters.labelIds.includes(label.id);
-                  return (
-                    <Badge
-                      key={label.id}
-                      onClick={() => toggleLabel(label.id)}
-                      className={`cursor-pointer text-white transition-opacity text-xs ${
-                        active
-                          ? "opacity-100 ring-2 ring-offset-1 ring-ring"
-                          : "opacity-45 hover:opacity-70"
-                      }`}
-                      style={{ backgroundColor: label.color }}
-                    >
-                      {label.title || tCommon("unnamed")}
-                    </Badge>
-                  );
-                })}
-              </div>
+              {filters.boardId === "all" && labelGroups.length > 1 ? (
+                <div className="flex flex-col gap-2">
+                  {labelGroups.map((group) => (
+                    <div key={group.boardId} className="flex flex-col gap-1">
+                      {group.board && (
+                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <span
+                            className="w-2 h-2 rounded-full shrink-0"
+                            style={{ backgroundColor: group.board.color ?? "#6366f1" }}
+                          />
+                          <span className="truncate">{group.board.title}</span>
+                        </div>
+                      )}
+                      <div className="flex flex-wrap gap-1">
+                        {group.labels.map((label) => {
+                          const active = filters.labelIds.includes(label.id);
+                          return (
+                            <Badge
+                              key={label.id}
+                              render={<button type="button" />}
+                              aria-pressed={active}
+                              onClick={() => toggleLabel(label.id)}
+                              className={`cursor-pointer text-white transition-opacity text-xs ${
+                                active
+                                  ? "opacity-100 ring-2 ring-offset-1 ring-ring"
+                                  : "opacity-45 hover:opacity-70"
+                              }`}
+                              style={{ backgroundColor: label.color }}
+                            >
+                              {label.title || tCommon("unnamed")}
+                            </Badge>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-1">
+                  {scopedLabels.map((label) => {
+                    const active = filters.labelIds.includes(label.id);
+                    return (
+                      <Badge
+                        key={label.id}
+                        render={<button type="button" />}
+                        aria-pressed={active}
+                        onClick={() => toggleLabel(label.id)}
+                        className={`cursor-pointer text-white transition-opacity text-xs ${
+                          active
+                            ? "opacity-100 ring-2 ring-offset-1 ring-ring"
+                            : "opacity-45 hover:opacity-70"
+                        }`}
+                        style={{ backgroundColor: label.color }}
+                      >
+                        {label.title || tCommon("unnamed")}
+                      </Badge>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 
@@ -518,85 +596,116 @@ export function CalendarFilter({
         </PopoverContent>
       </Popover>
 
-      {filters.flavor !== "all" && (
-        <Badge
-          className="h-7 gap-1 text-xs cursor-pointer border-transparent bg-indigo-600 text-white hover:bg-indigo-600/90"
-          onClick={() => onChange({ ...filters, flavor: "all" })}
-        >
-          {filters.flavor === "work" ? tAvail("kindWork") : tAvail("kindFun")}
-          <X size={11} />
-        </Badge>
-      )}
-      {filters.status !== "all" && (
-        <Badge
-          className="h-7 gap-1 text-xs cursor-pointer border-transparent bg-emerald-600 text-white hover:bg-emerald-600/90"
-          onClick={() => onChange({ ...filters, status: "all" })}
-        >
-          {filters.status === "pending" ? tFilters("pending") : tFilters("completed")}
-          <X size={11} />
-        </Badge>
-      )}
-      {filters.archiveStatus !== "active" && (() => {
-        const chip = filterChipAppearance("archive");
+      {filters.flavor !== "all" && (() => {
+        const text = filters.flavor === "work" ? tAvail("kindWork") : tAvail("kindFun");
         return (
           <Badge
+            render={<button type="button" />}
+            aria-label={`${tCommon("clear")}: ${text}`}
+            className="h-7 gap-1 text-xs cursor-pointer border-transparent bg-indigo-600 text-white hover:bg-indigo-600/90"
+            onClick={() => onChange({ ...filters, flavor: "all" })}
+          >
+            {text}
+            <X size={11} />
+          </Badge>
+        );
+      })()}
+      {filters.status !== "all" && (() => {
+        const text = filters.status === "pending" ? tFilters("pending") : tFilters("completed");
+        return (
+          <Badge
+            render={<button type="button" />}
+            aria-label={`${tCommon("clear")}: ${text}`}
+            className="h-7 gap-1 text-xs cursor-pointer border-transparent bg-emerald-600 text-white hover:bg-emerald-600/90"
+            onClick={() => onChange({ ...filters, status: "all" })}
+          >
+            {text}
+            <X size={11} />
+          </Badge>
+        );
+      })()}
+      {filters.archiveStatus !== "active" && (() => {
+        const chip = filterChipAppearance("archive");
+        const text =
+          ARCHIVE_OPTIONS.find((opt) => opt.value === filters.archiveStatus)?.label ??
+          filters.archiveStatus;
+        return (
+          <Badge
+            render={<button type="button" />}
+            aria-label={`${tCommon("clear")}: ${text}`}
             className={chip.className}
             style={chip.style}
             onClick={() => onChange({ ...filters, archiveStatus: "active" })}
           >
-            {ARCHIVE_OPTIONS.find((opt) => opt.value === filters.archiveStatus)?.label ??
-              filters.archiveStatus}
+            {text}
             <X size={11} />
           </Badge>
         );
       })()}
       {filters.boardId !== "all" && (() => {
         const chip = filterChipAppearance("epic", selectedBoard?.color ?? undefined);
+        const text = selectedBoard?.title ?? t("filterBoard");
         return (
           <Badge
+            render={<button type="button" />}
+            aria-label={`${tCommon("clear")}: ${text}`}
             className={chip.className}
             style={chip.style}
             onClick={() => onChange({ ...filters, boardId: "all" })}
           >
-            {selectedBoard?.title ?? t("filterBoard")}
+            {text}
             <X size={11} />
           </Badge>
         );
       })()}
       {filters.personId !== "all" && (() => {
         const chip = filterChipAppearance("member");
+        const text =
+          filters.personId === "unassigned"
+            ? tBoard("unassigned")
+            : (selectedPerson?.label ?? t("filterPerson"));
         return (
           <Badge
+            render={<button type="button" />}
+            aria-label={`${tCommon("clear")}: ${text}`}
             className={chip.className}
             style={chip.style}
             onClick={() => onChange({ ...filters, personId: "all" })}
           >
-            {filters.personId === "unassigned"
-              ? tBoard("unassigned")
-              : (selectedPerson?.label ?? t("filterPerson"))}
+            {text}
             <X size={11} />
           </Badge>
         );
       })()}
-      {filters.priority !== "all" && (
-        <Badge
-          className="h-7 gap-1 text-xs cursor-pointer border-transparent bg-rose-600 text-white hover:bg-rose-600/90"
-          onClick={() => onChange({ ...filters, priority: "all" })}
-        >
-          {PRIORITY_OPTIONS.find((opt) => opt.value === filters.priority)?.label ?? filters.priority}
-          <X size={11} />
-        </Badge>
-      )}
-      {filters.deadlineKind !== "all" && (() => {
-        const chip = filterChipAppearance("due");
+      {filters.priority !== "all" && (() => {
+        const text =
+          PRIORITY_OPTIONS.find((opt) => opt.value === filters.priority)?.label ?? filters.priority;
         return (
           <Badge
+            render={<button type="button" />}
+            aria-label={`${tCommon("clear")}: ${text}`}
+            className="h-7 gap-1 text-xs cursor-pointer border-transparent bg-rose-600 text-white hover:bg-rose-600/90"
+            onClick={() => onChange({ ...filters, priority: "all" })}
+          >
+            {text}
+            <X size={11} />
+          </Badge>
+        );
+      })()}
+      {filters.deadlineKind !== "all" && (() => {
+        const chip = filterChipAppearance("due");
+        const text =
+          DEADLINE_OPTIONS.find((opt) => opt.value === filters.deadlineKind)?.label ??
+          filters.deadlineKind;
+        return (
+          <Badge
+            render={<button type="button" />}
+            aria-label={`${tCommon("clear")}: ${text}`}
             className={chip.className}
             style={chip.style}
             onClick={() => onChange({ ...filters, deadlineKind: "all" })}
           >
-            {DEADLINE_OPTIONS.find((opt) => opt.value === filters.deadlineKind)?.label ??
-              filters.deadlineKind}
+            {text}
             <X size={11} />
           </Badge>
         );
@@ -605,6 +714,8 @@ export function CalendarFilter({
         const chip = filterChipAppearance("quarter");
         return (
           <Badge
+            render={<button type="button" />}
+            aria-label={`${tCommon("clear")}: ${filters.quarter}`}
             className={chip.className}
             style={chip.style}
             onClick={() => onChange({ ...filters, quarter: "all" })}
@@ -616,13 +727,16 @@ export function CalendarFilter({
       })()}
       {filters.epicId !== "all" && (() => {
         const chip = filterChipAppearance("epic", selectedEpic?.color);
+        const text = selectedEpic ? formatEpicLabel(selectedEpic) : tBoard("epicFilter");
         return (
           <Badge
+            render={<button type="button" />}
+            aria-label={`${tCommon("clear")}: ${text}`}
             className={chip.className}
             style={chip.style}
             onClick={() => onChange({ ...filters, epicId: "all" })}
           >
-            {selectedEpic?.title ?? tBoard("epicFilter")}
+            {text}
             <X size={11} />
           </Badge>
         );
@@ -631,14 +745,17 @@ export function CalendarFilter({
         const label = options.labels.find((l) => l.id === id);
         if (!label) return null;
         const chip = filterChipAppearance("label", label.color);
+        const text = formatLabelChip(label);
         return (
           <Badge
             key={id}
+            render={<button type="button" />}
+            aria-label={`${tCommon("clear")}: ${text}`}
             className={chip.className}
             style={chip.style}
             onClick={() => toggleLabel(id)}
           >
-            {label.title || tCommon("unnamed")}
+            {text}
             <X size={11} />
           </Badge>
         );
