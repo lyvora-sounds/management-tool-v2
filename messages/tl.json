@@ -1942,7 +1942,18 @@
     "workingHoursWarningHeading": "Labas sa working hours",
     "workingHoursWarningWindow": "Tumatanggap lang si {name} ng Work meetings sa pagitan ng {window} ({timeZone}).",
     "workingHoursWarningDayOff": "Walang pasok si {name} sa araw na iyon ({timeZone}).",
-    "workingHoursWarningToast": "Na-save na may {count, plural, one {# babala sa working hours} other {# babala sa working hours}}."
+    "workingHoursWarningToast": "Na-save na may {count, plural, one {# babala sa working hours} other {# babala sa working hours}}.",
+    "composerTaskSourceNew": "Bagong ticket",
+    "composerTaskSourceExisting": "Existing na ticket",
+    "composerSelectTicket": "Ticket",
+    "composerSelectTicketPlaceholder": "Pumili ng ticket...",
+    "composerSearchTicketsPlaceholder": "Maghanap ng tickets...",
+    "composerNoTickets": "Walang open tickets sa board na ito.",
+    "composerTicketRequired": "Pumili ng existing na ticket na i-schedule.",
+    "composerTicketScheduled": "Na-update ang mga petsa ng ticket sa calendar.",
+    "composerTicketScheduledBadge": "Naka-schedule",
+    "existingTicketDatesWarningHeading": "May mga petsa na ang ticket na ito",
+    "existingTicketDatesWarningBody": "Naka-schedule na ito sa {dates}. Kapag nag-save ka, mapapalitan ang mga petsang iyon."
   },
   "myTasks": {
     "title": "Mga tickets ko",

@@ -1942,7 +1942,18 @@
     "workingHoursWarningHeading": "Fuera del horario laboral",
     "workingHoursWarningWindow": "{name} solo programa reuniones de Trabajo entre {window} ({timeZone}).",
     "workingHoursWarningDayOff": "{name} no trabaja ese día ({timeZone}).",
-    "workingHoursWarningToast": "Guardado con {count, plural, one {# aviso de horario laboral} other {# avisos de horario laboral}}."
+    "workingHoursWarningToast": "Guardado con {count, plural, one {# aviso de horario laboral} other {# avisos de horario laboral}}.",
+    "composerTaskSourceNew": "Nuevo ticket",
+    "composerTaskSourceExisting": "Ticket existente",
+    "composerSelectTicket": "Ticket",
+    "composerSelectTicketPlaceholder": "Selecciona un ticket...",
+    "composerSearchTicketsPlaceholder": "Buscar tickets...",
+    "composerNoTickets": "No hay tickets abiertos en este tablero.",
+    "composerTicketRequired": "Selecciona un ticket existente para programarlo.",
+    "composerTicketScheduled": "Fechas del ticket actualizadas en el calendario.",
+    "composerTicketScheduledBadge": "Programado",
+    "existingTicketDatesWarningHeading": "Este ticket ya tiene fechas",
+    "existingTicketDatesWarningBody": "Actualmente está programado para {dates}. Si guardas, se sobrescribirán esas fechas."
   },
   "myTasks": {
     "title": "Mis tickets",

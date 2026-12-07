@@ -5,9 +5,11 @@ vi.mock("@/lib/apiClient", () => ({ apiFetch: (...args: unknown[]) => apiFetch(.
 
 import {
   createCalendarEvent,
+  fetchBoardTicketsForCalendar,
   fetchCalendarEvents,
   fetchCalendarFilterOptions,
   fetchCalendarItems,
+  ticketHasExistingDates,
   updateCalendarEvent,
 } from "@/lib/calendar/fetch";
 
@@ -243,5 +245,60 @@ describe("calendar events API helpers", () => {
     });
     const errRes = await updateCalendarEvent("ev3", { title: "Hijack" });
     expect(errRes).toEqual({ ok: false, error: "Forbidden" });
+  });
+});
+
+describe("board ticket picker helpers", () => {
+  it("fetches board tickets with schedule fields and detects existing dates", async () => {
+    apiFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        tasks: [
+          {
+            id: "t1",
+            title: "Dated ticket",
+            completed: false,
+            listTitle: "To do",
+            startDate: "2026-12-10T00:00:00.000Z",
+            dueDate: "2026-12-12T23:59:00.000Z",
+            deadlineKind: "date",
+            quarter: null,
+          },
+          {
+            id: "t2",
+            title: "EoQ ticket",
+            completed: false,
+            listTitle: "Backlog",
+            startDate: null,
+            dueDate: null,
+            deadlineKind: "eoq",
+            quarter: "2026-Q4",
+          },
+          {
+            id: "t3",
+            title: "Undated ticket",
+            completed: false,
+            listTitle: "Backlog",
+            startDate: null,
+            dueDate: null,
+            deadlineKind: "date",
+            quarter: null,
+          },
+          { id: 99, title: "Malformed" },
+        ],
+      }),
+    });
+
+    const tickets = await fetchBoardTicketsForCalendar("b1");
+    expect(apiFetch).toHaveBeenCalledWith("/api/boards/b1/tasks");
+    expect(tickets).toHaveLength(3);
+    expect(ticketHasExistingDates(tickets[0]!)).toBe(true);
+    expect(ticketHasExistingDates(tickets[1]!)).toBe(true);
+    expect(ticketHasExistingDates(tickets[2]!)).toBe(false);
+  });
+
+  it("returns empty array when board tickets fetch fails", async () => {
+    apiFetch.mockResolvedValueOnce({ ok: false, status: 403 });
+    expect(await fetchBoardTicketsForCalendar("b1")).toEqual([]);
   });
 });
