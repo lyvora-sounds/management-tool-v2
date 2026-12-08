@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   detectMeetingProvider,
+  formatShortLocationUrl,
+  isValidLocation,
   isValidMeetingUrl,
   meetingProviderLabel,
+  parseHttpUrl,
 } from "@/lib/calendar/meetingUrl";
 
 describe("detectMeetingProvider", () => {
@@ -48,5 +51,36 @@ describe("meetingProviderLabel", () => {
     expect(meetingProviderLabel("discord")).toBe("Discord");
     expect(meetingProviderLabel("other")).toBe("Meeting link");
     expect(meetingProviderLabel("other", { other: "Enlace" })).toBe("Enlace");
+  });
+});
+
+describe("location URL helpers", () => {
+  it("parses http and https URLs and ignores plain text or unsafe schemes", () => {
+    expect(parseHttpUrl("https://www.google.com/maps?q=HQ")?.hostname).toBe("www.google.com");
+    expect(parseHttpUrl("http://localhost:3000/room")?.port).toBe("3000");
+    expect(parseHttpUrl("Conference Room 4B")).toBeNull();
+    expect(parseHttpUrl("javascript:alert(1)")).toBeNull();
+    expect(parseHttpUrl("   ")).toBeNull();
+  });
+
+  it("validates plain text and http(s) URLs while rejecting malformed or unsafe schemes", () => {
+    expect(isValidLocation("")).toBe(true);
+    expect(isValidLocation("Building 3, 10:30 AM")).toBe(true);
+    expect(isValidLocation("https://maps.google.com/?q=Office")).toBe(true);
+    expect(isValidLocation("http://localhost:3000/room")).toBe(true);
+    expect(isValidLocation("https://")).toBe(false);
+    expect(isValidLocation("ftp://files.example.com")).toBe(false);
+    expect(isValidLocation("javascript:alert(1)")).toBe(false);
+    expect(isValidLocation("a".repeat(501))).toBe(false);
+  });
+
+  it("shortens URLs cleanly for display", () => {
+    const short = parseHttpUrl("https://www.google.com/")!;
+    expect(formatShortLocationUrl(short)).toBe("google.com");
+
+    const long = parseHttpUrl("https://www.example.com/rooms/executive-suite/building-a?floor=12&wing=north")!;
+    const formatted = formatShortLocationUrl(long, 32);
+    expect(formatted.endsWith("…")).toBe(true);
+    expect(formatted.length).toBe(32);
   });
 });

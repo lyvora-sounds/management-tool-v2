@@ -71,6 +71,7 @@ export type TaskModel = {
   dueDate: Date | null;
   /** "date" | "eoq" — stub until OpenAPI regenerates (CAL-E01). */
   deadlineKind: "date" | "eoq";
+  calendarColor?: string | null;
   archived: boolean;
   archivedAt: Date | null;
   quarter: string | null;

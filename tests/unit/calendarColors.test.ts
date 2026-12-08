@@ -161,7 +161,7 @@ describe("fetchCalendarColorPrefs & saveCalendarColorPrefs", () => {
     });
 
     const prefs = await fetchCalendarColorPrefs();
-    expect(apiFetch).toHaveBeenCalledWith("/api/calendar/colors");
+    expect(apiFetch).toHaveBeenCalledWith("/api/calendar/colors", { cache: "no-store" });
     expect(prefs).toEqual({
       tasks: "#8b5cf6",
       work: DEFAULT_CALENDAR_COLORS.work,
@@ -206,5 +206,37 @@ describe("fetchCalendarColorPrefs & saveCalendarColorPrefs", () => {
     });
     const errRes = await saveCalendarColorPrefs({ tasks: "bad" });
     expect(errRes).toEqual({ ok: false, error: "Invalid color" });
+  });
+
+  it("updates resolved color immediately when custom color is set, changed, or cleared", () => {
+    const initial = normalizeCalendarEvent({
+      id: "ev-color",
+      itemType: "event",
+      calendarKind: "work",
+      color: null,
+      title: "Sync",
+      startsAt: "2026-12-10T10:00:00.000Z",
+      endsAt: "2026-12-10T11:00:00.000Z",
+      owner: { id: "u1", name: "Ana", email: "ana@example.com" },
+      guests: [],
+    })!;
+    expect(resolveCalendarItemColor(initial, CUSTOM_PREFS)).toMatchObject({
+      hex: "#06b6d4",
+      isCustom: false,
+    });
+
+    const updated = { ...initial, color: "#ec4899" };
+    expect(resolveCalendarItemColor(updated, CUSTOM_PREFS)).toMatchObject({
+      hex: "#ec4899",
+      accentColor: "#ec4899",
+      surfaceBg: "rgba(236, 72, 153, 0.14)",
+      isCustom: true,
+    });
+
+    const cleared = { ...updated, color: null };
+    expect(resolveCalendarItemColor(cleared, CUSTOM_PREFS)).toMatchObject({
+      hex: "#06b6d4",
+      isCustom: false,
+    });
   });
 });

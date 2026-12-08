@@ -184,7 +184,7 @@ function parseColorPrefsPayload(raw: unknown): CalendarColorPrefs | null {
 
 export async function fetchCalendarColorPrefs(): Promise<CalendarColorPrefs | null> {
   try {
-    const res = await apiFetch("/api/calendar/colors");
+    const res = await apiFetch("/api/calendar/colors", { cache: "no-store" });
     if (!res.ok) return null;
     const raw = await res.json().catch(() => null);
     return parseColorPrefsPayload(raw);

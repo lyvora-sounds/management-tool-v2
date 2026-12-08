@@ -24,6 +24,7 @@ import {
   Flag,
   GitPullRequest,
   Link2,
+  Palette,
   X,
 } from "lucide-react";
 import {
@@ -90,6 +91,7 @@ import { TicketSheetBar } from "./TicketSheetBar";
 import { TaskCustomFields } from "../TaskCustomFields/TaskCustomFields";
 import { TaskHierarchy } from "../TaskHierarchy/TaskHierarchy";
 import { FieldGroupInfoHint } from "../FieldGroupInfoHint/FieldGroupInfoHint";
+import { CalendarColorSwatches } from "@/components/Shared/CalendarColorSwatches";
 import { hierarchyNodesFromLists } from "../TaskHierarchy/hierarchyNodes";
 import type { Priority } from "../TaskPriority/TaskPriority.constants";
 import type { LabelModel } from "@/lib/modelTypes";
@@ -242,6 +244,9 @@ export function TaskModal({
   );
   const [currentDeadlineKind, setCurrentDeadlineKind] = useState<"date" | "eoq">(
     currentTask.deadlineKind ?? "date",
+  );
+  const [calendarColor, setCalendarColor] = useState<string | null>(
+    currentTask.calendarColor ?? null,
   );
   const [descriptionLanguage, setDescriptionLanguage] =
     useState<DescriptionLanguage>(
@@ -450,6 +455,7 @@ export function TaskModal({
       setPriority((currentTask.priority as Priority) ?? null);
       setCurrentEpicId(currentTask.epicId ?? null);
       setCurrentQuarter(currentTask.quarter ?? "");
+      setCalendarColor(currentTask.calendarColor ?? null);
       setEditingTitle(false);
       setEditingDescription(false);
     }, 0);
@@ -583,6 +589,27 @@ export function TaskModal({
       }
     } catch {
       toast.error(t("moveError"));
+    }
+  };
+
+  const saveCalendarColor = async (nextColor: string | null) => {
+    if (!canEdit) return;
+    const prev = calendarColor;
+    setCalendarColor(nextColor);
+    updateTask(currentListId, currentTask.id, { calendarColor: nextColor });
+    try {
+      const res = await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ calendarColor: nextColor }),
+      });
+      if (!res.ok) {
+        throw new Error("calendar_color_failed");
+      }
+    } catch {
+      setCalendarColor(prev);
+      updateTask(currentListId, currentTask.id, { calendarColor: prev });
+      toast.error(t("calendarColorError"));
     }
   };
 
@@ -1527,6 +1554,31 @@ export function TaskModal({
                           {label.title}
                         </Badge>
                       ))}
+                    </div>
+                  )}
+                  {(canEdit || calendarColor) && (
+                    <div className="flex flex-col gap-1.5 pt-1">
+                      <span className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                        <Palette size={13} />
+                        <span>{t("calendarColorLabel")}</span>
+                      </span>
+                      {canEdit ? (
+                        <CalendarColorSwatches
+                          compact
+                          value={calendarColor}
+                          onChange={(nextColor) => void saveCalendarColor(nextColor)}
+                          label={t("calendarColorLabel")}
+                          defaultLabel={t("calendarColorDefault")}
+                        />
+                      ) : (
+                        calendarColor && (
+                          <span
+                            className="size-5 rounded-full border border-border/60 inline-block"
+                            style={{ backgroundColor: calendarColor }}
+                            aria-label={calendarColor}
+                          />
+                        )
+                      )}
                     </div>
                   )}
                   <TaskAttachments
