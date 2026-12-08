@@ -64,7 +64,9 @@ import {
 } from "@/lib/calendar/items";
 import {
   detectMeetingProvider,
+  formatShortLocationUrl,
   meetingProviderLabel,
+  parseHttpUrl,
 } from "@/lib/calendar/meetingUrl";
 import {
   EMPTY_CALENDAR_FILTERS,
@@ -94,7 +96,7 @@ import {
   type WorkingHoursSchedule,
 } from "@/lib/calendar/workingHours";
 import { CalendarColorsPopover } from "./CalendarColorsPopover";
-import { CalendarColorSwatches, CalendarComposerModal } from "./CalendarComposerModal";
+import { CalendarComposerModal, type ComposerSavedResult } from "./CalendarComposerModal";
 import { CalendarFilter } from "./CalendarFilter";
 import { CalendarTimeGrid } from "./CalendarTimeGrid";
 
@@ -516,33 +518,36 @@ export default function CalendarPage() {
     );
   };
 
-  const updateEventColor = async (item: CalendarEventItem, nextColor: string | null) => {
-    const prevColor = item.color ?? null;
-    setItems((curr) =>
-      curr.map((entry) =>
-        entry.kind === "events" && !isBusyOnly(entry) && entry.id === item.id
-          ? { ...entry, color: nextColor }
-          : entry,
-      ),
-    );
-    const res = await updateCalendarEvent(item.id, { color: nextColor });
-    if (!res.ok) {
-      setItems((curr) =>
-        curr.map((entry) =>
-          entry.kind === "events" && !isBusyOnly(entry) && entry.id === item.id
-            ? { ...entry, color: prevColor }
-            : entry,
-        ),
-      );
-      toast.error(t("itemColorError"));
-      return;
-    }
-    setItems((curr) =>
-      curr.map((entry) =>
-        entry.kind === "events" && !isBusyOnly(entry) && entry.id === item.id ? res.event : entry,
-      ),
-    );
-  };
+  const handleComposerSaved = useCallback(
+    (saved?: ComposerSavedResult) => {
+      if (saved?.event) {
+        const savedEvent = saved.event;
+        setItems((curr) => {
+          const exists = curr.some(
+            (entry) => entry.kind === "events" && !isBusyOnly(entry) && entry.id === savedEvent.id,
+          );
+          if (exists) {
+            return curr.map((entry) =>
+              entry.kind === "events" && !isBusyOnly(entry) && entry.id === savedEvent.id
+                ? savedEvent
+                : entry,
+            );
+          }
+          return [...curr, savedEvent];
+        });
+      }
+      if (saved?.taskColorUpdate) {
+        const { id, calendarColor } = saved.taskColorUpdate;
+        setItems((curr) =>
+          curr.map((entry) =>
+            entry.kind === "tickets" && entry.id === id ? { ...entry, calendarColor } : entry,
+          ),
+        );
+      }
+      load();
+    },
+    [load],
+  );
 
   const updateTaskList = async (item: CalendarTaskItem, nextListId: string) => {
     const targetList = filterOptions.lists.find(
@@ -603,37 +608,6 @@ export default function CalendarPage() {
         ),
       );
       toast.error(t("ticketStatusError"));
-    }
-  };
-
-  const updateTaskColor = async (item: CalendarTaskItem, nextColor: string | null) => {
-    const prevColor = item.calendarColor ?? null;
-    setItems((curr) =>
-      curr.map((entry) =>
-        entry.kind === "tickets" && entry.id === item.id
-          ? { ...entry, calendarColor: nextColor }
-          : entry,
-      ),
-    );
-
-    try {
-      const res = await apiFetch(`/api/tasks/updateTask/${encodeURIComponent(item.id)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ calendarColor: nextColor }),
-      });
-      if (!res.ok) {
-        throw new Error("color_update_failed");
-      }
-    } catch {
-      setItems((curr) =>
-        curr.map((entry) =>
-          entry.kind === "tickets" && entry.id === item.id
-            ? { ...entry, calendarColor: prevColor }
-            : entry,
-        ),
-      );
-      toast.error(t("itemColorError"));
     }
   };
 
@@ -739,9 +713,15 @@ export default function CalendarPage() {
       return (
         <div
           key={`${item.kind}-${item.id}`}
-          style={{ borderLeftColor: resolvedColor.accentColor }}
+          style={{
+            backgroundColor: resolvedColor.surfaceBg,
+            borderTopColor: resolvedColor.borderColor,
+            borderRightColor: resolvedColor.borderColor,
+            borderBottomColor: resolvedColor.borderColor,
+            borderLeftColor: resolvedColor.accentColor,
+          }}
           className={cn(
-            "flex flex-col gap-2 rounded-lg border border-l-[3px] p-2.5 bg-background transition-shadow",
+            "flex flex-col gap-2 rounded-lg border border-l-[3px] p-2.5 transition-shadow",
             isHighlighted && "ring-2 ring-primary/50",
           )}
         >
@@ -827,12 +807,26 @@ export default function CalendarPage() {
                 </a>
               )}
 
-              {item.location && (
-                <div className="flex items-center gap-1 text-xs text-muted-foreground truncate">
-                  <MapPin size={12} className="shrink-0" />
-                  <span className="truncate">{item.location}</span>
-                </div>
-              )}
+              {item.location && (() => {
+                const locationUrl = parseHttpUrl(item.location);
+                return locationUrl ? (
+                  <a
+                    href={locationUrl.toString()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={item.location}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline w-fit max-w-full"
+                  >
+                    <MapPin size={12} className="shrink-0" />
+                    <span className="truncate">{formatShortLocationUrl(locationUrl)}</span>
+                  </a>
+                ) : (
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground truncate">
+                    <MapPin size={12} className="shrink-0" />
+                    <span className="truncate">{item.location}</span>
+                  </div>
+                );
+              })()}
 
               {item.guests.length > 0 && (
                 <div className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -880,19 +874,6 @@ export default function CalendarPage() {
               </Button>
             )}
           </div>
-
-          {isOwner && (
-            <div className="pt-1 border-t border-border/50 flex flex-col gap-1">
-              <span className="text-xs text-muted-foreground">{t("itemColorLabel")}</span>
-              <CalendarColorSwatches
-                compact
-                value={item.color ?? null}
-                onChange={(nextColor) => updateEventColor(item, nextColor)}
-                label={t("itemColorLabel")}
-                defaultLabel={t("itemColorDefault")}
-              />
-            </div>
-          )}
         </div>
       );
     }
@@ -979,9 +960,15 @@ export default function CalendarPage() {
     return (
       <div
         key={`${item.kind}-${item.id}`}
-        style={{ borderLeftColor: resolvedColor.accentColor }}
+        style={{
+          backgroundColor: resolvedColor.surfaceBg,
+          borderTopColor: resolvedColor.borderColor,
+          borderRightColor: resolvedColor.borderColor,
+          borderBottomColor: resolvedColor.borderColor,
+          borderLeftColor: resolvedColor.accentColor,
+        }}
         className={cn(
-          "flex flex-col gap-2 rounded-lg border border-l-[3px] p-2.5 bg-background transition-shadow",
+          "flex flex-col gap-2 rounded-lg border border-l-[3px] p-2.5 transition-shadow",
           isHighlighted && "ring-2 ring-primary/50",
         )}
       >
@@ -1005,7 +992,11 @@ export default function CalendarPage() {
             <div className="flex flex-wrap items-center gap-1.5">
               <span
                 className="w-2 h-2 rounded-full shrink-0"
-                style={{ backgroundColor: item.list.board.color ?? resolvedColor.accentColor }}
+                style={{
+                  backgroundColor: resolvedColor.isCustom
+                    ? resolvedColor.accentColor
+                    : (item.list.board.color ?? resolvedColor.accentColor),
+                }}
               />
               <span className="text-xs text-muted-foreground truncate">
                 {item.list.board.title}
@@ -1098,17 +1089,6 @@ export default function CalendarPage() {
           >
             <ExternalLink size={12} />
           </Button>
-        </div>
-
-        <div className="pt-1 border-t border-border/50 flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">{t("itemColorLabel")}</span>
-          <CalendarColorSwatches
-            compact
-            value={item.calendarColor ?? null}
-            onChange={(nextColor) => void updateTaskColor(item, nextColor)}
-            label={t("itemColorLabel")}
-            defaultLabel={t("itemColorDefault")}
-          />
         </div>
       </div>
     );
@@ -1363,7 +1343,9 @@ export default function CalendarPage() {
                                         ? {}
                                         : {
                                             backgroundColor: barColor.surfaceBg,
-                                            borderColor: barColor.borderColor,
+                                            borderTopColor: barColor.borderColor,
+                                            borderRightColor: barColor.borderColor,
+                                            borderBottomColor: barColor.borderColor,
                                             borderLeftColor: barColor.accentColor,
                                             color: barColor.textColor,
                                           }),
@@ -1539,7 +1521,7 @@ export default function CalendarPage() {
         ownUserId={ownUserId}
         timeZone={timeZone}
         secondaryTimeZone={secondaryTimeZone}
-        onSaved={load}
+        onSaved={handleComposerSaved}
       />
     </div>
   );

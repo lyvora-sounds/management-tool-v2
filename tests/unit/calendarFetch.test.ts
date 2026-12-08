@@ -103,7 +103,7 @@ describe("fetchCalendarFilterOptions", () => {
     });
 
     const opts = await fetchCalendarFilterOptions();
-    expect(apiFetch).toHaveBeenCalledWith("/api/calendar/options");
+    expect(apiFetch).toHaveBeenCalledWith("/api/calendar/options", { cache: "no-store" });
     expect(opts).toEqual({
       boards: [{ id: "b1", title: "Alpha", color: "#6366f1" }],
       lists: [{ id: "li1", title: "To do", boardId: "b1" }],
@@ -153,6 +153,7 @@ describe("calendar events API helpers", () => {
 
     expect(apiFetch).toHaveBeenCalledWith(
       expect.stringMatching(/^\/api\/calendar\/events\?view=week&anchor=.*&timeZone=UTC$/),
+      { cache: "no-store" },
     );
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({

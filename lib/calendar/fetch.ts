@@ -41,7 +41,7 @@ export async function fetchCalendarItems(
     kinds: kindsParam,
   });
 
-  const ranged = await apiFetch(`/api/calendar?${rangeParams.toString()}`);
+  const ranged = await apiFetch(`/api/calendar?${rangeParams.toString()}`, { cache: "no-store" });
   if (ranged.ok) {
     return parseCalendarPayload(await ranged.json());
   }
@@ -125,7 +125,7 @@ export async function fetchCalendarEvents(options: {
       anchor: toIsoDateParam(options.anchor),
       timeZone: options.timeZone,
     });
-    const res = await apiFetch(`/api/calendar/events?${params.toString()}`);
+    const res = await apiFetch(`/api/calendar/events?${params.toString()}`, { cache: "no-store" });
     if (!res.ok) return [];
     const data = await res.json();
     if (!Array.isArray(data)) return [];
@@ -233,7 +233,7 @@ export async function deleteCalendarEvent(
 
 export async function fetchCalendarFilterOptions(): Promise<CalendarFilterApiOptions | null> {
   try {
-    const res = await apiFetch("/api/calendar/options");
+    const res = await apiFetch("/api/calendar/options", { cache: "no-store" });
     if (!res.ok) return null;
     const raw = (await res.json()) as Record<string, unknown> | null;
     if (!raw || typeof raw !== "object") return null;

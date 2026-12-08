@@ -36,6 +36,40 @@ export function detectMeetingProvider(url: string): MeetingProvider {
   return "other";
 }
 
+export function parseHttpUrl(raw: string | null | undefined): URL | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function isValidLocation(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return true;
+  if (trimmed.length > 500) return false;
+  if (/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(trimmed) || /^(?:https?|ftp|javascript|data|vbscript|file):/i.test(trimmed)) {
+    return parseHttpUrl(trimmed) !== null;
+  }
+  return true;
+}
+
+export function formatShortLocationUrl(url: URL, maxLength = 42): string {
+  const host = url.hostname.replace(/^www\./i, "");
+  const hostWithPort = url.port ? `${host}:${url.port}` : host;
+  const path = url.pathname === "/" ? "" : url.pathname;
+  const display = `${hostWithPort}${path}${url.search}`;
+  if (display.length <= maxLength) return display;
+  return `${display.slice(0, Math.max(1, maxLength - 1))}…`;
+}
+
 export function isValidMeetingUrl(raw: string): boolean {
   const trimmed = raw.trim();
   if (!trimmed) return true;

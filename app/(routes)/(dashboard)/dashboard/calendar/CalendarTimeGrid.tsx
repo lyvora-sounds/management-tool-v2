@@ -283,7 +283,9 @@ export function CalendarTimeGrid({
                                 ? {}
                                 : {
                                     backgroundColor: color.surfaceBg,
-                                    borderColor: color.borderColor,
+                                    borderTopColor: color.borderColor,
+                                    borderRightColor: color.borderColor,
+                                    borderBottomColor: color.borderColor,
                                     borderLeftColor: color.accentColor,
                                     color: color.textColor,
                                   }),
@@ -512,7 +514,9 @@ export function CalendarTimeGrid({
                                 ? {}
                                 : {
                                     backgroundColor: color.surfaceBg,
-                                    borderColor: color.borderColor,
+                                    borderTopColor: color.borderColor,
+                                    borderRightColor: color.borderColor,
+                                    borderBottomColor: color.borderColor,
                                     borderLeftColor: color.accentColor,
                                     color: color.textColor,
                                   }),
