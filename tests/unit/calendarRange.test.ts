@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   intervalIntersectsRange,
+  isDateInViewPeriod,
   rangeForView,
   shiftAnchor,
   startOfWeekMonday,
@@ -47,6 +48,16 @@ describe("calendar range helpers", () => {
     expect(
       intervalIntersectsRange(new Date(2026, 11, 1), new Date(2026, 11, 2), day),
     ).toBe(false);
+  });
+
+  it("checks whether today falls inside the active month, week, or day period", () => {
+    const today = new Date(2026, 11, 9, 14, 30);
+    expect(isDateInViewPeriod(today, "month", new Date(2026, 11, 1))).toBe(true);
+    expect(isDateInViewPeriod(today, "month", new Date(2026, 10, 1))).toBe(false);
+    expect(isDateInViewPeriod(today, "week", new Date(2026, 11, 7))).toBe(true);
+    expect(isDateInViewPeriod(today, "week", new Date(2026, 11, 14))).toBe(false);
+    expect(isDateInViewPeriod(today, "day", new Date(2026, 11, 1), new Date(2026, 11, 9))).toBe(true);
+    expect(isDateInViewPeriod(today, "day", new Date(2026, 11, 9), new Date(2026, 11, 10))).toBe(false);
   });
 });
 

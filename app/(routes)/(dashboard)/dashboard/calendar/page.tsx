@@ -41,8 +41,16 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { apiFetch } from "@/lib/apiClient";
 import { dateLocale } from "@/i18n/routing";
+import { calendarNavShortcutFor } from "@/lib/shortcuts";
+import { useShortcutsEnabled } from "@/lib/useShortcutsEnabled";
 import { useBoardsStore } from "@/store/useBoardsStore";
 import {
   defaultCalendarColorPrefs,
@@ -81,6 +89,7 @@ import {
 } from "@/lib/calendar/filters";
 import {
   daysInRange,
+  isDateInViewPeriod,
   rangeForView,
   shiftAnchor,
   startOfLocalDay,
@@ -224,6 +233,7 @@ export default function CalendarPage() {
   const [editingEvent, setEditingEvent] = useState<CalendarEventItem | null>(null);
   const [colorsOpen, setColorsOpen] = useState(false);
   const moreMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const shortcutsOn = useShortcutsEnabled();
   const storeBoards = useBoardsStore((s) => s.boards);
   const ownUserId = useBoardsStore((s) => s.ownUserId);
 
@@ -434,7 +444,7 @@ export default function CalendarPage() {
     return `${tMonths(MONTH_KEYS[anchor.getMonth()]!)} ${anchor.getFullYear()}`;
   }, [view, selected, anchor, range, loc, tMonths]);
 
-  const goPrev = () => {
+  const goPrev = useCallback(() => {
     setHighlightedItemId(null);
     if (view === "day") {
       const nextDay = shiftAnchor("day", selected ?? anchor, -1);
@@ -444,8 +454,9 @@ export default function CalendarPage() {
       setSelected(null);
       setAnchor((a) => shiftAnchor(view, a, -1));
     }
-  };
-  const goNext = () => {
+  }, [view, selected, anchor]);
+
+  const goNext = useCallback(() => {
     setHighlightedItemId(null);
     if (view === "day") {
       const nextDay = shiftAnchor("day", selected ?? anchor, 1);
@@ -455,13 +466,47 @@ export default function CalendarPage() {
       setSelected(null);
       setAnchor((a) => shiftAnchor(view, a, 1));
     }
-  };
-  const goToday = () => {
+  }, [view, selected, anchor]);
+
+  const todayInCurrentPeriod = useMemo(
+    () => isDateInViewPeriod(today, view, anchor, selected),
+    [today, view, anchor, selected],
+  );
+
+  const goToday = useCallback(() => {
+    if (todayInCurrentPeriod) return;
     const todayDay = startOfLocalDay(new Date());
     setHighlightedItemId(null);
     setAnchor(todayDay);
     setSelected(todayDay);
-  };
+  }, [todayInCurrentPeriod]);
+
+  useEffect(() => {
+    if (!shortcutsOn) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const hasOpenOverlay =
+        composerOpen ||
+        colorsOpen ||
+        document.querySelector(
+          '[role="dialog"], [role="alertdialog"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"]',
+        ) !== null;
+      const action = calendarNavShortcutFor(e, { hasOpenOverlay });
+      if (!action) return;
+      if (action === "today") {
+        if (todayInCurrentPeriod) return;
+        e.preventDefault();
+        goToday();
+      } else if (action === "prev") {
+        e.preventDefault();
+        goPrev();
+      } else if (action === "next") {
+        e.preventDefault();
+        goNext();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [shortcutsOn, composerOpen, colorsOpen, todayInCurrentPeriod, goToday, goPrev, goNext]);
 
   const openItem = (item: CalendarItem) => {
     if (isBusyOnly(item) || isEventItem(item)) return;
@@ -1124,60 +1169,108 @@ export default function CalendarPage() {
     <div className="flex flex-col h-full p-3 sm:p-6 gap-3 sm:gap-4">
       <h1 className="sr-only">{t("title")}</h1>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        {/* Left: Today, prev/next, period title, compact time-zone chip */}
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={goToday}
-            className="h-8 text-xs cursor-pointer"
-          >
-            {t("today")}
-          </Button>
-          <div className="flex items-center">
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              onClick={goPrev}
-              aria-label={t("prev")}
-              className="h-8 w-8 rounded-r-none border-r-0 cursor-pointer"
-            >
-              <ChevronLeft size={16} />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              onClick={goNext}
-              aria-label={t("next")}
-              className="h-8 w-8 rounded-l-none cursor-pointer"
-            >
-              <ChevronRight size={16} />
-            </Button>
-          </div>
-          <span className="text-base sm:text-lg font-semibold capitalize truncate">
-            {titleLabel}
-          </span>
-          <CalendarTimeZonePopover
-            timeZone={timeZone}
-            secondaryTimeZone={secondaryTimeZone}
-            commonTimeZones={commonTimeZones}
-            timeZoneItems={timeZoneItems}
-            peopleWithTimeZone={peopleWithTimeZone}
-            compareItems={compareItems}
-            compareSelectValue={compareSelectValue}
-            onPrimaryTimeZoneChange={(val) => void handlePrimaryTimeZoneChange(val)}
-            onCompareZoneChange={(val) => void handleCompareZoneChange(val)}
-          />
-          {loading && (
-            <Loader2
-              className="h-3.5 w-3.5 animate-spin text-muted-foreground shrink-0"
-              aria-label={tCommon("loading")}
+        {/* Left: Period title, prev/next arrows, Today, compact time-zone chip */}
+        <TooltipProvider delay={300}>
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <span className="text-base sm:text-lg font-semibold capitalize truncate min-w-44 sm:min-w-48">
+              {titleLabel}
+            </span>
+            <div className="flex items-center">
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      onClick={goPrev}
+                      aria-label={t("prev")}
+                      aria-keyshortcuts={shortcutsOn ? "ArrowLeft" : undefined}
+                      className="h-8 w-8 rounded-r-none border-r-0 cursor-pointer"
+                    >
+                      <ChevronLeft size={16} />
+                    </Button>
+                  }
+                />
+                <TooltipContent side="bottom">
+                  <span>{t("prev")}</span>
+                  {shortcutsOn && (
+                    <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-xs">
+                      ←
+                    </kbd>
+                  )}
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      onClick={goNext}
+                      aria-label={t("next")}
+                      aria-keyshortcuts={shortcutsOn ? "ArrowRight" : undefined}
+                      className="h-8 w-8 rounded-l-none cursor-pointer"
+                    >
+                      <ChevronRight size={16} />
+                    </Button>
+                  }
+                />
+                <TooltipContent side="bottom">
+                  <span>{t("next")}</span>
+                  {shortcutsOn && (
+                    <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-xs">
+                      →
+                    </kbd>
+                  )}
+                </TooltipContent>
+              </Tooltip>
+            </div>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={todayInCurrentPeriod}
+                    onClick={goToday}
+                    aria-keyshortcuts={shortcutsOn ? "T" : undefined}
+                    className="h-8 text-xs cursor-pointer"
+                  >
+                    {t("today")}
+                  </Button>
+                }
+              />
+              <TooltipContent side="bottom">
+                <span>{t("today")}</span>
+                {shortcutsOn && (
+                  <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-xs">
+                    T
+                  </kbd>
+                )}
+              </TooltipContent>
+            </Tooltip>
+            <CalendarTimeZonePopover
+              timeZone={timeZone}
+              secondaryTimeZone={secondaryTimeZone}
+              commonTimeZones={commonTimeZones}
+              timeZoneItems={timeZoneItems}
+              peopleWithTimeZone={peopleWithTimeZone}
+              compareItems={compareItems}
+              compareSelectValue={compareSelectValue}
+              onPrimaryTimeZoneChange={(val) => void handlePrimaryTimeZoneChange(val)}
+              onCompareZoneChange={(val) => void handleCompareZoneChange(val)}
             />
-          )}
-        </div>
+            {loading && (
+              <Loader2
+                className="h-3.5 w-3.5 animate-spin text-muted-foreground shrink-0"
+                aria-label={tCommon("loading")}
+              />
+            )}
+          </div>
+        </TooltipProvider>
 
         {/* Right: View switcher, Filter, More menu (Colors + Availability), + New */}
         <div className="flex flex-wrap items-center gap-2 shrink-0">
