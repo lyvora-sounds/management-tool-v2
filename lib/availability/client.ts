@@ -3,13 +3,22 @@ import type {
   AvailabilityBooking,
   AvailabilitySettings,
   AvailabilitySlot,
+  CalendarKind,
+  CalendarVisibilityRule,
   CreateBookingBody,
   CreateSlotBody,
-  PatchBookingBody,
+  CreateVisibilityRuleBody,
+  RescheduleBookingBody,
   SharedAvailabilityPayload,
+  SlotStatus,
+  VisibilityPolicy,
 } from "./types";
 
-async function readJson<T>(res: Response): Promise<{ ok: true; data: T } | { ok: false; status: number; error: string }> {
+export type ApiResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; status: number; error: string };
+
+async function readJson<T>(res: Response): Promise<ApiResult<T>> {
   let body: unknown = null;
   try {
     body = await res.json();
@@ -33,18 +42,61 @@ export async function fetchAvailabilitySettings() {
   return readJson<AvailabilitySettings>(res);
 }
 
-export async function saveAvailabilitySettings(body: Partial<AvailabilitySettings> & { rotateShareToken?: boolean }) {
+export async function updateAvailabilitySettings(body: { visibilityMode: VisibilityPolicy }) {
   const res = await apiFetch("/api/availability/settings", {
-    method: "PUT",
+    method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   return readJson<AvailabilitySettings>(res);
 }
 
-export async function fetchAvailabilitySlots(query: { from: string; to: string; calendarKind?: string }) {
+export async function enableAvailabilityShare(opts: { rotate?: boolean } = {}) {
+  const res = await apiFetch("/api/availability/settings/share", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(opts.rotate ? { rotate: true } : {}),
+  });
+  return readJson<AvailabilitySettings>(res);
+}
+
+export async function disableAvailabilityShare() {
+  const res = await apiFetch("/api/availability/settings/share", {
+    method: "DELETE",
+  });
+  return readJson<AvailabilitySettings>(res);
+}
+
+export async function fetchVisibilityRules() {
+  const res = await apiFetch("/api/availability/visibility");
+  return readJson<CalendarVisibilityRule[]>(res);
+}
+
+export async function createVisibilityRule(body: CreateVisibilityRuleBody) {
+  const res = await apiFetch("/api/availability/visibility", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return readJson<CalendarVisibilityRule>(res);
+}
+
+export async function deleteVisibilityRule(id: string) {
+  const res = await apiFetch(`/api/availability/visibility/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+  return readJson<{ ok: true }>(res);
+}
+
+export async function fetchAvailabilitySlots(query: {
+  from: string;
+  to: string;
+  kind?: CalendarKind;
+  status?: SlotStatus;
+}) {
   const params = new URLSearchParams({ from: query.from, to: query.to });
-  if (query.calendarKind) params.set("calendarKind", query.calendarKind);
+  if (query.kind) params.set("kind", query.kind);
+  if (query.status) params.set("status", query.status);
   const res = await apiFetch(`/api/availability/slots?${params}`);
   return readJson<AvailabilitySlot[]>(res);
 }
@@ -59,44 +111,64 @@ export async function createAvailabilitySlot(body: CreateSlotBody) {
 }
 
 export async function deleteAvailabilitySlot(id: string) {
-  const res = await apiFetch(`/api/availability/slots/${encodeURIComponent(id)}`, { method: "DELETE" });
+  const res = await apiFetch(`/api/availability/slots/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
   if (res.status === 204 || res.ok) return { ok: true as const };
   return readJson<never>(res);
 }
 
-export async function fetchAvailabilityBookings(query: { from?: string; to?: string; status?: string } = {}) {
+export async function fetchAvailabilityBookings(
+  query: {
+    role?: "host" | "guest" | "all";
+    from?: string;
+    to?: string;
+    status?: "confirmed" | "cancelled";
+    kind?: CalendarKind;
+  } = {},
+) {
   const params = new URLSearchParams();
+  if (query.role) params.set("role", query.role);
   if (query.from) params.set("from", query.from);
   if (query.to) params.set("to", query.to);
   if (query.status) params.set("status", query.status);
+  if (query.kind) params.set("kind", query.kind);
   const qs = params.toString();
   const res = await apiFetch(`/api/availability/bookings${qs ? `?${qs}` : ""}`);
   return readJson<AvailabilityBooking[]>(res);
 }
 
-export async function patchAvailabilityBooking(id: string, body: PatchBookingBody) {
-  const res = await apiFetch(`/api/availability/bookings/${encodeURIComponent(id)}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  return readJson<AvailabilityBooking>(res);
-}
-
-export async function fetchSharedAvailability(token: string, query: { from: string; to: string; calendarKind?: string }) {
-  const params = new URLSearchParams({ from: query.from, to: query.to });
-  if (query.calendarKind) params.set("calendarKind", query.calendarKind);
-  const res = await apiFetch(`/api/shared/availability/${encodeURIComponent(token)}?${params}`, {
-    // Public share: still go through apiFetch so the route map applies; token is the auth.
-  });
-  return readJson<SharedAvailabilityPayload>(res);
-}
-
-export async function createSharedBooking(token: string, body: CreateBookingBody) {
-  const res = await apiFetch(`/api/shared/availability/${encodeURIComponent(token)}/bookings`, {
+export async function createAvailabilityBooking(body: CreateBookingBody) {
+  const res = await apiFetch("/api/availability/bookings", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   return readJson<AvailabilityBooking>(res);
+}
+
+export async function cancelAvailabilityBooking(id: string) {
+  const res = await apiFetch(`/api/availability/bookings/${encodeURIComponent(id)}/cancel`, {
+    method: "POST",
+  });
+  return readJson<AvailabilityBooking>(res);
+}
+
+export async function rescheduleAvailabilityBooking(id: string, body: RescheduleBookingBody) {
+  const res = await apiFetch(`/api/availability/bookings/${encodeURIComponent(id)}/reschedule`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return readJson<AvailabilityBooking>(res);
+}
+
+export async function fetchSharedAvailability(
+  token: string,
+  query: { from: string; to: string; kind?: CalendarKind },
+) {
+  const params = new URLSearchParams({ from: query.from, to: query.to });
+  if (query.kind) params.set("kind", query.kind);
+  const res = await apiFetch(`/api/shared/availability/${encodeURIComponent(token)}?${params}`);
+  return readJson<SharedAvailabilityPayload>(res);
 }

@@ -29,6 +29,11 @@ const MIGRATED: Route[] = [
   // Search
   { method: "GET", pattern: /^\/api\/search$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/calendar$/, to: sameUnderV1 },
+  { method: "GET", pattern: /^\/api\/calendar\/options$/, to: sameUnderV1 },
+  ...["GET", "PUT"].map((method) => ({ method, pattern: /^\/api\/calendar\/colors$/, to: sameUnderV1 })),
+  ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/calendar\/events$/, to: sameUnderV1 })),
+  ...["PATCH", "DELETE"].map((method) => ({ method, pattern: /^\/api\/calendar\/events\/[^/]+$/, to: sameUnderV1 })),
+  { method: "POST", pattern: /^\/api\/calendar\/check-working-hours$/, to: sameUnderV1 },
 
   // Boards
   { method: "GET", pattern: /^\/api\/boards\/getBoards$/, to: () => "/v1/boards" },
@@ -165,14 +170,20 @@ const MIGRATED: Route[] = [
   // The consent screen of the MCP OAuth flow; the app has no route of its own for it.
   ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/mcp\/oauth\/consent$/, to: sameUnderV1 })),
 
-  // CAL-E02 availability booking (personal calendar slots, bookings, public share)
-  ...["GET", "PUT"].map((method) => ({ method, pattern: /^\/api\/availability\/settings$/, to: sameUnderV1 })),
+  // CAL-E02 availability booking (personal calendar slots, visibility, busy blocks, bookings, share)
+  ...["GET", "PATCH"].map((method) => ({ method, pattern: /^\/api\/availability\/settings$/, to: sameUnderV1 })),
+  ...["POST", "DELETE"].map((method) => ({ method, pattern: /^\/api\/availability\/settings\/share$/, to: sameUnderV1 })),
+  ...["GET", "PUT"].map((method) => ({ method, pattern: /^\/api\/availability\/working-hours$/, to: sameUnderV1 })),
+  ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/availability\/visibility$/, to: sameUnderV1 })),
+  { method: "DELETE", pattern: /^\/api\/availability\/visibility\/[^/]+$/, to: sameUnderV1 },
+  ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/availability\/busy$/, to: sameUnderV1 })),
+  { method: "DELETE", pattern: /^\/api\/availability\/busy\/[^/]+$/, to: sameUnderV1 },
   ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/availability\/slots$/, to: sameUnderV1 })),
   ...["PATCH", "DELETE"].map((method) => ({ method, pattern: /^\/api\/availability\/slots\/[^/]+$/, to: sameUnderV1 })),
   ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/availability\/bookings$/, to: sameUnderV1 })),
-  { method: "PATCH", pattern: /^\/api\/availability\/bookings\/[^/]+$/, to: sameUnderV1 },
+  { method: "POST", pattern: /^\/api\/availability\/bookings\/[^/]+\/cancel$/, to: sameUnderV1 },
+  { method: "POST", pattern: /^\/api\/availability\/bookings\/[^/]+\/reschedule$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/shared\/availability\/[^/]+$/, to: sameUnderV1 },
-  { method: "POST", pattern: /^\/api\/shared\/availability\/[^/]+\/bookings$/, to: sameUnderV1 },
 ];
 
 /** The kiki-api path for a request, or null when there is no such route. */

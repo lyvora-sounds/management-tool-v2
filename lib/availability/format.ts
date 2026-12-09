@@ -1,4 +1,4 @@
-import type { AvailabilitySlot, CalendarKind } from "./types";
+import type { CalendarKind } from "./types";
 
 const CURRENCY_FALLBACK = "USD";
 
@@ -16,6 +16,15 @@ export function formatPrice(
   }
 }
 
+export function formatPriceCents(
+  cents: number | null | undefined,
+  currency: string | null | undefined,
+  locale: string,
+): string | null {
+  if (cents == null || Number.isNaN(cents) || cents < 0) return null;
+  return formatPrice(cents / 100, currency, locale);
+}
+
 export function formatSlotRange(
   startAt: string,
   endAt: string,
@@ -24,28 +33,51 @@ export function formatSlotRange(
 ): string {
   const start = new Date(startAt);
   const end = new Date(endAt);
-  const opts: Intl.DateTimeFormatOptions = {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    ...(timeZone ? { timeZone } : {}),
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    return "—";
+  }
+
+  const formatWithZone = (tz?: string) => {
+    const startLabel = new Intl.DateTimeFormat(locale, {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      ...(tz ? { timeZone: tz } : {}),
+    }).format(start);
+    const endLabel = new Intl.DateTimeFormat(locale, {
+      hour: "numeric",
+      minute: "2-digit",
+      ...(tz ? { timeZone: tz } : {}),
+    }).format(end);
+    return `${startLabel} – ${endLabel}`;
   };
-  const startLabel = new Intl.DateTimeFormat(locale, opts).format(start);
-  const endLabel = new Intl.DateTimeFormat(locale, {
-    hour: "numeric",
-    minute: "2-digit",
-    ...(timeZone ? { timeZone } : {}),
-  }).format(end);
-  return `${startLabel} – ${endLabel}`;
+
+  if (timeZone) {
+    try {
+      return formatWithZone(timeZone);
+    } catch {
+      return formatWithZone();
+    }
+  }
+  return formatWithZone();
 }
 
-export function slotOverlaps(a: Pick<AvailabilitySlot, "startAt" | "endAt">, b: Pick<AvailabilitySlot, "startAt" | "endAt">): boolean {
-  const aStart = new Date(a.startAt).getTime();
-  const aEnd = new Date(a.endAt).getTime();
-  const bStart = new Date(b.startAt).getTime();
-  const bEnd = new Date(b.endAt).getTime();
+type SlotInterval =
+  | { startsAt: string; endsAt: string }
+  | { startAt: string; endAt: string };
+
+function readIntervalBounds(slot: SlotInterval): [number, number] {
+  if ("startsAt" in slot) {
+    return [new Date(slot.startsAt).getTime(), new Date(slot.endsAt).getTime()];
+  }
+  return [new Date(slot.startAt).getTime(), new Date(slot.endAt).getTime()];
+}
+
+export function slotOverlaps(a: SlotInterval, b: SlotInterval): boolean {
+  const [aStart, aEnd] = readIntervalBounds(a);
+  const [bStart, bEnd] = readIntervalBounds(b);
   if (!(aEnd > aStart && bEnd > bStart)) return false;
   return aStart < bEnd && bStart < aEnd;
 }

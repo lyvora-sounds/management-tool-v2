@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { canViewAvailability } from "@/lib/availability/visibility";
-import type { AvailabilitySettings } from "@/lib/availability/types";
+import { canViewAvailability, type VisibilityRuleSubjectSet } from "@/lib/availability/visibility";
 
-const base: Pick<
-  AvailabilitySettings,
-  "visibility" | "organizationId" | "allowUserIds" | "blockUserIds"
-> = {
+const base: VisibilityRuleSubjectSet = {
   visibility: "private",
   organizationId: null,
   allowUserIds: [],

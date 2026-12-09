@@ -3,7 +3,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const apiFetch = vi.fn();
 vi.mock("@/lib/apiClient", () => ({ apiFetch: (...args: unknown[]) => apiFetch(...args) }));
 
-import { fetchCalendarItems } from "@/lib/calendar/fetch";
+import {
+  createCalendarEvent,
+  fetchBoardTicketsForCalendar,
+  fetchCalendarEvents,
+  fetchCalendarFilterOptions,
+  fetchCalendarItems,
+  ticketHasExistingDates,
+  updateCalendarEvent,
+} from "@/lib/calendar/fetch";
 
 afterEach(() => {
   apiFetch.mockReset();
@@ -62,5 +70,264 @@ describe("fetchCalendarItems", () => {
     });
     expect(items).toEqual([]);
     expect(apiFetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("fetchCalendarFilterOptions", () => {
+  it("parses valid options and drops malformed entries", async () => {
+    apiFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        boards: [
+          { id: "b1", title: "Alpha", color: "#6366f1" },
+          { id: 123, title: "Bad" },
+        ],
+        people: [
+          { id: "u1", name: "Ana", email: "ana@example.com" },
+          { id: "u2", email: 42 },
+        ],
+        epics: [
+          { id: "e1", title: "Core", color: "#10b981", boardId: "b1" },
+          { id: "e2", title: "NoBoard", color: "#10b981" },
+        ],
+        labels: [
+          { id: "l1", title: "Bug", color: "#ef4444", boardId: "b1" },
+          null,
+        ],
+        lists: [
+          { id: "li1", title: "To do", boardId: "b1" },
+          { id: "li2", title: 123, boardId: "b1" },
+        ],
+        quarters: ["2026-Q4", "", 99],
+      }),
+    });
+
+    const opts = await fetchCalendarFilterOptions();
+    expect(apiFetch).toHaveBeenCalledWith("/api/calendar/options", { cache: "no-store" });
+    expect(opts).toEqual({
+      boards: [{ id: "b1", title: "Alpha", color: "#6366f1" }],
+      lists: [{ id: "li1", title: "To do", boardId: "b1" }],
+      people: [{ id: "u1", name: "Ana", email: "ana@example.com" }],
+      epics: [{ id: "e1", title: "Core", color: "#10b981", boardId: "b1" }],
+      labels: [{ id: "l1", title: "Bug", color: "#ef4444", boardId: "b1" }],
+      quarters: ["2026-Q4"],
+    });
+  });
+
+  it("returns null on non-ok response or fetch error", async () => {
+    apiFetch.mockResolvedValueOnce({ ok: false, status: 404 });
+    expect(await fetchCalendarFilterOptions()).toBeNull();
+
+    apiFetch.mockRejectedValueOnce(new Error("network"));
+    expect(await fetchCalendarFilterOptions()).toBeNull();
+  });
+});
+
+describe("calendar events API helpers", () => {
+  it("fetches and normalizes calendar events", async () => {
+    apiFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => [
+        {
+          id: "ev1",
+          itemType: "event",
+          calendarKind: "work",
+          title: "Design review",
+          startsAt: "2026-12-10T10:00:00.000Z",
+          endsAt: "2026-12-10T11:00:00.000Z",
+          allDay: false,
+          completed: false,
+          meetingUrl: "https://meet.google.com/abc-defg-hij",
+          meetingProvider: "google_meet",
+          owner: { id: "u1", name: "Ana", email: "ana@example.com" },
+          guests: [],
+        },
+      ],
+    });
+
+    const events = await fetchCalendarEvents({
+      view: "week",
+      anchor: new Date(2026, 11, 10),
+      timeZone: "UTC",
+    });
+
+    expect(apiFetch).toHaveBeenCalledWith(
+      expect.stringMatching(/^\/api\/calendar\/events\?view=week&anchor=.*&timeZone=UTC$/),
+      { cache: "no-store" },
+    );
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({
+      id: "ev1",
+      kind: "events",
+      itemType: "event",
+      meetingProvider: "google_meet",
+    });
+  });
+
+  it("returns working-hours warnings when creating an event", async () => {
+    apiFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        event: {
+          id: "ev2",
+          itemType: "event",
+          calendarKind: "work",
+          title: "Late sync",
+          startsAt: "2026-12-10T22:00:00.000Z",
+          endsAt: "2026-12-10T23:00:00.000Z",
+          allDay: false,
+          completed: false,
+          owner: { id: "u1", name: "Ana", email: "ana@example.com" },
+          guests: [{ id: "g1", userId: "u2", email: "bob@example.com", name: "Bob", status: "invited" }],
+        },
+        workingHoursWarnings: [
+          {
+            userId: "u2",
+            name: "Bob",
+            email: "bob@example.com",
+            timeZone: "UTC",
+            dayWindow: "09:00-17:00",
+          },
+        ],
+      }),
+    });
+
+    const res = await createCalendarEvent({
+      itemType: "event",
+      calendarKind: "work",
+      title: "Late sync",
+      startsAt: "2026-12-10T22:00:00.000Z",
+      endsAt: "2026-12-10T23:00:00.000Z",
+      guestUserIds: ["u2"],
+    });
+
+    expect(apiFetch).toHaveBeenCalledWith(
+      "/api/calendar/events",
+      expect.objectContaining({ method: "POST" }),
+    );
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.workingHoursWarnings).toHaveLength(1);
+      expect(res.event.id).toBe("ev2");
+    }
+  });
+
+  it("updates event completion or RSVP and surfaces errors", async () => {
+    apiFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        event: {
+          id: "ev3",
+          itemType: "task",
+          calendarKind: "fun",
+          title: "Buy groceries",
+          startsAt: "2026-12-10T00:00:00.000Z",
+          endsAt: "2026-12-10T23:59:00.000Z",
+          allDay: true,
+          completed: true,
+          owner: { id: "u1", name: "Ana", email: "ana@example.com" },
+          guests: [],
+        },
+        workingHoursWarnings: [],
+      }),
+    });
+
+    const okRes = await updateCalendarEvent("ev3", { completed: true });
+    expect(apiFetch).toHaveBeenCalledWith(
+      "/api/calendar/events/ev3",
+      expect.objectContaining({ method: "PATCH" }),
+    );
+    expect(okRes).toMatchObject({ ok: true, event: { id: "ev3", completed: true } });
+
+    apiFetch.mockResolvedValueOnce({
+      ok: false,
+      status: 403,
+      json: async () => ({ message: "Forbidden" }),
+    });
+    const errRes = await updateCalendarEvent("ev3", { title: "Hijack" });
+    expect(errRes).toEqual({ ok: false, error: "Forbidden" });
+  });
+});
+
+describe("board ticket picker helpers", () => {
+  it("fetches board tickets with picker metadata, schedule fields, and graceful fallbacks", async () => {
+    apiFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        tasks: [
+          {
+            id: "t1",
+            title: "Dated ticket",
+            completed: false,
+            listId: "l1",
+            listTitle: "To do",
+            ticketKey: "KI-00012",
+            priority: "high",
+            assignee: { id: "u1", name: "Ana", email: "ana@example.com" },
+            qa: { id: "u2", name: "Luis", email: "luis@example.com" },
+            reporter: null,
+            epic: { id: "e1", title: "Cloud Run", color: "#6366f1" },
+            labels: [{ id: "lb1", title: "Bug", color: "#ef4444" }],
+            startDate: "2026-12-10T00:00:00.000Z",
+            dueDate: "2026-12-12T23:59:00.000Z",
+            deadlineKind: "date",
+            quarter: null,
+          },
+          {
+            id: "t2",
+            title: "EoQ ticket",
+            completed: false,
+            listTitle: "Backlog",
+            startDate: null,
+            dueDate: null,
+            deadlineKind: "eoq",
+            quarter: "2026-Q4",
+          },
+          {
+            id: "t3",
+            title: "Undated ticket",
+            completed: false,
+            listTitle: "Backlog",
+            startDate: null,
+            dueDate: null,
+            deadlineKind: "date",
+            quarter: null,
+          },
+          { id: 99, title: "Malformed" },
+        ],
+      }),
+    });
+
+    const tickets = await fetchBoardTicketsForCalendar("b1");
+    expect(apiFetch).toHaveBeenCalledWith("/api/boards/b1/tasks");
+    expect(tickets).toHaveLength(3);
+    expect(tickets[0]).toMatchObject({
+      id: "t1",
+      listId: "l1",
+      ticketKey: "KI-00012",
+      priority: "high",
+      assignee: { id: "u1", name: "Ana", email: "ana@example.com" },
+      qa: { id: "u2", name: "Luis", email: "luis@example.com" },
+      epic: { id: "e1", title: "Cloud Run", color: "#6366f1" },
+      labels: [{ id: "lb1", title: "Bug", color: "#ef4444" }],
+    });
+    expect(tickets[1]).toMatchObject({
+      id: "t2",
+      listId: "",
+      ticketKey: null,
+      priority: null,
+      assignee: null,
+      qa: null,
+      epic: null,
+      labels: [],
+    });
+    expect(ticketHasExistingDates(tickets[0]!)).toBe(true);
+    expect(ticketHasExistingDates(tickets[1]!)).toBe(true);
+    expect(ticketHasExistingDates(tickets[2]!)).toBe(false);
+  });
+
+  it("returns empty array when board tickets fetch fails", async () => {
+    apiFetch.mockResolvedValueOnce({ ok: false, status: 403 });
+    expect(await fetchBoardTicketsForCalendar("b1")).toEqual([]);
   });
 });
