@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { Check, Palette, RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -26,6 +26,10 @@ export type CalendarColorsPopoverProps = {
   prefs: CalendarColorPrefs;
   onChange: (next: CalendarColorPrefs) => void;
   disabled?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  anchor?: ComponentProps<typeof PopoverContent>["anchor"];
+  hideTrigger?: boolean;
 };
 
 const CATEGORIES: { key: CalendarColorCategory; labelKey: "colorsTasks" | "colorsWork" | "colorsAfterHours" }[] = [
@@ -38,6 +42,10 @@ export function CalendarColorsPopover({
   prefs,
   onChange,
   disabled = false,
+  open,
+  onOpenChange,
+  anchor,
+  hideTrigger = false,
 }: CalendarColorsPopoverProps) {
   const t = useTranslations("calendar");
   const [saving, setSaving] = useState(false);
@@ -63,37 +71,43 @@ export function CalendarColorsPopover({
   };
 
   return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={disabled}
-            className="h-8 text-xs gap-1.5 cursor-pointer"
-            data-testid="calendar-colors-trigger"
-          >
-            <Palette className="h-3.5 w-3.5" />
-            <span>{t("colorsButton")}</span>
-            <span className="flex items-center gap-0.5" aria-hidden="true">
-              <span
-                className="size-2 rounded-full"
-                style={{ backgroundColor: prefs.tasks }}
-              />
-              <span
-                className="size-2 rounded-full"
-                style={{ backgroundColor: prefs.work }}
-              />
-              <span
-                className="size-2 rounded-full"
-                style={{ backgroundColor: prefs.afterHours }}
-              />
-            </span>
-          </Button>
-        }
-      />
-      <PopoverContent align="start" className="w-72 p-3 flex flex-col gap-3">
+    <Popover open={open} onOpenChange={onOpenChange}>
+      {!hideTrigger && (
+        <PopoverTrigger
+          render={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={disabled}
+              className="h-8 text-xs gap-1.5 cursor-pointer"
+              data-testid="calendar-colors-trigger"
+            >
+              <Palette className="h-3.5 w-3.5" />
+              <span>{t("colorsButton")}</span>
+              <span className="flex items-center gap-0.5" aria-hidden="true">
+                <span
+                  className="size-2 rounded-full"
+                  style={{ backgroundColor: prefs.tasks }}
+                />
+                <span
+                  className="size-2 rounded-full"
+                  style={{ backgroundColor: prefs.work }}
+                />
+                <span
+                  className="size-2 rounded-full"
+                  style={{ backgroundColor: prefs.afterHours }}
+                />
+              </span>
+            </Button>
+          }
+        />
+      )}
+      <PopoverContent
+        align={hideTrigger ? "end" : "start"}
+        anchor={anchor}
+        className="w-72 p-3 flex flex-col gap-3"
+      >
         <PopoverHeader>
           <PopoverTitle className="text-sm font-semibold">{t("colorsTitle")}</PopoverTitle>
           <p className="text-xs text-muted-foreground">{t("colorsSubtitle")}</p>

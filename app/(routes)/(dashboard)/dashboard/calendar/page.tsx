@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
   CalendarClock,
@@ -11,8 +10,10 @@ import {
   CheckCircle2,
   Circle,
   ExternalLink,
-  Globe,
+  Loader2,
   MapPin,
+  MoreHorizontal,
+  Palette,
   Pencil,
   Plus,
   Settings2,
@@ -26,11 +27,15 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -99,6 +104,7 @@ import { CalendarColorsPopover } from "./CalendarColorsPopover";
 import { CalendarComposerModal, type ComposerSavedResult } from "./CalendarComposerModal";
 import { CalendarFilter } from "./CalendarFilter";
 import { CalendarTimeGrid } from "./CalendarTimeGrid";
+import { CalendarTimeZonePopover } from "./CalendarTimeZonePopover";
 
 const WEEKDAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 const MONTH_KEYS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"] as const;
@@ -216,6 +222,8 @@ export default function CalendarPage() {
   const [composerStartTime, setComposerStartTime] = useState<string | undefined>(undefined);
   const [composerEndTime, setComposerEndTime] = useState<string | undefined>(undefined);
   const [editingEvent, setEditingEvent] = useState<CalendarEventItem | null>(null);
+  const [colorsOpen, setColorsOpen] = useState(false);
+  const moreMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const storeBoards = useBoardsStore((s) => s.boards);
   const ownUserId = useBoardsStore((s) => s.ownUserId);
 
@@ -428,13 +436,31 @@ export default function CalendarPage() {
 
   const goPrev = () => {
     setHighlightedItemId(null);
-    setSelected(view === "day" ? shiftAnchor("day", selected ?? anchor, -1) : null);
-    setAnchor((a) => shiftAnchor(view, a, -1));
+    if (view === "day") {
+      const nextDay = shiftAnchor("day", selected ?? anchor, -1);
+      setAnchor(nextDay);
+      setSelected(nextDay);
+    } else {
+      setSelected(null);
+      setAnchor((a) => shiftAnchor(view, a, -1));
+    }
   };
   const goNext = () => {
     setHighlightedItemId(null);
-    setSelected(view === "day" ? shiftAnchor("day", selected ?? anchor, 1) : null);
-    setAnchor((a) => shiftAnchor(view, a, 1));
+    if (view === "day") {
+      const nextDay = shiftAnchor("day", selected ?? anchor, 1);
+      setAnchor(nextDay);
+      setSelected(nextDay);
+    } else {
+      setSelected(null);
+      setAnchor((a) => shiftAnchor(view, a, 1));
+    }
+  };
+  const goToday = () => {
+    const todayDay = startOfLocalDay(new Date());
+    setHighlightedItemId(null);
+    setAnchor(todayDay);
+    setSelected(todayDay);
   };
 
   const openItem = (item: CalendarItem) => {
@@ -1095,142 +1121,163 @@ export default function CalendarPage() {
   };
 
   return (
-    <div className="flex flex-col h-full p-3 sm:p-6 gap-4 sm:gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold">{t("title")}</h1>
+    <div className="flex flex-col h-full p-3 sm:p-6 gap-3 sm:gap-4">
+      <h1 className="sr-only">{t("title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* Left: Today, prev/next, period title, compact time-zone chip */}
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={goToday}
+            className="h-8 text-xs cursor-pointer"
+          >
+            {t("today")}
+          </Button>
+          <div className="flex items-center">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={goPrev}
+              aria-label={t("prev")}
+              className="h-8 w-8 rounded-r-none border-r-0 cursor-pointer"
+            >
+              <ChevronLeft size={16} />
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={goNext}
+              aria-label={t("next")}
+              className="h-8 w-8 rounded-l-none cursor-pointer"
+            >
+              <ChevronRight size={16} />
+            </Button>
+          </div>
+          <span className="text-base sm:text-lg font-semibold capitalize truncate">
+            {titleLabel}
+          </span>
+          <CalendarTimeZonePopover
+            timeZone={timeZone}
+            secondaryTimeZone={secondaryTimeZone}
+            commonTimeZones={commonTimeZones}
+            timeZoneItems={timeZoneItems}
+            peopleWithTimeZone={peopleWithTimeZone}
+            compareItems={compareItems}
+            compareSelectValue={compareSelectValue}
+            onPrimaryTimeZoneChange={(val) => void handlePrimaryTimeZoneChange(val)}
+            onCompareZoneChange={(val) => void handleCompareZoneChange(val)}
+          />
           {loading && (
-            <span className="text-sm text-muted-foreground">{tCommon("loading")}</span>
+            <Loader2
+              className="h-3.5 w-3.5 animate-spin text-muted-foreground shrink-0"
+              aria-label={tCommon("loading")}
+            />
           )}
         </div>
-        <div className="flex items-center gap-2">
+
+        {/* Right: View switcher, Filter, More menu (Colors + Availability), + New */}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <ToggleGroup
+            value={[view]}
+            onValueChange={(val: string[]) => {
+              const next = val.find((v) => v !== view) as CalendarView | undefined;
+              if (!next) return;
+              setView(next);
+              setHighlightedItemId(null);
+              setSelected(next === "day" ? startOfLocalDay(anchor) : null);
+            }}
+            className="border rounded-full bg-background p-0.5 shrink-0"
+          >
+            <ToggleGroupItem value="day" className="text-xs h-7 px-2.5">
+              {t("viewDay")}
+            </ToggleGroupItem>
+            <ToggleGroupItem value="week" className="text-xs h-7 px-2.5">
+              {t("viewWeek")}
+            </ToggleGroupItem>
+            <ToggleGroupItem value="month" className="text-xs h-7 px-2.5">
+              {t("viewMonth")}
+            </ToggleGroupItem>
+          </ToggleGroup>
+
+          <CalendarFilter filters={filters} onChange={setFilters} options={filterOptions} />
+
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  ref={moreMenuTriggerRef}
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label={t("moreOptions")}
+                  className="h-8 w-8 cursor-pointer"
+                  data-testid="calendar-more-trigger"
+                >
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              }
+            />
+            <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuItem
+                onClick={() => setColorsOpen(true)}
+                className="text-xs gap-2 cursor-pointer"
+                data-testid="calendar-menu-colors"
+              >
+                <Palette className="h-3.5 w-3.5" />
+                <span className="flex-1">{t("colorsButton")}</span>
+                <span className="flex items-center gap-0.5" aria-hidden="true">
+                  <span
+                    className="size-2 rounded-full"
+                    style={{ backgroundColor: colorPrefs.tasks }}
+                  />
+                  <span
+                    className="size-2 rounded-full"
+                    style={{ backgroundColor: colorPrefs.work }}
+                  />
+                  <span
+                    className="size-2 rounded-full"
+                    style={{ backgroundColor: colorPrefs.afterHours }}
+                  />
+                </span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => router.push("/dashboard/settings?tab=availability")}
+                className="text-xs gap-2 cursor-pointer"
+                data-testid="calendar-menu-availability"
+              >
+                <Settings2 className="h-3.5 w-3.5" />
+                <span>{t("manageAvailability")}</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <CalendarColorsPopover
+            prefs={colorPrefs}
+            onChange={setColorPrefs}
+            open={colorsOpen}
+            onOpenChange={setColorsOpen}
+            anchor={moreMenuTriggerRef}
+            hideTrigger
+          />
+
           <Button
             type="button"
             size="sm"
             onClick={() => openNewComposer(selected ?? anchor)}
-            className="h-8 text-xs gap-1.5"
+            className="h-8 text-xs gap-1.5 cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             {t("newEvent")}
           </Button>
-          <Button
-            render={<Link href="/dashboard/settings?tab=availability" />}
-            nativeButton={false}
-            variant="outline"
-            size="sm"
-            className="h-8 text-xs gap-1.5"
-          >
-            <Settings2 className="h-3.5 w-3.5" />
-            {t("manageAvailability")}
-          </Button>
         </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <CalendarFilter filters={filters} onChange={setFilters} options={filterOptions} />
-        <CalendarColorsPopover prefs={colorPrefs} onChange={setColorPrefs} />
-
-        <div className="flex items-center gap-1.5">
-          <Globe className="h-3.5 w-3.5 text-muted-foreground shrink-0 hidden sm:block" />
-          <Select
-            items={timeZoneItems}
-            value={timeZone}
-            onValueChange={(val) => void handlePrimaryTimeZoneChange(val)}
-          >
-            <SelectTrigger
-              size="sm"
-              aria-label={t("timeZoneLabel")}
-              className="h-8 text-xs max-w-52 bg-background"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="max-h-72">
-              {commonTimeZones.map((tz) => (
-                <SelectItem key={tz} value={tz} className="text-xs">
-                  {timeZoneItems[tz]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <Select
-          items={compareItems}
-          value={compareSelectValue}
-          onValueChange={(val) => void handleCompareZoneChange(val)}
-        >
-          <SelectTrigger
-            size="sm"
-            aria-label={t("compareZoneLabel")}
-            className="h-8 text-xs max-w-56 bg-background"
-          >
-            <SelectValue placeholder={t("compareZonePlaceholder")} />
-          </SelectTrigger>
-          <SelectContent className="max-h-72">
-            <SelectItem value="__none__" className="text-xs">
-              {t("compareZoneNone")}
-            </SelectItem>
-            {peopleWithTimeZone.length > 0 && (
-              <SelectGroup>
-                <SelectLabel>{t("compareTeammatesGroup")}</SelectLabel>
-                {peopleWithTimeZone.map((person) => {
-                  const key = `person:${person.id}`;
-                  return (
-                    <SelectItem key={key} value={key} className="text-xs">
-                      {compareItems[key]}
-                    </SelectItem>
-                  );
-                })}
-              </SelectGroup>
-            )}
-            <SelectGroup>
-              <SelectLabel>{t("compareAllZonesGroup")}</SelectLabel>
-              {commonTimeZones.map((tz) => {
-                const key = `tz:${tz}`;
-                return (
-                  <SelectItem key={key} value={key} className="text-xs">
-                    {compareItems[key]}
-                  </SelectItem>
-                );
-              })}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-
-        <ToggleGroup
-          value={[view]}
-          onValueChange={(val: string[]) => {
-            const next = val.find((v) => v !== view) as CalendarView | undefined;
-            if (!next) return;
-            setView(next);
-            setHighlightedItemId(null);
-            setSelected(next === "day" ? startOfLocalDay(anchor) : null);
-          }}
-          className="border rounded-full bg-background p-0.5 sm:ml-auto shrink-0"
-        >
-          <ToggleGroupItem value="day" className="text-xs h-7 px-2.5">
-            {t("viewDay")}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="week" className="text-xs h-7 px-2.5">
-            {t("viewWeek")}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="month" className="text-xs h-7 px-2.5">
-            {t("viewMonth")}
-          </ToggleGroupItem>
-        </ToggleGroup>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 flex-1 min-h-0">
         <div className="workspace-calendar flex-1 min-w-0 flex flex-col gap-3 rounded-2xl border bg-card p-3 sm:p-4">
-          <div className="flex items-center justify-between gap-2">
-            <Button variant="outline" size="icon" onClick={goPrev} aria-label={t("prev")}>
-              <ChevronLeft size={16} />
-            </Button>
-            <span className="text-base font-semibold text-center capitalize">{titleLabel}</span>
-            <Button variant="outline" size="icon" onClick={goNext} aria-label={t("next")}>
-              <ChevronRight size={16} />
-            </Button>
-          </div>
 
           {view === "month" && (
             <>
