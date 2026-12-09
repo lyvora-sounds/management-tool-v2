@@ -33,7 +33,7 @@ export default async function LayoutDashboard({
     <SidebarProvider className="workspace-theme">
       <BoardsStoreInitializer boards={boards} ownUserId={dbUserId} />
       <AppSidebar />
-      <main className="workspace-background flex flex-col flex-1 min-h-svh w-full overflow-auto min-w-0">
+      <main className="workspace-background flex flex-col flex-1 min-h-svh w-full overflow-x-clip min-w-0">
         <Navbar />
         <ImpersonationBanner />
         <OfflineBanner />

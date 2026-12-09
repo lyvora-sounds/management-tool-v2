@@ -232,7 +232,9 @@ export default function CalendarPage() {
   const [composerEndTime, setComposerEndTime] = useState<string | undefined>(undefined);
   const [editingEvent, setEditingEvent] = useState<CalendarEventItem | null>(null);
   const [colorsOpen, setColorsOpen] = useState(false);
-  const [expandedMonthWeeks, setExpandedMonthWeeks] = useState<Set<number>>(() => new Set());
+  const [expandedMonthWeeks, setExpandedMonthWeeks] = useState<Map<number, number>>(
+    () => new Map(),
+  );
   const moreMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const shortcutsOn = useShortcutsEnabled();
   const storeBoards = useBoardsStore((s) => s.boards);
@@ -447,7 +449,7 @@ export default function CalendarPage() {
 
   const goPrev = useCallback(() => {
     setHighlightedItemId(null);
-    setExpandedMonthWeeks(new Set());
+    setExpandedMonthWeeks(new Map());
     if (view === "day") {
       const nextDay = shiftAnchor("day", selected ?? anchor, -1);
       setAnchor(nextDay);
@@ -460,7 +462,7 @@ export default function CalendarPage() {
 
   const goNext = useCallback(() => {
     setHighlightedItemId(null);
-    setExpandedMonthWeeks(new Set());
+    setExpandedMonthWeeks(new Map());
     if (view === "day") {
       const nextDay = shiftAnchor("day", selected ?? anchor, 1);
       setAnchor(nextDay);
@@ -480,7 +482,7 @@ export default function CalendarPage() {
     if (todayInCurrentPeriod) return;
     const todayDay = startOfLocalDay(new Date());
     setHighlightedItemId(null);
-    setExpandedMonthWeeks(new Set());
+    setExpandedMonthWeeks(new Map());
     setAnchor(todayDay);
     setSelected(todayDay);
   }, [todayInCurrentPeriod]);
@@ -1285,7 +1287,7 @@ export default function CalendarPage() {
               if (!next) return;
               setView(next);
               setHighlightedItemId(null);
-              setExpandedMonthWeeks(new Set());
+              setExpandedMonthWeeks(new Map());
               setSelected(next === "day" ? startOfLocalDay(anchor) : null);
             }}
             className="border rounded-full bg-background p-0.5 shrink-0"
@@ -1389,16 +1391,19 @@ export default function CalendarPage() {
               <div className="flex flex-col gap-1">
                 {monthWeeks.map((week, weekIdx) => {
                   const spanLayout = monthWeekLayouts[weekIdx]!;
-                  const isWeekExpanded = expandedMonthWeeks.has(weekIdx);
+                  const expandedCol = expandedMonthWeeks.get(weekIdx);
+                  const isWeekExpanded = expandedCol !== undefined;
                   const visibleBars = isWeekExpanded ? spanLayout.allBars : spanLayout.bars;
                   const hasOverflow = spanLayout.overflowByDay.some((c) => c > 0);
                   const canCollapse =
                     isWeekExpanded && spanLayout.totalLaneCount > MONTH_MAX_LANES;
                   const firstOverflowCol = spanLayout.overflowByDay.findIndex((c) => c > 0);
                   const collapseColIdx =
-                    firstOverflowCol !== -1
-                      ? firstOverflowCol
-                      : week.findIndex((d) => d !== null);
+                    expandedCol !== undefined && week[expandedCol] !== null
+                      ? expandedCol
+                      : firstOverflowCol !== -1
+                        ? firstOverflowCol
+                        : week.findIndex((d) => d !== null);
 
                   return (
                     <div key={`week-${weekIdx}`} className="relative min-h-14 sm:min-h-32">
@@ -1445,7 +1450,7 @@ export default function CalendarPage() {
                       </div>
 
                       {/* Foreground flow: day headers, continuous bars, and +N more / Show less */}
-                      <div className="relative z-10 pointer-events-none flex flex-col gap-1 p-1 sm:p-1.5">
+                      <div className="relative z-10 pointer-events-none flex flex-col gap-1 py-1 sm:py-1.5">
                         <div className="grid grid-cols-7 gap-1" aria-hidden="true">
                           {week.map((date, colIdx) => {
                             if (!date) {
@@ -1458,7 +1463,7 @@ export default function CalendarPage() {
                             return (
                               <div
                                 key={`hdr-${date.toDateString()}`}
-                                className="flex flex-col items-center sm:items-start"
+                                className="flex flex-col items-center sm:items-start px-1 sm:px-1.5"
                               >
                                 <span
                                   className={cn(
@@ -1533,8 +1538,8 @@ export default function CalendarPage() {
                                     "pointer-events-auto flex items-center gap-1 px-1.5 py-0.5 text-xs border text-left min-w-0 transition-opacity hover:opacity-90 cursor-pointer",
                                     bar.isStartClipped
                                       ? "rounded-l-none border-l"
-                                      : "rounded-l-md border-l-[3px]",
-                                    bar.isEndClipped ? "rounded-r-none" : "rounded-r-md",
+                                      : "ml-1 sm:ml-1.5 rounded-l-md border-l-[3px]",
+                                    bar.isEndClipped ? "rounded-r-none" : "mr-1 sm:mr-1.5 rounded-r-md",
                                     busy && "bg-muted border-border text-muted-foreground italic",
                                   )}
                                 >
@@ -1577,18 +1582,18 @@ export default function CalendarPage() {
                                 }
                                 return (
                                   <button
-                                    key={`ov-${weekIdx}-${colIdx}`}
+                                    key={`week-toggle-${weekIdx}-${colIdx}`}
                                     type="button"
                                     onClick={() => {
                                       setExpandedMonthWeeks((prev) => {
-                                        const next = new Set(prev);
-                                        next.add(weekIdx);
+                                        const next = new Map(prev);
+                                        next.set(weekIdx, colIdx);
                                         return next;
                                       });
                                       setHighlightedItemId(null);
                                       setSelected(date);
                                     }}
-                                    className="pointer-events-auto text-xs font-medium text-muted-foreground hover:text-foreground px-1 text-left truncate cursor-pointer"
+                                    className="pointer-events-auto text-xs font-medium text-muted-foreground hover:text-foreground px-1.5 sm:px-2 text-left truncate cursor-pointer"
                                   >
                                     {t("moreItems", { count: overflow })}
                                   </button>
@@ -1598,16 +1603,16 @@ export default function CalendarPage() {
                               if (canCollapse && colIdx === collapseColIdx) {
                                 return (
                                   <button
-                                    key={`collapse-${weekIdx}-${colIdx}`}
+                                    key={`week-toggle-${weekIdx}-${colIdx}`}
                                     type="button"
                                     onClick={() => {
                                       setExpandedMonthWeeks((prev) => {
-                                        const next = new Set(prev);
+                                        const next = new Map(prev);
                                         next.delete(weekIdx);
                                         return next;
                                       });
                                     }}
-                                    className="pointer-events-auto text-xs font-medium text-muted-foreground hover:text-foreground px-1 text-left truncate cursor-pointer"
+                                    className="pointer-events-auto text-xs font-medium text-muted-foreground hover:text-foreground px-1.5 sm:px-2 text-left truncate cursor-pointer"
                                   >
                                     {t("showLess")}
                                   </button>
