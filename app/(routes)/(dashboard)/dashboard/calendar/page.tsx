@@ -232,6 +232,7 @@ export default function CalendarPage() {
   const [composerEndTime, setComposerEndTime] = useState<string | undefined>(undefined);
   const [editingEvent, setEditingEvent] = useState<CalendarEventItem | null>(null);
   const [colorsOpen, setColorsOpen] = useState(false);
+  const [expandedMonthWeeks, setExpandedMonthWeeks] = useState<Set<number>>(() => new Set());
   const moreMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const shortcutsOn = useShortcutsEnabled();
   const storeBoards = useBoardsStore((s) => s.boards);
@@ -446,6 +447,7 @@ export default function CalendarPage() {
 
   const goPrev = useCallback(() => {
     setHighlightedItemId(null);
+    setExpandedMonthWeeks(new Set());
     if (view === "day") {
       const nextDay = shiftAnchor("day", selected ?? anchor, -1);
       setAnchor(nextDay);
@@ -458,6 +460,7 @@ export default function CalendarPage() {
 
   const goNext = useCallback(() => {
     setHighlightedItemId(null);
+    setExpandedMonthWeeks(new Set());
     if (view === "day") {
       const nextDay = shiftAnchor("day", selected ?? anchor, 1);
       setAnchor(nextDay);
@@ -477,6 +480,7 @@ export default function CalendarPage() {
     if (todayInCurrentPeriod) return;
     const todayDay = startOfLocalDay(new Date());
     setHighlightedItemId(null);
+    setExpandedMonthWeeks(new Set());
     setAnchor(todayDay);
     setSelected(todayDay);
   }, [todayInCurrentPeriod]);
@@ -1281,6 +1285,7 @@ export default function CalendarPage() {
               if (!next) return;
               setView(next);
               setHighlightedItemId(null);
+              setExpandedMonthWeeks(new Set());
               setSelected(next === "day" ? startOfLocalDay(anchor) : null);
             }}
             className="border rounded-full bg-background p-0.5 shrink-0"
@@ -1369,7 +1374,7 @@ export default function CalendarPage() {
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 flex-1 min-h-0">
+      <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-6 flex-1 min-h-0">
         <div className="workspace-calendar flex-1 min-w-0 flex flex-col gap-3 rounded-2xl border bg-card p-3 sm:p-4">
 
           {view === "month" && (
@@ -1381,12 +1386,24 @@ export default function CalendarPage() {
                   </div>
                 ))}
               </div>
-              <div className="flex flex-col gap-1 flex-1">
+              <div className="flex flex-col gap-1">
                 {monthWeeks.map((week, weekIdx) => {
                   const spanLayout = monthWeekLayouts[weekIdx]!;
+                  const isWeekExpanded = expandedMonthWeeks.has(weekIdx);
+                  const visibleBars = isWeekExpanded ? spanLayout.allBars : spanLayout.bars;
+                  const hasOverflow = spanLayout.overflowByDay.some((c) => c > 0);
+                  const canCollapse =
+                    isWeekExpanded && spanLayout.totalLaneCount > MONTH_MAX_LANES;
+                  const firstOverflowCol = spanLayout.overflowByDay.findIndex((c) => c > 0);
+                  const collapseColIdx =
+                    firstOverflowCol !== -1
+                      ? firstOverflowCol
+                      : week.findIndex((d) => d !== null);
+
                   return (
-                    <div key={`week-${weekIdx}`} className="relative flex-1 min-h-16 sm:min-h-32">
-                      <div className="grid grid-cols-7 gap-1 h-full">
+                    <div key={`week-${weekIdx}`} className="relative min-h-14 sm:min-h-32">
+                      {/* Background day cells stretched to the week row height */}
+                      <div className="grid grid-cols-7 gap-1 absolute inset-0">
                         {week.map((date, colIdx) => {
                           if (!date) {
                             return (
@@ -1396,7 +1413,6 @@ export default function CalendarPage() {
                               />
                             );
                           }
-                          const dayItems = spanLayout.dayItems[colIdx] ?? [];
                           const isToday = isSameDay(date, today);
                           const isSelected = selected ? isSameDay(date, selected) : false;
 
@@ -1404,133 +1420,157 @@ export default function CalendarPage() {
                             <button
                               key={date.toDateString()}
                               type="button"
+                              aria-label={date.toLocaleDateString(loc, {
+                                weekday: "long",
+                                day: "numeric",
+                                month: "long",
+                                year: "numeric",
+                              })}
+                              aria-pressed={isSelected}
                               onClick={() => {
                                 setHighlightedItemId(null);
                                 setSelected(isSelected ? null : date);
                               }}
                               className={cn(
-                                "flex flex-col items-center sm:items-start rounded-lg border p-1 sm:p-1.5 min-h-14 sm:min-h-32 transition-colors text-left cursor-pointer",
+                                "rounded-lg border transition-colors cursor-pointer",
                                 isSelected
                                   ? "workspace-selected-day bg-primary/10 border-primary"
                                   : isToday
                                     ? "bg-primary/5 border-primary/40"
                                     : "hover:bg-muted/60 border-border/40",
                               )}
-                            >
-                              <span
-                                className={cn(
-                                  "text-xs font-medium w-6 h-6 flex items-center justify-center rounded-full shrink-0",
-                                  isSelected
-                                    ? "bg-primary text-primary-foreground"
-                                    : isToday
-                                      ? "bg-primary/20 text-primary font-semibold"
-                                      : "",
-                                )}
-                              >
-                                {date.getDate()}
-                              </span>
-                              {dayItems.length > 0 && (
-                                <span
-                                  className={cn(
-                                    "sm:hidden w-1.5 h-1.5 rounded-full mt-1 shrink-0",
-                                    isSelected ? "bg-primary" : "bg-primary/80",
-                                  )}
-                                />
-                              )}
-                            </button>
+                            />
                           );
                         })}
                       </div>
 
-                      {/* Continuous multi-day & single-day bars across the week row */}
-                      {(spanLayout.bars.length > 0 ||
-                        spanLayout.overflowByDay.some((c) => c > 0)) && (
-                        <div className="hidden sm:flex flex-col gap-0.5 pointer-events-none absolute inset-x-0 top-8 px-1">
-                          {spanLayout.bars.length > 0 && (
-                            <div className="grid grid-cols-7 gap-x-1 gap-y-0.5">
-                              {spanLayout.bars.map((bar) => {
-                                const busy = isBusyOnly(bar.item);
-                                const barTitle = displayTitle(bar.item, t("busyBlock"));
-                                const barColor = resolveCalendarItemColor(bar.item, colorPrefs);
-                                const firstLabel =
-                                  !busy && bar.item.kind === "tickets"
-                                    ? bar.item.labels?.[0]
-                                    : undefined;
-                                const statusLabel = busy
-                                  ? null
-                                  : bar.item.kind === "tickets"
-                                    ? bar.item.list.title
-                                    : isEventItem(bar.item) && bar.item.itemType === "task"
-                                      ? bar.item.completed
-                                        ? t("statusDone")
-                                        : t("statusPending")
-                                      : null;
-                                const targetDay =
-                                  week[bar.colStart] ?? week.find((d): d is Date => Boolean(d));
+                      {/* Foreground flow: day headers, continuous bars, and +N more / Show less */}
+                      <div className="relative z-10 pointer-events-none flex flex-col gap-1 p-1 sm:p-1.5">
+                        <div className="grid grid-cols-7 gap-1" aria-hidden="true">
+                          {week.map((date, colIdx) => {
+                            if (!date) {
+                              return <div key={`hdr-empty-${weekIdx}-${colIdx}`} />;
+                            }
+                            const dayItems = spanLayout.dayItems[colIdx] ?? [];
+                            const isToday = isSameDay(date, today);
+                            const isSelected = selected ? isSameDay(date, selected) : false;
 
-                                return (
-                                  <button
-                                    key={`mbar-${bar.item.kind}-${bar.item.id}-${bar.colStart}`}
-                                    type="button"
-                                    onClick={() => {
-                                      if (targetDay) setSelected(targetDay);
-                                      setHighlightedItemId(`${bar.item.kind}-${bar.item.id}`);
-                                    }}
-                                    style={{
-                                      gridColumn: `${bar.colStart + 1} / span ${bar.colSpan}`,
-                                      gridRow: bar.lane + 1,
-                                      ...(busy
-                                        ? {}
-                                        : {
-                                            backgroundColor: barColor.surfaceBg,
-                                            borderTopColor: barColor.borderColor,
-                                            borderRightColor: barColor.borderColor,
-                                            borderBottomColor: barColor.borderColor,
-                                            borderLeftColor: barColor.accentColor,
-                                            color: barColor.textColor,
-                                          }),
-                                    }}
+                            return (
+                              <div
+                                key={`hdr-${date.toDateString()}`}
+                                className="flex flex-col items-center sm:items-start"
+                              >
+                                <span
+                                  className={cn(
+                                    "text-xs font-medium w-6 h-6 flex items-center justify-center rounded-full shrink-0",
+                                    isSelected
+                                      ? "bg-primary text-primary-foreground"
+                                      : isToday
+                                        ? "bg-primary/20 text-primary font-semibold"
+                                        : "",
+                                  )}
+                                >
+                                  {date.getDate()}
+                                </span>
+                                {dayItems.length > 0 && (
+                                  <span
                                     className={cn(
-                                      "pointer-events-auto flex items-center gap-1 px-1.5 py-0.5 text-xs border text-left min-w-0 transition-opacity hover:opacity-90 cursor-pointer",
-                                      bar.isStartClipped
-                                        ? "rounded-l-none border-l"
-                                        : "rounded-l-md border-l-[3px]",
-                                      bar.isEndClipped ? "rounded-r-none" : "rounded-r-md",
-                                      busy && "bg-muted border-border text-muted-foreground italic",
+                                      "sm:hidden w-1.5 h-1.5 rounded-full mt-1 shrink-0",
+                                      isSelected ? "bg-primary" : "bg-primary/80",
+                                    )}
+                                  />
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {visibleBars.length > 0 && (
+                          <div className="hidden sm:grid grid-cols-7 gap-x-1 gap-y-0.5">
+                            {visibleBars.map((bar) => {
+                              const busy = isBusyOnly(bar.item);
+                              const barTitle = displayTitle(bar.item, t("busyBlock"));
+                              const barColor = resolveCalendarItemColor(bar.item, colorPrefs);
+                              const firstLabel =
+                                !busy && bar.item.kind === "tickets"
+                                  ? bar.item.labels?.[0]
+                                  : undefined;
+                              const statusLabel = busy
+                                ? null
+                                : bar.item.kind === "tickets"
+                                  ? bar.item.list.title
+                                  : isEventItem(bar.item) && bar.item.itemType === "task"
+                                    ? bar.item.completed
+                                      ? t("statusDone")
+                                      : t("statusPending")
+                                    : null;
+                              const targetDay =
+                                week[bar.colStart] ?? week.find((d): d is Date => Boolean(d));
+
+                              return (
+                                <button
+                                  key={`mbar-${bar.item.kind}-${bar.item.id}-${bar.colStart}`}
+                                  type="button"
+                                  onClick={() => {
+                                    if (targetDay) setSelected(targetDay);
+                                    setHighlightedItemId(`${bar.item.kind}-${bar.item.id}`);
+                                  }}
+                                  style={{
+                                    gridColumn: `${bar.colStart + 1} / span ${bar.colSpan}`,
+                                    gridRow: bar.lane + 1,
+                                    ...(busy
+                                      ? {}
+                                      : {
+                                          backgroundColor: barColor.surfaceBg,
+                                          borderTopColor: barColor.borderColor,
+                                          borderRightColor: barColor.borderColor,
+                                          borderBottomColor: barColor.borderColor,
+                                          borderLeftColor: barColor.accentColor,
+                                          color: barColor.textColor,
+                                        }),
+                                  }}
+                                  className={cn(
+                                    "pointer-events-auto flex items-center gap-1 px-1.5 py-0.5 text-xs border text-left min-w-0 transition-opacity hover:opacity-90 cursor-pointer",
+                                    bar.isStartClipped
+                                      ? "rounded-l-none border-l"
+                                      : "rounded-l-md border-l-[3px]",
+                                    bar.isEndClipped ? "rounded-r-none" : "rounded-r-md",
+                                    busy && "bg-muted border-border text-muted-foreground italic",
+                                  )}
+                                >
+                                  {firstLabel && (
+                                    <span
+                                      className="size-2 rounded-full shrink-0"
+                                      style={{ backgroundColor: firstLabel.color }}
+                                      title={firstLabel.title}
+                                    />
+                                  )}
+                                  <span
+                                    className={cn(
+                                      "truncate font-medium flex-1",
+                                      !busy &&
+                                        "completed" in bar.item &&
+                                        bar.item.completed &&
+                                        "line-through opacity-70",
                                     )}
                                   >
-                                    {firstLabel && (
-                                      <span
-                                        className="size-2 rounded-full shrink-0"
-                                        style={{ backgroundColor: firstLabel.color }}
-                                        title={firstLabel.title}
-                                      />
-                                    )}
-                                    <span
-                                      className={cn(
-                                        "truncate font-medium flex-1",
-                                        !busy &&
-                                          "completed" in bar.item &&
-                                          bar.item.completed &&
-                                          "line-through opacity-70",
-                                      )}
-                                    >
-                                      {barTitle}
+                                    {barTitle}
+                                  </span>
+                                  {statusLabel && (
+                                    <span className="text-xs text-muted-foreground shrink-0 truncate max-w-20">
+                                      {statusLabel}
                                     </span>
-                                    {statusLabel && (
-                                      <span className="text-xs text-muted-foreground shrink-0 truncate max-w-20">
-                                        {statusLabel}
-                                      </span>
-                                    )}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          )}
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
 
-                          {spanLayout.overflowByDay.some((c) => c > 0) && (
-                            <div className="grid grid-cols-7 gap-x-1">
-                              {week.map((date, colIdx) => {
+                        {((!isWeekExpanded && hasOverflow) || canCollapse) && (
+                          <div className="hidden sm:grid grid-cols-7 gap-x-1">
+                            {week.map((date, colIdx) => {
+                              if (!isWeekExpanded && hasOverflow) {
                                 const overflow = spanLayout.overflowByDay[colIdx] ?? 0;
                                 if (!date || overflow <= 0) {
                                   return <div key={`ov-${weekIdx}-${colIdx}`} />;
@@ -1540,6 +1580,11 @@ export default function CalendarPage() {
                                     key={`ov-${weekIdx}-${colIdx}`}
                                     type="button"
                                     onClick={() => {
+                                      setExpandedMonthWeeks((prev) => {
+                                        const next = new Set(prev);
+                                        next.add(weekIdx);
+                                        return next;
+                                      });
                                       setHighlightedItemId(null);
                                       setSelected(date);
                                     }}
@@ -1548,11 +1593,32 @@ export default function CalendarPage() {
                                     {t("moreItems", { count: overflow })}
                                   </button>
                                 );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      )}
+                              }
+
+                              if (canCollapse && colIdx === collapseColIdx) {
+                                return (
+                                  <button
+                                    key={`collapse-${weekIdx}-${colIdx}`}
+                                    type="button"
+                                    onClick={() => {
+                                      setExpandedMonthWeeks((prev) => {
+                                        const next = new Set(prev);
+                                        next.delete(weekIdx);
+                                        return next;
+                                      });
+                                    }}
+                                    className="pointer-events-auto text-xs font-medium text-muted-foreground hover:text-foreground px-1 text-left truncate cursor-pointer"
+                                  >
+                                    {t("showLess")}
+                                  </button>
+                                );
+                              }
+
+                              return <div key={`ov-${weekIdx}-${colIdx}`} />;
+                            })}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
@@ -1600,8 +1666,8 @@ export default function CalendarPage() {
         </div>
 
         <Separator className="sm:hidden" />
-        <Separator orientation="vertical" className="hidden sm:block" />
-        <div className="workspace-feature sm:w-80 sm:shrink-0 flex flex-col gap-3 rounded-2xl border p-4">
+        <Separator orientation="vertical" className="hidden sm:block self-stretch" />
+        <div className="workspace-feature sm:w-80 sm:shrink-0 sm:sticky sm:top-4 sm:max-h-[calc(100svh-10rem)] flex flex-col gap-3 rounded-2xl border p-4 overflow-hidden">
           {activeDay ? (
             <>
               <div className="flex items-center justify-between gap-2">
@@ -1629,13 +1695,13 @@ export default function CalendarPage() {
               {activeDayItems.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{t("noTasksForDay")}</p>
               ) : (
-                <div className="flex flex-col gap-2 overflow-y-auto">
+                <div className="flex flex-col gap-2 overflow-y-auto min-h-0 flex-1 pr-0.5">
                   {activeDayItems.map(renderItemRow)}
                 </div>
               )}
             </>
           ) : (
-            <div className="flex flex-col items-center justify-center h-full text-center gap-2 text-muted-foreground">
+            <div className="flex flex-col items-center justify-center min-h-48 text-center gap-2 text-muted-foreground">
               <p className="text-sm">{t("selectDay")}</p>
               {daysWithItems > 0 && (
                 <p className="text-xs">{t("daysWithTasks", { count: daysWithItems })}</p>
