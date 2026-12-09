@@ -81,4 +81,15 @@ export function toIsoDateParam(date: Date): string {
   return date.toISOString();
 }
 
+export function isDateInViewPeriod(
+  date: Date,
+  view: CalendarView,
+  anchor: Date,
+  selected?: Date | null,
+): boolean {
+  const range = rangeForView(view, view === "day" ? (selected ?? anchor) : anchor);
+  const ms = startOfLocalDay(date).getTime();
+  return ms >= range.from.getTime() && ms <= range.to.getTime();
+}
+
 export { startOfLocalDay, endOfLocalDay };

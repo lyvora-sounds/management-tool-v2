@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isTypingTarget, ticketShortcutFor, TICKET_SHORTCUT_KEYS } from "@/lib/shortcuts";
+import {
+  calendarNavShortcutFor,
+  isTypingTarget,
+  ticketShortcutFor,
+  TICKET_SHORTCUT_KEYS,
+} from "@/lib/shortcuts";
 
 /** The unit tests run without a DOM: a target is whatever answers `closest` and `isContentEditable`. */
 const target = (opts: { matches?: boolean; editable?: boolean; combobox?: "open" | "closed" } = {}) =>
@@ -96,5 +101,45 @@ describe("isTypingTarget", () => {
     expect(isTypingTarget(target({ matches: true }))).toBe(true);
     expect(isTypingTarget(target())).toBe(false);
     expect(isTypingTarget(target({ editable: true }))).toBe(true);
+  });
+});
+
+describe("calendarNavShortcutFor", () => {
+  const calPress = (
+    key: string,
+    extra: Partial<Parameters<typeof calendarNavShortcutFor>[0]> = {},
+    opts: Parameters<typeof calendarNavShortcutFor>[1] = {},
+  ) =>
+    calendarNavShortcutFor(
+      {
+        key,
+        metaKey: false,
+        ctrlKey: false,
+        altKey: false,
+        shiftKey: false,
+        repeat: false,
+        isComposing: false,
+        target: target(),
+        ...extra,
+      },
+      opts,
+    );
+
+  it("maps t, ArrowLeft, and ArrowRight when no input or overlay owns the key", () => {
+    expect(calPress("t")).toBe("today");
+    expect(calPress("T")).toBe("today");
+    expect(calPress("ArrowLeft")).toBe("prev");
+    expect(calPress("ArrowRight")).toBe("next");
+  });
+
+  it("ignores modifiers, held keys, typing targets, and open dialogs or popovers", () => {
+    expect(calPress("T", { shiftKey: true })).toBeNull();
+    expect(calPress("t", { metaKey: true })).toBeNull();
+    expect(calPress("ArrowLeft", { altKey: true })).toBeNull();
+    expect(calPress("ArrowRight", { repeat: true })).toBeNull();
+    expect(calPress("t", { target: target({ matches: true }) })).toBeNull();
+    expect(calPress("ArrowLeft", { target: target({ editable: true }) })).toBeNull();
+    expect(calPress("t", {}, { hasOpenOverlay: true })).toBeNull();
+    expect(calPress("ArrowRight", {}, { hasOpenOverlay: true })).toBeNull();
   });
 });

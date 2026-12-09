@@ -56,6 +56,32 @@ export function ticketShortcutFor(e: KeyLike): TicketShortcut | null {
   return action;
 }
 
+export type CalendarNavShortcut = "today" | "prev" | "next";
+
+const CALENDAR_OVERLAY_SELECTOR =
+  '[role="dialog"], [role="alertdialog"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="toggle-group"]';
+
+/**
+ * Maps plain T / ArrowLeft / ArrowRight key presses on the calendar page when
+ * no input, menu, dialog, popover, select, or toggle group owns the key.
+ */
+export function calendarNavShortcutFor(
+  e: KeyLike,
+  options: { hasOpenOverlay?: boolean } = {},
+): CalendarNavShortcut | null {
+  if (options.hasOpenOverlay) return null;
+  if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.repeat || e.isComposing) return null;
+  if (isTypingTarget(e.target)) return null;
+  const el = e.target as HTMLElement | null;
+  if (el && typeof el.closest === "function" && el.closest(CALENDAR_OVERLAY_SELECTOR) !== null) {
+    return null;
+  }
+  if (e.key === "ArrowLeft") return "prev";
+  if (e.key === "ArrowRight") return "next";
+  if (e.key.length === 1 && e.key.toLowerCase() === "t") return "today";
+  return null;
+}
+
 function readOff(): boolean {
   try {
     return localStorage.getItem(SHORTCUTS_KEY) === "1";
