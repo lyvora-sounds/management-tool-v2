@@ -18,6 +18,10 @@ export function taskFromApi(task: ApiCreatedTask): TaskModel {
     priority: task.priority,
     startDate: date(task.startDate),
     dueDate: date(task.dueDate),
+    deadlineKind:
+      "deadlineKind" in task && (task as ApiCreatedTask & { deadlineKind?: string }).deadlineKind === "eoq"
+        ? "eoq"
+        : "date",
     archived: task.archived,
     archivedAt: date(task.archivedAt),
     quarter: task.quarter,
