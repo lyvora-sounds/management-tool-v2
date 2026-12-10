@@ -30,6 +30,8 @@ export interface AssignedTask {
 
 export interface AssignedToMeProps {
   tasks: AssignedTask[];
+  /** Every open ticket the person is on: `tasks` holds only the first few. */
+  total: number;
   userId: string;
 }
 

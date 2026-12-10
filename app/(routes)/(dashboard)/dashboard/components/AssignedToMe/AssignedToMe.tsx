@@ -33,7 +33,7 @@ function groupByBoard(tasks: AssignedTask[]) {
   return Array.from(map.values());
 }
 
-export function AssignedToMe({ tasks: initialTasks, userId }: AssignedToMeProps) {
+export function AssignedToMe({ tasks: initialTasks, total, userId }: AssignedToMeProps) {
   const t = useTranslations("dashboard");
   const router = useRouter();
   const [tasks, setTasks] = useState<AssignedTask[]>(initialTasks);
@@ -96,7 +96,7 @@ export function AssignedToMe({ tasks: initialTasks, userId }: AssignedToMeProps)
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">{t("assignedToMe")}</h2>
         <Badge variant="secondary">
-          {t("taskCount", { count: tasks.length })}
+          {t("taskCount", { count: Math.max(total, tasks.length) })}
         </Badge>
       </div>
 
@@ -130,6 +130,15 @@ export function AssignedToMe({ tasks: initialTasks, userId }: AssignedToMeProps)
           </div>
         ))}
       </div>
+
+      {total > tasks.length && (
+        <Link
+          href="/dashboard/tasks"
+          className="inline-flex min-h-8 w-fit items-center rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          {t("viewAll", { count: total })}
+        </Link>
+      )}
     </div>
   );
 }

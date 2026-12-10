@@ -21,6 +21,9 @@ const MIGRATED: Route[] = [
   { method: "PATCH", pattern: /^\/api\/lists\/updateList\/[^/]+$/, to: (p) => `/v1/lists/${id(p)}` },
   { method: "DELETE", pattern: /^\/api\/lists\/deleteList\/[^/]+$/, to: (p) => `/v1/lists/${id(p)}` },
 
+  // My tickets (one page at a time)
+  { method: "GET", pattern: /^\/api\/me\/tasks$/, to: sameUnderV1 },
+
   // Notifications
   { method: "GET", pattern: /^\/api\/notifications$/, to: sameUnderV1 },
   { method: "PATCH", pattern: /^\/api\/notifications$/, to: sameUnderV1 },

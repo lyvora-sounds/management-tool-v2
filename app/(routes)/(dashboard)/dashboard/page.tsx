@@ -50,6 +50,7 @@ export default async function DashboardPage({
     upcomingTasks,
     recentActivity,
     assignedTasks,
+    assignedTotal,
     priorityCounts,
     onboarding,
   } = read.data;
@@ -111,7 +112,7 @@ export default async function DashboardPage({
 
       <RecentActivity logs={recentActivity} />
 
-      <AssignedToMe tasks={assignedTasks} userId={user.id} />
+      <AssignedToMe tasks={assignedTasks} total={assignedTotal} userId={user.id} />
 
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">

@@ -1139,6 +1139,1895 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/calendar/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Filter options (boards, people, epics, labels, quarters) across readable boards */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarFilterOptions"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/calendar/colors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Caller's calendar category color defaults and primary/secondary time zones */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarColorsResponse"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Update caller's calendar category colors and primary/secondary time zones */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        tasks?: string;
+                        work?: string;
+                        afterHours?: string;
+                        timeZone?: string;
+                        secondaryTimeZone?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarColorsResponse"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/calendar/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Caller's personal/organization calendar events and standalone tasks in a range */
+        get: {
+            parameters: {
+                query?: {
+                    year?: number;
+                    month?: number;
+                    from?: string;
+                    to?: string;
+                    view?: "day" | "week" | "month";
+                    anchor?: string;
+                    timeZone?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarEvent"][];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a calendar event or standalone task with optional meeting link and guests */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @default event
+                         * @enum {string}
+                         */
+                        itemType?: "event" | "task";
+                        /**
+                         * @default work
+                         * @enum {string}
+                         */
+                        calendarKind?: "work" | "fun";
+                        title: string;
+                        description?: string | null;
+                        /** Format: date-time */
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt: string;
+                        allDay?: boolean;
+                        meetingUrl?: string | null;
+                        location?: string | null;
+                        color?: string | null;
+                        guestUserIds?: string[];
+                        guestEmails?: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarEventMutationResponse"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/calendar/events/{eventId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a calendar event or standalone task the caller owns */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    eventId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Update a calendar event/task (owner) or RSVP status (invited guest) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    eventId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        calendarKind?: "work" | "fun";
+                        title?: string;
+                        description?: string | null;
+                        /** Format: date-time */
+                        startsAt?: string;
+                        /** Format: date-time */
+                        endsAt?: string;
+                        allDay?: boolean;
+                        completed?: boolean;
+                        meetingUrl?: string | null;
+                        location?: string | null;
+                        color?: string | null;
+                        guestUserIds?: string[];
+                        guestEmails?: string[];
+                        /** @enum {string} */
+                        rsvpStatus?: "accepted" | "declined";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarEventMutationResponse"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/calendar/check-working-hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Soft-check whether invited peers are available under their working hours for a work meeting */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt: string;
+                        /**
+                         * @default work
+                         * @enum {string}
+                         */
+                        calendarKind?: "work" | "fun";
+                        allDay?: boolean;
+                        guestUserIds: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            warnings: {
+                                userId: string;
+                                name: string | null;
+                                email: string;
+                                timeZone: string;
+                                /** @enum {string} */
+                                reason: "day_off" | "outside_hours";
+                                dayWindow: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/availability/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Caller's availability booking settings */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AvailabilitySettings"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update caller's visibility mode (does not rotate the share token) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        visibilityMode?: "private" | "org" | "link" | "allowlist";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AvailabilitySettings"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/availability/settings/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enable the share link (keeps the token if one already exists; pass rotate to mint a new one) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        rotate?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AvailabilitySettings"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Disable the share link (token is kept so re-enable restores the same URL) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AvailabilitySettings"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/availability/working-hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Caller's working hours and time zone */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkingHoursResponse"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Update caller's working hours and time zone */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        timeZone: string;
+                        workingHours: {
+                            mon: {
+                                enabled: boolean;
+                                start: string;
+                                end: string;
+                            };
+                            tue: {
+                                enabled: boolean;
+                                start: string;
+                                end: string;
+                            };
+                            wed: {
+                                enabled: boolean;
+                                start: string;
+                                end: string;
+                            };
+                            thu: {
+                                enabled: boolean;
+                                start: string;
+                                end: string;
+                            };
+                            fri: {
+                                enabled: boolean;
+                                start: string;
+                                end: string;
+                            };
+                            sat: {
+                                enabled: boolean;
+                                start: string;
+                                end: string;
+                            };
+                            sun: {
+                                enabled: boolean;
+                                start: string;
+                                end: string;
+                            };
+                        } | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkingHoursResponse"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/availability/visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Caller's allow/block visibility rules */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarVisibilityRule"][];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Add an allow or block rule for a user */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        ruleType: "allow" | "block";
+                        subjectUserId: string;
+                        /** @enum {string} */
+                        kind?: "work" | "fun" | "all";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarVisibilityRule"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/availability/visibility/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove one of the caller's visibility rules */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/availability/slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Caller's availability slots in a range */
+        get: {
+            parameters: {
+                query: {
+                    from: string;
+                    to: string;
+                    kind?: "work" | "fun";
+                    status?: "open" | "booked" | "cancelled";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AvailabilitySlot"][];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Publish an open availability slot */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        kind?: "work" | "fun";
+                        title?: string | null;
+                        /** Format: date-time */
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt: string;
+                        location?: string | null;
+                        meetingUrl?: string | null;
+                        priceAmountCents?: number | null;
+                        priceCurrency?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AvailabilitySlot"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/availability/slots/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel an open slot the caller owns */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Update an open slot the caller owns (booked/cancelled slots cannot be edited) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        kind?: "work" | "fun";
+                        title?: string | null;
+                        /** Format: date-time */
+                        startsAt?: string;
+                        /** Format: date-time */
+                        endsAt?: string;
+                        location?: string | null;
+                        meetingUrl?: string | null;
+                        priceAmountCents?: number | null;
+                        priceCurrency?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AvailabilitySlot"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/availability/busy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Caller's busy blocks (includes owner-only notes) */
+        get: {
+            parameters: {
+                query: {
+                    from: string;
+                    to: string;
+                    kind?: "work" | "fun";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OwnerBusyBlock"][];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Mark a discrete busy block (others see busy only, never the note) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        kind?: "work" | "fun";
+                        /** Format: date-time */
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt: string;
+                        note?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OwnerBusyBlock"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/availability/busy/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a busy block the caller owns */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/availability/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Caller's bookings as host and/or guest */
+        get: {
+            parameters: {
+                query?: {
+                    role?: "host" | "guest" | "all";
+                    from?: string;
+                    to?: string;
+                    status?: "confirmed" | "cancelled";
+                    kind?: "work" | "fun";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarBooking"][];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Book an open slot (atomic; notifies host and guest) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        slotId: string;
+                        notes?: string | null;
+                        location?: string | null;
+                        meetingUrl?: string | null;
+                        shareToken?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarBooking"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/availability/bookings/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a booking (host or guest); reopens the slot; notifies both parties */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarBooking"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/availability/bookings/{id}/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move a confirmed booking to another open slot of the same host; notifies both parties */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        slotId: string;
+                        shareToken?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarBooking"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/availability/users/{userId}/slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open slots for another user when visibility allows */
+        get: {
+            parameters: {
+                query: {
+                    from: string;
+                    to: string;
+                    kind?: "work" | "fun";
+                    shareToken?: string;
+                };
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AvailabilitySlot"][];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/availability/users/{userId}/busy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Discrete busy blocks for another user (no notes/details) */
+        get: {
+            parameters: {
+                query: {
+                    from: string;
+                    to: string;
+                    kind?: "work" | "fun";
+                    shareToken?: string;
+                };
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DiscreteBusyBlock"][];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shared/availability/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public share view of open slots + discrete busy for a host */
+        get: {
+            parameters: {
+                query: {
+                    from: string;
+                    to: string;
+                    kind?: "work" | "fun";
+                };
+                header?: never;
+                path: {
+                    token: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SharedAvailability"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/settings/mcp/history": {
         parameters: {
             query?: never;
@@ -2357,10 +4246,22 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Open tickets the caller is assigned to, collaborates on or reviews as QA, with the lists of each board */
+        /** Tickets the caller is assigned to, collaborates on or reviews as QA, a page at a time, with the lists of each board */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    status?: "all" | "pending" | "completed";
+                    role?: "all" | "assignee" | "collaborator" | "qa";
+                    boardId?: string;
+                    priority?: "urgent" | "high" | "medium" | "low" | "none";
+                    /** @description Matches the title, the board and the list */
+                    q?: string;
+                    cursor?: string;
+                    limit?: number;
+                    /** @description Start of the caller's today, to count what is overdue and due today in their time zone */
+                    dayStart?: unknown;
+                    dayEnd?: unknown;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -4972,7 +6873,40 @@ export interface paths {
                                 id: string;
                                 title: string;
                                 completed: boolean;
+                                listId: string;
                                 listTitle: string;
+                                ticketKey: string | null;
+                                priority: string | null;
+                                assignee: {
+                                    id: string;
+                                    name: string | null;
+                                    email: string;
+                                } | null;
+                                qa: {
+                                    id: string;
+                                    name: string | null;
+                                    email: string;
+                                } | null;
+                                reporter: {
+                                    id: string;
+                                    name: string | null;
+                                    email: string;
+                                } | null;
+                                epic: {
+                                    id: string;
+                                    title: string;
+                                    color: string;
+                                } | null;
+                                labels: {
+                                    id: string;
+                                    title: string;
+                                    color: string;
+                                }[];
+                                startDate: string | null;
+                                dueDate: string | null;
+                                /** @enum {string} */
+                                deadlineKind: "date" | "eoq";
+                                quarter: string | null;
                             }[];
                             epics: {
                                 id: string;
@@ -5097,6 +7031,7 @@ export interface paths {
                         reporterId?: string | null;
                         codeReviewerId?: string | null;
                         listId?: string;
+                        calendarColor?: string | null;
                     };
                 };
             };
@@ -5236,6 +7171,7 @@ export interface paths {
                     "application/json": {
                         title: string;
                         listId: string;
+                        calendarColor?: string | null;
                         /** @description Required when deadlineKind is date */
                         dueDate?: string | null;
                         startDate?: string | null;
@@ -11243,6 +13179,7 @@ export interface components {
              * @enum {string}
              */
             deadlineKind: "date" | "eoq";
+            calendarColor?: string | null;
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -11275,6 +13212,7 @@ export interface components {
              * @enum {string}
              */
             deadlineKind: "date" | "eoq";
+            calendarColor?: string | null;
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -11309,6 +13247,7 @@ export interface components {
              * @enum {string}
              */
             deadlineKind: "date" | "eoq";
+            calendarColor?: string | null;
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -11500,6 +13439,7 @@ export interface components {
              * @enum {string}
              */
             deadlineKind: "date" | "eoq";
+            calendarColor?: string | null;
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -11650,6 +13590,7 @@ export interface components {
              * @enum {string}
              */
             deadlineKind: "date" | "eoq";
+            calendarColor?: string | null;
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -11733,6 +13674,16 @@ export interface components {
                 }[];
             }[];
             tasks: components["schemas"]["MyTaskInput"][];
+            /** @description Pass it back as `cursor` for the next page; null when this was the last one */
+            nextCursor: string | null;
+            /** @description Over every ticket the caller is on, whatever filter the page asked for */
+            counts: {
+                total: number;
+                pending: number;
+                completed: number;
+                overdue: number;
+                dueToday: number;
+            };
         };
         DashboardInput: {
             userId: string;
@@ -11794,6 +13745,8 @@ export interface components {
                     url: string;
                 }[];
             }[];
+            /** @description Every open ticket the caller is on: `assignedTasks` holds only the first few */
+            assignedTotal: number;
             assignedTasks: {
                 id: string;
                 title: string;
@@ -12411,6 +14364,13 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        CalendarColorsResponseInput: {
+            tasks: string;
+            work: string;
+            afterHours: string;
+            timeZone: string;
+            secondaryTimeZone: string | null;
+        };
         CalendarTaskInput: {
             id: string;
             title: string;
@@ -12419,12 +14379,14 @@ export interface components {
             dueDate: string | null;
             /** @enum {string} */
             deadlineKind: "date" | "eoq";
+            calendarColor: string | null;
             quarter: string | null;
             /** Format: date-time */
             createdAt: string;
             /** @constant */
             kind: "tickets";
             list: {
+                id: string;
                 title: string;
                 boardId: string;
                 board: {
@@ -12433,6 +14395,262 @@ export interface components {
                     color: string | null;
                 };
             };
+            people: {
+                id: string;
+                name: string | null;
+                email: string;
+            }[];
+            priority: string | null;
+            archived: boolean;
+            epic: {
+                id: string;
+                title: string;
+                color: string;
+            } | null;
+            labels: {
+                id: string;
+                title: string;
+                color: string;
+            }[];
+        };
+        CalendarFilterOptionsInput: {
+            boards: {
+                id: string;
+                title: string;
+                color: string | null;
+            }[];
+            lists: {
+                id: string;
+                title: string;
+                boardId: string;
+            }[];
+            people: {
+                id: string;
+                name: string | null;
+                email: string;
+                timeZone: string | null;
+            }[];
+            epics: {
+                id: string;
+                title: string;
+                color: string;
+                boardId: string;
+            }[];
+            labels: {
+                id: string;
+                title: string;
+                color: string;
+                boardId: string;
+            }[];
+            quarters: string[];
+        };
+        CalendarEventInput: {
+            id: string;
+            /** @enum {string} */
+            itemType: "event" | "task";
+            /** @enum {string} */
+            calendarKind: "work" | "fun";
+            title: string;
+            description: string | null;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            allDay: boolean;
+            completed: boolean;
+            completedAt: string | null;
+            meetingUrl: string | null;
+            meetingProvider: ("zoom" | "google_meet" | "teams" | "slack" | "discord" | "other") | null;
+            location: string | null;
+            color: string | null;
+            owner: {
+                id: string;
+                name: string | null;
+                email: string;
+                timeZone: string | null;
+            };
+            guests: {
+                id: string;
+                userId: string | null;
+                email: string;
+                name: string | null;
+                /** @enum {string} */
+                status: "invited" | "accepted" | "declined";
+                timeZone: string | null;
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CalendarEventMutationResponseInput: {
+            event: components["schemas"]["CalendarEventInput"];
+            workingHoursWarnings: {
+                userId: string;
+                name: string | null;
+                email: string;
+                timeZone: string;
+                /** @enum {string} */
+                reason: "day_off" | "outside_hours";
+                dayWindow: string | null;
+            }[];
+        };
+        AvailabilitySettingsInput: {
+            /** @enum {string} */
+            visibilityMode: "private" | "org" | "link" | "allowlist";
+            shareEnabled: boolean;
+            shareToken: string | null;
+            shareUrl: string | null;
+        };
+        WorkingHoursResponseInput: {
+            timeZone: string;
+            workingHours: {
+                mon: {
+                    enabled: boolean;
+                    start: string;
+                    end: string;
+                };
+                tue: {
+                    enabled: boolean;
+                    start: string;
+                    end: string;
+                };
+                wed: {
+                    enabled: boolean;
+                    start: string;
+                    end: string;
+                };
+                thu: {
+                    enabled: boolean;
+                    start: string;
+                    end: string;
+                };
+                fri: {
+                    enabled: boolean;
+                    start: string;
+                    end: string;
+                };
+                sat: {
+                    enabled: boolean;
+                    start: string;
+                    end: string;
+                };
+                sun: {
+                    enabled: boolean;
+                    start: string;
+                    end: string;
+                };
+            } | null;
+        };
+        CalendarVisibilityRuleInput: {
+            id: string;
+            /** @enum {string} */
+            ruleType: "allow" | "block";
+            /** @enum {string} */
+            kind: "work" | "fun" | "all";
+            subjectUserId: string;
+            subject: {
+                id: string;
+                name: string | null;
+                email: string;
+            };
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AvailabilitySlotInput: {
+            id: string;
+            ownerId: string;
+            /** @enum {string} */
+            kind: "work" | "fun";
+            title: string | null;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** @enum {string} */
+            status: "open" | "booked" | "cancelled";
+            location: string | null;
+            meetingUrl: string | null;
+            priceAmountCents: number | null;
+            priceCurrency: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        DiscreteBusyBlockInput: {
+            id: string;
+            ownerId: string;
+            /** @enum {string} */
+            kind: "work" | "fun";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** @constant */
+            busy: true;
+        };
+        OwnerBusyBlockInput: {
+            id: string;
+            ownerId: string;
+            /** @enum {string} */
+            kind: "work" | "fun";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            note: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CalendarBookingInput: {
+            id: string;
+            slotId: string;
+            hostId: string;
+            guestId: string;
+            /** @enum {string} */
+            status: "confirmed" | "cancelled";
+            /** @enum {string} */
+            kind: "work" | "fun";
+            title: string | null;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            location: string | null;
+            meetingUrl: string | null;
+            priceAmountCents: number | null;
+            priceCurrency: string | null;
+            notes: string | null;
+            cancelledAt: string | null;
+            cancelledById: string | null;
+            rescheduledFromStartsAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            host?: {
+                id: string;
+                name: string | null;
+                email: string;
+            };
+            guest?: {
+                id: string;
+                name: string | null;
+                email: string;
+            };
+        };
+        SharedAvailabilityInput: {
+            host: {
+                id: string;
+                name: string | null;
+            };
+            timeZone: string;
+            kind: ("work" | "fun") | null;
+            slots: components["schemas"]["AvailabilitySlotInput"][];
+            busy: components["schemas"]["DiscreteBusyBlockInput"][];
         };
         McpConsentOptionsInput: {
             client: string;
@@ -12756,6 +14974,7 @@ export interface components {
              * @enum {string}
              */
             deadlineKind: "date" | "eoq";
+            calendarColor?: string | null;
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -12788,6 +15007,7 @@ export interface components {
              * @enum {string}
              */
             deadlineKind: "date" | "eoq";
+            calendarColor?: string | null;
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -12822,6 +15042,7 @@ export interface components {
              * @enum {string}
              */
             deadlineKind: "date" | "eoq";
+            calendarColor?: string | null;
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -13013,6 +15234,7 @@ export interface components {
              * @enum {string}
              */
             deadlineKind: "date" | "eoq";
+            calendarColor?: string | null;
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -13163,6 +15385,7 @@ export interface components {
              * @enum {string}
              */
             deadlineKind: "date" | "eoq";
+            calendarColor?: string | null;
             archived: boolean;
             archivedAt: string | null;
             /** @description e.g. 2026-Q4 */
@@ -13246,6 +15469,16 @@ export interface components {
                 }[];
             }[];
             tasks: components["schemas"]["MyTask"][];
+            /** @description Pass it back as `cursor` for the next page; null when this was the last one */
+            nextCursor: string | null;
+            /** @description Over every ticket the caller is on, whatever filter the page asked for */
+            counts: {
+                total: number;
+                pending: number;
+                completed: number;
+                overdue: number;
+                dueToday: number;
+            };
         };
         Dashboard: {
             userId: string;
@@ -13307,6 +15540,8 @@ export interface components {
                     url: string;
                 }[];
             }[];
+            /** @description Every open ticket the caller is on: `assignedTasks` holds only the first few */
+            assignedTotal: number;
             assignedTasks: {
                 id: string;
                 title: string;
@@ -13924,6 +16159,13 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        CalendarColorsResponse: {
+            tasks: string;
+            work: string;
+            afterHours: string;
+            timeZone: string;
+            secondaryTimeZone: string | null;
+        };
         CalendarTask: {
             id: string;
             title: string;
@@ -13932,12 +16174,14 @@ export interface components {
             dueDate: string | null;
             /** @enum {string} */
             deadlineKind: "date" | "eoq";
+            calendarColor: string | null;
             quarter: string | null;
             /** Format: date-time */
             createdAt: string;
             /** @constant */
             kind: "tickets";
             list: {
+                id: string;
                 title: string;
                 boardId: string;
                 board: {
@@ -13946,6 +16190,262 @@ export interface components {
                     color: string | null;
                 };
             };
+            people: {
+                id: string;
+                name: string | null;
+                email: string;
+            }[];
+            priority: string | null;
+            archived: boolean;
+            epic: {
+                id: string;
+                title: string;
+                color: string;
+            } | null;
+            labels: {
+                id: string;
+                title: string;
+                color: string;
+            }[];
+        };
+        CalendarFilterOptions: {
+            boards: {
+                id: string;
+                title: string;
+                color: string | null;
+            }[];
+            lists: {
+                id: string;
+                title: string;
+                boardId: string;
+            }[];
+            people: {
+                id: string;
+                name: string | null;
+                email: string;
+                timeZone: string | null;
+            }[];
+            epics: {
+                id: string;
+                title: string;
+                color: string;
+                boardId: string;
+            }[];
+            labels: {
+                id: string;
+                title: string;
+                color: string;
+                boardId: string;
+            }[];
+            quarters: string[];
+        };
+        CalendarEvent: {
+            id: string;
+            /** @enum {string} */
+            itemType: "event" | "task";
+            /** @enum {string} */
+            calendarKind: "work" | "fun";
+            title: string;
+            description: string | null;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            allDay: boolean;
+            completed: boolean;
+            completedAt: string | null;
+            meetingUrl: string | null;
+            meetingProvider: ("zoom" | "google_meet" | "teams" | "slack" | "discord" | "other") | null;
+            location: string | null;
+            color: string | null;
+            owner: {
+                id: string;
+                name: string | null;
+                email: string;
+                timeZone: string | null;
+            };
+            guests: {
+                id: string;
+                userId: string | null;
+                email: string;
+                name: string | null;
+                /** @enum {string} */
+                status: "invited" | "accepted" | "declined";
+                timeZone: string | null;
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CalendarEventMutationResponse: {
+            event: components["schemas"]["CalendarEvent"];
+            workingHoursWarnings: {
+                userId: string;
+                name: string | null;
+                email: string;
+                timeZone: string;
+                /** @enum {string} */
+                reason: "day_off" | "outside_hours";
+                dayWindow: string | null;
+            }[];
+        };
+        AvailabilitySettings: {
+            /** @enum {string} */
+            visibilityMode: "private" | "org" | "link" | "allowlist";
+            shareEnabled: boolean;
+            shareToken: string | null;
+            shareUrl: string | null;
+        };
+        WorkingHoursResponse: {
+            timeZone: string;
+            workingHours: {
+                mon: {
+                    enabled: boolean;
+                    start: string;
+                    end: string;
+                };
+                tue: {
+                    enabled: boolean;
+                    start: string;
+                    end: string;
+                };
+                wed: {
+                    enabled: boolean;
+                    start: string;
+                    end: string;
+                };
+                thu: {
+                    enabled: boolean;
+                    start: string;
+                    end: string;
+                };
+                fri: {
+                    enabled: boolean;
+                    start: string;
+                    end: string;
+                };
+                sat: {
+                    enabled: boolean;
+                    start: string;
+                    end: string;
+                };
+                sun: {
+                    enabled: boolean;
+                    start: string;
+                    end: string;
+                };
+            } | null;
+        };
+        CalendarVisibilityRule: {
+            id: string;
+            /** @enum {string} */
+            ruleType: "allow" | "block";
+            /** @enum {string} */
+            kind: "work" | "fun" | "all";
+            subjectUserId: string;
+            subject: {
+                id: string;
+                name: string | null;
+                email: string;
+            };
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AvailabilitySlot: {
+            id: string;
+            ownerId: string;
+            /** @enum {string} */
+            kind: "work" | "fun";
+            title: string | null;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** @enum {string} */
+            status: "open" | "booked" | "cancelled";
+            location: string | null;
+            meetingUrl: string | null;
+            priceAmountCents: number | null;
+            priceCurrency: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        DiscreteBusyBlock: {
+            id: string;
+            ownerId: string;
+            /** @enum {string} */
+            kind: "work" | "fun";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** @constant */
+            busy: true;
+        };
+        OwnerBusyBlock: {
+            id: string;
+            ownerId: string;
+            /** @enum {string} */
+            kind: "work" | "fun";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            note: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CalendarBooking: {
+            id: string;
+            slotId: string;
+            hostId: string;
+            guestId: string;
+            /** @enum {string} */
+            status: "confirmed" | "cancelled";
+            /** @enum {string} */
+            kind: "work" | "fun";
+            title: string | null;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            location: string | null;
+            meetingUrl: string | null;
+            priceAmountCents: number | null;
+            priceCurrency: string | null;
+            notes: string | null;
+            cancelledAt: string | null;
+            cancelledById: string | null;
+            rescheduledFromStartsAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            host?: {
+                id: string;
+                name: string | null;
+                email: string;
+            };
+            guest?: {
+                id: string;
+                name: string | null;
+                email: string;
+            };
+        };
+        SharedAvailability: {
+            host: {
+                id: string;
+                name: string | null;
+            };
+            timeZone: string;
+            kind: ("work" | "fun") | null;
+            slots: components["schemas"]["AvailabilitySlot"][];
+            busy: components["schemas"]["DiscreteBusyBlock"][];
         };
         McpConsentOptions: {
             client: string;
