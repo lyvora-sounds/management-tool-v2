@@ -9,7 +9,7 @@ Identity has two stores: **Clerk** (session, OAuth, password) and **Neon `User`*
 1. Public pages (`/`, marketing, share links) skip `auth.protect()`.
 2. Any other route — including `/dashboard` and `/api/*` — requires a Clerk session. Unauthenticated users are sent to `/sign-in`.
 3. Supported methods: email/password and Google OAuth (Clerk).
-4. Two-factor sign-in is optional and handled by Clerk. Authenticator app (TOTP) and backup codes are enabled on the development instance. A user turns them on from Settings → Account → Security; sign-in asks for a code only after that enrollment. SMS stays off until phone numbers are enabled in Clerk. The extra card above the Clerk profile stores its own email, phone, and QR codes and does not change sign-in.
+4. Two-factor sign-in is optional and handled by Clerk. Authenticator app (TOTP) and backup codes are enabled on the development instance. A user turns them on from Settings → Account → Security; sign-in asks for a code only after that enrollment. SMS stays off until phone numbers are enabled in Clerk. The two-factor card stores its own email, phone, and QR codes and does not change sign-in.
 5. The first request to kiki-api for a signed-in person calls `getOrCreateUser(clerkId)` (`src/lib/getOrCreateUser.ts`):
 
    - User already has this `clerkId` → reuse.
@@ -91,3 +91,19 @@ provides administrator-only history preview and confirmed revert, independently
 of whether the original credential remains active. Reverts reject later edits
 and missing original lists, and undo creation by archiving. Sent integration
 messages are not recalled. See `mcp/README.md` for scope and supported fields.
+
+## Account screens in Settings
+
+Settings > Account mixes our components and Clerk's widget:
+
+| Part | Whose | Notes |
+|---|---|---|
+| Name and photo | Ours (`AccountProfileSettings`) | `user.update` and `user.setProfileImage`. The name reaches the Kikiboard `User` row through the Clerk webhook, as before. |
+| Email addresses | Ours (`AccountEmailsSettings`) | Add, verify with the emailed code, make primary, remove. Clerk keeps the rules (an address another account uses, the primary one cannot be removed, expired codes); the card only says them in the app's words (`accountSettings.error*`). |
+| Connected accounts | Ours (`AccountConnectedSettings`) | Google and GitHub: connect sends the person to the provider and back, disconnect asks first. Clerk refuses to remove the only way to sign in. |
+| Two-factor | Ours (`TwoFactorSettings`) | Unchanged. |
+| Password, active sessions, account deletion | Clerk's `<UserProfile />` | Opens on Security. Its profile, email and connected-accounts sections and its Account page are hidden (`clerkUserProfileOwnedElements`). |
+
+Changes that Clerk considers sensitive (adding or removing an address, making one primary, connecting or disconnecting an account) go through `useReverification`: Clerk asks the person to confirm who they are, and closing that window is not an error. While impersonating, the three cards render disabled (`accountSecurityLocked`), the same lock as the rest of the account security controls; the enforcement is Clerk's, not ours.
+
+Component tests mock Clerk's `useUser` and `useReverification` (`tests/e2e/clerk-mock.tsx`); the flows still need a manual run on a Clerk development instance: add an email, verify it, change the primary one, connect and disconnect Google.
