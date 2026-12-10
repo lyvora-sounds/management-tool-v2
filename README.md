@@ -161,7 +161,7 @@ lib/
 
 ## Despliegue
 
-Producción corre en Vercel (`main`) y staging en Vercel (`dev`) y en un contenedor de Cloud Run (`Dockerfile`, infraestructura en `kiki-infra`). El build es `next build`; necesita `NEXT_PUBLIC_API_URL`.
+Producción corre en Vercel (`main`) y staging en Vercel (`dev`). Solo la API corre en Cloud Run; el `Dockerfile` se construye en CI pero no se despliega. El build es `next build`; necesita `NEXT_PUBLIC_API_URL`.
 
 ```bash
 pnpm build
