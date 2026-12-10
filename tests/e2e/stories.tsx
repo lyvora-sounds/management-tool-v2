@@ -42,6 +42,10 @@ import type { TaskWithLabels } from "@/app/(routes)/(dashboard)/board/[boardId]/
 import { GlobalSearch } from "@/app/(routes)/(dashboard)/dashboard/components/GlobalSearch/GlobalSearch";
 import { useTicketCommands } from "@/store/useTicketCommands";
 import { BoardRoadmap } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardRoadmap/BoardRoadmap";
+import { AccountProfileSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/account/AccountProfileSettings";
+import { AccountEmailsSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/account/AccountEmailsSettings";
+import { AccountConnectedSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/account/AccountConnectedSettings";
+import { setMockUser } from "./clerk-mock";
 import { BoardFilters } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardFilters/BoardFilters";
 import type { BoardFiltersState } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardFilters/BoardFilters.types";
 import { MyTasksView } from "@/app/(routes)/(dashboard)/dashboard/tasks/components/MyTasksView";
@@ -569,6 +573,106 @@ export function HelpSearchStory() {
   return (
     <NextIntlClientProvider locale="en" messages={en}>
       <HelpSearch guides={guides} />
+    </NextIntlClientProvider>
+  );
+}
+
+type MockEmail = { id: string; emailAddress: string; verified: boolean };
+type MockAccount = { id: string; provider: string; emailAddress: string };
+type AccountFail = Partial<Record<"createEmailAddress" | "destroyEmail" | "destroyAccount" | "update", string>>;
+
+declare global {
+  interface Window {
+    __clerkCalls?: unknown[][];
+  }
+}
+
+/** A Clerk user that lives in the page: every call it gets is recorded in `window.__clerkCalls`, and `fail` makes one throw a Clerk error code. */
+function mockClerkUser(state: { emails: MockEmail[]; accounts: MockAccount[]; primary: string; firstName: string; lastName: string }, fail: AccountFail) {
+  const calls = (window.__clerkCalls ??= []);
+  const refresh = () => setMockUser(build());
+  const boom = (key: keyof AccountFail) => {
+    if (fail[key]) throw { errors: [{ code: fail[key] }] };
+  };
+  const emailResource = (item: MockEmail) => ({
+    id: item.id,
+    emailAddress: item.emailAddress,
+    verification: { status: item.verified ? "verified" : "unverified" },
+    prepareVerification: async (args: unknown) => void calls.push(["prepareVerification", item.id, args]),
+    attemptVerification: async ({ code }: { code: string }) => {
+      calls.push(["attemptVerification", item.id, code]);
+      if (code !== "123456") throw { errors: [{ code: "form_code_incorrect" }] };
+      item.verified = true;
+    },
+    destroy: async () => {
+      calls.push(["destroyEmail", item.id]);
+      boom("destroyEmail");
+      state.emails = state.emails.filter((other) => other.id !== item.id);
+    },
+  });
+  const build = () => ({
+    firstName: state.firstName,
+    lastName: state.lastName,
+    imageUrl: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==",
+    hasImage: false,
+    primaryEmailAddressId: state.primary,
+    reload: async () => refresh(),
+    update: async (changes: { firstName?: string; lastName?: string; primaryEmailAddressId?: string }) => {
+      calls.push(["update", changes]);
+      boom("update");
+      if (changes.primaryEmailAddressId) state.primary = changes.primaryEmailAddressId;
+      if (changes.firstName !== undefined) state.firstName = changes.firstName;
+      if (changes.lastName !== undefined) state.lastName = changes.lastName;
+      refresh();
+    },
+    setProfileImage: async (args: unknown) => void calls.push(["setProfileImage", args]),
+    createEmailAddress: async ({ email }: { email: string }) => {
+      calls.push(["createEmailAddress", email]);
+      boom("createEmailAddress");
+      const created = { id: `e${state.emails.length + 1}`, emailAddress: email, verified: false };
+      state.emails.push(created);
+      return emailResource(created);
+    },
+    emailAddresses: state.emails.map(emailResource),
+    externalAccounts: state.accounts.map((item) => ({
+      id: item.id,
+      provider: item.provider,
+      emailAddress: item.emailAddress,
+      username: "",
+      destroy: async () => {
+        calls.push(["destroyAccount", item.id]);
+        boom("destroyAccount");
+        state.accounts = state.accounts.filter((other) => other.id !== item.id);
+      },
+    })),
+    createExternalAccount: async (args: unknown) => {
+      calls.push(["createExternalAccount", args]);
+      return { verification: {} };
+    },
+  });
+  setMockUser(build());
+}
+
+export function AccountSettingsStory({
+  emails = [{ id: "e1", emailAddress: "ana@example.com", verified: true }] as MockEmail[],
+  accounts = [] as MockAccount[],
+  fail = {} as AccountFail,
+  locked = false,
+}) {
+  React.useState(() => {
+    window.__clerkCalls = [];
+    mockClerkUser({ emails: emails.map((item) => ({ ...item })), accounts: accounts.map((item) => ({ ...item })), primary: emails[0]?.id ?? "", firstName: "Ana", lastName: "Torres" }, fail);
+  });
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <ConfirmProvider>
+        <Toaster />
+        <div style={{ padding: 24, maxWidth: 640, display: "flex", flexDirection: "column", gap: 16 }}>
+          <AccountProfileSettings locked={locked} />
+          <AccountEmailsSettings locked={locked} />
+          <AccountConnectedSettings locked={locked} />
+        </div>
+      </ConfirmProvider>
     </NextIntlClientProvider>
   );
 }
