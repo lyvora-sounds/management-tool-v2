@@ -490,6 +490,7 @@
     "assignedToMe": "Assigned to me",
     "noAssigned": "You have no tickets assigned on any board",
     "taskCount": "{count, plural, one {# ticket} other {# tickets}}",
+    "viewAll": "View all {count, plural, one {# ticket} other {# tickets}}",
     "statusChanged": "Status changed to \"{title}\"",
     "statusUpdateError": "Could not update status",
     "upcomingTasks": "Upcoming tickets",
@@ -2034,7 +2035,11 @@
     "openOnBoard": "Open ticket on the board",
     "noTasks": "No tickets found",
     "noAssigned": "You don't have tickets assigned on any board yet.",
-    "noMatch": "No tickets match the selected filters."
+    "noMatch": "No tickets match the selected filters.",
+    "loadMore": "Load more",
+    "loadingMore": "Loading…",
+    "loadError": "Could not load the tickets. Try again.",
+    "shownOf": "Showing {shown} of {total} tickets"
   },
   "activity": {
     "listCreated": "{actor} created the list \"{list}\"",

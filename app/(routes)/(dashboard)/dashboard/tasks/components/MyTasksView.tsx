@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -77,25 +78,44 @@ interface TaskItem {
   };
 }
 
+interface Counts {
+  total: number;
+  pending: number;
+  completed: number;
+  overdue: number;
+  dueToday: number;
+}
+
 interface Props {
   initialTasks: TaskItem[];
+  initialNextCursor: string | null;
+  initialCounts: Counts;
   userId: string;
   boards: BoardInfo[];
 }
+
+const PAGE_SIZE = 30;
+const SEARCH_DELAY_MS = 300;
 
 type GroupByOption = "events" | "board" | "role" | "priority";
 type RoleFilter = "all" | "assignee" | "collaborator" | "qa";
 type StatusFilter = "all" | "pending" | "completed";
 type PriorityKey = "urgent" | "high" | "medium" | "low" | "none";
 
-export function MyTasksView({ initialTasks, userId, boards }: Props) {
+export function MyTasksView({ initialTasks, initialNextCursor, initialCounts, userId, boards }: Props) {
   const t = useTranslations("myTasks");
   const tPriority = useTranslations("priority");
   const tFilters = useTranslations("filters");
   const tDash = useTranslations("dashboard");
   const router = useRouter();
   const [tasks, setTasks] = useState<TaskItem[]>(initialTasks);
+  const [nextCursor, setNextCursor] = useState<string | null>(initialNextCursor);
+  const [counts, setCounts] = useState<Counts>(initialCounts);
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const requestId = useRef(0);
   const [boardFilter, setBoardFilter] = useState("all");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
   const [priorityFilter, setPriorityFilter] = useState("all");
@@ -106,7 +126,83 @@ export function MyTasksView({ initialTasks, userId, boards }: Props) {
 
   useEffect(() => {
     setTasks(initialTasks);
-  }, [initialTasks]);
+    setNextCursor(initialNextCursor);
+    setCounts(initialCounts);
+  }, [initialTasks, initialNextCursor, initialCounts]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // The server filters and pages; what is on screen is one page of the answer, and "Load more" asks for the next.
+  const pageQuery = useCallback(
+    (cursor?: string) => {
+      const params = new URLSearchParams({ status: statusFilter, role: roleFilter, limit: String(PAGE_SIZE) });
+      if (boardFilter !== "all") params.set("boardId", boardFilter);
+      if (priorityFilter !== "all") params.set("priority", priorityFilter);
+      if (debouncedSearch.trim()) params.set("q", debouncedSearch.trim());
+      // "Today" is the person's own, so overdue and due today do not depend on the server's time zone.
+      const dayStart = new Date();
+      dayStart.setHours(0, 0, 0, 0);
+      const dayEnd = new Date(dayStart);
+      dayEnd.setDate(dayStart.getDate() + 1);
+      params.set("dayStart", dayStart.toISOString());
+      params.set("dayEnd", dayEnd.toISOString());
+      if (cursor) params.set("cursor", cursor);
+      return params.toString();
+    },
+    [statusFilter, roleFilter, boardFilter, priorityFilter, debouncedSearch],
+  );
+
+  const firstRun = useRef(true);
+  useEffect(() => {
+    // The page arrives with the first screen for the default filters. It is asked for again only when a filter
+    // changes, or once when the person's time zone is not the server's, so the day counts are theirs.
+    if (firstRun.current) {
+      firstRun.current = false;
+      if (new Date().getTimezoneOffset() === 0) return;
+    }
+    const id = ++requestId.current;
+    setLoading(true);
+    void (async () => {
+      try {
+        const res = await apiFetch(`/api/me/tasks?${pageQuery()}`);
+        if (!res.ok) throw new Error("tasks");
+        const data = (await res.json()) as { tasks: TaskItem[]; nextCursor: string | null; counts: Counts };
+        if (id !== requestId.current) return;
+        setTasks(data.tasks);
+        setNextCursor(data.nextCursor);
+        setCounts(data.counts);
+      } catch {
+        if (id === requestId.current) toast.error(t("loadError"));
+      } finally {
+        if (id === requestId.current) setLoading(false);
+      }
+    })();
+  }, [pageQuery, t]);
+
+  const loadMore = async () => {
+    if (!nextCursor || loadingMore) return;
+    const id = requestId.current;
+    setLoadingMore(true);
+    try {
+      const res = await apiFetch(`/api/me/tasks?${pageQuery(nextCursor)}`);
+      if (!res.ok) throw new Error("tasks");
+      const data = (await res.json()) as { tasks: TaskItem[]; nextCursor: string | null; counts: Counts };
+      if (id !== requestId.current) return;
+      setTasks((prev) => {
+        const seen = new Set(prev.map((item) => item.id));
+        return [...prev, ...data.tasks.filter((item) => !seen.has(item.id))];
+      });
+      setNextCursor(data.nextCursor);
+      setCounts(data.counts);
+    } catch {
+      toast.error(t("loadError"));
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const handleStatusChange = async (task: TaskItem, targetListId: string) => {
     const nextTitle = boards
@@ -117,6 +213,10 @@ export function MyTasksView({ initialTasks, userId, boards }: Props) {
     const done = isDoneList(nextTitle);
     const prevTask = { ...task };
 
+    if (done !== task.completed) {
+      const step = done ? 1 : -1;
+      setCounts((c) => ({ ...c, completed: c.completed + step, pending: c.pending - step }));
+    }
     setTasks((prev) =>
       prev.map((item) =>
         item.id === task.id
@@ -145,34 +245,18 @@ export function MyTasksView({ initialTasks, userId, boards }: Props) {
       toast.success(tDash("statusChanged", { title: nextTitle }));
     } catch {
       setTasks((prev) => prev.map((item) => (item.id === task.id ? prevTask : item)));
+      if (done !== task.completed) {
+        const step = done ? -1 : 1;
+        setCounts((c) => ({ ...c, completed: c.completed + step, pending: c.pending - step }));
+      }
       toast.error(tDash("statusUpdateError"));
     } finally {
       setUpdatingTaskId(null);
     }
   };
 
-  // Metrics
-  const metrics = useMemo(() => {
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-    const total = tasks.length;
-    const completed = tasks.filter((item) => item.completed).length;
-    const pending = total - completed;
-
-    let overdue = 0;
-    let dueToday = 0;
-
-    for (const item of tasks) {
-      if (item.completed || !item.dueDate) continue;
-      const due = new Date(item.dueDate);
-      const dueDay = new Date(due.getFullYear(), due.getMonth(), due.getDate());
-      if (dueDay < today) overdue++;
-      else if (dueDay.getTime() === today.getTime()) dueToday++;
-    }
-
-    return { total, pending, completed, overdue, dueToday };
-  }, [tasks]);
+  // Metrics: counted by the server over every ticket the person is on, not over the page on screen.
+  const metrics = counts;
 
   // Filter tasks
   const filteredTasks = useMemo(() => {
@@ -604,13 +688,13 @@ export function MyTasksView({ initialTasks, userId, boards }: Props) {
           <CheckCircle2 className="h-10 w-10 text-muted-foreground/50 mb-3" />
           <h3 className="text-base font-semibold">{t("noTasks")}</h3>
           <p className="text-xs text-muted-foreground max-w-sm mt-1">
-            {tasks.length === 0
+            {counts.total === 0
               ? t("noAssigned")
               : t("noMatch")}
           </p>
         </div>
       ) : (
-        <div className="flex flex-col gap-6">
+        <div className={cn("flex flex-col gap-6 transition-opacity", loading && "opacity-60")} aria-busy={loading}>
           {groupedSections.map((section) => (
             <div key={section.id} className="flex flex-col gap-2.5">
               {/* Section Header */}
@@ -660,6 +744,16 @@ export function MyTasksView({ initialTasks, userId, boards }: Props) {
               </div>
             </div>
           ))}
+          {nextCursor && (
+            <div className="flex flex-col items-center gap-2 pt-2">
+              <p className="text-xs text-muted-foreground" aria-live="polite">
+                {t("shownOf", { shown: tasks.length, total: statusFilter === "all" ? counts.total : counts[statusFilter] })}
+              </p>
+              <Button type="button" variant="outline" size="sm" onClick={loadMore} disabled={loadingMore}>
+                {loadingMore ? t("loadingMore") : t("loadMore")}
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </div>
