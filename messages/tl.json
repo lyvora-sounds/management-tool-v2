@@ -490,6 +490,7 @@
     "assignedToMe": "Assigned sa akin",
     "noAssigned": "Wala kang tickets na assigned sa anumang board",
     "taskCount": "{count, plural, one {# ticket} other {# tickets}}",
+    "viewAll": "Tingnan ang lahat ng {count, plural, one {# ticket} other {# tickets}}",
     "statusChanged": "Pinalitan ang status sa \"{title}\"",
     "statusUpdateError": "Hindi ma-update ang status",
     "upcomingTasks": "Mga paparating na tickets",
@@ -2034,7 +2035,11 @@
     "openOnBoard": "Buksan ang ticket sa board",
     "noTasks": "Walang nahanap na tickets",
     "noAssigned": "Wala ka pang tickets na assigned sa anumang board.",
-    "noMatch": "Walang tickets na tumutugma sa mga napiling filter."
+    "noMatch": "Walang tickets na tumutugma sa mga napiling filter.",
+    "loadMore": "Magload pa",
+    "loadingMore": "Naglo-load…",
+    "loadError": "Hindi ma-load ang mga tickets. Subukan ulit.",
+    "shownOf": "Ipinapakita ang {shown} sa {total} na tickets"
   },
   "activity": {
     "listCreated": "Gumawa si {actor} ng list na \"{list}\"",

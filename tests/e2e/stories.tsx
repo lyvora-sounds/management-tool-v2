@@ -46,6 +46,9 @@ import { AccountProfileSettings } from "@/app/(routes)/(dashboard)/dashboard/set
 import { AccountEmailsSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/account/AccountEmailsSettings";
 import { AccountConnectedSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/account/AccountConnectedSettings";
 import { setMockUser } from "./clerk-mock";
+import { BoardFilters } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardFilters/BoardFilters";
+import type { BoardFiltersState } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardFilters/BoardFilters.types";
+import { MyTasksView } from "@/app/(routes)/(dashboard)/dashboard/tasks/components/MyTasksView";
 import en from "@/messages/en.json";
 
 export function ShareStory() {
@@ -670,6 +673,53 @@ export function AccountSettingsStory({
           <AccountConnectedSettings locked={locked} />
         </div>
       </ConfirmProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+const myTask = (n: number) => ({
+  id: `t${n}`,
+  title: `Ticket number ${n}`,
+  completed: false,
+  priority: "medium",
+  dueDate: null,
+  assigneeId: "u1",
+  qaId: null,
+  list: { id: "l1", title: "To do", board: { id: "b1", title: "Plan", color: null, list: [{ id: "l1", title: "To do", order: 0 }] } },
+  labels: [],
+  subtasks: [],
+  collaborators: [],
+  _count: { comments: 0, attachments: 0 },
+});
+
+export function MyTasksStory({ count = 2, nextCursor = null as string | null, total = 2 }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <Toaster />
+      <MyTasksView
+        initialTasks={Array.from({ length: count }, (_, i) => myTask(i + 1))}
+        initialNextCursor={nextCursor}
+        initialCounts={{ total, pending: total, completed: 0, overdue: 0, dueToday: 0 }}
+        userId="u1"
+        boards={[{ id: "b1", title: "Plan", list: [{ id: "l1", title: "To do", order: 0 }] }]}
+      />
+    </NextIntlClientProvider>
+  );
+}
+
+export function BoardFiltersStory() {
+  const [filters, setFilters] = useState<BoardFiltersState>({ dueDate: "all", labelIds: [], archiveStatus: "active", quarter: "all", epicId: "all", memberId: "all" });
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div style={{ padding: 24 }}>
+        <BoardFilters
+          filters={filters}
+          onChange={setFilters}
+          availableLabels={[{ id: "l1", title: "Bug", color: "#ef4444" }]}
+          availableEpics={[{ id: "e1", title: "Launch", color: "#3b82f6" }, { id: "e2", title: "Security", color: "#22c55e" }]}
+        />
+        <output data-testid="epic">{filters.epicId}</output>
+      </div>
     </NextIntlClientProvider>
   );
 }

@@ -490,6 +490,7 @@
     "assignedToMe": "Asignados a mí",
     "noAssigned": "No tienes tickets asignados en ningún tablero",
     "taskCount": "{count, plural, one {# ticket} other {# tickets}}",
+    "viewAll": "Ver {count, plural, one {# ticket} other {# tickets}}",
     "statusChanged": "Estado cambiado a \"{title}\"",
     "statusUpdateError": "Error al actualizar el estado",
     "upcomingTasks": "Tickets próximos",
@@ -2034,7 +2035,11 @@
     "openOnBoard": "Abrir ticket en el tablero",
     "noTasks": "No se encontraron tickets",
     "noAssigned": "Aún no tienes tickets asignados en ningún tablero.",
-    "noMatch": "No hay tickets que coincidan con los filtros seleccionados."
+    "noMatch": "No hay tickets que coincidan con los filtros seleccionados.",
+    "loadMore": "Cargar más",
+    "loadingMore": "Cargando…",
+    "loadError": "No se pudieron cargar los tickets. Inténtalo de nuevo.",
+    "shownOf": "Mostrando {shown} de {total} tickets"
   },
   "activity": {
     "listCreated": "{actor} creó la lista \"{list}\"",
