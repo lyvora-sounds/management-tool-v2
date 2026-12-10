@@ -18,14 +18,14 @@ describe("container image build configuration", () => {
     }
   });
 
-  it("passes NEXT_PUBLIC_API_URL in both CI smoke build and staging deploy build", () => {
+  it("passes the NEXT_PUBLIC_* values in the CI smoke build", () => {
     const workflow = fs.readFileSync(
       path.join(rootDir, ".github/workflows/image.yml"),
       "utf-8",
     );
 
     const apiUrlMatches = workflow.match(/NEXT_PUBLIC_API_URL=/g) ?? [];
-    expect(apiUrlMatches.length).toBeGreaterThanOrEqual(2);
+    expect(apiUrlMatches.length).toBeGreaterThanOrEqual(1);
     expect(workflow).toContain("NEXT_PUBLIC_APP_URL=");
     expect(workflow).toContain("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=");
   });

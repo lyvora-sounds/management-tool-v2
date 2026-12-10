@@ -13,7 +13,7 @@ Kikiboard is two repositories. This one is the Next.js 16 App Router frontend (U
 | Backend | `kiki-api` (Fastify, Prisma 7 → PostgreSQL on Neon), Cloud Run |
 | Files | Cloudflare R2 (private bucket, behind kiki-api) |
 | Email | Resend (from kiki-api) |
-| Deploy | Vercel (production) and a Cloud Run container (staging, Terraform in `kiki-infra`) |
+| Deploy | Vercel (production and staging). Only the API runs on Cloud Run |
 | Runtime | Node.js 24.22.1 (see below) |
 
 ## Node.js runtime
@@ -80,16 +80,14 @@ Deletes cascade. Six links use `SetNull`: `Organization.createdById`, `ExternalA
 
 ## Container image
 
-Besides Vercel, the app builds as a container for Cloud Run (`Dockerfile`, infrastructure in the `kiki-infra` repo).
+The app is served by Vercel. It also builds as a container (`Dockerfile`), but nothing deploys that image any more: the Cloud Run copy of the frontend was removed in December 2026 because it cost about 7% of the Cloud Run bill and added nothing over Vercel. The build stays in CI so the image can be used again.
 
 - **Standalone output.** The image build sets `BUILD_STANDALONE=1`, which turns on `output: "standalone"` in `next.config.ts`. Vercel builds do not set it and are unchanged.
 - **No secrets at all.** The app holds no credential besides Clerk's own keys. Only the `NEXT_PUBLIC_*` values are build arguments, because Next inlines them into the browser bundle: `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `NEXT_PUBLIC_API_URL` (without the last one the server pages and `apiFetch` fail). None is secret. `containerConfig.test.ts` fails if the Dockerfile or `image.yml` stop passing them.
 - **Migrations are not in the image, nor in this repository's pipeline.** `kiki-api` owns the schema and applies it in its own release step; this app never migrates.
 - **Health check.** `GET /api/health` returns `{"status":"ok"}` without a session and without calling the API. It is excluded from the Clerk middleware matcher in `middleware.ts` so a Clerk outage or a development-instance handshake redirect cannot make the platform restart a healthy container.
 - **CI.** `.github/workflows/image.yml` builds the image on pull requests that touch it and starts it with no secrets, calling the health check.
-- **Registry.** On a push to `dev` the same workflow pushes the image to Artifact Registry as `<sha>` and `dev`, authenticating with GitHub OIDC as the `kikiboard-image-push` identity from `kiki-infra` (no stored keys; only `dev` can use it). It needs the repository variables `GCP_PROJECT_ID`, `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_IMAGE_PUSH_SERVICE_ACCOUNT`, `STAGING_APP_URL` and `STAGING_CLERK_PUBLISHABLE_KEY`, and is skipped until they exist.
-- **Deploy.** After the push, a second job rolls the image out to the staging Cloud Run service (`kikiboard`, europe-west1) with `gcloud run services update --image`, by commit SHA, then calls `/api/health` on the service URL. Only the image changes: secrets, the runtime identity and scaling stay as Terraform set them.
-- **Migrations.** None here. The `migrate` job of `kiki-api`'s `image.yml` applies them before its deploy (see its `docs/deploy.md`). This pipeline only builds, pushes and rolls out the image.
+- **Migrations.** None here. The `migrate` job of `kiki-api`'s `image.yml` applies them before its deploy (see its `docs/deploy.md`). This pipeline only builds the image and starts it.
 
 ## Language of third-party widgets
 
