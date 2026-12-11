@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createApiFetch } from "@/lib/apiClient";
 import { apiPathFor } from "@/lib/apiRoutes";
+import { BOARD_IMPERSONATION_HEADER } from "@/lib/boardImpersonation";
 
 function setup(opts: { baseUrl?: string; token?: string | null; respond?: () => Promise<Response> }) {
   const fetchImpl = vi.fn(opts.respond ?? (async () => new Response("{}")));
@@ -67,6 +68,64 @@ describe("apiFetch", () => {
     const { apiFetch, fetchImpl } = setup({ baseUrl: API, respond: async () => { throw new TypeError("Failed to fetch"); } });
     await expect(apiFetch("/api/labels/board_1")).rejects.toThrow("Failed to fetch");
     expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it("forwards X-Kiki-Board-Impersonation on calls other than start", async () => {
+    const ended = vi.fn();
+    const { fetchImpl } = setup({ baseUrl: API });
+    const fetchWithHeader = createApiFetch({
+      baseUrl: API,
+      getToken: async () => "tok",
+      fetchImpl,
+      getBoardImpersonationToken: () => "secret-token",
+      onBoardImpersonationEnded: ended,
+    });
+    await fetchWithHeader("/api/search?q=plan");
+    const headers = new Headers((fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1].headers);
+    expect(headers.get("Authorization")).toBe("Bearer tok");
+    expect(headers.get(BOARD_IMPERSONATION_HEADER)).toBe("secret-token");
+
+    await fetchWithHeader("/api/board-impersonation", {
+      method: "POST",
+      body: "{}",
+      headers: { "Content-Type": "application/json", [BOARD_IMPERSONATION_HEADER]: "should-not-send" },
+    });
+    const startHeaders = new Headers((fetchImpl.mock.calls[1] as unknown as [string, RequestInit])[1].headers);
+    expect(startHeaders.get(BOARD_IMPERSONATION_HEADER)).toBeNull();
+    expect(ended).not.toHaveBeenCalled();
+  });
+
+  it("clears a board session on 401 and on the revocation 403, and keeps it for an out-of-board 403", async () => {
+    const ended = vi.fn();
+    const respond = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ message: "expired" }), { status: 401 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ message: "Board impersonation ended because board admin access or membership changed" }),
+          { status: 403 },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ message: "This action is outside the board of this impersonation session" }),
+          { status: 403 },
+        ),
+      );
+    const apiFetch = createApiFetch({
+      baseUrl: API,
+      getToken: async () => "tok",
+      fetchImpl: respond,
+      getBoardImpersonationToken: () => "secret-token",
+      onBoardImpersonationEnded: ended,
+    });
+    expect((await apiFetch("/api/search?q=a")).status).toBe(401);
+    expect((await apiFetch("/api/search?q=b")).status).toBe(403);
+    expect((await apiFetch("/api/search?q=c")).status).toBe(403);
+    expect(ended.mock.calls).toEqual([["invalid"], ["revoked"]]);
+    expect(await respond.mock.results[2]!.value.then((res: Response) => res.json())).toEqual({
+      message: "This action is outside the board of this impersonation session",
+    });
   });
 
   it("throws when the API address is not set, or a path has no route", async () => {

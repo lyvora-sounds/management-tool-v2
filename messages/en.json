@@ -474,6 +474,8 @@
     "greetingFallbackName": "there",
     "greetingSubtitle": "Here's a summary of your activity",
     "searchButton": "Search...",
+    "adminCommand": "Admin",
+    "adminCommandGroup": "Admin",
     "searchPlaceholder": "Search boards, tickets, or epics...",
     "searchBoardsAndTasks": "Search boards and tickets...",
     "noResults": "No results for",
@@ -1038,28 +1040,28 @@
         }
       },
       "support-impersonation": {
-        "title": "Support impersonation for platform admins",
-        "summary": "How allowlisted platform admins find a user, start a time-bounded support session, read the banner, respect account-security locks, and end impersonation safely.",
+        "title": "Impersonate a member of one board",
+        "summary": "How a board admin opens Settings → Admin, impersonates a member of one board, reads the audit log, and exits without signing out.",
         "steps": {
           "1": {
-            "title": "Open Admin and find the user",
-            "body": "Only emails on the platform allowlist see Admin in the sidebar. Open Dashboard → Admin. Type at least three characters of the person's email, name or id, then press Search. Results list matching people (agents and your own account are not impersonation targets)."
+            "title": "Open Admin",
+            "body": "Board admins do not get an Admin item in the main sidebar. Open Settings and choose the Admin tab, or press Cmd+K (Ctrl+K on Windows and Linux) and choose Admin. The tab is there only when you administer at least one board, or you are an allowlisted platform admin, and you are not already impersonating someone. Allowlisted platform admins also see a separate Support impersonation section on that same tab."
           },
           "2": {
-            "title": "Start impersonation",
-            "body": "Press Impersonate next to the person you need to help. Kikiboard asks the API for a one-time ticket, then signs you into a Clerk actor session as that user. The ticket never appears in the address bar. The session is time-bounded (about 30 minutes) and every start is audited. The person you signed in as receives an email that a support admin started a session as them (who and when; no internal ids)."
+            "title": "Choose a board and a member",
+            "body": "In Board impersonation, pick a board you administer and a member of that board. The list never includes you or agents. Press Impersonate. Kikiboard stores a 30-minute session for that board only and opens it. The member is emailed that you signed in on that board. Your own sign-in stays; this is not a Clerk actor session."
           },
           "3": {
-            "title": "Work with the banner visible",
-            "body": "While impersonating, you see and do exactly what that person can: the same sidebar, pages, boards and Settings. Admin and other platform-admin chrome stay hidden. Extras include an amber banner naming who you are viewing as and Return to admin on that banner; account-security controls stay locked (next step)."
+            "title": "Work inside that board",
+            "body": "An amber banner names the board and the member. You see that board as they would: their role, not yours. Other boards, organizations, Settings, calendar, and search outside this board stay out of reach. The main sidebar does not show Admin."
           },
           "4": {
-            "title": "Account security stays locked",
-            "body": "In Settings → Account, Kikiboard hides or disables password set/change, email add/remove/change, two-factor authentication, connected accounts and passkeys, and account deletion, with a short explanation. Other settings (appearance, AI keys, MCP, data export, boards) stay exact match with the target. Kikiboard's API refuses MFA security changes (POST /v1/settings/security) while the actor session is active. Password, email, connected accounts, passkeys, and account deletion are Clerk Frontend controls — the UI hide is defense-in-depth only and does not replace Clerk server-side enforcement."
+            "title": "Read the audit log",
+            "body": "The audit log on this Admin tab lists start and end events for the board you select. Open it before you start, or after you exit, because Settings is outside an active session. Each row shows when, the action, who started it, the member, and the IP address. Filter by action, actor, or dates. Platform admins can also open the platform-wide log on the same tab."
           },
           "5": {
-            "title": "Return to your admin account",
-            "body": "Press Return to admin on the banner when you are done. That records IMPERSONATION_ENDED, then signs you out of the actor session and returns you to sign-in so you can open your own admin account again. Prefer the banner button over closing the tab so the end is audited."
+            "title": "Exit impersonation",
+            "body": "Press Exit impersonation on the banner when you are done. Kikiboard records the end, drops the session, and returns you to your own view. You stay signed in. If the session expires, or you lose admin access, or the member can no longer open the board, the session ends on its own and you are back in your normal view."
           }
         }
       },
@@ -1655,6 +1657,7 @@
     "title": "Settings",
     "subtitle": "Manage your profile, personal AI keys, voice preferences, custom values, MCP connections, and availability booking.",
     "tabAccount": "Account",
+    "tabAdmin": "Admin",
     "mfaTitle": "Two-factor authentication",
     "mfaDesc": "Add an email code, a phone number, or an authenticator app.",
     "mfaEmail": "Email",
@@ -2647,7 +2650,53 @@
     "endFailed": "Could not record the end of impersonation. Signing out anyway.",
     "unknownUser": "this user",
     "alreadyImpersonating": "You are already impersonating someone. End that session before starting another.",
-    "helpLink": "Open the support impersonation help guide"
+    "helpLink": "Open the support impersonation help guide",
+    "boardTitle": "Board impersonation",
+    "boardDescription": "Sign in as a member of a board you administer. The session lasts 30 minutes and covers that board only. You stay signed in as yourself.",
+    "boardLabel": "Board",
+    "memberLabel": "Member",
+    "pickBoard": "Choose a board",
+    "pickMember": "Choose a member",
+    "boardImpersonate": "Impersonate",
+    "boardStarting": "Starting…",
+    "boardsTruncated": "Only the first boards are listed.",
+    "membersTruncated": "Only the first members of this board are listed.",
+    "noBoards": "You do not administer any boards.",
+    "noMembers": "No one else on this board can be impersonated.",
+    "boardStartFailed": "Could not start board impersonation",
+    "boardStarted": "Viewing {title} as {user}",
+    "boardBanner": "Viewing <b>{title}</b> as <b>{name}</b>",
+    "exit": "Exit impersonation",
+    "exiting": "Exiting…",
+    "exitFailed": "Could not end the board session. Your own view is restored.",
+    "boardRevoked": "Board impersonation ended because access changed.",
+    "boardExpired": "The board session ended. You are back to your own view.",
+    "boardLoading": "Opening this board as that member…",
+    "platformSectionTitle": "Platform support impersonation",
+    "platformSectionDescription": "Allowlisted platform admins can sign in as any user, with a time-bounded Clerk session. This is separate from board impersonation, and account-security changes stay locked while that session is active.",
+    "auditTitle": "Impersonation audit log",
+    "auditDescription": "Newest events first. The list stops at the limit; there is no further page.",
+    "auditAction": "Action",
+    "auditAllActions": "All actions",
+    "auditActor": "Actor id",
+    "auditLimit": "Limit",
+    "auditFrom": "From",
+    "auditTo": "To",
+    "auditApply": "Apply",
+    "auditLoading": "Loading the audit log…",
+    "auditEmpty": "No impersonation events match these filters.",
+    "auditFailed": "Could not load the audit log",
+    "auditWhen": "When",
+    "auditActorCol": "Actor",
+    "auditTarget": "Member",
+    "auditDetail": "Detail",
+    "auditIp": "IP address",
+    "auditCapped": "Showing the newest {limit}. Narrow the dates to see older events.",
+    "auditPickBoard": "Choose a board to read its impersonation audit log.",
+    "roleOwner": "Owner",
+    "roleAdmin": "Admin",
+    "roleMember": "Member",
+    "roleViewer": "Viewer"
   },
   "availability": {
     "title": "Availability & booking",

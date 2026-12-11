@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { getBoardImpersonationSnapshot } from "@/lib/boardImpersonation";
 
 const POLL_INTERVAL = 25_000; // 25 segundos
 
@@ -17,6 +18,8 @@ export function useBoardPolling(onRefresh?: () => Promise<void>) {
     let refreshing = false;
     const refresh = () => {
       if (document.visibilityState !== "visible" || refreshing) return;
+      // A server refresh would redraw the board as the admin. The scoped view stays on the client fetch.
+      if (getBoardImpersonationSnapshot()) return;
       if (!onRefresh) return router.refresh();
       refreshing = true;
       // Retry background failures at the next interval without showing repeated errors.

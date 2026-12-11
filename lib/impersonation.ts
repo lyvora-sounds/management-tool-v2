@@ -20,8 +20,9 @@ export function isImpersonatingSession(actor: SessionActor): boolean {
 }
 
 /**
- * Platform-admin chrome (sidebar Admin link, `/dashboard/admin`) is only for the
- * admin's own session — never while acting as a target user.
+ * Platform-admin chrome is only for the admin's own session — never while
+ * acting as a target user. Admin is not a sidebar item; it lives on
+ * Settings → Admin and in the command palette.
  */
 export function canShowPlatformAdminUi(options: {
   isPlatformAdmin: boolean;

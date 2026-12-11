@@ -1,6 +1,6 @@
 /**
  * Stands in for `@clerk/nextjs` in the component tests (see playwright-ct.config.mts): everything is Clerk's own
- * except `useUser` and `useReverification`, which answer from a user the test sets with `setMockUser`. Nothing here
+ * except `useUser`, `useSession`, and `useReverification`, which answer from a user the test sets. Nothing here
  * talks to Clerk.
  */
 import { useSyncExternalStore } from "react";
@@ -14,6 +14,40 @@ const listeners = new Set<Listener>();
 export function setMockUser(user: unknown) {
   current = user;
   listeners.forEach((listener) => listener());
+}
+
+let actorSub: string | null = null;
+const sessionListeners = new Set<Listener>();
+
+/** Clerk actor subject for tests. Null means a normal session. */
+export function setMockActor(sub: string | null) {
+  actorSub = sub;
+  sessionListeners.forEach((listener) => listener());
+}
+
+export function useClerk() {
+  return {
+    signOut: async () => {
+      window.dispatchEvent(new CustomEvent("app:sign-out"));
+    },
+  };
+}
+
+export function useSession() {
+  const sub = useSyncExternalStore(
+    (listener) => (sessionListeners.add(listener), () => void sessionListeners.delete(listener)),
+    () => actorSub,
+    () => null,
+  );
+  return {
+    isLoaded: true,
+    isSignedIn: true,
+    session: {
+      id: "sess_test",
+      actor: sub ? { sub } : null,
+      getToken: async () => "tok",
+    },
+  };
 }
 
 export function useUser() {

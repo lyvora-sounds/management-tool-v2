@@ -17,6 +17,7 @@ import {
   Bot,
   Palette,
   CalendarClock,
+  Shield,
 } from "lucide-react";
 import { UserProfile } from "@clerk/nextjs";
 import { AccountProfileSettings } from "./components/account/AccountProfileSettings";
@@ -54,6 +55,9 @@ import { KikiSummarySetting } from "./components/KikiSummarySetting";
 import { TwoFactorSettings } from "./components/TwoFactorSettings";
 import { DataExportSettings } from "./components/DataExportSettings";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
+import { resolveSettingsTab, type SettingsTab } from "@/lib/adminAccess";
+import { useAdminAccess } from "@/hooks/useAdminAccess";
+import { AdminSettings } from "./components/AdminSettings";
 
 const PROVIDERS: {
   id: AiProvider;
@@ -151,30 +155,19 @@ const clerkAppearance = {
   },
 };
 
-type SettingsTab = "account" | "appearance" | "ai" | "custom-fields" | "mcp" | "availability";
-
-const SETTINGS_TABS: SettingsTab[] = [
-  "account",
-  "appearance",
-  "ai",
-  "custom-fields",
-  "mcp",
-  "availability",
-];
-
-function isSettingsTab(value: string | null): value is SettingsTab {
-  return !!value && SETTINGS_TABS.includes(value as SettingsTab);
-}
-
 export default function SettingsPage() {
   const t = useTranslations("settings");
   const tCommon = useTranslations("common");
   const searchParams = useSearchParams();
   const router = useRouter();
   const { isImpersonating } = useIsImpersonating();
+  const adminAccess = useAdminAccess();
   const accountSecurityLocked = areAccountSecurityControlsLocked(isImpersonating);
   const requestedTab = searchParams.get("tab");
-  const activeTab: SettingsTab = isSettingsTab(requestedTab) ? requestedTab : "account";
+  const activeTab: SettingsTab = resolveSettingsTab(requestedTab, {
+    showAdmin: adminAccess.showAdmin,
+    accessLoaded: adminAccess.loaded,
+  });
   const setActiveTab = (tab: SettingsTab) => {
     router.replace(tab === "account" ? "/dashboard/settings" : `/dashboard/settings?tab=${tab}`, {
       scroll: false,
@@ -269,6 +262,9 @@ export default function SettingsPage() {
     { id: "custom-fields", label: t("tabCustomFields"), icon: SlidersHorizontal },
     { id: "mcp", label: t("tabMcp"), icon: Bot },
     { id: "availability", label: t("tabAvailability"), icon: CalendarClock },
+    ...(adminAccess.showAdmin
+      ? [{ id: "admin" as const, label: t("tabAdmin"), icon: Shield }]
+      : []),
   ];
 
   return (
@@ -283,6 +279,7 @@ export default function SettingsPage() {
           <button
             key={id}
             type="button"
+            data-testid={`settings-tab-${id}`}
             onClick={() => setActiveTab(id)}
             className={`flex items-center gap-1.5 py-3 px-4 text-sm font-semibold border-b-2 transition-colors shrink-0 ${
               activeTab === id
@@ -348,6 +345,16 @@ export default function SettingsPage() {
       )}
 
       {activeTab === "availability" && <AvailabilitySettings />}
+
+      {activeTab === "admin" && !adminAccess.loaded && (
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="animate-spin" size={16} aria-hidden />
+        </div>
+      )}
+
+      {activeTab === "admin" && adminAccess.loaded && adminAccess.showAdmin && (
+        <AdminSettings showPlatform={adminAccess.isPlatformAdmin} />
+      )}
 
       {/* La configuración de IA se carga por fetch; la pestaña de cuenta no la
           necesita, así que el spinner se queda acotado aquí. */}
