@@ -474,6 +474,8 @@
     "greetingFallbackName": "usuario",
     "greetingSubtitle": "Aquí tienes un resumen de tu actividad",
     "searchButton": "Buscar...",
+    "adminCommand": "Admin",
+    "adminCommandGroup": "Admin",
     "searchPlaceholder": "Buscar tableros, tickets o épicas...",
     "searchBoardsAndTasks": "Buscar tableros y tickets...",
     "noResults": "Sin resultados para",
@@ -1038,28 +1040,28 @@
         }
       },
       "support-impersonation": {
-        "title": "Suplantación de soporte para administradores de plataforma",
-        "summary": "Cómo los administradores de plataforma en la lista encuentran a un usuario, inician una sesión acotada en el tiempo, leen el banner, respetan los bloqueos de seguridad de la cuenta y terminan la suplantación con seguridad.",
+        "title": "Suplantar a un miembro de un tablero",
+        "summary": "Cómo un admin de un tablero abre Ajustes → Admin, suplanta a un miembro de un tablero, lee el registro de auditoría y sale sin cerrar sesión.",
         "steps": {
           "1": {
-            "title": "Abre Admin y encuentra al usuario",
-            "body": "Solo los correos de la lista de la plataforma ven Admin en la barra lateral. Abre Panel → Admin. Escribe al menos tres caracteres del correo, nombre o id de la persona y pulsa Buscar. Los resultados listan coincidencias (los agentes y tu propia cuenta no son objetivos de suplantación)."
+            "title": "Abre Admin",
+            "body": "Quien administra un tablero no tiene un ítem Admin en la barra lateral principal. Abre Ajustes y elige la pestaña Admin, o pulsa Cmd+K (Ctrl+K en Windows y Linux) y elige Admin. La pestaña solo aparece si administras al menos un tablero, o si eres un admin de plataforma en la lista, y no estás suplantando a nadie. Los admins de plataforma también ven en esa pestaña una sección aparte de suplantación de soporte."
           },
           "2": {
-            "title": "Inicia la suplantación",
-            "body": "Pulsa Suplantar junto a la persona a la que ayudas. Kikiboard pide a la API un ticket de un solo uso y te inicia una sesión de actor de Clerk como ese usuario. El ticket no aparece en la barra de dirección. La sesión tiene límite de tiempo (unos 30 minutos) y cada inicio queda auditado. La persona recibe un correo de que un admin de soporte inició una sesión como ella (quién y cuándo; sin ids internos)."
+            "title": "Elige un tablero y un miembro",
+            "body": "En Suplantación de tablero, elige un tablero que administres y un miembro de ese tablero. La lista nunca te incluye a ti ni a los agentes. Pulsa Suplantar. Kikiboard guarda una sesión de 30 minutos solo para ese tablero y lo abre. El miembro recibe un correo de que iniciaste sesión en ese tablero. Tu propio inicio de sesión sigue; no es una sesión de actor de Clerk."
           },
           "3": {
-            "title": "Trabaja con el banner visible",
-            "body": "Mientras suplantes, ves y haces exactamente lo que esa persona puede: la misma barra lateral, páginas, tableros y Ajustes. Admin y el resto del chrome de administrador de plataforma quedan ocultos. Los extras incluyen un banner ámbar con a quién estás viendo y Volver a admin en ese banner; los controles de seguridad de la cuenta quedan bloqueados (paso siguiente)."
+            "title": "Trabaja dentro de ese tablero",
+            "body": "Un banner ámbar nombra el tablero y al miembro. Ves ese tablero como lo vería esa persona: su rol, no el tuyo. Los demás tableros, las organizaciones, Ajustes, el calendario y la búsqueda fuera de este tablero quedan fuera de alcance. La barra lateral principal no muestra Admin."
           },
           "4": {
-            "title": "La seguridad de la cuenta queda bloqueada",
-            "body": "En Ajustes → Cuenta, Kikiboard oculta o desactiva el cambio de contraseña, añadir/quitar/cambiar email, la autenticación en dos pasos, las cuentas conectadas y passkeys, y el borrado de cuenta, con una explicación breve. El resto de ajustes (apariencia, claves de IA, MCP, exportación de datos, tableros) sigue siendo exacto al del usuario. La API de Kikiboard rechaza los cambios de MFA (POST /v1/settings/security) mientras la sesión de actor esté activa. Contraseña, email, cuentas conectadas, passkeys y borrado de cuenta son controles de Clerk Frontend: ocultarlos en la UI es solo defensa en profundidad y no sustituye la aplicación en el servidor de Clerk."
+            "title": "Lee el registro de auditoría",
+            "body": "El registro de esta pestaña Admin lista los inicios y fines del tablero que elijas. Ábrelo antes de empezar, o después de salir, porque Ajustes queda fuera de una sesión activa. Cada fila muestra cuándo, la acción, quién la inició, el miembro y la dirección IP. Filtra por acción, actor o fechas. Los admins de plataforma también pueden abrir el registro de toda la plataforma en la misma pestaña."
           },
           "5": {
-            "title": "Vuelve a tu cuenta de admin",
-            "body": "Pulsa Volver a admin en el banner cuando acabes. Eso registra IMPERSONATION_ENDED, cierra la sesión de actor y te devuelve al inicio de sesión para que abras de nuevo tu cuenta de admin. Prefiere el botón del banner a cerrar la pestaña para que el fin quede auditado."
+            "title": "Sal de la suplantación",
+            "body": "Pulsa Salir de la suplantación en el banner cuando acabes. Kikiboard registra el fin, borra la sesión y te devuelve a tu propia vista. Sigues con la sesión iniciada. Si la sesión caduca, pierdes el acceso de admin o el miembro ya no puede abrir el tablero, la sesión termina sola y vuelves a tu vista normal."
           }
         }
       },
@@ -1655,6 +1657,7 @@
     "title": "Ajustes",
     "subtitle": "Gestiona tu perfil, claves de IA, voz, valores personalizados, conexiones MCP y la reserva de disponibilidad.",
     "tabAccount": "Cuenta",
+    "tabAdmin": "Admin",
     "mfaTitle": "Autenticación de dos factores",
     "mfaDesc": "Añade un código por email, un teléfono o una app de autenticación.",
     "mfaEmail": "Email",
@@ -2647,7 +2650,55 @@
     "endFailed": "No se pudo registrar el fin de la suplantación. Cerrando sesión de todos modos.",
     "unknownUser": "este usuario",
     "alreadyImpersonating": "Ya estás suplantando a alguien. Termina esa sesión antes de iniciar otra.",
-    "helpLink": "Abrir la guía de ayuda de suplantación de soporte"
+    "helpLink": "Abrir la guía de ayuda de suplantación de soporte",
+    "boardTitle": "Suplantación de tablero",
+    "boardDescription": "Entra como un miembro de un tablero que administras. La sesión dura 30 minutos y cubre solo ese tablero. Sigues con tu propia sesión.",
+    "boardLabel": "Tablero",
+    "memberLabel": "Miembro",
+    "pickBoard": "Elige un tablero",
+    "pickMember": "Elige un miembro",
+    "boardImpersonate": "Suplantar",
+    "boardStarting": "Iniciando…",
+    "boardsTruncated": "Solo se listan los primeros tableros.",
+    "membersTruncated": "Solo se listan los primeros miembros de este tablero.",
+    "noBoards": "No administras tableros.",
+    "noMembers": "Nadie más en este tablero puede ser suplantado.",
+    "boardStartFailed": "No se pudo iniciar la suplantación de tablero",
+    "boardStarted": "Viendo {title} como {user}",
+    "boardBanner": "Viendo <b>{title}</b> como <b>{name}</b>",
+    "exit": "Salir de la suplantación",
+    "exiting": "Saliendo…",
+    "exitFailed": "No se pudo terminar la sesión del tablero. Se restaura tu propia vista.",
+    "boardRevoked": "La suplantación de tablero terminó porque cambió el acceso.",
+    "boardExpired": "La sesión del tablero terminó. Has vuelto a tu propia vista.",
+    "boardLoading": "Abriendo este tablero como ese miembro…",
+    "boardViewError": "No se pudo abrir este tablero como ese miembro.",
+    "boardViewRetry": "Reintentar",
+    "platformSectionTitle": "Suplantación de soporte de plataforma",
+    "platformSectionDescription": "Los admins de plataforma en la lista pueden entrar como cualquier usuario, con una sesión de Clerk limitada en el tiempo. Es aparte de la suplantación de tablero, y los cambios de seguridad de la cuenta quedan bloqueados mientras esa sesión está activa.",
+    "auditTitle": "Registro de auditoría de suplantación",
+    "auditDescription": "Los eventos más recientes primero. La lista se detiene en el límite; no hay otra página.",
+    "auditAction": "Acción",
+    "auditAllActions": "Todas las acciones",
+    "auditActor": "Id del actor",
+    "auditLimit": "Límite",
+    "auditFrom": "Desde",
+    "auditTo": "Hasta",
+    "auditApply": "Aplicar",
+    "auditLoading": "Cargando el registro de auditoría…",
+    "auditEmpty": "Ningún evento de suplantación coincide con estos filtros.",
+    "auditFailed": "No se pudo cargar el registro de auditoría",
+    "auditWhen": "Cuándo",
+    "auditActorCol": "Actor",
+    "auditTarget": "Miembro",
+    "auditDetail": "Detalle",
+    "auditIp": "Dirección IP",
+    "auditCapped": "Mostrando los {limit} más recientes. Acota las fechas para ver eventos más antiguos.",
+    "auditPickBoard": "Elige un tablero para leer su registro de suplantación.",
+    "roleOwner": "Propietario",
+    "roleAdmin": "Admin",
+    "roleMember": "Miembro",
+    "roleViewer": "Lector"
   },
   "availability": {
     "title": "Disponibilidad y reservas",

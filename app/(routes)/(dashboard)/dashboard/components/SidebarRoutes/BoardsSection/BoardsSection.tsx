@@ -7,12 +7,15 @@ import { useTranslations } from "next-intl";
 import { Kanban, ChevronDown, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useBoardsStore } from "@/store/useBoardsStore";
+import { useBoardImpersonation } from "@/hooks/useBoardImpersonation";
 
 export function BoardsSection() {
   const t = useTranslations("sidebar");
   const [open, setOpen] = useState(true);
   const pathname = usePathname();
-  const boards = useBoardsStore((s) => s.boards);
+  const session = useBoardImpersonation();
+  const stored = useBoardsStore((s) => s.boards);
+  const boards = session ? stored.filter((board) => board.id === session.board.id) : stored;
   const groupedBoards = boards.reduce<Record<string, { id: string; name: string; boards: typeof boards }>>((groups, board) => {
     const id = board.organization?.id ?? "unassigned";
     groups[id] ??= { id, name: board.organization?.name ?? t("unassignedOrganization"), boards: [] };

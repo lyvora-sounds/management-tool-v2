@@ -67,8 +67,9 @@ describe("impersonation UI parity extras", () => {
     }
   });
 
-  it("documents Admin suppression inputs used by sidebar + admin page", () => {
-    // SidebarRoutes / admin/page: show Admin iff canShowPlatformAdminUi(...)
+  it("documents platform-admin suppression while a Clerk actor session is active", () => {
+    // Settings → Admin and the command palette use canShowAdminTab, which also
+    // requires this platform check. The sidebar no longer renders Admin.
     const cases = [
       { isPlatformAdmin: true, isImpersonating: false, showAdmin: true },
       { isPlatformAdmin: true, isImpersonating: true, showAdmin: false },

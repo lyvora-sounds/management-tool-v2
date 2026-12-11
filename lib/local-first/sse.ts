@@ -1,4 +1,10 @@
 import { createClerkTokenSource } from "@/lib/apiClient";
+import {
+  BOARD_IMPERSONATION_HEADER,
+  boardImpersonationFailure,
+  getBoardImpersonationToken,
+  notifyBoardImpersonationEnded,
+} from "@/lib/boardImpersonation";
 
 export type DomainEventPayload = {
   id: string;
@@ -48,20 +54,39 @@ export async function openBoardEventStream(
   boardId: string,
   handlers: BoardEventHandlers,
   signal: AbortSignal,
-  options: { baseUrl?: string; getToken?: () => Promise<string | null>; fetchImpl?: typeof fetch } = {},
+  options: {
+    baseUrl?: string;
+    getToken?: () => Promise<string | null>;
+    getBoardToken?: () => string | null;
+    fetchImpl?: typeof fetch;
+  } = {},
 ): Promise<"connected" | "skipped" | "forbidden" | "failed"> {
   const base = (options.baseUrl ?? process.env.NEXT_PUBLIC_API_URL)?.replace(/\/+$/, "");
   if (!base) return "skipped";
 
   const token = await (options.getToken ?? getToken)();
   if (!token) return "skipped";
+  const boardToken = (options.getBoardToken ?? getBoardImpersonationToken)();
 
   try {
+    const headers: Record<string, string> = { Authorization: `Bearer ${token}`, Accept: "text/event-stream" };
+    if (boardToken) headers[BOARD_IMPERSONATION_HEADER] = boardToken;
     const response = await (options.fetchImpl ?? fetch)(`${base}/v1/boards/${encodeURIComponent(boardId)}/events`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: "text/event-stream" },
+      headers,
       signal,
     });
     if (response.status === 401 || response.status === 403) {
+      let message: string | null = null;
+      try {
+        const data = (await response.clone().json()) as { message?: unknown };
+        message = typeof data.message === "string" ? data.message : null;
+      } catch {
+        message = null;
+      }
+      if (boardToken) {
+        const failure = boardImpersonationFailure(response.status, message);
+        if (failure) notifyBoardImpersonationEnded(failure);
+      }
       handlers.onError?.(new Error(`sse ${response.status}`));
       return "forbidden";
     }

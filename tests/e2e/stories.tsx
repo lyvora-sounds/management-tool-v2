@@ -45,7 +45,14 @@ import { BoardRoadmap } from "@/app/(routes)/(dashboard)/board/[boardId]/compone
 import { AccountProfileSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/account/AccountProfileSettings";
 import { AccountEmailsSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/account/AccountEmailsSettings";
 import { AccountConnectedSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/account/AccountConnectedSettings";
-import { setMockUser } from "./clerk-mock";
+import { setMockActor, setMockUser } from "./clerk-mock";
+import { BoardImpersonationRuntime } from "@/components/Shared/BoardImpersonationRuntime/BoardImpersonationRuntime";
+import { BoardImpersonationFrame } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardImpersonationFrame/BoardImpersonationFrame";
+import { AdminBookmark } from "@/app/(routes)/(dashboard)/dashboard/admin/AdminBookmark";
+import { ImpersonationBanner } from "@/components/Shared/ImpersonationBanner/ImpersonationBanner";
+import { ImpersonationAuditLog } from "@/app/(routes)/(dashboard)/dashboard/settings/components/ImpersonationAuditLog";
+import { BoardImpersonationSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/BoardImpersonationSettings";
+import { BOARD_AUDIT_ACTIONS, saveBoardImpersonation, clearBoardImpersonation } from "@/lib/boardImpersonation";
 import { BoardFilters } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardFilters/BoardFilters";
 import type { BoardFiltersState } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardFilters/BoardFilters.types";
 import { MyTasksView } from "@/app/(routes)/(dashboard)/dashboard/tasks/components/MyTasksView";
@@ -703,6 +710,157 @@ export function MyTasksStory({ count = 2, nextCursor = null as string | null, to
         userId="u1"
         boards={[{ id: "b1", title: "Plan", list: [{ id: "l1", title: "To do", order: 0 }] }]}
       />
+    </NextIntlClientProvider>
+  );
+}
+
+function clerkReady() {
+  if (typeof window === "undefined") return;
+  window.Clerk = { loaded: true, session: { getToken: async () => "tok" } };
+}
+
+export function GlobalSearchStory({ actor = null }: { actor?: string | null } = {}) {
+  clerkReady();
+  if (typeof window !== "undefined") setMockActor(actor);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <GlobalSearch />
+    </NextIntlClientProvider>
+  );
+}
+
+export function BoardImpersonationBannerStory() {
+  clerkReady();
+  if (typeof window !== "undefined") {
+    saveBoardImpersonation({
+      sessionToken: "secret-token",
+      expiresAt: "2099-01-01T00:00:00.000Z",
+      board: { id: "board_1", title: "Roadmap", organizationId: "org_1" },
+      target: { id: "user_2", email: "bob@example.com", name: "Bob" },
+    });
+  }
+  useEffect(() => () => clearBoardImpersonation(), []);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div data-testid="banner-root">
+        <Toaster />
+        <ImpersonationBanner />
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function ImpersonationAuditStory() {
+  clerkReady();
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <ImpersonationAuditLog
+        path="/api/boards/board_1/impersonation/audit"
+        actions={BOARD_AUDIT_ACTIONS}
+        testId="board-impersonation-audit"
+      />
+    </NextIntlClientProvider>
+  );
+}
+
+export function BoardImpersonationSettingsStory() {
+  clerkReady();
+  useEffect(() => () => clearBoardImpersonation(), []);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <Toaster />
+      <BoardImpersonationSettings />
+    </NextIntlClientProvider>
+  );
+}
+
+const frameInitial = {
+  title: "Admin title",
+  isOwner: true,
+  canManage: true,
+  canEdit: true,
+  links: [],
+  memberCanAssign: true,
+  boardKey: "AD",
+  keyLocked: false,
+  lists: [],
+  people: [],
+};
+
+export function ScopedBoardFrameStory() {
+  clerkReady();
+  if (typeof window !== "undefined") {
+    saveBoardImpersonation({
+      sessionToken: "secret-token",
+      expiresAt: "2099-01-01T00:00:00.000Z",
+      board: { id: "board_1", title: "Roadmap", organizationId: "org_1" },
+      target: { id: "user_2", email: "bob@example.com", name: "Bob" },
+    });
+  }
+  useEffect(() => () => clearBoardImpersonation(), []);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardImpersonationFrame boardId="board_1" initial={frameInitial} />
+    </NextIntlClientProvider>
+  );
+}
+
+export function ExpiringBoardSessionStory() {
+  clerkReady();
+  if (typeof window !== "undefined") {
+    saveBoardImpersonation({
+      sessionToken: "secret-token",
+      expiresAt: "2026-12-11T12:00:01.000Z",
+      board: { id: "board_1", title: "Roadmap", organizationId: "org_1" },
+      target: { id: "user_2", email: "bob@example.com", name: "Bob" },
+    });
+  }
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div data-testid="runtime-root">
+        <Toaster />
+        <BoardImpersonationRuntime />
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function BoardSessionUserStory() {
+  clerkReady();
+  if (typeof window !== "undefined") {
+    setMockUser({ id: "user_a" });
+    saveBoardImpersonation({
+      sessionToken: "secret-token",
+      expiresAt: "2099-01-01T00:00:00.000Z",
+      board: { id: "board_1", title: "Roadmap", organizationId: "org_1" },
+      target: { id: "user_2", email: "bob@example.com", name: "Bob" },
+    });
+  }
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div data-testid="user-root">
+        <BoardImpersonationRuntime />
+        <button type="button" onClick={() => setMockUser({ id: "user_b" })}>
+          Switch user
+        </button>
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function AdminBookmarkStory() {
+  clerkReady();
+  if (typeof window !== "undefined") {
+    saveBoardImpersonation({
+      sessionToken: "secret-token",
+      expiresAt: "2099-01-01T00:00:00.000Z",
+      board: { id: "board_1", title: "Roadmap", organizationId: "org_1" },
+      target: { id: "user_2", email: "bob@example.com", name: "Bob" },
+    });
+  }
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <AdminBookmark />
     </NextIntlClientProvider>
   );
 }

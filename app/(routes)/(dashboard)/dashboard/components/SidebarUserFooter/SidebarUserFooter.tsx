@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ConfirmModal } from "@/components/Shared/ModalDeleteConfirmation/ModalDeleteConfirmation";
 import { clearLocalFirstDb } from "@/lib/local-first/db";
+import { clearBoardImpersonation } from "@/lib/boardImpersonation";
 import { SidebarUserFooterProps } from "./SidebarUserFooter.types";
 
 export function SidebarUserFooter({ name, email, imageUrl }: SidebarUserFooterProps) {
@@ -19,6 +20,7 @@ export function SidebarUserFooter({ name, email, imageUrl }: SidebarUserFooterPr
   const tCommon = useTranslations("common");
 
   const handleSignOut = async () => {
+    clearBoardImpersonation();
     await clearLocalFirstDb().catch(() => {});
     signOut(() => router.push("/"));
   };

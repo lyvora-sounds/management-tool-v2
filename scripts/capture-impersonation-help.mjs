@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 /**
- * Captures real Help screenshots for support-impersonation from a running local Next app.
+ * Older Clerk capture for the platform-admin page. The help guide now documents
+ * board-admin impersonation on Settings → Admin. Fresh images are produced by
+ * `scripts/capture-board-impersonation-help.mjs` (no Clerk). This script still
+ * needs a signed-in allowlisted admin and is not the default capture.
  * Prerequisites: `pnpm dev` on :3000 pointed at mock API :4010, and `node scripts/mock-admin-api.mjs`.
  */
 import { chromium } from "@playwright/test";

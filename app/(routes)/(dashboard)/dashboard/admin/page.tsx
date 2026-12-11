@@ -1,13 +1,15 @@
 import { auth } from "@clerk/nextjs/server";
 import { notFound, redirect } from "next/navigation";
 import { apiServerGet } from "@/lib/apiServer";
-import { isImpersonatingSession, shouldHideAdminPage } from "@/lib/impersonation";
-import { AdminImpersonationClient } from "./AdminImpersonationClient";
+import { adminPageDecision } from "@/lib/adminAccess";
+import { isImpersonatingSession } from "@/lib/impersonation";
+import { AdminBookmark } from "./AdminBookmark";
 
 /**
- * Platform-admin only, and never while impersonating.
- * Server-gates on Clerk `actor` + `/v1/admin/me` so target-user sessions never
- * see admin chrome (defense in depth; API still 403s).
+ * Bookmarks to `/dashboard/admin`. Non-admins and any Clerk actor session get a
+ * 404 on the server. An eligible admin is handed to the client: a live board
+ * impersonation session 404s there (the token is not a cookie, so the server
+ * cannot see it); otherwise the client goes to Settings → Admin.
  */
 export default async function AdminPage() {
   const { userId, actor } = await auth();
@@ -16,15 +18,16 @@ export default async function AdminPage() {
   const impersonating = isImpersonatingSession(actor as { sub?: string } | null);
   if (impersonating) notFound();
 
-  const me = await apiServerGet<{ isPlatformAdmin?: boolean }>("/v1/admin/me");
-  if (
-    shouldHideAdminPage({
-      isPlatformAdmin: Boolean(me.ok && me.data.isPlatformAdmin),
-      isImpersonating: impersonating,
-    })
-  ) {
-    notFound();
-  }
+  const [me, boards] = await Promise.all([
+    apiServerGet<{ isPlatformAdmin?: boolean }>("/v1/admin/me"),
+    apiServerGet<{ isBoardAdmin?: boolean }>("/v1/board-impersonation/boards"),
+  ]);
 
-  return <AdminImpersonationClient />;
+  const decision = adminPageDecision({
+    isPlatformImpersonating: impersonating,
+    isPlatformAdmin: Boolean(me.ok && me.data.isPlatformAdmin),
+    isBoardAdmin: Boolean(boards.ok && boards.data.isBoardAdmin),
+  });
+  if (decision === "not-found") notFound();
+  return <AdminBookmark />;
 }

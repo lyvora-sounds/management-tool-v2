@@ -4,7 +4,7 @@ A public `/help` area (no sign-in needed; `middleware.ts` lists it as public) wi
 
 ## What is in it
 
-Eleven guides, each a task a person wants to do (not one page per screen), in English, Spanish and Tagalog: organizations, creating a first board from scratch, views and the board menu, everything inside a ticket, relations and the roadmap, working with Kiki, access and roles, Slack/Discord/MCP integrations, the person's own day (dashboard, My tickets, calendar, search), personalization, and support impersonation for platform admins. Every step has a numbered explanation and a screenshot with orange numbered pointers that say where to click.
+Eleven guides, each a task a person wants to do (not one page per screen), in English, Spanish and Tagalog: organizations, creating a first board from scratch, views and the board menu, everything inside a ticket, relations and the roadmap, working with Kiki, access and roles, Slack/Discord/MCP integrations, the person's own day (dashboard, My tickets, calendar, search), personalization, and board-admin impersonation (Settings → Admin, not a sidebar item). Every step has a numbered explanation and a screenshot with orange numbered pointers that say where to click.
 
 ## How it is built
 
