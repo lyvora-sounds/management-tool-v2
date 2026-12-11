@@ -61,19 +61,29 @@ const css = `
   [data-help-ring]{outline:3px solid #f97316;outline-offset:3px;border-radius:8px}
 `;
 
+const settingsTabs = `<div class="tabs">
+  <div class="tab">Account</div><div class="tab">Appearance</div><div class="tab">Artificial intelligence</div>
+  <div class="tab">Custom fields</div><div class="tab">MCP</div><div class="tab">Availability</div>
+  <div class="tab on" id="tab-admin">Admin</div>
+</div>`;
+
 function shell({ settings = false, board = false, banner = "", body, palette = false }) {
+  const nav = board
+    ? `<div class="group">BOARDS</div>
+       <div class="board" id="side-board" style="background:#e8eefc;border-radius:8px;color:#0f172a;font-weight:600"><span class="dot"></span> Roadmap</div>`
+    : `<a class="nav" href="#">Dashboard</a>
+       <a class="nav" href="#">My tickets</a>
+       <a class="nav" href="#">Calendar</a>
+       <a class="nav" href="#">Organizations</a>
+       <div class="group">BOARDS</div>
+       <div class="board"><span class="dot"></span> Website relaunch</div>
+       <div class="board"><span class="dot" style="background:#94a3b8"></span> Roadmap</div>`;
   return `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>
   <div class="app">
     <aside>
       <div class="brand"><span class="logo">K</span> Kiki</div>
       <nav>
-        <a class="nav" href="#">Dashboard</a>
-        <a class="nav" href="#">My tickets</a>
-        <a class="nav" href="#">Calendar</a>
-        <a class="nav" href="#">Organizations</a>
-        <div class="group">BOARDS</div>
-        <div class="board"><span class="dot"></span> Website relaunch</div>
-        ${board ? `<div class="board" id="side-board" style="background:#e8eefc;border-radius:8px;color:#0f172a;font-weight:600"><span class="dot"></span> Roadmap</div>` : `<div class="board"><span class="dot" style="background:#94a3b8"></span> Roadmap</div>`}
+        ${nav}
       </nav>
       <div class="spacer"></div>
       <div class="foot">
@@ -99,12 +109,8 @@ const shots = [
     name: "settings-admin-tab",
     html: shell({
       settings: true,
-      body: `<h1>Settings</h1>
-        <div class="tabs">
-          <div class="tab">Account</div><div class="tab">Appearance</div><div class="tab">Artificial intelligence</div>
-          <div class="tab">Custom fields</div><div class="tab">MCP</div><div class="tab">Availability</div>
-          <div class="tab on" id="tab-admin">Admin</div>
-        </div>
+      body: `        <h1>Settings</h1>
+        ${settingsTabs}
         <div class="palette" id="palette" style="position:relative;top:0;left:0;transform:none;margin:0 0 18px">
           <div class="q">Search boards and tickets…</div>
           <div class="hit" id="cmd-admin">Admin</div>
@@ -121,8 +127,8 @@ const shots = [
     name: "settings-admin-impersonate",
     html: shell({
       settings: true,
-      body: `<h1>Settings</h1>
-        <div class="tabs"><div class="tab">Account</div><div class="tab">Appearance</div><div class="tab on">Admin</div></div>
+      body: `        <h1>Settings</h1>
+        ${settingsTabs}
         <h2>Board impersonation</h2>
         <p class="muted">Pick a board you administer, then a member of that board.</p>
         <div class="row">
@@ -154,8 +160,8 @@ const shots = [
     name: "board-impersonation-audit",
     html: shell({
       settings: true,
-      body: `<h1>Settings</h1>
-        <div class="tabs"><div class="tab">Account</div><div class="tab on">Admin</div></div>
+      body: `        <h1>Settings</h1>
+        ${settingsTabs}
         <h2>Impersonation audit log</h2>
         <p class="muted">Newest events for Roadmap. Filter by action, actor, or dates.</p>
         <table id="audit"><thead><tr><th>When</th><th>Action</th><th>Actor</th><th>Member</th><th>Detail</th><th>IP address</th></tr></thead>

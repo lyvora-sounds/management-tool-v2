@@ -2672,6 +2672,8 @@
     "boardRevoked": "Board impersonation ended because access changed.",
     "boardExpired": "The board session ended. You are back to your own view.",
     "boardLoading": "Opening this board as that member…",
+    "boardViewError": "This board could not be opened as that member.",
+    "boardViewRetry": "Retry",
     "platformSectionTitle": "Platform support impersonation",
     "platformSectionDescription": "Allowlisted platform admins can sign in as any user, with a time-bounded Clerk session. This is separate from board impersonation, and account-security changes stay locked while that session is active.",
     "auditTitle": "Impersonation audit log",

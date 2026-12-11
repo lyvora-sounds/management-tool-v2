@@ -46,6 +46,9 @@ import { AccountProfileSettings } from "@/app/(routes)/(dashboard)/dashboard/set
 import { AccountEmailsSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/account/AccountEmailsSettings";
 import { AccountConnectedSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/account/AccountConnectedSettings";
 import { setMockActor, setMockUser } from "./clerk-mock";
+import { BoardImpersonationRuntime } from "@/components/Shared/BoardImpersonationRuntime/BoardImpersonationRuntime";
+import { BoardImpersonationFrame } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardImpersonationFrame/BoardImpersonationFrame";
+import { AdminBookmark } from "@/app/(routes)/(dashboard)/dashboard/admin/AdminBookmark";
 import { ImpersonationBanner } from "@/components/Shared/ImpersonationBanner/ImpersonationBanner";
 import { ImpersonationAuditLog } from "@/app/(routes)/(dashboard)/dashboard/settings/components/ImpersonationAuditLog";
 import { BoardImpersonationSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/BoardImpersonationSettings";
@@ -767,6 +770,97 @@ export function BoardImpersonationSettingsStory() {
     <NextIntlClientProvider locale="en" messages={en}>
       <Toaster />
       <BoardImpersonationSettings />
+    </NextIntlClientProvider>
+  );
+}
+
+const frameInitial = {
+  title: "Admin title",
+  isOwner: true,
+  canManage: true,
+  canEdit: true,
+  links: [],
+  memberCanAssign: true,
+  boardKey: "AD",
+  keyLocked: false,
+  lists: [],
+  people: [],
+};
+
+export function ScopedBoardFrameStory() {
+  clerkReady();
+  if (typeof window !== "undefined") {
+    saveBoardImpersonation({
+      sessionToken: "secret-token",
+      expiresAt: "2099-01-01T00:00:00.000Z",
+      board: { id: "board_1", title: "Roadmap", organizationId: "org_1" },
+      target: { id: "user_2", email: "bob@example.com", name: "Bob" },
+    });
+  }
+  useEffect(() => () => clearBoardImpersonation(), []);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardImpersonationFrame boardId="board_1" initial={frameInitial} />
+    </NextIntlClientProvider>
+  );
+}
+
+export function ExpiringBoardSessionStory() {
+  clerkReady();
+  if (typeof window !== "undefined") {
+    saveBoardImpersonation({
+      sessionToken: "secret-token",
+      expiresAt: "2026-12-11T12:00:01.000Z",
+      board: { id: "board_1", title: "Roadmap", organizationId: "org_1" },
+      target: { id: "user_2", email: "bob@example.com", name: "Bob" },
+    });
+  }
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div data-testid="runtime-root">
+        <Toaster />
+        <BoardImpersonationRuntime />
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function BoardSessionUserStory() {
+  clerkReady();
+  if (typeof window !== "undefined") {
+    setMockUser({ id: "user_a" });
+    saveBoardImpersonation({
+      sessionToken: "secret-token",
+      expiresAt: "2099-01-01T00:00:00.000Z",
+      board: { id: "board_1", title: "Roadmap", organizationId: "org_1" },
+      target: { id: "user_2", email: "bob@example.com", name: "Bob" },
+    });
+  }
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div data-testid="user-root">
+        <BoardImpersonationRuntime />
+        <button type="button" onClick={() => setMockUser({ id: "user_b" })}>
+          Switch user
+        </button>
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function AdminBookmarkStory() {
+  clerkReady();
+  if (typeof window !== "undefined") {
+    saveBoardImpersonation({
+      sessionToken: "secret-token",
+      expiresAt: "2099-01-01T00:00:00.000Z",
+      board: { id: "board_1", title: "Roadmap", organizationId: "org_1" },
+      target: { id: "user_2", email: "bob@example.com", name: "Bob" },
+    });
+  }
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <AdminBookmark />
     </NextIntlClientProvider>
   );
 }

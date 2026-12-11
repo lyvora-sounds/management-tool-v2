@@ -2672,6 +2672,8 @@
     "boardRevoked": "La suplantación de tablero terminó porque cambió el acceso.",
     "boardExpired": "La sesión del tablero terminó. Has vuelto a tu propia vista.",
     "boardLoading": "Abriendo este tablero como ese miembro…",
+    "boardViewError": "No se pudo abrir este tablero como ese miembro.",
+    "boardViewRetry": "Reintentar",
     "platformSectionTitle": "Suplantación de soporte de plataforma",
     "platformSectionDescription": "Los admins de plataforma en la lista pueden entrar como cualquier usuario, con una sesión de Clerk limitada en el tiempo. Es aparte de la suplantación de tablero, y los cambios de seguridad de la cuenta quedan bloqueados mientras esa sesión está activa.",
     "auditTitle": "Registro de auditoría de suplantación",

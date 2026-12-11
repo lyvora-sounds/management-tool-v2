@@ -2672,6 +2672,8 @@
     "boardRevoked": "Natapos ang board impersonation dahil nagbago ang access.",
     "boardExpired": "Natapos ang board session. Bumalik ka sa sarili mong view.",
     "boardLoading": "Binubuksan ang board na ito bilang ang member na iyon…",
+    "boardViewError": "Hindi mabuksan ang board na ito bilang ang member na iyon.",
+    "boardViewRetry": "Subukan muli",
     "platformSectionTitle": "Platform support impersonation",
     "platformSectionDescription": "Ang allowlisted platform admins ay maaaring mag-sign in bilang kahit sinong user, na may time-bounded na Clerk session. Hiwalay ito sa board impersonation, at naka-lock ang account-security changes habang aktibo ang session na iyon.",
     "auditTitle": "Impersonation audit log",

@@ -40,3 +40,7 @@ export const RedirectType = {
 export function redirect(href: string): never {
   throw new Error(href);
 }
+
+export function notFound(): never {
+  throw new Error("NEXT_NOT_FOUND");
+}

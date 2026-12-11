@@ -99,11 +99,21 @@ describe("/dashboard/admin decision", () => {
       "utf8",
     );
     const page = readFileSync(join(root, "app/(routes)/(dashboard)/dashboard/admin/page.tsx"), "utf8");
+    const bookmark = readFileSync(join(root, "app/(routes)/(dashboard)/dashboard/admin/AdminBookmark.tsx"), "utf8");
+    const runtime = readFileSync(
+      join(root, "components/Shared/BoardImpersonationRuntime/BoardImpersonationRuntime.tsx"),
+      "utf8",
+    );
     expect(sidebar).not.toContain("/dashboard/admin");
     expect(sidebar).not.toContain('t("admin")');
     expect(sidebar).toContain('data-admin-nav="hidden"');
     expect(page).toContain("notFound()");
-    expect(page).toContain("ADMIN_SETTINGS_HREF");
     expect(page).toContain("adminPageDecision");
+    expect(page).toContain("<AdminBookmark");
+    expect(page).not.toContain("redirect(ADMIN_SETTINGS_HREF)");
+    expect(bookmark).toContain("notFound()");
+    expect(bookmark).toContain("useBoardImpersonation");
+    expect(runtime).toContain('pathname === "/dashboard/admin"');
+    expect(runtime).toContain("user?.id");
   });
 });

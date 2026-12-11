@@ -9,6 +9,7 @@ import { deleteBoardCache, readBoardCache, writeBoardCache } from "@/lib/local-f
 import { isBoardEventStreamConfigured, isLocalFirstEnabled } from "@/lib/local-first/flags";
 import { flushOutbox } from "@/lib/local-first/outbox";
 import { openBoardEventStream } from "@/lib/local-first/sse";
+import { getBoardImpersonationSnapshot, requestBoardViewRefresh } from "@/lib/boardImpersonation";
 
 type Options = {
   boardId: string;
@@ -50,10 +51,15 @@ export function useBoardLocalFirst({ boardId, initialLists }: Options) {
   }, [boardId, setLists]);
 
   // Authoritative RSC snapshot wins when it arrives / refreshes — including [].
+  // A board-impersonation view is the member's data: do not write it into the admin's IndexedDB cache.
   useEffect(() => {
     serverSynced.current = true;
     skipPersist.current = true;
     setLists(initialLists);
+    if (getBoardImpersonationSnapshot()) {
+      void deleteBoardCache(boardId).catch(() => {});
+      return;
+    }
     if (isLocalFirstEnabled() && isFunctionalStorageAllowed()) {
       void writeBoardCache(boardId, initialLists).catch(() => {});
     }
@@ -62,6 +68,7 @@ export function useBoardLocalFirst({ boardId, initialLists }: Options) {
   // Persist client mutations (DnD, etc.) for the next visit, including empty boards.
   useEffect(() => {
     if (!isLocalFirstEnabled() || !isFunctionalStorageAllowed()) return;
+    if (getBoardImpersonationSnapshot()) return;
     if (skipPersist.current) {
       skipPersist.current = false;
       return;
@@ -102,6 +109,10 @@ export function useBoardLocalFirst({ boardId, initialLists }: Options) {
       const now = Date.now();
       if (now - lastRemoteEvent.current < 400) return;
       lastRemoteEvent.current = now;
+      if (getBoardImpersonationSnapshot()) {
+        requestBoardViewRefresh();
+        return;
+      }
       router.refresh();
     };
 

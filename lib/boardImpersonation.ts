@@ -29,6 +29,25 @@ export const PLATFORM_AUDIT_ACTIONS = [
   "IMPERSONATION_GAP_EMAIL_OTP",
 ] as const;
 
+/** How often the impersonated board view is refetched with the header. */
+export const SCOPED_BOARD_VIEW_POLL_MS = 25_000;
+
+export function scopedBoardViewRequest(boardId: string): { path: string; init: RequestInit } {
+  return { path: `/api/boards/${boardId}/view`, init: { cache: "no-store" } };
+}
+
+const viewRefreshListeners = new Set<() => void>();
+
+/** The impersonated board view refetches itself. SSE must not `router.refresh()` (that redraws as the admin). */
+export function subscribeBoardViewRefresh(listener: () => void): () => void {
+  viewRefreshListeners.add(listener);
+  return () => viewRefreshListeners.delete(listener);
+}
+
+export function requestBoardViewRefresh() {
+  viewRefreshListeners.forEach((listener) => listener());
+}
+
 export const AUDIT_LIMIT_DEFAULT = 100;
 export const AUDIT_LIMIT_MAX = 500;
 
@@ -104,10 +123,14 @@ export function subscribeBoardImpersonation(listener: Listener): () => void {
   return () => listeners.delete(listener);
 }
 
-/** Client snapshot. Null on the server and when the stored session is expired. */
+/**
+ * Client snapshot. Stays the in-memory session after `expiresAt` until
+ * `clearBoardImpersonation()`, so the header is still sent (the API then 401s)
+ * and the expiry tick can see the session and clear it. A cold load of
+ * sessionStorage still drops a session that was already expired.
+ */
 export function getBoardImpersonationSnapshot(): BoardImpersonationSession | null {
   hydrate();
-  if (memory && expired(memory)) return null;
   return memory;
 }
 
@@ -119,18 +142,29 @@ export function getBoardImpersonationToken(): string | null {
   return getBoardImpersonationSnapshot()?.sessionToken ?? null;
 }
 
+/** Drop the IndexedDB copy of this board so a member's lists are not kept as the admin's cache. */
+function forgetBoardCache(boardId: string | null | undefined) {
+  if (!boardId || typeof window === "undefined") return;
+  void import("@/lib/local-first/boardCache")
+    .then(({ deleteBoardCache }) => deleteBoardCache(boardId))
+    .catch(() => undefined);
+}
+
 export function saveBoardImpersonation(session: BoardImpersonationSession) {
   if (!isSession(session) || expired(session)) return;
   hydrated = true;
   memory = session;
   storage()?.setItem(BOARD_IMPERSONATION_STORAGE_KEY, JSON.stringify(session));
+  forgetBoardCache(session.board.id);
   emit();
 }
 
 export function clearBoardImpersonation() {
+  const boardId = memory?.board.id;
   hydrated = true;
   memory = null;
   storage()?.removeItem(BOARD_IMPERSONATION_STORAGE_KEY);
+  forgetBoardCache(boardId);
   emit();
 }
 
@@ -232,5 +266,6 @@ export function resetBoardImpersonationStateForTests() {
   memory = null;
   hydrated = false;
   listeners.clear();
+  viewRefreshListeners.clear();
   revokedHandler = null;
 }

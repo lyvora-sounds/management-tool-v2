@@ -15,6 +15,7 @@ import {
   notifyBoardImpersonationEnded,
   resetBoardImpersonationStateForTests,
   saveBoardImpersonation,
+  scopedBoardViewRequest,
   setBoardImpersonationRevokedHandler,
   shouldAttachBoardImpersonationHeader,
   type BoardImpersonationSession,
@@ -42,6 +43,7 @@ function installStorage() {
 describe("board impersonation session storage", () => {
   afterEach(() => {
     resetBoardImpersonationStateForTests();
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -54,6 +56,20 @@ describe("board impersonation session storage", () => {
     clearBoardImpersonation();
     expect(getBoardImpersonationSnapshot()).toBeNull();
     expect(bags.session.has(BOARD_IMPERSONATION_STORAGE_KEY)).toBe(false);
+  });
+
+  it("keeps a live session's token after expiresAt until it is cleared", () => {
+    installStorage();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-11T12:00:00.000Z"));
+    saveBoardImpersonation({ ...session, expiresAt: "2026-12-11T12:00:30.000Z" });
+    vi.setSystemTime(new Date("2026-12-11T12:01:00.000Z"));
+    expect(getBoardImpersonationSnapshot()?.sessionToken).toBe("secret-token");
+    expect(getBoardImpersonationToken()).toBe("secret-token");
+    expect(Date.parse(getBoardImpersonationSnapshot()!.expiresAt)).toBeLessThanOrEqual(Date.now());
+    clearBoardImpersonation();
+    expect(getBoardImpersonationToken()).toBeNull();
+    vi.useRealTimers();
   });
 
   it("drops an expired or malformed stored session", () => {
@@ -82,6 +98,13 @@ describe("board impersonation session storage", () => {
 });
 
 describe("board impersonation header and audit query", () => {
+  it("asks for the board view with cache no-store", () => {
+    expect(scopedBoardViewRequest("board_1")).toEqual({
+      path: "/api/boards/board_1/view",
+      init: { cache: "no-store" },
+    });
+  });
+
   it("omits the header only on POST start", () => {
     expect(BOARD_IMPERSONATION_HEADER).toBe("X-Kiki-Board-Impersonation");
     expect(shouldAttachBoardImpersonationHeader("POST", "/api/board-impersonation")).toBe(false);

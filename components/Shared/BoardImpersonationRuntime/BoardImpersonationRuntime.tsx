@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useUser } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
@@ -22,6 +23,21 @@ export function BoardImpersonationRuntime() {
   const router = useRouter();
   const pathname = usePathname();
   const session = useBoardImpersonation();
+  const { user, isLoaded: userLoaded } = useUser();
+  const seenUserId = useRef<string | null | undefined>(undefined);
+
+  useEffect(() => {
+    if (!userLoaded) return;
+    const next = user?.id ?? null;
+    if (seenUserId.current === undefined) {
+      seenUserId.current = next;
+      return;
+    }
+    if (seenUserId.current !== next) {
+      seenUserId.current = next;
+      clearBoardImpersonation();
+    }
+  }, [userLoaded, user?.id]);
 
   useEffect(() => {
     const leave = (reason: BoardImpersonationEndReason) => {
@@ -51,6 +67,8 @@ export function BoardImpersonationRuntime() {
 
   useEffect(() => {
     if (!session) return;
+    // The bookmark page 404s itself while a board session is active. Don't send it to Settings or the board first.
+    if (pathname === "/dashboard/admin") return;
     const prefix = `/board/${session.board.id}`;
     if (pathname === prefix || pathname.startsWith(`${prefix}/`)) return;
     router.replace(prefix);

@@ -1,9 +1,13 @@
 import { expect, test } from "@playwright/experimental-ct-react";
 import {
+  AdminBookmarkStory,
   BoardImpersonationBannerStory,
   BoardImpersonationSettingsStory,
+  BoardSessionUserStory,
+  ExpiringBoardSessionStory,
   GlobalSearchStory,
   ImpersonationAuditStory,
+  ScopedBoardFrameStory,
 } from "./stories";
 
 const cors = {
@@ -152,4 +156,75 @@ test("starting board impersonation stores the token and does not send the header
     .evaluate(() => sessionStorage.getItem("kiki.boardImpersonation"));
   expect(stored).toContain("minted-token");
   expect(await page.getByTestId("board-impersonation").evaluate(() => localStorage.getItem("kiki.boardImpersonation"))).toBeNull();
+});
+
+const view = {
+  board: {
+    id: "board_1",
+    title: "Roadmap",
+    links: [],
+    memberCanAssign: false,
+    key: "RM",
+    nextTicketNumber: 1,
+  },
+  people: [],
+  lists: [],
+  isOwner: false,
+  canManage: false,
+  canEdit: false,
+  role: "viewer",
+  tourSeen: true,
+};
+
+test("the impersonated board view shows an error with retry, then polls with the header", async ({ mount, page }) => {
+  await page.clock.install();
+  let calls = 0;
+  await page.route("https://api.test/v1/boards/board_1/view**", async (route) => {
+    if (route.request().method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers: cors });
+      return;
+    }
+    calls += 1;
+    expect(route.request().headers()["x-kiki-board-impersonation"]).toBe("secret-token");
+    if (calls === 1) {
+      await route.fulfill({ status: 500, json: { message: "unavailable" }, headers: cors });
+      return;
+    }
+    await route.fulfill({ json: view, headers: cors });
+  });
+  await mount(<ScopedBoardFrameStory />);
+  await expect(page.getByTestId("board-impersonation-error")).toBeVisible();
+  await page.getByTestId("board-impersonation-retry").click();
+  await expect(page.getByRole("heading", { name: "Roadmap" })).toBeVisible();
+  const afterRetry = calls;
+  await page.clock.fastForward(25_000);
+  await expect.poll(() => calls).toBeGreaterThan(afterRetry);
+});
+
+test("an expired board session is cleared and the admin returns to the dashboard", async ({ mount, page }) => {
+  await page.clock.install({ time: new Date("2026-12-11T12:00:00.000Z") });
+  await mount(<ExpiringBoardSessionStory />);
+  await page.clock.fastForward(16_000);
+  await expect(page.getByText("The board session ended. You are back to your own view.")).toBeVisible();
+  const root = page.getByTestId("runtime-root");
+  await expect.poll(() => root.evaluate(() => (window as Window & { __nav?: string }).__nav)).toBe("/dashboard");
+  expect(await root.evaluate(() => sessionStorage.getItem("kiki.boardImpersonation"))).toBeNull();
+});
+
+test("changing the signed-in Clerk user clears the board session", async ({ mount, page }) => {
+  await mount(<BoardSessionUserStory />);
+  await expect
+    .poll(() => page.getByTestId("user-root").evaluate(() => sessionStorage.getItem("kiki.boardImpersonation")))
+    .toContain("secret-token");
+  await page.getByRole("button", { name: "Switch user" }).click();
+  await expect
+    .poll(() => page.getByTestId("user-root").evaluate(() => sessionStorage.getItem("kiki.boardImpersonation")))
+    .toBeNull();
+});
+
+test("an active board session makes /dashboard/admin render not found", async ({ mount, page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await mount(<AdminBookmarkStory />);
+  await expect.poll(() => errors.join("\n")).toContain("NEXT_NOT_FOUND");
 });

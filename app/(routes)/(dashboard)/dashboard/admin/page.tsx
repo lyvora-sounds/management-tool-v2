@@ -1,14 +1,15 @@
 import { auth } from "@clerk/nextjs/server";
 import { notFound, redirect } from "next/navigation";
 import { apiServerGet } from "@/lib/apiServer";
-import { ADMIN_SETTINGS_HREF, adminPageDecision } from "@/lib/adminAccess";
+import { adminPageDecision } from "@/lib/adminAccess";
 import { isImpersonatingSession } from "@/lib/impersonation";
+import { AdminBookmark } from "./AdminBookmark";
 
 /**
- * Bookmarks to `/dashboard/admin` land on Settings → Admin for a board admin or
- * a platform admin. Everyone else, and any Clerk actor session, gets a 404.
- * Board impersonation is not visible here (no cookie); the client guard returns
- * that session to its board.
+ * Bookmarks to `/dashboard/admin`. Non-admins and any Clerk actor session get a
+ * 404 on the server. An eligible admin is handed to the client: a live board
+ * impersonation session 404s there (the token is not a cookie, so the server
+ * cannot see it); otherwise the client goes to Settings → Admin.
  */
 export default async function AdminPage() {
   const { userId, actor } = await auth();
@@ -28,5 +29,5 @@ export default async function AdminPage() {
     isBoardAdmin: Boolean(boards.ok && boards.data.isBoardAdmin),
   });
   if (decision === "not-found") notFound();
-  redirect(ADMIN_SETTINGS_HREF);
+  return <AdminBookmark />;
 }
