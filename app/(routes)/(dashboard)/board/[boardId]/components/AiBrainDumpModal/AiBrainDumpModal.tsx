@@ -7,7 +7,6 @@ import {
   Loader2,
   Trash2,
   Check,
-  ArrowRight,
   ListPlus,
   Plus,
   X,
@@ -18,7 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import {
@@ -31,12 +30,12 @@ import {
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
+import { ActivateKikiNotice } from "@/components/Kiki/ActivateKikiNotice";
 import { useTranslations } from "next-intl";
 import { VoiceInput } from "@/components/Shared/VoiceInput/VoiceInput";
 import { useBoardStore } from "../../store/useBoardStore";
 import { ParsedTask } from "@/lib/ai/types";
 import { PRIORITIES, Priority } from "../TaskPriority/TaskPriority.constants";
-import Link from "next/link";
 import {
   allTicketIndexes,
   applyEpicToSelected,
@@ -337,27 +336,8 @@ export function AiBrainDumpModal({
             </div>
           </div>
 
-          {/* Missing API Key Alert */}
-          {noApiKey && (
-            <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs space-y-2">
-              <p className="font-semibold text-amber-700 dark:text-amber-400">
-                {t("needsKeyTitle")}
-              </p>
-              <p className="text-muted-foreground">
-                {t("needsKey")}
-              </p>
-              <Link
-                href="/dashboard/settings"
-                className={buttonVariants({
-                  size: "sm",
-                  className: "gap-1.5 mt-2 h-7 text-xs",
-                })}
-              >
-                <span>{t("goToSettings")}</span>
-                <ArrowRight size={13} />
-              </Link>
-            </div>
-          )}
+          {/* Missing API key: turn Kiki on here and carry on */}
+          {noApiKey && <ActivateKikiNotice onActivated={() => void handleParse()} />}
 
           {/* Parsed Tasks Preview */}
           {parsedTasks.length > 0 && (

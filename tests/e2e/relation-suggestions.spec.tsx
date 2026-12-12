@@ -98,7 +98,7 @@ test("a suggestion the API refuses (a loop or a relation made meanwhile) shows i
 
 test("says why there is nothing: no key, nothing new, too many requests, or an error", async ({ mount, page }) => {
   for (const [answer, message] of [
-    [{ body: { suggestions: [], generatedAt: null, reason: "no_key" } }, "Add your AI key in Settings to ask Kiki."],
+    [{ body: { suggestions: [], generatedAt: null, reason: "no_key" } }, "Kiki needs an AI key to suggest dependencies."],
     [{ body: { suggestions: [], generatedAt: "2026-12-04T10:00:00.000Z" } }, "Kiki found no new dependencies."],
     [{ body: { suggestions: [], generatedAt: null, reason: "unavailable" } }, "Kiki could not answer. Try again in a moment."],
     [{ status: 429, body: { error: "rate_limited" } }, "Too many requests in a row. Try again in a minute."],

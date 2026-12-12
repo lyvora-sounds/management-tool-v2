@@ -6,10 +6,11 @@ import { useTranslations } from "next-intl";
 import { apiFetch } from "@/lib/apiClient";
 import { dismissSummary, isSummaryDismissed, readSummaryEnabled, subscribeSummary } from "@/lib/kikiSummary";
 import { cn } from "@/lib/utils";
+import { ActivateKikiDialog } from "@/components/Kiki/ActivateKikiDialog";
 
 type Kind = "propose_subtasks" | "answer_comment" | "suggest_priority";
 type Summary = { text: string; kinds: Kind[]; stale: boolean };
-type State = { taskId: string; status: "loading" } | { taskId: string; status: "hidden" } | ({ taskId: string; status: "shown" } & Summary);
+type State = { taskId: string; status: "loading" } | { taskId: string; status: "hidden" } | { taskId: string; status: "no_key" } | ({ taskId: string; status: "shown" } & Summary);
 
 const KINDS: readonly string[] = ["propose_subtasks", "answer_comment", "suggest_priority"];
 
@@ -24,6 +25,7 @@ export function KikiSummaryCard({ taskId, canAsk, onAsk }: { taskId: string; can
   const dismissed = useSyncExternalStore(subscribeSummary, () => isSummaryDismissed(taskId), () => false);
   const [state, setState] = useState<State>({ taskId, status: "loading" });
   const [reload, setReload] = useState(0);
+  const [activating, setActivating] = useState(false);
 
   // A different ticket starts from nothing, so the previous one's sentence is never shown under the new title.
   if (state.taskId !== taskId) setState({ taskId, status: "loading" });
@@ -33,8 +35,9 @@ export function KikiSummaryCard({ taskId, canAsk, onAsk }: { taskId: string; can
     let cancelled = false;
     apiFetch(`/api/tasks/${taskId}/summary`)
       .then((response) => (response.ok ? response.json() : null))
-      .then((data: { text?: string | null; suggestions?: { kind: string }[]; stale?: boolean } | null) => {
+      .then((data: { text?: string | null; suggestions?: { kind: string }[]; stale?: boolean; reason?: string } | null) => {
         if (cancelled) return;
+        if (data?.reason === "no_key") return setState({ taskId, status: "no_key" });
         if (!data || typeof data.text !== "string" || !data.text.trim()) return setState({ taskId, status: "hidden" });
         const kinds = (data.suggestions ?? []).map((s) => s.kind).filter((k): k is Kind => KINDS.includes(k));
         setState({ taskId, status: "shown", text: data.text, kinds: [...new Set(kinds)], stale: data.stale === true });
@@ -50,6 +53,40 @@ export function KikiSummaryCard({ taskId, canAsk, onAsk }: { taskId: string; can
   if (!enabled || dismissed || state.taskId !== taskId || state.status === "hidden") return null;
 
   const label = t("summaryLabel");
+  if (state.status === "no_key") {
+    // Only people who can use Kiki on this ticket are offered to turn it on; for everyone else it stays out of the way.
+    if (!canAsk) return null;
+    return (
+      <section aria-label={label} className="flex items-center gap-2 rounded-lg border border-violet-500/20 bg-violet-500/5 px-3 py-2.5" data-testid="kiki-summary-no-key">
+        <Sparkles size={14} className="shrink-0 text-violet-600 dark:text-violet-300" aria-hidden />
+        <p className="min-w-0 flex-1 text-sm leading-snug text-muted-foreground">{t("summaryNoKey")}</p>
+        <button
+          type="button"
+          onClick={() => setActivating(true)}
+          className="shrink-0 rounded-full border border-violet-500/30 bg-background px-2.5 py-0.5 text-xs font-medium text-violet-700 transition-colors hover:bg-violet-500/15 dark:text-violet-300"
+        >
+          {t("summaryTurnOn")}
+        </button>
+        <button
+          type="button"
+          onClick={() => dismissSummary(taskId)}
+          title={t("summaryDismiss")}
+          aria-label={t("summaryDismiss")}
+          className="shrink-0 rounded p-1 text-muted-foreground transition-colors hover:bg-violet-500/15 hover:text-foreground"
+        >
+          <X size={13} aria-hidden />
+        </button>
+        <ActivateKikiDialog
+          open={activating}
+          onOpenChange={setActivating}
+          onActivated={() => {
+            setState({ taskId, status: "loading" });
+            setReload((n) => n + 1);
+          }}
+        />
+      </section>
+    );
+  }
   if (state.status === "loading") {
     return (
       <div role="status" aria-label={label} className="flex items-center gap-2 rounded-lg border border-violet-500/15 bg-violet-500/5 px-3 py-2.5">

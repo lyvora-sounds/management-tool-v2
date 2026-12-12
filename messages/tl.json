@@ -1109,7 +1109,7 @@
     "hint": "Binabasa ni Kiki ang key, pamagat at simula ng paglalarawan ng mga bukas na tickets, gamit ang sarili mong AI key. Walang gagawin hangga't hindi mo tinatanggap.",
     "loading": "Binabasa ni Kiki ang mga tickets…",
     "none": "Walang nakitang bagong dependency si Kiki.",
-    "noKey": "Idagdag ang iyong AI key sa Settings para magtanong kay Kiki.",
+    "noKey": "Kailangan ni Kiki ng AI key para magmungkahi ng dependencies.",
     "tooFew": "Kailangan ng hindi bababa sa dalawang bukas na tickets.",
     "unavailable": "Hindi nakasagot si Kiki. Subukan ulit sandali.",
     "rateLimited": "Masyadong magkakasunod ang mga request. Subukan ulit sa isang minuto.",
@@ -1125,7 +1125,8 @@
     "acceptLabel": "Tanggapin: hinaharangan ng {from} ang {to}",
     "dismissLabel": "Itapon: hinaharangan ng {from} ang {to}",
     "acceptFailed": "Hindi naidagdag ang dependency",
-    "dismissFailed": "Hindi naitapon ang mungkahi"
+    "dismissFailed": "Hindi naitapon ang mungkahi",
+    "turnOn": "I-on si Kiki"
   },
   "roadmap": {
     "timeline": "Timeline ng roadmap",
@@ -1473,7 +1474,9 @@
     "peekOpen": "Buksan",
     "peekLastComment": "Huling komento",
     "peekHintOpen": "buksan",
-    "peekHintClose": "isara"
+    "peekHintClose": "isara",
+    "summaryNoKey": "Maaaring ibuod ni Kiki ang ticket na ito kapag naka-on na siya.",
+    "summaryTurnOn": "I-on si Kiki"
   },
   "members": {
     "title": "Mga member ng board",
@@ -2875,5 +2878,30 @@
     "connectedRemoved": "Na-disconnect ang {provider}.",
     "disconnect": "I-disconnect",
     "connectProvider": "Ikonekta ang {provider}"
+  },
+  "activateKiki": {
+    "title": "I-on si Kiki",
+    "description": "Ginagamit ni Kiki ang sarili mong AI key. Pumili ng provider, i-paste ang key, at susubukan namin bago i-save.",
+    "provider": "Provider",
+    "moreProviders": "Iba pang provider",
+    "keyLabel": "Key ng {provider}",
+    "getKey": "Kumuha ng key ng {provider}",
+    "keyHint": "Naka-encrypt ito at ginagamit lang kapag humiling ka kay Kiki.",
+    "testAndSave": "Subukan at i-save",
+    "testing": "Sinusubukan…",
+    "saveAnyway": "I-save pa rin",
+    "cancel": "Kanselahin",
+    "activated": "Naka-on na si Kiki.",
+    "errorInvalidKey": "Hindi tinanggap ang key na iyon. Tiyaking nakopya mo nang buo.",
+    "errorNoAccess": "Valid ang key pero walang access. Suriin ang mga permiso nito sa provider.",
+    "errorModelNotFound": "Hindi inaalok ng provider ang model na ginagamit ni Kiki gamit ang key na ito.",
+    "errorQuota": "Sabi ng provider, wala nang quota o limitado ang key na ito. Maaari mo pa ring i-save at subukan mamaya.",
+    "errorInvalidUrl": "Hindi valid ang address ng provider.",
+    "errorUnavailable": "Hindi sumagot ang provider. Maaari mo pa ring i-save ang key at subukan mamaya.",
+    "errorRateLimited": "Masyadong maraming pagtatangka. Maghintay ng isang minuto at subukan ulit.",
+    "errorFailed": "May nangyaring mali. Subukan ulit sa ilang sandali.",
+    "noticeTitle": "I-on si Kiki para magawa ito",
+    "noticeBody": "Kailangan ni Kiki ng AI key. Ilang minuto lang, at magpapatuloy ito kapag tapos na.",
+    "noticeButton": "I-on si Kiki"
   }
 }

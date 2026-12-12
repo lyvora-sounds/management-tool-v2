@@ -171,6 +171,7 @@ const MIGRATED: Route[] = [
 
   // AI (the caller's own key) and personal settings
   ...["parse", "improve", "transcribe"].map((part) => ({ method: "POST", pattern: new RegExp(`^/api/ai/${part}$`), to: sameUnderV1 })),
+  { method: "POST", pattern: /^\/api\/settings\/ai\/test$/, to: sameUnderV1 },
   ...["GET", "PUT"].flatMap((method) => ["ai", "appearance"].map((part) => ({ method, pattern: new RegExp(`^/api/settings/${part}$`), to: sameUnderV1 }))),
   ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/settings\/security$/, to: sameUnderV1 })),
   ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/settings\/custom-fields$/, to: sameUnderV1 })),

@@ -67,8 +67,19 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            /** @description Effective caller. During board impersonation this is the target. */
                             clerkUserId: string;
+                            /** @description Clerk act.sub when a platform support actor token is in use */
                             actorClerkUserId: string | null;
+                            /** @description Set when X-Kiki-Board-Impersonation is active. Null for a normal or platform-support session. */
+                            boardImpersonation: {
+                                boardId: string;
+                                organizationId: string;
+                                targetUserId: string;
+                                /** @description The board admin's user id. The Clerk bearer is still theirs. */
+                                actorUserId: string;
+                                expiresAt: string;
+                            } | null;
                         };
                     };
                 };
@@ -438,6 +449,277 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/board-impersonation/boards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Boards the caller administers and the members they may impersonate on each */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            isBoardAdmin: boolean;
+                            boards: components["schemas"]["BoardImpersonationBoard"][];
+                            boardsTruncated: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/board-impersonation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a 30-minute board-scoped impersonation of a member (board admin only)
+         * @description Does not mint a Clerk actor token. The caller keeps their own Clerk session and sends the returned sessionToken in X-Kiki-Board-Impersonation. Requests then run as the target, and only on this board.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        targetUserId: string;
+                        boardId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BoardImpersonationStart"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/board-impersonation/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End the board impersonation session named by X-Kiki-Board-Impersonation */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/boards/{boardId}/impersonation/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Board-admin list of impersonation start and end events for this board */
+        get: {
+            parameters: {
+                query?: {
+                    action?: "IMPERSONATION_STARTED" | "IMPERSONATION_ENDED";
+                    actorId?: string;
+                    startDate?: string;
+                    endDate?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path: {
+                    boardId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            boardId: string;
+                            auditLogs: components["schemas"]["BoardImpersonationAuditEntry"][];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9938,6 +10220,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/settings/ai/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Try an AI key with one tiny request, without saving it; a missing or masked key tries the stored one */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        provider: "openai" | "claude" | "gemini" | "grok" | "deepseek" | "kimi" | "custom";
+                        apiKey?: string | null;
+                        model?: string | null;
+                        baseUrl?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        } | {
+                            /** @enum {boolean} */
+                            ok: false;
+                            /** @enum {string} */
+                            reason: "invalid_key" | "no_access" | "model_not_found" | "quota" | "invalid_url" | "unavailable";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/settings/appearance": {
         parameters: {
             query?: never;
@@ -14772,6 +15135,55 @@ export interface components {
             sessionMaxDurationInSeconds: number;
             target: components["schemas"]["AdminUserInput"];
         };
+        BoardImpersonationMemberInput: {
+            id: string;
+            email: string;
+            name: string | null;
+            role: string;
+        };
+        BoardImpersonationBoardInput: {
+            boardId: string;
+            title: string;
+            organizationId: string;
+            organizationName: string;
+            /** @description The caller's role on this board: owner or admin */
+            role: string;
+            members: components["schemas"]["BoardImpersonationMemberInput"][];
+            membersTruncated: boolean;
+        };
+        BoardImpersonationStartInput: {
+            /** @description Secret shown once. Send it as X-Kiki-Board-Impersonation. */
+            sessionToken: string;
+            /** @constant */
+            header: "X-Kiki-Board-Impersonation";
+            expiresAt: string;
+            expiresInSeconds: number;
+            board: {
+                id: string;
+                title: string;
+                organizationId: string;
+            };
+            target: {
+                id: string;
+                email: string;
+                name: string | null;
+            };
+        };
+        BoardImpersonationAuditEntryInput: {
+            id: string;
+            boardId: string | null;
+            organizationId: string | null;
+            actorId: string | null;
+            actorEmail: string | null;
+            ipAddress: string | null;
+            userAgent: string | null;
+            action: string;
+            entityType: string;
+            entityId: string | null;
+            beforeState: unknown | null;
+            afterState: unknown | null;
+            createdAt: string;
+        };
         Error: {
             /** @description Stable machine-readable code, e.g. unauthorized or not_found */
             error: string;
@@ -16566,6 +16978,55 @@ export interface components {
             expiresInSeconds: number;
             sessionMaxDurationInSeconds: number;
             target: components["schemas"]["AdminUser"];
+        };
+        BoardImpersonationMember: {
+            id: string;
+            email: string;
+            name: string | null;
+            role: string;
+        };
+        BoardImpersonationBoard: {
+            boardId: string;
+            title: string;
+            organizationId: string;
+            organizationName: string;
+            /** @description The caller's role on this board: owner or admin */
+            role: string;
+            members: components["schemas"]["BoardImpersonationMember"][];
+            membersTruncated: boolean;
+        };
+        BoardImpersonationStart: {
+            /** @description Secret shown once. Send it as X-Kiki-Board-Impersonation. */
+            sessionToken: string;
+            /** @constant */
+            header: "X-Kiki-Board-Impersonation";
+            expiresAt: string;
+            expiresInSeconds: number;
+            board: {
+                id: string;
+                title: string;
+                organizationId: string;
+            };
+            target: {
+                id: string;
+                email: string;
+                name: string | null;
+            };
+        };
+        BoardImpersonationAuditEntry: {
+            id: string;
+            boardId: string | null;
+            organizationId: string | null;
+            actorId: string | null;
+            actorEmail: string | null;
+            ipAddress: string | null;
+            userAgent: string | null;
+            action: string;
+            entityType: string;
+            entityId: string | null;
+            beforeState: unknown | null;
+            afterState: unknown | null;
+            createdAt: string;
         };
     };
     responses: never;
