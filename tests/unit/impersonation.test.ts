@@ -6,7 +6,6 @@ import {
   ADMIN_USER_SEARCH_MIN_QUERY,
   areAccountSecurityControlsLocked,
   canShowPlatformAdminUi,
-  clerkUserProfileLockElements,
   isImpersonatingSession,
   shouldHideAdminPage,
 } from "@/lib/impersonation";
@@ -123,21 +122,6 @@ describe("account-security locks while impersonating", () => {
       "passkeys",
       "accountDeletion",
     ]);
-  });
-
-  it("hides Clerk UserProfile security sections used by Settings", () => {
-    const elements = clerkUserProfileLockElements();
-    expect(elements.emailAddressesSection?.display).toBe("none");
-    expect(elements.passwordSection?.display).toBe("none");
-    expect(elements.mfaSection?.display).toBe("none");
-    expect(elements.connectedAccountsSection?.display).toBe("none");
-    expect(elements.passkeysSection?.display).toBe("none");
-    expect(elements.dangerSection?.display).toBe("none");
-    expect(elements.navbarButton__security?.display).toBe("none");
-    // Belt-and-suspenders adjacent identity sections (documented L-FE4).
-    expect(elements.phoneNumbersSection?.display).toBe("none");
-    expect(elements.enterpriseAccountsSection?.display).toBe("none");
-    expect(elements.web3WalletsSection?.display).toBe("none");
   });
 });
 

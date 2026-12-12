@@ -98,7 +98,7 @@ messages are not recalled. See `mcp/README.md` for scope and supported fields.
 
 ## Account screens in Settings
 
-Settings > Account mixes our components and Clerk's widget:
+Settings > Account is made of our own components; Clerk's `<UserProfile />` widget is no longer used (on our instance its Security page had nothing enabled, so it rendered empty):
 
 | Part | Whose | Notes |
 |---|---|---|
@@ -106,7 +106,8 @@ Settings > Account mixes our components and Clerk's widget:
 | Email addresses | Ours (`AccountEmailsSettings`) | Add, verify with the emailed code, make primary, remove. Clerk keeps the rules (an address another account uses, the primary one cannot be removed, expired codes); the card only says them in the app's words (`accountSettings.error*`). |
 | Connected accounts | Ours (`AccountConnectedSettings`) | Google and GitHub: connect sends the person to the provider and back, disconnect asks first. Clerk refuses to remove the only way to sign in. |
 | Two-factor | Ours (`TwoFactorSettings`) | Unchanged. |
-| Password, active sessions, account deletion | Clerk's `<UserProfile />` | Opens on Security. Its profile, email and connected-accounts sections and its Account page are hidden (`clerkUserProfileOwnedElements`). |
+
+Password, active sessions and account deletion are not offered in Settings: password sign-in, passkeys and self-service deletion are not enabled on the Clerk instance. If any is enabled later, it needs its own card (or the widget back, limited to that section).
 
 Changes that Clerk considers sensitive (adding or removing an address, making one primary, connecting or disconnecting an account) go through `useReverification`: Clerk asks the person to confirm who they are, and closing that window is not an error. While impersonating, the three cards render disabled (`accountSecurityLocked`), the same lock as the rest of the account security controls; the enforcement is Clerk's, not ours.
 
