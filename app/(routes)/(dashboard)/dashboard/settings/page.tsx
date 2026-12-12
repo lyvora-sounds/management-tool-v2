@@ -19,7 +19,6 @@ import {
   CalendarClock,
   Shield,
 } from "lucide-react";
-import { UserProfile } from "@clerk/nextjs";
 import { AccountProfileSettings } from "./components/account/AccountProfileSettings";
 import { AccountEmailsSettings } from "./components/account/AccountEmailsSettings";
 import { AccountConnectedSettings } from "./components/account/AccountConnectedSettings";
@@ -44,8 +43,6 @@ import {
 import { useIsImpersonating } from "@/hooks/useIsImpersonating";
 import {
   areAccountSecurityControlsLocked,
-  clerkUserProfileLockElements,
-  clerkUserProfileOwnedElements,
 } from "@/lib/impersonation";
 import { CustomFieldsSettings } from "./components/CustomFieldsSettings";
 import { McpSettings } from "./components/McpSettings";
@@ -123,37 +120,6 @@ const PROVIDERS: {
     keyPlaceholder: "sk-...",
   },
 ];
-
-// Clerk pinta su propio tema claro. Estas variables apuntan a los tokens del
-// workspace, así Cuenta sigue el modo, el acento y el estilo del resto de la app.
-const clerkAppearance = {
-  variables: {
-    colorBackground: "var(--card)",
-    colorForeground: "var(--foreground)",
-    colorPrimary: "var(--primary)",
-    colorPrimaryForeground: "var(--primary-foreground)",
-    colorMuted: "var(--muted)",
-    colorMutedForeground: "var(--muted-foreground)",
-    colorInput: "var(--background)",
-    colorInputForeground: "var(--foreground)",
-    colorBorder: "var(--border)",
-    colorDanger: "var(--destructive)",
-    colorNeutral: "var(--foreground)",
-    colorRing: "var(--ring)",
-    colorShadow: "transparent",
-    borderRadius: "var(--radius)",
-    fontFamily: "inherit",
-  },
-  elements: {
-    rootBox: "w-full",
-    cardBox: "w-full max-w-full border border-border shadow-none",
-    card: "bg-transparent shadow-none",
-    navbar: "border-border bg-transparent",
-    scrollBox: "bg-transparent",
-    pageScrollBox: "bg-transparent",
-    footer: "bg-transparent",
-  },
-};
 
 export default function SettingsPage() {
   const t = useTranslations("settings");
@@ -293,9 +259,8 @@ export default function SettingsPage() {
         ))}
       </div>
 
-      {/* Cuenta: perfil, correos y cuentas conectadas son nuestros; la contraseña y las sesiones siguen siendo
-          de Clerk (su widget, sin esas tres secciones). While impersonating, only account-security controls are
-          locked (API parity); AI/MCP/export stay open. */}
+      {/* Cuenta: todo es nuestro (perfil, correos, cuentas conectadas, dos factores, exportación). While
+          impersonating, only account-security controls are locked (API parity); AI/MCP/export stay open. */}
       {activeTab === "account" && (
         <div className="space-y-6">
           {accountSecurityLocked ? (
@@ -312,23 +277,6 @@ export default function SettingsPage() {
           <AccountConnectedSettings locked={accountSecurityLocked} />
           <TwoFactorSettings locked={accountSecurityLocked} />
           <DataExportSettings />
-          <div className="w-full min-w-0 [&_.cl-rootBox]:w-full [&_.cl-rootBox]:max-w-full [&_.cl-cardBox]:w-full [&_.cl-cardBox]:max-w-full [&_.cl-cardBox]:shadow-none">
-            <UserProfile
-              routing="hash"
-              appearance={{
-                ...clerkAppearance,
-                elements: {
-                  ...clerkAppearance.elements,
-                  // Ours now: the page of the widget that held them is hidden, and it opens on Security.
-                  ...clerkUserProfileOwnedElements(),
-                  ...(accountSecurityLocked ? clerkUserProfileLockElements() : {}),
-                },
-              }}
-            >
-              <UserProfile.Page label="security" />
-              <UserProfile.Page label="account" />
-            </UserProfile>
-          </div>
         </div>
       )}
 
