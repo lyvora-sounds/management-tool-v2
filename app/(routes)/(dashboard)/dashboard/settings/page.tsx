@@ -17,8 +17,11 @@ import {
   Bot,
   Palette,
   CalendarClock,
+  Shield,
 } from "lucide-react";
-import { UserProfile } from "@clerk/nextjs";
+import { AccountProfileSettings } from "./components/account/AccountProfileSettings";
+import { AccountEmailsSettings } from "./components/account/AccountEmailsSettings";
+import { AccountConnectedSettings } from "./components/account/AccountConnectedSettings";
 import { useTranslations } from "next-intl";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -40,7 +43,6 @@ import {
 import { useIsImpersonating } from "@/hooks/useIsImpersonating";
 import {
   areAccountSecurityControlsLocked,
-  clerkUserProfileLockElements,
 } from "@/lib/impersonation";
 import { CustomFieldsSettings } from "./components/CustomFieldsSettings";
 import { McpSettings } from "./components/McpSettings";
@@ -50,6 +52,9 @@ import { KikiSummarySetting } from "./components/KikiSummarySetting";
 import { TwoFactorSettings } from "./components/TwoFactorSettings";
 import { DataExportSettings } from "./components/DataExportSettings";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
+import { resolveSettingsTab, type SettingsTab } from "@/lib/adminAccess";
+import { useAdminAccess } from "@/hooks/useAdminAccess";
+import { AdminSettings } from "./components/AdminSettings";
 
 const PROVIDERS: {
   id: AiProvider;
@@ -116,61 +121,19 @@ const PROVIDERS: {
   },
 ];
 
-// Clerk pinta su propio tema claro. Estas variables apuntan a los tokens del
-// workspace, así Cuenta sigue el modo, el acento y el estilo del resto de la app.
-const clerkAppearance = {
-  variables: {
-    colorBackground: "var(--card)",
-    colorForeground: "var(--foreground)",
-    colorPrimary: "var(--primary)",
-    colorPrimaryForeground: "var(--primary-foreground)",
-    colorMuted: "var(--muted)",
-    colorMutedForeground: "var(--muted-foreground)",
-    colorInput: "var(--background)",
-    colorInputForeground: "var(--foreground)",
-    colorBorder: "var(--border)",
-    colorDanger: "var(--destructive)",
-    colorNeutral: "var(--foreground)",
-    colorRing: "var(--ring)",
-    colorShadow: "transparent",
-    borderRadius: "var(--radius)",
-    fontFamily: "inherit",
-  },
-  elements: {
-    rootBox: "w-full",
-    cardBox: "w-full max-w-full border border-border shadow-none",
-    card: "bg-transparent shadow-none",
-    navbar: "border-border bg-transparent",
-    scrollBox: "bg-transparent",
-    pageScrollBox: "bg-transparent",
-    footer: "bg-transparent",
-  },
-};
-
-type SettingsTab = "account" | "appearance" | "ai" | "custom-fields" | "mcp" | "availability";
-
-const SETTINGS_TABS: SettingsTab[] = [
-  "account",
-  "appearance",
-  "ai",
-  "custom-fields",
-  "mcp",
-  "availability",
-];
-
-function isSettingsTab(value: string | null): value is SettingsTab {
-  return !!value && SETTINGS_TABS.includes(value as SettingsTab);
-}
-
 export default function SettingsPage() {
   const t = useTranslations("settings");
   const tCommon = useTranslations("common");
   const searchParams = useSearchParams();
   const router = useRouter();
   const { isImpersonating } = useIsImpersonating();
+  const adminAccess = useAdminAccess();
   const accountSecurityLocked = areAccountSecurityControlsLocked(isImpersonating);
   const requestedTab = searchParams.get("tab");
-  const activeTab: SettingsTab = isSettingsTab(requestedTab) ? requestedTab : "account";
+  const activeTab: SettingsTab = resolveSettingsTab(requestedTab, {
+    showAdmin: adminAccess.showAdmin,
+    accessLoaded: adminAccess.loaded,
+  });
   const setActiveTab = (tab: SettingsTab) => {
     router.replace(tab === "account" ? "/dashboard/settings" : `/dashboard/settings?tab=${tab}`, {
       scroll: false,
@@ -265,6 +228,9 @@ export default function SettingsPage() {
     { id: "custom-fields", label: t("tabCustomFields"), icon: SlidersHorizontal },
     { id: "mcp", label: t("tabMcp"), icon: Bot },
     { id: "availability", label: t("tabAvailability"), icon: CalendarClock },
+    ...(adminAccess.showAdmin
+      ? [{ id: "admin" as const, label: t("tabAdmin"), icon: Shield }]
+      : []),
   ];
 
   return (
@@ -279,6 +245,7 @@ export default function SettingsPage() {
           <button
             key={id}
             type="button"
+            data-testid={`settings-tab-${id}`}
             onClick={() => setActiveTab(id)}
             className={`flex items-center gap-1.5 py-3 px-4 text-sm font-semibold border-b-2 transition-colors shrink-0 ${
               activeTab === id
@@ -292,8 +259,8 @@ export default function SettingsPage() {
         ))}
       </div>
 
-      {/* Cuenta: perfil + Clerk UserProfile. While impersonating, only
-          account-security controls are locked (API parity); AI/MCP/export stay open. */}
+      {/* Cuenta: todo es nuestro (perfil, correos, cuentas conectadas, dos factores, exportación). While
+          impersonating, only account-security controls are locked (API parity); AI/MCP/export stay open. */}
       {activeTab === "account" && (
         <div className="space-y-6">
           {accountSecurityLocked ? (
@@ -305,20 +272,11 @@ export default function SettingsPage() {
               {t("accountSecurityLocked")}
             </p>
           ) : null}
+          <AccountProfileSettings locked={accountSecurityLocked} />
+          <AccountEmailsSettings locked={accountSecurityLocked} />
+          <AccountConnectedSettings locked={accountSecurityLocked} />
           <TwoFactorSettings locked={accountSecurityLocked} />
           <DataExportSettings />
-          <div className="w-full min-w-0 [&_.cl-rootBox]:w-full [&_.cl-rootBox]:max-w-full [&_.cl-cardBox]:w-full [&_.cl-cardBox]:max-w-full [&_.cl-cardBox]:shadow-none">
-            <UserProfile
-              routing="hash"
-              appearance={{
-                ...clerkAppearance,
-                elements: {
-                  ...clerkAppearance.elements,
-                  ...(accountSecurityLocked ? clerkUserProfileLockElements() : {}),
-                },
-              }}
-            />
-          </div>
         </div>
       )}
 
@@ -335,6 +293,16 @@ export default function SettingsPage() {
       )}
 
       {activeTab === "availability" && <AvailabilitySettings />}
+
+      {activeTab === "admin" && !adminAccess.loaded && (
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="animate-spin" size={16} aria-hidden />
+        </div>
+      )}
+
+      {activeTab === "admin" && adminAccess.loaded && adminAccess.showAdmin && (
+        <AdminSettings showPlatform={adminAccess.isPlatformAdmin} />
+      )}
 
       {/* La configuración de IA se carga por fetch; la pestaña de cuenta no la
           necesita, así que el spinner se queda acotado aquí. */}

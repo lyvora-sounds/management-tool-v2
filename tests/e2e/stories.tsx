@@ -42,6 +42,20 @@ import type { TaskWithLabels } from "@/app/(routes)/(dashboard)/board/[boardId]/
 import { GlobalSearch } from "@/app/(routes)/(dashboard)/dashboard/components/GlobalSearch/GlobalSearch";
 import { useTicketCommands } from "@/store/useTicketCommands";
 import { BoardRoadmap } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardRoadmap/BoardRoadmap";
+import { AccountProfileSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/account/AccountProfileSettings";
+import { AccountEmailsSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/account/AccountEmailsSettings";
+import { AccountConnectedSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/account/AccountConnectedSettings";
+import { setMockActor, setMockUser } from "./clerk-mock";
+import { BoardImpersonationRuntime } from "@/components/Shared/BoardImpersonationRuntime/BoardImpersonationRuntime";
+import { BoardImpersonationFrame } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardImpersonationFrame/BoardImpersonationFrame";
+import { AdminBookmark } from "@/app/(routes)/(dashboard)/dashboard/admin/AdminBookmark";
+import { ImpersonationBanner } from "@/components/Shared/ImpersonationBanner/ImpersonationBanner";
+import { ImpersonationAuditLog } from "@/app/(routes)/(dashboard)/dashboard/settings/components/ImpersonationAuditLog";
+import { BoardImpersonationSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/BoardImpersonationSettings";
+import { BOARD_AUDIT_ACTIONS, saveBoardImpersonation, clearBoardImpersonation } from "@/lib/boardImpersonation";
+import { BoardFilters } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardFilters/BoardFilters";
+import type { BoardFiltersState } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardFilters/BoardFilters.types";
+import { MyTasksView } from "@/app/(routes)/(dashboard)/dashboard/tasks/components/MyTasksView";
 import en from "@/messages/en.json";
 
 export function ShareStory() {
@@ -566,6 +580,304 @@ export function HelpSearchStory() {
   return (
     <NextIntlClientProvider locale="en" messages={en}>
       <HelpSearch guides={guides} />
+    </NextIntlClientProvider>
+  );
+}
+
+type MockEmail = { id: string; emailAddress: string; verified: boolean };
+type MockAccount = { id: string; provider: string; emailAddress: string };
+type AccountFail = Partial<Record<"createEmailAddress" | "destroyEmail" | "destroyAccount" | "update", string>>;
+
+declare global {
+  interface Window {
+    __clerkCalls?: unknown[][];
+  }
+}
+
+/** A Clerk user that lives in the page: every call it gets is recorded in `window.__clerkCalls`, and `fail` makes one throw a Clerk error code. */
+function mockClerkUser(state: { emails: MockEmail[]; accounts: MockAccount[]; primary: string; firstName: string; lastName: string }, fail: AccountFail) {
+  const calls = (window.__clerkCalls ??= []);
+  const refresh = () => setMockUser(build());
+  const boom = (key: keyof AccountFail) => {
+    if (fail[key]) throw { errors: [{ code: fail[key] }] };
+  };
+  const emailResource = (item: MockEmail) => ({
+    id: item.id,
+    emailAddress: item.emailAddress,
+    verification: { status: item.verified ? "verified" : "unverified" },
+    prepareVerification: async (args: unknown) => void calls.push(["prepareVerification", item.id, args]),
+    attemptVerification: async ({ code }: { code: string }) => {
+      calls.push(["attemptVerification", item.id, code]);
+      if (code !== "123456") throw { errors: [{ code: "form_code_incorrect" }] };
+      item.verified = true;
+    },
+    destroy: async () => {
+      calls.push(["destroyEmail", item.id]);
+      boom("destroyEmail");
+      state.emails = state.emails.filter((other) => other.id !== item.id);
+    },
+  });
+  const build = () => ({
+    firstName: state.firstName,
+    lastName: state.lastName,
+    imageUrl: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==",
+    hasImage: false,
+    primaryEmailAddressId: state.primary,
+    reload: async () => refresh(),
+    update: async (changes: { firstName?: string; lastName?: string; primaryEmailAddressId?: string }) => {
+      calls.push(["update", changes]);
+      boom("update");
+      if (changes.primaryEmailAddressId) state.primary = changes.primaryEmailAddressId;
+      if (changes.firstName !== undefined) state.firstName = changes.firstName;
+      if (changes.lastName !== undefined) state.lastName = changes.lastName;
+      refresh();
+    },
+    setProfileImage: async (args: unknown) => void calls.push(["setProfileImage", args]),
+    createEmailAddress: async ({ email }: { email: string }) => {
+      calls.push(["createEmailAddress", email]);
+      boom("createEmailAddress");
+      const created = { id: `e${state.emails.length + 1}`, emailAddress: email, verified: false };
+      state.emails.push(created);
+      return emailResource(created);
+    },
+    emailAddresses: state.emails.map(emailResource),
+    externalAccounts: state.accounts.map((item) => ({
+      id: item.id,
+      provider: item.provider,
+      emailAddress: item.emailAddress,
+      username: "",
+      destroy: async () => {
+        calls.push(["destroyAccount", item.id]);
+        boom("destroyAccount");
+        state.accounts = state.accounts.filter((other) => other.id !== item.id);
+      },
+    })),
+    createExternalAccount: async (args: unknown) => {
+      calls.push(["createExternalAccount", args]);
+      return { verification: {} };
+    },
+  });
+  setMockUser(build());
+}
+
+export function AccountSettingsStory({
+  emails = [{ id: "e1", emailAddress: "ana@example.com", verified: true }] as MockEmail[],
+  accounts = [] as MockAccount[],
+  fail = {} as AccountFail,
+  locked = false,
+}) {
+  React.useState(() => {
+    window.__clerkCalls = [];
+    mockClerkUser({ emails: emails.map((item) => ({ ...item })), accounts: accounts.map((item) => ({ ...item })), primary: emails[0]?.id ?? "", firstName: "Ana", lastName: "Torres" }, fail);
+  });
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <ConfirmProvider>
+        <Toaster />
+        <div style={{ padding: 24, maxWidth: 640, display: "flex", flexDirection: "column", gap: 16 }}>
+          <AccountProfileSettings locked={locked} />
+          <AccountEmailsSettings locked={locked} />
+          <AccountConnectedSettings locked={locked} />
+        </div>
+      </ConfirmProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+const myTask = (n: number) => ({
+  id: `t${n}`,
+  title: `Ticket number ${n}`,
+  completed: false,
+  priority: "medium",
+  dueDate: null,
+  assigneeId: "u1",
+  qaId: null,
+  list: { id: "l1", title: "To do", board: { id: "b1", title: "Plan", color: null, list: [{ id: "l1", title: "To do", order: 0 }] } },
+  labels: [],
+  subtasks: [],
+  collaborators: [],
+  _count: { comments: 0, attachments: 0 },
+});
+
+export function MyTasksStory({ count = 2, nextCursor = null as string | null, total = 2 }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <Toaster />
+      <MyTasksView
+        initialTasks={Array.from({ length: count }, (_, i) => myTask(i + 1))}
+        initialNextCursor={nextCursor}
+        initialCounts={{ total, pending: total, completed: 0, overdue: 0, dueToday: 0 }}
+        userId="u1"
+        boards={[{ id: "b1", title: "Plan", list: [{ id: "l1", title: "To do", order: 0 }] }]}
+      />
+    </NextIntlClientProvider>
+  );
+}
+
+function clerkReady() {
+  if (typeof window === "undefined") return;
+  window.Clerk = { loaded: true, session: { getToken: async () => "tok" } };
+}
+
+export function GlobalSearchStory({ actor = null }: { actor?: string | null } = {}) {
+  clerkReady();
+  if (typeof window !== "undefined") setMockActor(actor);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <GlobalSearch />
+    </NextIntlClientProvider>
+  );
+}
+
+export function BoardImpersonationBannerStory() {
+  clerkReady();
+  if (typeof window !== "undefined") {
+    saveBoardImpersonation({
+      sessionToken: "secret-token",
+      expiresAt: "2099-01-01T00:00:00.000Z",
+      board: { id: "board_1", title: "Roadmap", organizationId: "org_1" },
+      target: { id: "user_2", email: "bob@example.com", name: "Bob" },
+    });
+  }
+  useEffect(() => () => clearBoardImpersonation(), []);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div data-testid="banner-root">
+        <Toaster />
+        <ImpersonationBanner />
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function ImpersonationAuditStory() {
+  clerkReady();
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <ImpersonationAuditLog
+        path="/api/boards/board_1/impersonation/audit"
+        actions={BOARD_AUDIT_ACTIONS}
+        testId="board-impersonation-audit"
+      />
+    </NextIntlClientProvider>
+  );
+}
+
+export function BoardImpersonationSettingsStory() {
+  clerkReady();
+  useEffect(() => () => clearBoardImpersonation(), []);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <Toaster />
+      <BoardImpersonationSettings />
+    </NextIntlClientProvider>
+  );
+}
+
+const frameInitial = {
+  title: "Admin title",
+  isOwner: true,
+  canManage: true,
+  canEdit: true,
+  links: [],
+  memberCanAssign: true,
+  boardKey: "AD",
+  keyLocked: false,
+  lists: [],
+  people: [],
+};
+
+export function ScopedBoardFrameStory() {
+  clerkReady();
+  if (typeof window !== "undefined") {
+    saveBoardImpersonation({
+      sessionToken: "secret-token",
+      expiresAt: "2099-01-01T00:00:00.000Z",
+      board: { id: "board_1", title: "Roadmap", organizationId: "org_1" },
+      target: { id: "user_2", email: "bob@example.com", name: "Bob" },
+    });
+  }
+  useEffect(() => () => clearBoardImpersonation(), []);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardImpersonationFrame boardId="board_1" initial={frameInitial} />
+    </NextIntlClientProvider>
+  );
+}
+
+export function ExpiringBoardSessionStory() {
+  clerkReady();
+  if (typeof window !== "undefined") {
+    saveBoardImpersonation({
+      sessionToken: "secret-token",
+      expiresAt: "2026-12-11T12:00:01.000Z",
+      board: { id: "board_1", title: "Roadmap", organizationId: "org_1" },
+      target: { id: "user_2", email: "bob@example.com", name: "Bob" },
+    });
+  }
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div data-testid="runtime-root">
+        <Toaster />
+        <BoardImpersonationRuntime />
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function BoardSessionUserStory() {
+  clerkReady();
+  if (typeof window !== "undefined") {
+    setMockUser({ id: "user_a" });
+    saveBoardImpersonation({
+      sessionToken: "secret-token",
+      expiresAt: "2099-01-01T00:00:00.000Z",
+      board: { id: "board_1", title: "Roadmap", organizationId: "org_1" },
+      target: { id: "user_2", email: "bob@example.com", name: "Bob" },
+    });
+  }
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div data-testid="user-root">
+        <BoardImpersonationRuntime />
+        <button type="button" onClick={() => setMockUser({ id: "user_b" })}>
+          Switch user
+        </button>
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function AdminBookmarkStory() {
+  clerkReady();
+  if (typeof window !== "undefined") {
+    saveBoardImpersonation({
+      sessionToken: "secret-token",
+      expiresAt: "2099-01-01T00:00:00.000Z",
+      board: { id: "board_1", title: "Roadmap", organizationId: "org_1" },
+      target: { id: "user_2", email: "bob@example.com", name: "Bob" },
+    });
+  }
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <AdminBookmark />
+    </NextIntlClientProvider>
+  );
+}
+
+export function BoardFiltersStory() {
+  const [filters, setFilters] = useState<BoardFiltersState>({ dueDate: "all", labelIds: [], archiveStatus: "active", quarter: "all", epicId: "all", memberId: "all" });
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div style={{ padding: 24 }}>
+        <BoardFilters
+          filters={filters}
+          onChange={setFilters}
+          availableLabels={[{ id: "l1", title: "Bug", color: "#ef4444" }]}
+          availableEpics={[{ id: "e1", title: "Launch", color: "#3b82f6" }, { id: "e2", title: "Security", color: "#22c55e" }]}
+        />
+        <output data-testid="epic">{filters.epicId}</output>
+      </div>
     </NextIntlClientProvider>
   );
 }

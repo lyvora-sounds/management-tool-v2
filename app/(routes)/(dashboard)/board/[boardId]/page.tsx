@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { BoardContent } from "./components/BoardContent/BoardContent";
-import { BoardHeader } from "./components/BoardHeader/BoardHeader";
+import { BoardImpersonationFrame } from "./components/BoardImpersonationFrame/BoardImpersonationFrame";
 import { BoardVisitTracker } from "./components/BoardVisitTracker/BoardVisitTracker";
 import { BoardTour } from "./components/BoardTour/BoardTour";
 import { ACCESS_DENIED_HREF } from "@/lib/ticketShare";
@@ -26,16 +25,21 @@ export default async function BoardPage({ params }: BoardPageProps) {
     <div className="flex flex-col h-full p-3 sm:p-6 gap-4 sm:gap-6 min-w-0">
       <BoardVisitTracker boardId={board.id} />
       <BoardTour tourSeen={view.tourSeen} />
-      <BoardHeader boardId={board.id} title={board.title} isOwner={isOwner} canManage={canManage} canEdit={canEdit} initialLinks={board.links ?? []} memberCanAssign={board.memberCanAssign} boardKey={board.key} keyLocked={board.nextTicketNumber > 1} />
       <Suspense fallback={null}>
-        <BoardContent
-          lists={listsFromApi(view)}
+        <BoardImpersonationFrame
           boardId={board.id}
-          boardKey={board.key}
-          canManage={canManage}
-          canEdit={canEdit}
-          boardUsers={view.people}
-          memberCanAssign={canEdit && board.memberCanAssign}
+          initial={{
+            title: board.title,
+            isOwner,
+            canManage,
+            canEdit,
+            links: board.links ?? [],
+            memberCanAssign: board.memberCanAssign,
+            boardKey: board.key,
+            keyLocked: board.nextTicketNumber > 1,
+            lists: listsFromApi(view),
+            people: view.people,
+          }}
         />
       </Suspense>
     </div>

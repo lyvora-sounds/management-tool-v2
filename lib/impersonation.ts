@@ -20,8 +20,9 @@ export function isImpersonatingSession(actor: SessionActor): boolean {
 }
 
 /**
- * Platform-admin chrome (sidebar Admin link, `/dashboard/admin`) is only for the
- * admin's own session — never while acting as a target user.
+ * Platform-admin chrome is only for the admin's own session — never while
+ * acting as a target user. Admin is not a sidebar item; it lives on
+ * Settings → Admin and in the command palette.
  */
 export function canShowPlatformAdminUi(options: {
   isPlatformAdmin: boolean;
@@ -61,29 +62,4 @@ export type AccountSecurityLock = (typeof ACCOUNT_SECURITY_LOCKS)[number];
 /** True when Settings must hide/disable the account-security controls above. */
 export function areAccountSecurityControlsLocked(isImpersonating: boolean): boolean {
   return isImpersonating;
-}
-
-/**
- * Clerk `<UserProfile />` appearance overrides that hide the blocked account-security
- * sections while still leaving profile details (name/avatar) usable.
- * CSS `display: none` only — defense-in-depth, not enforcement.
- * Extra adjacent identity sections (phone / enterprise / web3) are hidden
- * intentionally as belt-and-suspenders beyond the brief's named list.
- */
-export function clerkUserProfileLockElements(): Record<string, { display: "none" }> {
-  return {
-    // Account page — identity / credentials
-    emailAddressesSection: { display: "none" },
-    phoneNumbersSection: { display: "none" },
-    // Security page sections (also hide the nav entry)
-    navbarButton__security: { display: "none" },
-    passwordSection: { display: "none" },
-    mfaSection: { display: "none" },
-    connectedAccountsSection: { display: "none" },
-    enterpriseAccountsSection: { display: "none" },
-    passkeySection: { display: "none" },
-    passkeysSection: { display: "none" },
-    web3WalletsSection: { display: "none" },
-    dangerSection: { display: "none" },
-  };
 }

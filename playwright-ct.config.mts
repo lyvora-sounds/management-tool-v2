@@ -24,6 +24,8 @@ export default defineConfig({
         alias: {
           "@": root,
           "next/navigation": path.join(root, "tests/e2e/next-navigation.ts"),
+          // useUser and useReverification answer from a user the test sets; the rest of the package is Clerk's.
+          "@clerk/nextjs": path.join(root, "tests/e2e/clerk-mock.tsx"),
           "@hugeicons/core-free-icons": path.join(root, "node_modules/@hugeicons/core-free-icons/dist/esm/index.js"),
         },
       },

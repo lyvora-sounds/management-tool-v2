@@ -82,11 +82,11 @@ export const HELP_IMAGES: Readonly<Record<string, { src: string; width: number; 
   "availability-booking:2": shot("availability-slots"),
   "availability-booking:3": shot("availability-book"),
   "availability-booking:4": shot("availability-notify"),
-  "support-impersonation:1": shot("admin-find-user"),
-  "support-impersonation:2": shot("admin-start-impersonation"),
-  "support-impersonation:3": shot("admin-impersonation-banner"),
-  "support-impersonation:4": shot("admin-account-security-locked"),
-  "support-impersonation:5": shot("admin-end-impersonation"),
+  "support-impersonation:1": shot("settings-admin-tab"),
+  "support-impersonation:2": shot("settings-admin-impersonate"),
+  "support-impersonation:3": shot("board-impersonation-banner"),
+  "support-impersonation:4": shot("board-impersonation-audit"),
+  "support-impersonation:5": shot("board-impersonation-exit"),
 };
 
 export function neighbours(slug: HelpSlug) {

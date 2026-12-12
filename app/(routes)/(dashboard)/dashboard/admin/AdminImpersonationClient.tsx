@@ -28,7 +28,7 @@ type ImpersonationStart = {
   target: AdminUser;
 };
 
-export function AdminImpersonationClient() {
+export function AdminImpersonationClient({ embedded = false }: { embedded?: boolean } = {}) {
   const t = useTranslations("impersonation");
   const router = useRouter();
   // Clerk v7 custom-flow API (`SignInFutureResource`): ticket + finalize.
@@ -139,20 +139,25 @@ export function AdminImpersonationClient() {
 
   if (!allowed) {
     return (
-      <div className="mx-auto max-w-2xl space-y-2 p-6" data-testid="admin-impersonation-forbidden">
-        <h1 className="text-xl font-semibold">{t("title")}</h1>
+      <div className={embedded ? "space-y-2" : "mx-auto max-w-2xl space-y-2 p-6"} data-testid="admin-impersonation-forbidden">
+        <h2 className="text-xl font-semibold">{t("title")}</h2>
         <p className="text-sm text-muted-foreground">{t("forbidden")}</p>
       </div>
     );
   }
 
+  const Heading = embedded ? "h3" : "h1";
+
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-6" data-testid="admin-impersonation">
+    <div
+      className={embedded ? "flex w-full flex-col gap-6" : "mx-auto flex w-full max-w-2xl flex-col gap-6 p-6"}
+      data-testid="admin-impersonation"
+    >
       <div className="space-y-1">
-        <h1 className="flex items-center gap-2 text-xl font-semibold">
+        <Heading className="flex items-center gap-2 text-xl font-semibold">
           <UserRoundSearch size={20} aria-hidden />
           {t("title")}
-        </h1>
+        </Heading>
         <p className="text-sm text-muted-foreground">{t("description")}</p>
         <p className="text-sm text-muted-foreground">
           <Link href="/help/support-impersonation" className="underline underline-offset-2 hover:text-foreground">

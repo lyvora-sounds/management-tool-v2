@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Search, LayoutDashboard, CheckCircle2, Circle, Zap } from "lucide-react";
+import { Search, LayoutDashboard, CheckCircle2, Circle, Zap, Shield } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,8 @@ import type { SearchResults } from "./GlobalSearch.types";
 import { apiFetch } from "@/lib/apiClient";
 import { SearchResultsSkeleton } from "@/components/skeletons";
 import { commandMatches, useTicketCommands, type TicketCommand } from "@/store/useTicketCommands";
+import { ADMIN_SETTINGS_HREF, adminCommandMatches } from "@/lib/adminAccess";
+import { useAdminAccess } from "@/hooks/useAdminAccess";
 
 const DEBOUNCE_MS = 300;
 
@@ -31,6 +33,9 @@ export function GlobalSearch() {
   // When a ticket is open it offers its own actions (assign to me, move, set priority, copy link...) first.
   const ticket = useTicketCommands((state) => state.ticket);
   const commands: TicketCommand[] = open && ticket ? ticket.commands().filter((c) => commandMatches(c, query)) : [];
+  const adminAccess = useAdminAccess(open);
+  const adminLabel = t("adminCommand");
+  const showAdminCommand = open && adminAccess.showAdmin && adminCommandMatches(query, adminLabel);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Cmd+K / Ctrl+K shortcut
@@ -83,6 +88,7 @@ export function GlobalSearch() {
 
   // Flatten all items for keyboard nav
   const allItems = [
+    ...(showAdminCommand ? [{ type: "admin" as const }] : []),
     ...commands.map((c) => ({ type: "command" as const, item: c })),
     ...results.boards.map((b) => ({ type: "board" as const, item: b })),
     ...results.tasks.map((t) => ({ type: "task" as const, item: t })),
@@ -92,6 +98,10 @@ export function GlobalSearch() {
     const entry = allItems[index];
     if (!entry) return;
     setOpen(false);
+    if (entry.type === "admin") {
+      router.push(ADMIN_SETTINGS_HREF);
+      return;
+    }
     if (entry.type === "command") {
       // After the palette has closed, so focus is back in the ticket when the action runs.
       const run = entry.item.run;
@@ -117,8 +127,8 @@ export function GlobalSearch() {
     }
   };
 
-  const hasResults = results.boards.length > 0 || results.tasks.length > 0 || commands.length > 0;
-  let itemCounter = 0;
+  const hasResults = results.boards.length > 0 || results.tasks.length > 0 || commands.length > 0 || showAdminCommand;
+  let itemCounter = showAdminCommand ? 1 : 0;
 
   return (
     <>
@@ -151,6 +161,24 @@ export function GlobalSearch() {
 
           {/* Results */}
           <div className="overflow-y-auto max-h-[60vh] flex flex-col py-1">
+            {showAdminCommand && (
+              <div className="flex flex-col">
+                <p className="text-xs font-medium text-muted-foreground px-3 py-1.5">{t("adminCommandGroup")}</p>
+                <button
+                  type="button"
+                  data-testid="command-admin"
+                  onClick={() => navigate(0)}
+                  onMouseEnter={() => setActiveIndex(0)}
+                  className={cn(
+                    "flex items-center gap-2.5 px-3 py-2 text-left transition-colors",
+                    activeIndex === 0 ? "bg-muted" : "hover:bg-muted/50",
+                  )}
+                >
+                  <Shield size={14} className="text-muted-foreground shrink-0" />
+                  <span className="text-sm truncate">{adminLabel}</span>
+                </button>
+              </div>
+            )}
             {commands.length > 0 && (
               <div className="flex flex-col">
                 <p className="text-xs font-medium text-muted-foreground px-3 py-1.5 truncate">
@@ -184,7 +212,7 @@ export function GlobalSearch() {
               </p>
             )}
 
-            {!loading && query.length < 2 && commands.length === 0 && (
+            {!loading && query.length < 2 && commands.length === 0 && !showAdminCommand && (
               <p className="text-sm text-muted-foreground text-center py-8">
                 {t("searchBoardsAndTasks")}
               </p>

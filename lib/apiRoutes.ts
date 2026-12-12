@@ -21,6 +21,9 @@ const MIGRATED: Route[] = [
   { method: "PATCH", pattern: /^\/api\/lists\/updateList\/[^/]+$/, to: (p) => `/v1/lists/${id(p)}` },
   { method: "DELETE", pattern: /^\/api\/lists\/deleteList\/[^/]+$/, to: (p) => `/v1/lists/${id(p)}` },
 
+  // My tickets (one page at a time)
+  { method: "GET", pattern: /^\/api\/me\/tasks$/, to: sameUnderV1 },
+
   // Notifications
   { method: "GET", pattern: /^\/api\/notifications$/, to: sameUnderV1 },
   { method: "PATCH", pattern: /^\/api\/notifications$/, to: sameUnderV1 },
@@ -144,11 +147,20 @@ const MIGRATED: Route[] = [
   // Legal / DSAR (KQ-00021) — API lives in kiki-api; UI uses the old /api path name
   { method: "GET", pattern: /^\/api\/legal\/export$/, to: sameUnderV1 },
 
-  // Platform support impersonation (KQ-00005)
+  // Platform support impersonation (KQ-00005). The browser calls kiki-api directly;
+  // these rows are the proxy. `apiFetch` forwards `X-Kiki-Board-Impersonation`.
   { method: "GET", pattern: /^\/api\/admin\/me$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/admin\/users$/, to: sameUnderV1 },
+  { method: "GET", pattern: /^\/api\/admin\/impersonation\/audit$/, to: sameUnderV1 },
   { method: "POST", pattern: /^\/api\/admin\/impersonation$/, to: sameUnderV1 },
   { method: "POST", pattern: /^\/api\/admin\/impersonation\/end$/, to: sameUnderV1 },
+
+  // Board-admin impersonation. Start must not send the board header (apiFetch omits it).
+  { method: "GET", pattern: /^\/api\/board-impersonation\/boards$/, to: sameUnderV1 },
+  { method: "POST", pattern: /^\/api\/board-impersonation$/, to: sameUnderV1 },
+  { method: "POST", pattern: /^\/api\/board-impersonation\/end$/, to: sameUnderV1 },
+  { method: "GET", pattern: /^\/api\/boards\/[^/]+\/impersonation\/audit$/, to: sameUnderV1 },
+  { method: "GET", pattern: /^\/api\/boards\/[^/]+\/view$/, to: sameUnderV1 },
 
   // GitHub: the organization's link and the install flow. The setup page GitHub redirects the browser to is not
   // here: it is a route of this app (the Clerk cookie lives here) that relays to the API itself.

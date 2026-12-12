@@ -1,10 +1,15 @@
+function remember(href: string) {
+  (window as Window & { __nav?: string }).__nav = href;
+  window.dispatchEvent(new CustomEvent("app:replace", { detail: href }));
+}
+
 export function useRouter() {
   return {
     replace(href: string) {
-      window.dispatchEvent(new CustomEvent("app:replace", { detail: href }));
+      remember(href);
     },
     push(href: string) {
-      window.dispatchEvent(new CustomEvent("app:replace", { detail: href }));
+      remember(href);
     },
     refresh() {},
     back() {},
@@ -34,4 +39,8 @@ export const RedirectType = {
 
 export function redirect(href: string): never {
   throw new Error(href);
+}
+
+export function notFound(): never {
+  throw new Error("NEXT_NOT_FOUND");
 }

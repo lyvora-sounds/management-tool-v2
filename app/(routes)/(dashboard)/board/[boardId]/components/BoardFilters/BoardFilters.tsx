@@ -16,10 +16,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import {
   BoardFiltersProps,
+  BoardFiltersState,
   FilterArchive,
   FilterDueDate,
 } from "./BoardFilters.types";
@@ -47,6 +48,7 @@ export function BoardFilters({
   const t = useTranslations("filters");
   const tBoard = useTranslations("board");
   const tCommon = useTranslations("common");
+  const [open, setOpen] = useState(false);
 
   const ARCHIVE_OPTIONS: { value: FilterArchive; label: string }[] = [
     { value: "active", label: t("active") },
@@ -96,6 +98,13 @@ export function BoardFilters({
     filters.epicId !== "all" ||
     filters.memberId !== "all";
 
+  // Choosing one value from a list ends the choice: the panel closes so the board is in view. Labels and the
+  // archive scope stay open, because several of them are picked one after another.
+  const pick = (next: BoardFiltersState) => {
+    onChange(next);
+    setOpen(false);
+  };
+
   const toggleLabel = (id: string) => {
     const next = filters.labelIds.includes(id)
       ? filters.labelIds.filter((l) => l !== id)
@@ -133,7 +142,7 @@ export function BoardFilters({
 
   return (
     <div data-tour="board-filters" className="flex flex-wrap items-center gap-2">
-      <Popover>
+      <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
             <Button
@@ -195,7 +204,7 @@ export function BoardFilters({
               <Select
                 items={memberItems}
                 value={filters.memberId}
-                onValueChange={(val) => onChange({ ...filters, memberId: val ?? "all" })}
+                onValueChange={(val) => pick({ ...filters, memberId: val ?? "all" })}
               >
                 <SelectTrigger className="h-8 text-xs w-full gap-1.5 bg-background">
                   <User size={12} className="text-muted-foreground" />
@@ -230,7 +239,7 @@ export function BoardFilters({
             <Select
               items={dueItems}
               value={filters.dueDate}
-              onValueChange={(val) => onChange({ ...filters, dueDate: val as FilterDueDate })}
+              onValueChange={(val) => pick({ ...filters, dueDate: val as FilterDueDate })}
             >
               <SelectTrigger className="h-8 text-xs w-full bg-background">
                 <SelectValue />
@@ -253,7 +262,7 @@ export function BoardFilters({
               <Select
                 items={quarterItems}
                 value={filters.quarter}
-                onValueChange={(val) => onChange({ ...filters, quarter: val ?? "all" })}
+                onValueChange={(val) => pick({ ...filters, quarter: val ?? "all" })}
               >
                 <SelectTrigger className="h-8 text-xs w-full gap-1 bg-background">
                   <Calendar size={12} className="text-muted-foreground" />
@@ -281,7 +290,7 @@ export function BoardFilters({
               <Select
                 items={epicItems}
                 value={filters.epicId}
-                onValueChange={(val) => onChange({ ...filters, epicId: val ?? "all" })}
+                onValueChange={(val) => pick({ ...filters, epicId: val ?? "all" })}
               >
                 <SelectTrigger className="h-8 text-xs w-full gap-1 bg-background">
                   <Layers size={12} className="text-muted-foreground" />

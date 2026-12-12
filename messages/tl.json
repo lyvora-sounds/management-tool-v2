@@ -474,6 +474,8 @@
     "greetingFallbackName": "diyan",
     "greetingSubtitle": "Narito ang buod ng aktibidad mo",
     "searchButton": "Maghanap...",
+    "adminCommand": "Admin",
+    "adminCommandGroup": "Admin",
     "searchPlaceholder": "Maghanap ng boards, tickets, o epics...",
     "searchBoardsAndTasks": "Maghanap ng boards at tickets...",
     "noResults": "Walang resulta para sa",
@@ -490,6 +492,7 @@
     "assignedToMe": "Assigned sa akin",
     "noAssigned": "Wala kang tickets na assigned sa anumang board",
     "taskCount": "{count, plural, one {# ticket} other {# tickets}}",
+    "viewAll": "Tingnan ang lahat ng {count, plural, one {# ticket} other {# tickets}}",
     "statusChanged": "Pinalitan ang status sa \"{title}\"",
     "statusUpdateError": "Hindi ma-update ang status",
     "upcomingTasks": "Mga paparating na tickets",
@@ -1037,28 +1040,28 @@
         }
       },
       "support-impersonation": {
-        "title": "Support impersonation para sa platform admins",
-        "summary": "Paano makahanap ang allowlisted na platform admins ng user, magsimula ng time-bounded na support session, basahin ang banner, igalang ang account-security locks, at ligtas na tapusin ang impersonation.",
+        "title": "Mag-impersonate ng member ng isang board",
+        "summary": "Paano magbukas ang board admin ng Settings → Admin, mag-impersonate ng member ng isang board, basahin ang audit log, at lumabas nang hindi nag-sign out.",
         "steps": {
           "1": {
-            "title": "Buksan ang Admin at hanapin ang user",
-            "body": "Ang mga email sa platform allowlist lang ang may Admin sa sidebar. Buksan ang Dashboard → Admin. Mag-type ng hindi bababa sa tatlong character ng email, pangalan o id ng tao, tapos pindutin ang Search. Ipinapakita ng results ang tumutugmang tao (hindi target ang agents at ang sarili mong account)."
+            "title": "Buksan ang Admin",
+            "body": "Walang Admin item sa main sidebar ang board admins. Buksan ang Settings at piliin ang Admin tab, o pindutin ang Cmd+K (Ctrl+K sa Windows at Linux) at piliin ang Admin. Naroon lang ang tab kapag nag-aadminister ka ng kahit isang board, o allowlisted platform admin ka, at hindi ka nag-iimpersonate. May hiwalay na Support impersonation section din sa tab na iyon ang allowlisted platform admins."
           },
           "2": {
-            "title": "Simulan ang impersonation",
-            "body": "Pindutin ang Impersonate sa tabi ng taong tutulungan mo. Humihiling ang Kikiboard sa API ng one-time ticket, tapos sine-sign in ka sa Clerk actor session bilang user na iyon. Hindi lumalabas ang ticket sa address bar. Time-bounded ang session (mga 30 minuto) at naa-audit ang bawat simula. May email ang target na may support admin na nag-sign in bilang sila (sino at kailan; walang internal ids)."
+            "title": "Pumili ng board at member",
+            "body": "Sa Board impersonation, pumili ng board na inaadminister mo at ng member ng board na iyon. Hindi kasama sa listahan ang sarili mo o ang agents. Pindutin ang Impersonate. Nag-iimbak ang Kikiboard ng 30-minutong session para sa board na iyon lang at binubuksan ito. May email ang member na nag-sign in ka sa board na iyon. Nananatili ang sarili mong sign-in; hindi ito Clerk actor session."
           },
           "3": {
-            "title": "Magtrabaho nang nakikita ang banner",
-            "body": "Habang nag-iimpersonate, nakikita at ginagawa mo nang eksakto ang kaya ng taong iyon: parehong sidebar, pages, boards at Settings. Nakatago ang Admin at iba pang platform-admin chrome. Kasama sa extras ang amber banner na nagpapangalan kung sino ang tinitingnan mo at Return to admin sa banner na iyon; naka-lock ang account-security controls (susunod na step)."
+            "title": "Magtrabaho sa loob ng board na iyon",
+            "body": "Pinapangalanan ng amber banner ang board at ang member. Nakikita mo ang board na iyon gaya ng makikita nila: ang role nila, hindi ang iyo. Ang ibang boards, organizations, Settings, calendar, at search sa labas ng board na ito ay hindi abot. Walang Admin sa main sidebar."
           },
           "4": {
-            "title": "Naka-lock ang account security",
-            "body": "Sa Settings → Account, hini-hide o dine-disable ng Kikiboard ang password set/change, email add/remove/change, two-factor authentication, connected accounts at passkeys, at account deletion, na may maikling paliwanag. Ang iba pang settings (appearance, AI keys, MCP, data export, boards) ay exact match pa rin sa target. Tinatanggihan ng API ng Kikiboard ang MFA security changes (POST /v1/settings/security) habang aktibo ang actor session. Ang password, email, connected accounts, passkeys, at account deletion ay Clerk Frontend controls — ang UI hide ay defense-in-depth lang at hindi kapalit ng Clerk server-side enforcement."
+            "title": "Basahin ang audit log",
+            "body": "Inililista ng audit log sa Admin tab na ito ang start at end events ng board na pipiliin mo. Buksan ito bago ka magsimula, o pagkatapos mong lumabas, dahil nasa labas ng active session ang Settings. Ipinapakita ng bawat row kung kailan, ang action, kung sino ang nagsimula, ang member, at ang IP address. I-filter ayon sa action, actor, o dates. Maaari ring buksan ng platform admins ang platform-wide log sa parehong tab."
           },
           "5": {
-            "title": "Bumalik sa sarili mong admin account",
-            "body": "Pindutin ang Return to admin sa banner kapag tapos ka na. Nire-record nito ang IMPERSONATION_ENDED, magsa-sign out sa actor session, at ibabalik ka sa sign-in para mabuksan ulit ang sarili mong admin account. Mas mainam ang button sa banner kaysa isara ang tab para ma-audit ang pagtatapos."
+            "title": "Lumabas sa impersonation",
+            "body": "Pindutin ang Exit impersonation sa banner kapag tapos ka na. Nire-record ng Kikiboard ang pagtatapos, inaalis ang session, at ibinabalik ka sa sarili mong view. Naka-sign in ka pa rin. Kung mag-expire ang session, mawala ang admin access mo, o hindi na mabuksan ng member ang board, kusang nagtatapos ang session at bumabalik ka sa normal na view."
           }
         }
       },
@@ -1654,6 +1657,7 @@
     "title": "Settings",
     "subtitle": "Pamahalaan ang profile, personal AI keys, voice preferences, custom values, MCP connections, at availability booking.",
     "tabAccount": "Account",
+    "tabAdmin": "Admin",
     "mfaTitle": "Dalawang-hakbang na pagpapatunay",
     "mfaDesc": "Magdagdag ng email code, numero ng telepono, o authenticator app.",
     "mfaEmail": "Email",
@@ -2034,7 +2038,11 @@
     "openOnBoard": "Buksan ang ticket sa board",
     "noTasks": "Walang nahanap na tickets",
     "noAssigned": "Wala ka pang tickets na assigned sa anumang board.",
-    "noMatch": "Walang tickets na tumutugma sa mga napiling filter."
+    "noMatch": "Walang tickets na tumutugma sa mga napiling filter.",
+    "loadMore": "Magload pa",
+    "loadingMore": "Naglo-load…",
+    "loadError": "Hindi ma-load ang mga tickets. Subukan ulit.",
+    "shownOf": "Ipinapakita ang {shown} sa {total} na tickets"
   },
   "activity": {
     "listCreated": "Gumawa si {actor} ng list na \"{list}\"",
@@ -2642,7 +2650,55 @@
     "endFailed": "Hindi marekord ang pagtatapos ng impersonation. Magsa-sign out pa rin.",
     "unknownUser": "ang user na ito",
     "alreadyImpersonating": "Nag-iimpersonate ka na. Tapusin muna ang session na iyon bago magsimula ng bago.",
-    "helpLink": "Buksan ang help guide para sa support impersonation"
+    "helpLink": "Buksan ang help guide para sa support impersonation",
+    "boardTitle": "Board impersonation",
+    "boardDescription": "Mag-sign in bilang member ng board na inaadminister mo. 30 minuto ang session at ang board na iyon lang ang sakop. Naka-sign in ka pa rin bilang sarili mo.",
+    "boardLabel": "Board",
+    "memberLabel": "Member",
+    "pickBoard": "Pumili ng board",
+    "pickMember": "Pumili ng member",
+    "boardImpersonate": "Impersonate",
+    "boardStarting": "Nagsisimula…",
+    "boardsTruncated": "Ang unang boards lang ang nakalista.",
+    "membersTruncated": "Ang unang members lang ng board na ito ang nakalista.",
+    "noBoards": "Wala kang ina-administer na boards.",
+    "noMembers": "Walang ibang tao sa board na ito na puwedeng i-impersonate.",
+    "boardStartFailed": "Hindi masimulan ang board impersonation",
+    "boardStarted": "Tinitingnan ang {title} bilang si {user}",
+    "boardBanner": "Tinitingnan ang <b>{title}</b> bilang si <b>{name}</b>",
+    "exit": "Exit impersonation",
+    "exiting": "Lumalabas…",
+    "exitFailed": "Hindi matapos ang board session. Naibalik ang sarili mong view.",
+    "boardRevoked": "Natapos ang board impersonation dahil nagbago ang access.",
+    "boardExpired": "Natapos ang board session. Bumalik ka sa sarili mong view.",
+    "boardLoading": "Binubuksan ang board na ito bilang ang member na iyon…",
+    "boardViewError": "Hindi mabuksan ang board na ito bilang ang member na iyon.",
+    "boardViewRetry": "Subukan muli",
+    "platformSectionTitle": "Platform support impersonation",
+    "platformSectionDescription": "Ang allowlisted platform admins ay maaaring mag-sign in bilang kahit sinong user, na may time-bounded na Clerk session. Hiwalay ito sa board impersonation, at naka-lock ang account-security changes habang aktibo ang session na iyon.",
+    "auditTitle": "Impersonation audit log",
+    "auditDescription": "Pinakabago muna. Humihinto ang listahan sa limit; walang susunod na page.",
+    "auditAction": "Action",
+    "auditAllActions": "Lahat ng actions",
+    "auditActor": "Actor id",
+    "auditLimit": "Limit",
+    "auditFrom": "Mula",
+    "auditTo": "Hanggang",
+    "auditApply": "Apply",
+    "auditLoading": "Lino-load ang audit log…",
+    "auditEmpty": "Walang impersonation event na tumugma sa mga filter na ito.",
+    "auditFailed": "Hindi ma-load ang audit log",
+    "auditWhen": "Kailan",
+    "auditActorCol": "Actor",
+    "auditTarget": "Member",
+    "auditDetail": "Detail",
+    "auditIp": "IP address",
+    "auditCapped": "Ipinapakita ang pinakabagong {limit}. Palitin ang dates para makita ang mas lumang events.",
+    "auditPickBoard": "Pumili ng board para basahin ang impersonation audit log nito.",
+    "roleOwner": "Owner",
+    "roleAdmin": "Admin",
+    "roleMember": "Member",
+    "roleViewer": "Viewer"
   },
   "availability": {
     "title": "Availability at booking",
@@ -2775,5 +2831,49 @@
     "busyBlocksTitle": "Mga oras na hindi available ang host",
     "busyLabel": "Abala",
     "hostFallbackName": "Host"
+  },
+  "accountSettings": {
+    "profileTitle": "Profile",
+    "profileSaved": "Na-save ang profile.",
+    "photoInvalid": "Pumili ng larawan na 10 MB o mas maliit.",
+    "photoSaved": "Na-update ang larawan.",
+    "photoRemoved": "Naalis ang larawan.",
+    "photoChoose": "Pumili ng larawan",
+    "photoChange": "Palitan ang larawan",
+    "photoRemove": "Alisin ang larawan",
+    "firstName": "Pangalan",
+    "lastName": "Apelyido",
+    "save": "I-save",
+    "errorEmailTaken": "Ginagamit na ng ibang account ang email address na iyon.",
+    "errorEmailInvalid": "Mukhang hindi iyon email address.",
+    "errorCodeWrong": "Mali ang code. Suriin at subukan ulit.",
+    "errorCodeExpired": "Nag-expire na ang code. Humingi ng bago.",
+    "errorTooMany": "Masyadong maraming pagtatangka. Maghintay ng ilang minuto at subukan ulit.",
+    "errorLastMethod": "Iyon lang ang paraan mo para mag-sign in. Magdagdag muna ng iba bago ito alisin.",
+    "errorGeneric": "May nangyaring mali. Subukan ulit sa ilang sandali.",
+    "emailsTitle": "Mga email address",
+    "primary": "Pangunahin",
+    "unverified": "Hindi pa na-verify",
+    "verify": "I-verify",
+    "makePrimary": "Gawing pangunahin",
+    "remove": "Alisin",
+    "primaryCannotBeRemoved": "Hindi maaalis ang pangunahing address. Gawing pangunahin muna ang iba.",
+    "codeLabel": "Ilagay ang code na ipinadala namin sa {email}",
+    "verifyConfirm": "Kumpirmahin",
+    "resendCode": "Magpadala ng bagong code",
+    "cancel": "Kanselahin",
+    "emailNew": "Bagong email address",
+    "emailAddSend": "Ipadala ang code",
+    "emailAdd": "Magdagdag ng email address",
+    "emailVerified": "Na-verify ang email address.",
+    "emailPrimaryChanged": "Napalitan ang pangunahing email address.",
+    "emailRemoved": "Naalis ang email address.",
+    "emailRemoveConfirm": "Alisin ang {email}? Hindi ka na makakapag-sign in gamit ito.",
+    "connectedTitle": "Mga konektadong account",
+    "connectedNone": "Walang konektadong account.",
+    "connectedRemoveConfirm": "I-disconnect ang {provider}? Hindi ka na makakapag-sign in gamit ito.",
+    "connectedRemoved": "Na-disconnect ang {provider}.",
+    "disconnect": "I-disconnect",
+    "connectProvider": "Ikonekta ang {provider}"
   }
 }
