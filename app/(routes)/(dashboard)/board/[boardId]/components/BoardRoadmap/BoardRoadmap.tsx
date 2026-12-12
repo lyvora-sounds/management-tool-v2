@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Sparkles, TriangleAlert } from "lucide-react";
+import { ActivateKikiDialog } from "@/components/Kiki/ActivateKikiDialog";
 import { dateLocale } from "@/i18n/routing";
 import { apiFetch } from "@/lib/apiClient";
 import { assignmentMismatch, toQuarterRanges, type BoardQuarterDto } from "@/lib/boardQuarters";
@@ -74,6 +75,7 @@ export function BoardRoadmap({ lists, boardUsers, epics, boardQuarters }: Props)
   const searchParams = useSearchParams();
   const { canEdit, boardKey } = useBoardAccess();
   const { relations, suggestions: proposed, suggestStatus, suggest } = useBoardRelations();
+  const [activating, setActivating] = useState(false);
   const updateTask = useBoardStore((s) => s.updateTask);
 
   const [zoom, setZoom] = useState<Zoom>("month");
@@ -342,6 +344,14 @@ export function BoardRoadmap({ lists, boardUsers, epics, boardQuarters }: Props)
         <span role="status" aria-live="polite" className="text-xs text-muted-foreground" data-testid="roadmap-suggest-status">
           {suggestMessage ? tSuggest(suggestMessage) : ""}
         </span>
+        {suggestStatus === "no_key" && (
+          <>
+            <button type="button" onClick={() => setActivating(true)} className="rounded-full border px-2.5 py-0.5 text-xs font-medium hover:bg-muted" data-testid="roadmap-suggest-activate">
+              {tSuggest("turnOn")}
+            </button>
+            <ActivateKikiDialog open={activating} onOpenChange={setActivating} onActivated={() => void suggest()} />
+          </>
+        )}
         {critical && (
           <span
             title={t("criticalHint")}

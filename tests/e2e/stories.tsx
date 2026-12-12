@@ -56,6 +56,7 @@ import { BOARD_AUDIT_ACTIONS, saveBoardImpersonation, clearBoardImpersonation } 
 import { BoardFilters } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardFilters/BoardFilters";
 import type { BoardFiltersState } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardFilters/BoardFilters.types";
 import { MyTasksView } from "@/app/(routes)/(dashboard)/dashboard/tasks/components/MyTasksView";
+import { ActivateKikiNotice } from "@/components/Kiki/ActivateKikiNotice";
 import en from "@/messages/en.json";
 
 export function ShareStory() {
@@ -877,6 +878,19 @@ export function BoardFiltersStory() {
           availableEpics={[{ id: "e1", title: "Launch", color: "#3b82f6" }, { id: "e2", title: "Security", color: "#22c55e" }]}
         />
         <output data-testid="epic">{filters.epicId}</output>
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function ActivateKikiStory() {
+  const [activated, setActivated] = useState(0);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <Toaster />
+      <div style={{ padding: 24, maxWidth: 480 }}>
+        <ActivateKikiNotice onActivated={() => setActivated((n) => n + 1)} />
+        <output data-testid="activated">{activated}</output>
       </div>
     </NextIntlClientProvider>
   );
