@@ -2,15 +2,15 @@
 
 import { useState } from "react";
 import { apiFetch } from "@/lib/apiClient";
-import { Sparkles, Loader2, Check, X, ArrowRight, ChevronDown, Globe } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Sparkles, Loader2, Check, X, ChevronDown, Globe } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
+import { ActivateKikiNotice } from "@/components/Kiki/ActivateKikiNotice";
 import { useLocale, useTranslations } from "next-intl";
 import { ImproveTaskResult } from "@/lib/ai/types";
 import { formatTicketDescriptionHtml } from "@/lib/ticketDescriptionHtml";
-import Link from "next/link";
 import { ChoiceSelect } from "@/components/ui/choice-select";
 
 type DescriptionLanguage = "en" | "es" | "tl";
@@ -188,24 +188,7 @@ export function TaskAiImprove({
           </p>
         </div>
       ) : noApiKey ? (
-        <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs space-y-2">
-          <p className="font-semibold text-amber-700 dark:text-amber-400">
-            {t("aiKeyMissing")}
-          </p>
-          <p className="text-muted-foreground">
-            {t("aiNeedsKey")}
-          </p>
-          <Link
-            href="/dashboard/settings"
-            className={buttonVariants({
-              size: "sm",
-              className: "gap-1.5 mt-2 h-7 text-xs",
-            })}
-          >
-            <span>{t("goToSettings")}</span>
-            <ArrowRight size={13} />
-          </Link>
-        </div>
+        <ActivateKikiNotice onActivated={() => void startImprove()} />
       ) : result ? (
         <div className="space-y-4">
           {/* Improved Title */}

@@ -1109,7 +1109,7 @@
     "hint": "Kiki reads the key, title and start of the description of the open tickets, with your own AI key. Nothing is created until you accept.",
     "loading": "Kiki is reading the tickets…",
     "none": "Kiki found no new dependencies.",
-    "noKey": "Add your AI key in Settings to ask Kiki.",
+    "noKey": "Kiki needs an AI key to suggest dependencies.",
     "tooFew": "There need to be at least two open tickets.",
     "unavailable": "Kiki could not answer. Try again in a moment.",
     "rateLimited": "Too many requests in a row. Try again in a minute.",
@@ -1125,7 +1125,8 @@
     "acceptLabel": "Accept: {from} blocks {to}",
     "dismissLabel": "Dismiss: {from} blocks {to}",
     "acceptFailed": "The dependency could not be added",
-    "dismissFailed": "The suggestion could not be dismissed"
+    "dismissFailed": "The suggestion could not be dismissed",
+    "turnOn": "Turn on Kiki"
   },
   "roadmap": {
     "timeline": "Roadmap timeline",
@@ -1473,7 +1474,9 @@
     "peekOpen": "Open",
     "peekLastComment": "Last comment",
     "peekHintOpen": "open",
-    "peekHintClose": "close"
+    "peekHintClose": "close",
+    "summaryNoKey": "Kiki can summarize this ticket once it is turned on.",
+    "summaryTurnOn": "Turn on Kiki"
   },
   "members": {
     "title": "Board members",
@@ -2875,5 +2878,30 @@
     "connectedRemoved": "{provider} disconnected.",
     "disconnect": "Disconnect",
     "connectProvider": "Connect {provider}"
+  },
+  "activateKiki": {
+    "title": "Turn on Kiki",
+    "description": "Kiki uses your own AI key. Pick a provider, paste a key, and we will try it before saving.",
+    "provider": "Provider",
+    "moreProviders": "More providers",
+    "keyLabel": "{provider} key",
+    "getKey": "Get a {provider} key",
+    "keyHint": "It is stored encrypted and used only when you ask Kiki for something.",
+    "testAndSave": "Test and save",
+    "testing": "Testing…",
+    "saveAnyway": "Save anyway",
+    "cancel": "Cancel",
+    "activated": "Kiki is on.",
+    "errorInvalidKey": "That key was not accepted. Check that you copied all of it.",
+    "errorNoAccess": "The key is valid but has no access. Check its permissions with the provider.",
+    "errorModelNotFound": "The provider does not offer the model Kiki uses with this key.",
+    "errorQuota": "The provider says this key is out of quota or rate limited. You can save it anyway and try again later.",
+    "errorInvalidUrl": "The provider address is not valid.",
+    "errorUnavailable": "The provider did not answer. You can save the key anyway and try again later.",
+    "errorRateLimited": "Too many tries. Wait a minute and try again.",
+    "errorFailed": "Something went wrong. Try again in a moment.",
+    "noticeTitle": "Turn on Kiki to do this",
+    "noticeBody": "Kiki needs an AI key. It takes a minute, and this carries on when it is done.",
+    "noticeButton": "Turn on Kiki"
   }
 }

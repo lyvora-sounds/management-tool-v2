@@ -18,6 +18,12 @@ kiki-api's AI engine routes:
 - Gemini → `generateContent` with JSON mime type
 - Everyone else → OpenAI-compatible `/v1/chat/completions` (OpenAI, xAI, DeepSeek, Kimi, custom base URL)
 
+## Turning Kiki on from where you are
+
+A feature that needs the person's AI key (Brain Dump, Improve with AI, Kiki's summary of a ticket, Suggest dependencies) no longer sends them to Settings. It shows one sentence and **Turn on Kiki**, which opens `ActivateKikiDialog` (`components/Kiki/`): provider (Claude, OpenAI and Gemini first, the others under "More providers"), a link to where that provider hands out keys, and the key. **Test and save** calls `POST /api/settings/ai/test` (kiki-api: a real tiny request, nothing saved), explains a refusal in the app's own words (invalid key, no access, model not found, quota, bad address, provider unavailable) and only then saves with `PUT /api/settings/ai`. Quota and "provider unavailable" offer **Save anyway**, since the key may be fine. The save keeps the voice language Settings already had (read at that moment) and sets no model or address, so the provider's defaults apply; the full form (model, address, voice) stays in Settings > AI. After saving, the feature carries on by itself (`onActivated`: the Brain Dump extracts, Improve runs, the summary loads, the dependencies are asked for).
+
+`@Kiki` in a comment needs no notice: without a key Kiki answers with a comment that says so.
+
 ## Transcribe
 
 `POST /api/ai/transcribe` (multipart `file` + `language`)

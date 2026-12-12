@@ -1109,7 +1109,7 @@
     "hint": "Kiki lee la clave, el título y el inicio de la descripción de los tickets abiertos, con tu propia clave de IA. No se crea nada hasta que aceptes.",
     "loading": "Kiki está leyendo los tickets…",
     "none": "Kiki no encontró dependencias nuevas.",
-    "noKey": "Añade tu clave de IA en Ajustes para preguntar a Kiki.",
+    "noKey": "Kiki necesita una clave de IA para sugerir dependencias.",
     "tooFew": "Tiene que haber al menos dos tickets abiertos.",
     "unavailable": "Kiki no pudo responder. Inténtalo de nuevo en un momento.",
     "rateLimited": "Demasiadas peticiones seguidas. Inténtalo de nuevo en un minuto.",
@@ -1125,7 +1125,8 @@
     "acceptLabel": "Aceptar: {from} bloquea a {to}",
     "dismissLabel": "Descartar: {from} bloquea a {to}",
     "acceptFailed": "No se pudo añadir la dependencia",
-    "dismissFailed": "No se pudo descartar la sugerencia"
+    "dismissFailed": "No se pudo descartar la sugerencia",
+    "turnOn": "Activar Kiki"
   },
   "roadmap": {
     "timeline": "Línea de tiempo de la hoja de ruta",
@@ -1473,7 +1474,9 @@
     "peekOpen": "Abrir",
     "peekLastComment": "Último comentario",
     "peekHintOpen": "abrir",
-    "peekHintClose": "cerrar"
+    "peekHintClose": "cerrar",
+    "summaryNoKey": "Kiki puede resumir este ticket cuando esté activado.",
+    "summaryTurnOn": "Activar Kiki"
   },
   "members": {
     "title": "Miembros del tablero",
@@ -2875,5 +2878,30 @@
     "connectedRemoved": "{provider} desconectado.",
     "disconnect": "Desconectar",
     "connectProvider": "Conectar {provider}"
+  },
+  "activateKiki": {
+    "title": "Activar Kiki",
+    "description": "Kiki usa tu propia clave de IA. Elige un proveedor, pega la clave y la probamos antes de guardarla.",
+    "provider": "Proveedor",
+    "moreProviders": "Más proveedores",
+    "keyLabel": "Clave de {provider}",
+    "getKey": "Conseguir una clave de {provider}",
+    "keyHint": "Se guarda cifrada y solo se usa cuando le pides algo a Kiki.",
+    "testAndSave": "Probar y guardar",
+    "testing": "Probando…",
+    "saveAnyway": "Guardar igualmente",
+    "cancel": "Cancelar",
+    "activated": "Kiki está activado.",
+    "errorInvalidKey": "No se aceptó esa clave. Comprueba que la copiaste entera.",
+    "errorNoAccess": "La clave es válida pero no tiene acceso. Revisa sus permisos en el proveedor.",
+    "errorModelNotFound": "El proveedor no ofrece con esta clave el modelo que usa Kiki.",
+    "errorQuota": "El proveedor dice que esta clave no tiene cuota o está limitada. Puedes guardarla igualmente y probar más tarde.",
+    "errorInvalidUrl": "La dirección del proveedor no es válida.",
+    "errorUnavailable": "El proveedor no respondió. Puedes guardar la clave igualmente y probar más tarde.",
+    "errorRateLimited": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+    "errorFailed": "Algo salió mal. Inténtalo de nuevo en un momento.",
+    "noticeTitle": "Activa Kiki para hacer esto",
+    "noticeBody": "Kiki necesita una clave de IA. Son unos minutos y esto sigue cuando termines.",
+    "noticeButton": "Activar Kiki"
   }
 }
