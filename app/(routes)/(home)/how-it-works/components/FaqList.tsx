@@ -12,7 +12,7 @@ export function FaqList() {
   const [open, setOpen] = useState<string | null>(FAQ[0]);
 
   return (
-    <div className="divide-y rounded-2xl border bg-card">
+    <div className="divide-y divide-foreground/10 overflow-hidden rounded-2xl border border-foreground/10 bg-card/50 backdrop-blur">
       {FAQ.map((key) => {
         const isOpen = open === key;
         return (

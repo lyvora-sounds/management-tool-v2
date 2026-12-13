@@ -28,10 +28,11 @@ export default async function HowItWorksPage() {
         {/* Hero */}
         <div className="px-4 sm:px-8 pt-20 pb-14 text-center max-w-3xl mx-auto">
           <Reveal position="bottom">
-            <p className="text-sm font-medium text-muted-foreground uppercase tracking-widest mb-4">
+            <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-violet-400/25 bg-violet-500/10 px-3 py-1 text-xs font-medium uppercase tracking-widest text-violet-300">
+              <span className="size-1.5 rounded-full bg-violet-400" aria-hidden />
               {t("kicker")}
-            </p>
-            <h1 className="text-4xl sm:text-5xl font-bold leading-tight mb-5">
+            </span>
+            <h1 className="text-4xl sm:text-6xl font-bold leading-tight tracking-tight mb-5">
               {t("title")}
             </h1>
           </Reveal>

@@ -26,6 +26,7 @@ import {
   subtasks,
 } from "./BentoSection.data";
 import { Reveal } from "@/components/Shared/Reveal/Reveal";
+import { SectionHeading } from "@/components/Shared/Marketing/SectionHeading";
 
 const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
@@ -295,6 +296,7 @@ function CalendarBackground() {
 
 export function BentoSection() {
   const t = useTranslations("home");
+  const tl = useTranslations("landing");
 
   const features = [
     {
@@ -364,14 +366,12 @@ export function BentoSection() {
 
   return (
     <Reveal position="right" className="px-4 sm:px-8 py-20 max-w-6xl mx-auto">
-      <div className="text-center mb-12">
-        <h2 className="text-3xl sm:text-4xl font-bold mb-3">
-          {t("bentoHeading")}
-        </h2>
-        <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-          {t("bentoSubtitle")}
-        </p>
-      </div>
+      <SectionHeading
+        className="mb-12"
+        eyebrow={tl("bentoEyebrow")}
+        title={t("bentoHeading")}
+        subtitle={t("bentoSubtitle")}
+      />
       <BentoGrid>
         {features.map((f) => (
           <BentoCard key={f.name} {...f} />

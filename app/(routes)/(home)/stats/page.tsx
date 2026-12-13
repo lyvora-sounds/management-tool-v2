@@ -19,10 +19,11 @@ export default async function EstadisticasPage() {
           position="bottom"
           className="px-4 sm:px-8 py-20 text-center max-w-3xl mx-auto"
         >
-          <p className="text-sm font-medium text-muted-foreground uppercase tracking-widest mb-4">
-            {t("kicker")}
-          </p>
-          <h1 className="text-4xl sm:text-5xl font-bold leading-tight mb-4">
+          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-violet-400/25 bg-violet-500/10 px-3 py-1 text-xs font-medium uppercase tracking-widest text-violet-300">
+              <span className="size-1.5 rounded-full bg-violet-400" aria-hidden />
+              {t("kicker")}
+            </span>
+          <h1 className="text-4xl sm:text-6xl font-bold leading-tight tracking-tight mb-4">
             {t("title")}
           </h1>
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">
