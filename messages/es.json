@@ -1811,7 +1811,7 @@
     "optionsHint": "Escribe los valores separados por comas que aparecerán en la lista.",
     "enableOnTickets": "Habilitar en tickets",
     "mcpTitle": "Conexiones MCP",
-    "mcpIntro": "Conecta ChatGPT, Claude, Grok, Gemini CLI u otro cliente MCP. Elige uno de tres ámbitos: un solo tablero, una organización, o todos los tableros que puedes abrir.",
+    "mcpIntro": "Conecta ChatGPT, Claude, Cursor u otra app MCP. Por defecto lee todos los tableros que puedes abrir; una organización, un tablero o la escritura están en Avanzado.",
     "mcpOneOrgRule": "Los tokens de tablero y de organización se quedan en ese ámbito. Para otro tablero u organización, crea otro token y usa la URL de esa conexión.",
     "mcpFullAccessRule": "El acceso personal es la tercera opción, la más amplia: un token para cada tablero que puedes abrir actualmente en Kikiboard, en todas las organizaciones. Los derechos coinciden con tu rol en cada tablero. Si pierdes el acceso a un tablero, el token también lo pierde.",
     "mcpScopeTitle": "Ámbito de la conexión",
@@ -1878,7 +1878,11 @@
     "kikiTurnOn": "Activar Kiki",
     "kikiAdvanced": "Avanzado: modelo, dirección propia y voz",
     "kikiOtherApps": "Usar Kiki desde otras apps",
-    "kikiOtherAppsDesc": "Conecta ChatGPT, Claude u otra app de IA para leer y actualizar tus tickets."
+    "kikiOtherAppsDesc": "Conecta ChatGPT, Claude u otra app de IA para leer y actualizar tus tickets.",
+    "mcpAdvanced": "Avanzado: una organización o tablero, escritura, nombre de la conexión",
+    "mcpOtherTokenName": "Mi app de IA",
+    "mcpWaitingFirstCall": "Esperando la primera llamada de tu app…",
+    "mcpConnected": "Conectado. Último uso: {time}."
   },
   "calendar": {
     "title": "Calendario",
@@ -2369,25 +2373,25 @@
         "3": "Pega el ID y el secreto",
         "4": "Conecta y aprueba"
       },
-      "grok": {
-        "1": "Crea un token con alcance",
-        "2": "Configura tu token",
-        "3": "Añade el servidor MCP",
-        "4": "Empieza a usar Kikiboard"
+      "cursor": {
+        "1": "Crea un token",
+        "2": "Añade el servidor",
+        "3": "Guarda y actívalo",
+        "4": "Pruébalo"
       },
-      "gemini": {
-        "1": "Crea un token con alcance",
-        "2": "Añade la configuración",
-        "3": "Configura tu token",
-        "4": "Comprueba la conexión"
+      "other": {
+        "1": "Crea un token",
+        "2": "Añade un servidor remoto",
+        "3": "Añade la cabecera",
+        "4": "Pruébalo"
       }
     },
     "title": "Conecta tu asistente de IA",
-    "intro": "Elige tu asistente para ver las instrucciones. Las conexiones se limitan a una organización o un tablero. Solo lectura por defecto; los cambios requieren permiso explícito.",
+    "intro": "Elige tu app para ver los pasos. Por defecto conecta todos los tableros que puedes abrir, solo lectura; una organización, un tablero o la escritura están en Avanzado.",
     "tools": "Herramientas de esta conexión: get_project (la organización y sus tableros, o un tablero y sus listas), list_tickets (tickets de esta conexión) y get_ticket (un ticket de esta conexión).",
     "provider": "Asistente de IA",
     "endpoint": "URL de MCP",
-    "multipleHint": "Esta URL pertenece a la organización o al tablero seleccionado arriba. Para conectar otro, selecciónalo, crea su token y añade una entrada de servidor distinta. Un token no puede cubrir dos organizaciones.",
+    "multipleHint": "Por defecto esta URL cubre todos los tableros que puedes abrir. Para limitarla a una organización o un tablero, abre Avanzado, elígela y crea su token; cada conexión necesita su propia entrada de servidor.",
     "copy": "Copiar",
     "copied": "Copiado",
     "copyError": "No se pudo copiar. Selecciona y copia el valor manualmente.",
@@ -2408,7 +2412,7 @@
     "loadError": "No se pudieron cargar las configuraciones de ChatGPT.",
     "revokeError": "No se pudo revocar la configuración.",
     "loading": "Cargando configuraciones de ChatGPT…",
-    "tokenHint": "Crea y copia un token del ámbito seleccionado arriba. Sustituye kiki_YOUR_TOKEN por ese valor o configura KIKIBOARD_TOKEN de forma segura para un comando de terminal. Guarda las credenciales en una configuración privada, nunca en mensajes del chat.",
+    "tokenHint": "Crea un token con el botón de arriba; se rellena aquí. Guarda las credenciales en una configuración privada, nunca en el chat.",
     "test": "Prueba con: «Usa Kikiboard para listar mis tickets pendientes».",
     "officialDocs": "Instrucciones oficiales de {provider}",
     "chatgpt": {
@@ -2425,24 +2429,28 @@
       "step3": "Pega el ID y el secreto de cliente OAuth y añade el conector.",
       "step4": "Pulsa Conectar, inicia sesión con esta misma cuenta y aprueba la organización o el tablero que nombra esta URL. Luego actívalo en la conversación con + → Conectores."
     },
-    "grok": {
-      "intro": "Utiliza un token bearer con Grok CLI o la API Remote MCP de xAI. Estos pasos configuran Grok CLI.",
-      "step1": "Elige una organización o un tablero arriba y crea un token con ese ámbito.",
-      "step2": "Configura KIKIBOARD_TOKEN de forma segura en el entorno de la terminal con el token que copiaste.",
-      "step3": "Ejecuta el comando de abajo. Repítelo con otro nombre, otra URL y otro token para cada organización o tablero. Comprueba las conexiones con grok mcp list.",
-      "step4": "Inicia Grok CLI y pídele que utilice Kikiboard. Para la API de xAI, configura la URL MCP y la cabecera Authorization en una herramienta MCP remota."
-    },
-    "gemini": {
-      "intro": "Utiliza Antigravity o Gemini CLI con la configuración Streamable HTTP de abajo. Estos pasos son para clientes MCP, no para la web de chat de Gemini.",
-      "step1": "Elige una organización o un tablero arriba y crea un token con ese ámbito.",
-      "step2": "Añade la configuración de abajo a tu archivo privado ~/.gemini/config/mcp_config.json (o ~/.gemini/settings.json) conservando los ajustes existentes. Da a cada organización o tablero su propio nombre de servidor, URL y token.",
-      "step3": "Sustituye kiki_YOUR_TOKEN por el token copiado. Utiliza url para este endpoint Streamable HTTP.",
-      "step4": "Actualiza los servidores MCP (o reinicia Gemini CLI / ejecuta /mcp) para comprobar Kikiboard y pídele que liste tus tickets pendientes."
-    },
     "allowWrite": "Solicitar lectura/escritura (también debes aprobarla al iniciar sesión)",
     "troubleshootingTitle": "¿Falló la conexión o devolvió 401?",
     "troubleshooting": "Utiliza la URL MCP pública que aparece aquí. Una respuesta de inicio de sesión o protección de Vercel ocurre antes de comprobar el token en Kikiboard. En un preview protegido, un administrador puede configurar la cabecera de bypass de automatización de Vercel en clientes compatibles. Si Kikiboard indica que el token no es válido, revisa el token copiado, su caducidad, revocación y ámbito.",
-    "vercelDocs": "Instrucciones de protección de Vercel"
+    "vercelDocs": "Instrucciones de protección de Vercel",
+    "otherName": "Otra",
+    "otherClients": "Grok CLI y Gemini CLI",
+    "otherGrok": "Grok CLI (configura antes KIKIBOARD_TOKEN, o el comando usa el token creado aquí):",
+    "otherGemini": "Gemini CLI y Antigravity (añádelo a ~/.gemini/config/mcp_config.json):",
+    "cursor": {
+      "intro": "Cursor usa un token bearer en su configuración MCP. Crea el token aquí y pega la configuración.",
+      "step1": "Pulsa Crear token abajo. Se muestra una sola vez: la configuración de la derecha ya lo lleva.",
+      "step2": "Abre Ajustes de Cursor → MCP (o edita ~/.cursor/mcp.json) y añade la configuración mostrada, conservando tus otros servidores.",
+      "step3": "Guarda el archivo. Cursor muestra Kikiboard entre los servidores MCP; actívalo si te lo pide.",
+      "step4": "Pregúntale a Cursor: “Usa Kikiboard para listar mis tickets pendientes.” El estado de abajo pasa a Conectado con la primera llamada."
+    },
+    "other": {
+      "intro": "Sirve cualquier app MCP que pueda enviar una cabecera Authorization. Crea el token aquí y usa la URL y la cabecera mostradas.",
+      "step1": "Pulsa Crear token abajo. Se muestra una sola vez y rellena la cabecera de la derecha.",
+      "step2": "En tu app, añade un servidor MCP remoto (Streamable HTTP) con la URL MCP mostrada.",
+      "step3": "Añade la cabecera Authorization: Bearer con tu token. Debajo del fragmento hay ejemplos para Grok CLI y Gemini CLI.",
+      "step4": "Pídele a la app que liste tus tickets pendientes. El estado de abajo pasa a Conectado con la primera llamada."
+    }
   },
   "mcpHistory": {
     "title": "Historial de cambios de IA",

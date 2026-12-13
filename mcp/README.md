@@ -14,8 +14,8 @@ MCP host; use it through an agent framework or client that can call MCP tools. D
 provider, not an MCP host. When a model runs inside Cursor or another MCP host, that host's server list
 holds the Kikiboard connections.
 
-The same instructions are shown in the app at **Settings → MCP**
-(`/dashboard/settings?tab=mcp`). That screen creates a connection for one
+The same instructions are shown in the app at **Settings → Kiki**
+(`/dashboard/settings?tab=kiki`, under *Use Kiki from other apps*; `?tab=mcp` still opens it). That screen picks the app first (ChatGPT, Claude, Cursor or Other), connects every board you can open, read-only, by default, and creates a connection for one
 organization, or for one board inside that organization.
 
 ## Security boundary
@@ -26,7 +26,7 @@ token reads only that board. If the board later moves to another organization,
 the token stops working. The client cannot supply or switch a board id, and the
 same organization/board token cannot read a second organization.
 
-A **personal** (full-access) token is different: Settings → MCP can create one
+A **personal** (full-access) token is different: Settings → Kiki can create one
 for a user who can open at least one board. It has no fixed organization or
 board. At call time it reaches every board the creator can currently open in
 Kikiboard, with the same role rights as in the app, and only on the canonical
@@ -48,7 +48,7 @@ an environment is ordinary ticket data, not an access rule.
 
 Organization owners and admins create an organization token. Board owners and
 admins, including organization owners and admins, create a board token. Both
-can be created from **Settings → MCP**. The board token can also be created in
+can be created from **Settings → Kiki**. The board token can also be created in
 that board's **Integrations** dialog. Settings shows the new token in a text
 field so it can be selected or copied; it is not shown again.
 
@@ -82,7 +82,7 @@ uses the normal Clerk browser session.
 The response contains a `kiki_...` token once. Store it in the client's secret
 configuration. Kikiboard stores only its hash and cannot show it again.
 
-Settings → MCP lists every token the signed-in user created (`GET /api/settings/mcp/tokens`)
+Settings → Kiki lists every token the signed-in user created (`GET /api/settings/mcp/tokens`)
 and can revoke one (`DELETE /api/settings/mcp/tokens` with `{ "id" }`). The list
 shows name, prefix, scope, and last use. The plaintext token is never stored and
 is not returned after creation. List organization credentials with
@@ -114,7 +114,7 @@ https://YOUR_KIKIBOARD_HOST/api/mcp/board/BOARD_ID
 
 An organization URL accepts only an organization token for that organization. A board URL accepts only a token bound to that board. A token presented on the wrong URL is rejected. Bearer clients add one named server entry per URL. OAuth clients add one connector per URL. Consent for a scoped URL can approve only that organization or board, and the issued access token works only on that URL. An access token issued for `/api/mcp` continues to work only on `/api/mcp`.
 
-Give each connection a distinct name, such as `kikiboard-lyvora` or `kikiboard-checkout`, so the assistant can tell the tools apart. Settings → MCP shows the URL and a copyable entry for the organization or board selected there.
+Give each connection a distinct name, such as `kikiboard-lyvora` or `kikiboard-checkout`, so the assistant can tell the tools apart. Settings → Kiki shows the URL and a copyable entry for the organization or board selected there.
 
 Every connection exposes these read-only tools:
 
@@ -152,7 +152,7 @@ host and revoke a token immediately if it is disclosed.
 
 Deploy the OAuth, OAuth-client and MCP change-history migrations and set `NEXT_PUBLIC_APP_URL` to
 the canonical HTTPS origin (for example `https://kikiboard.xyz`). End users
-create their own OAuth client in **Settings → MCP → ChatGPT**:
+create their own OAuth client in **Settings → Kiki → ChatGPT**:
 
 1. In ChatGPT on the web, open Plugins → + → Add custom MCP server. Enter the MCP URL for that organization or board and choose OAuth. Add another connector, with the other scope's URL, for each additional organization or board.
 2. Copy the exact callback URL displayed by ChatGPT into Kikiboard's ChatGPT callback field.
@@ -173,7 +173,7 @@ the MCP URL without credentials, see the `401` with OAuth metadata and switch to
 OAuth on their own, so the bearer-header setup is not reliable there. Use an
 account-owned OAuth client instead:
 
-1. In **Settings → MCP → Claude**, choose read-only or read/write and select
+1. In **Settings → Kiki → Claude**, choose read-only or read/write and select
    Generate Claude credentials. The client ID and secret are shown once; only the
    secret hash is stored.
 2. In Claude, add a custom connector with the MCP URL, open the advanced
@@ -191,7 +191,7 @@ connection is named after the client (`Claude` or `ChatGPT`). Dynamic client
 registration is still not exposed.
 
 Claude Code and other bearer-header clients keep using a token from
-**Settings → MCP**.
+**Settings → Kiki**.
 
 The original `MCP_OAUTH_CLIENT_ID`, `MCP_OAUTH_CLIENT_SECRET` and
 `MCP_OAUTH_REDIRECT_URIS` environment variables are optional compatibility for
@@ -206,7 +206,7 @@ explicit approval on the consent page.
 Authorization codes expire after five minutes and can be exchanged once.
 Access tokens last up to one hour; refresh tokens rotate on every exchange.
 The connection expires after 30 days without renewal. All token and code
-values are stored as SHA-256 hashes. Select the granted scope in Settings → MCP
+values are stored as SHA-256 hashes. Select the granted scope in Settings → Kiki
 and revoke its ChatGPT credential to stop access and refresh immediately.
 A board transfer invalidates the board connection.
 
@@ -229,7 +229,7 @@ and [OAuth requirements](https://developers.openai.com/plugins/build/auth).
 
 ## Other AI assistants
 
-Settings → MCP includes separate guides for:
+Settings → Kiki → *Use Kiki from other apps* includes separate guides for ChatGPT, Claude, Cursor and Other. One organization, one board, write access and the connection name are folded under **Advanced**; the default is a personal, read-only token named after the app. After a token is created the page watches its first use and shows *Connected* with the last-used time (it checks the token list every 4 seconds for up to 10 minutes). Grok CLI and Gemini CLI are examples under **Other**. The guides cover:
 
 - **Claude custom connectors:** use the OAuth guide above. Claude keeps one connector per URL, so each organization or board uses its own MCP URL. See [Claude instructions](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
 - **Grok CLI / xAI API:** use a scoped bearer token. Run `grok mcp add` once per organization or board, with a distinct server name, that scope's URL, and that scope's token. See [Grok MCP instructions](https://docs.x.ai/build/features/mcp-servers).
@@ -239,7 +239,7 @@ Guides include a test prompt, copyable endpoint/configuration and official docum
 
 ## Write access and change history
 
-In Settings → MCP, enable read/write when creating a bearer token. Existing
+In Settings → Kiki, enable read/write when creating a bearer token. Existing
 read-only tokens keep their permissions. For ChatGPT, enable write access when
 generating the OAuth client, then approve write access when connecting. A
 read-only connection must be replaced or reauthorized to grant writes. Refresh
@@ -301,7 +301,7 @@ Environment field in one `update_tickets` entry:
 
 Task writes, before/after snapshots, and board activity are saved in one
 serializable transaction. Completion sends the existing board integration
-notifications after commit. Settings → MCP shows the latest 50 operations and
+notifications after commit. Settings → Kiki shows the latest 50 operations and
 lets an administrator inspect and confirm a revert. The session-protected
 `/api/settings/mcp/history` route checks organization management or board admin
 access; MCP history remains bounded to its credential's organization/board.

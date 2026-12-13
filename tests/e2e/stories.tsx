@@ -61,6 +61,7 @@ import { TaskAiImprove } from "@/app/(routes)/(dashboard)/board/[boardId]/compon
 import { SuggestDependenciesOnRequest } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardContent/BoardContent";
 import { IMPROVE_TICKET_EVENT, SUGGEST_DEPENDENCIES_EVENT } from "@/lib/kikiEvents";
 import { ActivateKikiNotice } from "@/components/Kiki/ActivateKikiNotice";
+import { McpSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/McpSettings";
 import { KikiSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/KikiSettings";
 import en from "@/messages/en.json";
 
@@ -944,6 +945,18 @@ export function SuggestOnRequestStory({ canEdit = true }) {
         </button>
         <output data-testid="view">{view}</output>
       </BoardRelationsProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+/** The MCP section on its own: pick the app, make a token, see it connect. */
+export function McpSettingsStory() {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <Toaster />
+      <div style={{ padding: 24, maxWidth: 900 }}>
+        <McpSettings />
+      </div>
     </NextIntlClientProvider>
   );
 }

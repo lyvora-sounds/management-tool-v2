@@ -1812,7 +1812,7 @@
     "optionsHint": "Enter comma-separated values that will appear in the list.",
     "enableOnTickets": "Enable on tickets",
     "mcpTitle": "MCP connections",
-    "mcpIntro": "Connect ChatGPT, Claude, Grok, Gemini CLI or another MCP client. Pick one of three scopes: a single board, one organization, or every board you can open.",
+    "mcpIntro": "Connect ChatGPT, Claude, Cursor or another MCP app. By default it reads every board you can open; one organization, one board or write access are under Advanced.",
     "mcpOneOrgRule": "Board and organization tokens stay inside that scope. For another board or organization, create another token and use that connection’s URL.",
     "mcpFullAccessRule": "Personal access is the third, broadest option: one token for every board you can currently open in Kikiboard, across organizations. Rights match your role on each board. If you lose access to a board, the token loses it too.",
     "mcpScopeTitle": "Connection scope",
@@ -1878,7 +1878,11 @@
     "kikiTurnOn": "Turn on Kiki",
     "kikiAdvanced": "Advanced: model, custom address and voice",
     "kikiOtherApps": "Use Kiki from other apps",
-    "kikiOtherAppsDesc": "Connect ChatGPT, Claude or another AI app to read and update your tickets."
+    "kikiOtherAppsDesc": "Connect ChatGPT, Claude or another AI app to read and update your tickets.",
+    "mcpAdvanced": "Advanced: one organization or board, write access, connection name",
+    "mcpOtherTokenName": "My AI app",
+    "mcpWaitingFirstCall": "Waiting for your app’s first call…",
+    "mcpConnected": "Connected. Last used {time}."
   },
   "calendar": {
     "title": "Calendar",
@@ -2369,25 +2373,25 @@
         "3": "Paste the ID and secret",
         "4": "Connect and approve"
       },
-      "grok": {
-        "1": "Create a scoped token",
-        "2": "Set your token",
-        "3": "Add the MCP server",
-        "4": "Start using Kikiboard"
+      "cursor": {
+        "1": "Create a token",
+        "2": "Add the server",
+        "3": "Save and turn it on",
+        "4": "Try it"
       },
-      "gemini": {
-        "1": "Create a scoped token",
-        "2": "Add the configuration",
-        "3": "Set your token",
-        "4": "Check the connection"
+      "other": {
+        "1": "Create a token",
+        "2": "Add a remote server",
+        "3": "Add the header",
+        "4": "Try it"
       }
     },
     "title": "Connect your AI assistant",
-    "intro": "Choose your assistant for setup instructions. Connections stay within one organization or board. Read-only is the default; task writes require explicit permission.",
+    "intro": "Choose your app for the steps. By default this connects every board you can open, read-only; one organization, one board or write access are under Advanced.",
     "tools": "Tools on this connection: get_project (the organization and its boards, or one board and its lists), list_tickets (tickets on this connection), and get_ticket (one ticket on this connection).",
     "provider": "AI assistant",
     "endpoint": "MCP URL",
-    "multipleHint": "This URL belongs to the organization or board selected above. To connect another, select it, create its token, and add a separate server entry. One token cannot cover two organizations.",
+    "multipleHint": "By default this URL covers every board you can open. To limit it to one organization or board, open Advanced, choose it and create its token; each connection needs its own server entry.",
     "copy": "Copy",
     "copied": "Copied",
     "copyError": "Could not copy. Select and copy the value manually.",
@@ -2408,7 +2412,7 @@
     "loadError": "Could not load ChatGPT setups.",
     "revokeError": "Could not revoke the setup.",
     "loading": "Loading ChatGPT setups…",
-    "tokenHint": "Create and copy a scoped token above. Replace kiki_YOUR_TOKEN with that value, or securely set KIKIBOARD_TOKEN when using a shell command. Keep credentials in private configuration, never in chat prompts.",
+    "tokenHint": "Create a token with the button above; it fills in here. Keep credentials in private configuration, never in chat prompts.",
     "test": "Test with: “Use Kikiboard to list my pending tickets.”",
     "officialDocs": "Official {provider} instructions",
     "chatgpt": {
@@ -2425,24 +2429,28 @@
       "step3": "Paste the OAuth client ID and secret, then add the connector.",
       "step4": "Click Connect, sign in with this same account, and approve the organization or board named by this URL. Then enable it in a conversation with + → Connectors."
     },
-    "grok": {
-      "intro": "Use a bearer token with Grok CLI or xAI’s Remote MCP API. These steps configure Grok CLI.",
-      "step1": "Choose an organization or board above and create a scoped token.",
-      "step2": "Securely set KIKIBOARD_TOKEN in your shell environment to the token you copied.",
-      "step3": "Run the command below. Repeat it with a different name, URL, and token for each organization or board. Use grok mcp list to check the connections.",
-      "step4": "Start Grok CLI and ask it to use Kikiboard. For the xAI API, supply the MCP URL and Authorization header in a remote MCP tool."
-    },
-    "gemini": {
-      "intro": "Use Antigravity or Gemini CLI with the Streamable HTTP configuration below. These steps are for MCP clients, not the Gemini chat website.",
-      "step1": "Choose an organization or board above and create a scoped token.",
-      "step2": "Add the configuration below to your private ~/.gemini/config/mcp_config.json (or ~/.gemini/settings.json), preserving your existing settings. Give each organization or board its own server name, URL, and token.",
-      "step3": "Replace kiki_YOUR_TOKEN with your copied token. Use url for this Streamable HTTP endpoint.",
-      "step4": "Refresh MCP servers (or restart Gemini CLI / run /mcp) to check Kikiboard, and ask it to list your pending tickets."
-    },
     "allowWrite": "Request read/write access (you must also approve it during sign-in)",
     "troubleshootingTitle": "Connection failed or returned 401?",
     "troubleshooting": "Use the public MCP URL shown here. A Vercel sign-in or deployment-protection response happens before Kikiboard checks your token. For a protected preview, an administrator can configure Vercel’s automation bypass header in clients that support it. A Kikiboard invalid-token response means you should check the copied token, expiry, revocation and selected scope.",
-    "vercelDocs": "Vercel deployment protection instructions"
+    "vercelDocs": "Vercel deployment protection instructions",
+    "otherName": "Other",
+    "otherClients": "Grok CLI and Gemini CLI",
+    "otherGrok": "Grok CLI (set KIKIBOARD_TOKEN first, or the command uses the token created here):",
+    "otherGemini": "Gemini CLI and Antigravity (add to ~/.gemini/config/mcp_config.json):",
+    "cursor": {
+      "intro": "Cursor uses a bearer token in its MCP configuration. Create the token here and paste the configuration.",
+      "step1": "Press Create token below. It is shown once: the configuration on the right already has it.",
+      "step2": "Open Cursor Settings → MCP (or edit ~/.cursor/mcp.json) and add the configuration shown, keeping your other servers.",
+      "step3": "Save the file. Cursor lists Kikiboard under MCP servers; turn it on if it asks.",
+      "step4": "Ask Cursor: “Use Kikiboard to list my pending tickets.” The status below changes to Connected on the first call."
+    },
+    "other": {
+      "intro": "Any MCP app that can send an Authorization header works. Create the token here and use the URL and header shown.",
+      "step1": "Press Create token below. It is shown once and fills in the header on the right.",
+      "step2": "In your app, add a remote (Streamable HTTP) MCP server with the MCP URL shown.",
+      "step3": "Add the header Authorization: Bearer with your token. Grok CLI and Gemini CLI examples are under the snippet.",
+      "step4": "Ask the app to list your pending tickets. The status below changes to Connected on the first call."
+    }
   },
   "mcpHistory": {
     "title": "AI change history",

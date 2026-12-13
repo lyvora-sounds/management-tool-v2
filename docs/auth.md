@@ -78,7 +78,7 @@ UI: there is no Admin item in the sidebar. Settings → Admin and Cmd/Ctrl+K are
 - kiki-api `src/routes/adminImpersonation.ts` — platform admin allowlist + actor tokens
 - `components/Shared/ImpersonationBanner`, `components/Shared/BoardImpersonationRuntime`, `app/(routes)/(dashboard)/dashboard/settings` (Admin tab), `app/(routes)/(dashboard)/dashboard/admin` (redirect)
 
-Users generate account-owned ChatGPT client credentials in Settings → MCP.
+Users generate account-owned ChatGPT client credentials in Settings → Kiki.
 The callback is allowlisted exactly, the secret is shown once and stored only
 as a hash, and client revocation invalidates its grants. The legacy deployment
 client remains optional. See `mcp/README.md` for provider-specific guides.
@@ -90,7 +90,7 @@ archiving within their organization/board scope. The creator must still have
 board edit permission. Read-only credentials remain unchanged. OAuth write
 access is approved explicitly during consent. Each operation stores before/after
 state in `McpChange` and board activity in the same serializable transaction;
-completion sends the existing board webhooks after commit. Settings → MCP
+completion sends the existing board webhooks after commit. Settings → Kiki
 provides administrator-only history preview and confirmed revert, independently
 of whether the original credential remains active. Reverts reject later edits
 and missing original lists, and undo creation by archiving. Sent integration
