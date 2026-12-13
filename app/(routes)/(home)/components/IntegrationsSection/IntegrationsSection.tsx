@@ -5,19 +5,20 @@ import { useTranslations } from "next-intl";
 import { KikiLogo } from "@/components/Shared/KikiLogo/KikiLogo";
 import { SectionHeading } from "@/components/Shared/Marketing/SectionHeading";
 import { Reveal } from "@/components/Shared/Reveal/Reveal";
+import { BRAND_LOGOS, type Brand } from "@/lib/brandLogos";
 import { cn } from "@/lib/utils";
 
-type Node = { name: string; Icon: React.ElementType; tint: string; email?: boolean };
+type Node = { name: string; Icon: React.ElementType; tint: string; email?: boolean; brand?: Brand };
 const LEFT: Node[] = [
-  { name: "Slack", Icon: Hash, tint: "text-fuchsia-500 dark:text-fuchsia-300 bg-fuchsia-500/10 border-fuchsia-400/30" },
-  { name: "Discord", Icon: MessagesSquare, tint: "text-indigo-500 dark:text-indigo-300 bg-indigo-500/10 border-indigo-400/30" },
-  { name: "Google Calendar", Icon: CalendarDays, tint: "text-sky-600 dark:text-sky-300 bg-sky-500/10 border-sky-400/30" },
-  { name: "GitHub", Icon: GitBranch, tint: "text-foreground bg-foreground/5 border-foreground/20" },
+  { name: "Slack", brand: "slack", Icon: Hash, tint: "text-fuchsia-500 dark:text-fuchsia-300 bg-fuchsia-500/10 border-fuchsia-400/30" },
+  { name: "Discord", brand: "discord", Icon: MessagesSquare, tint: "text-indigo-500 dark:text-indigo-300 bg-indigo-500/10 border-indigo-400/30" },
+  { name: "Google Calendar", brand: "googleCalendar", Icon: CalendarDays, tint: "text-sky-600 dark:text-sky-300 bg-sky-500/10 border-sky-400/30" },
+  { name: "GitHub", brand: "github", Icon: GitBranch, tint: "text-foreground bg-foreground/5 border-foreground/20" },
 ];
 const RIGHT: Node[] = [
-  { name: "ChatGPT", Icon: Bot, tint: "text-emerald-600 dark:text-emerald-300 bg-emerald-500/10 border-emerald-400/30" },
-  { name: "Claude", Icon: Sparkles, tint: "text-orange-600 dark:text-orange-300 bg-orange-500/10 border-orange-400/30" },
-  { name: "Cursor", Icon: Terminal, tint: "text-violet-600 dark:text-violet-300 bg-violet-500/10 border-violet-400/30" },
+  { name: "ChatGPT", brand: "chatgpt", Icon: Bot, tint: "text-emerald-600 dark:text-emerald-300 bg-emerald-500/10 border-emerald-400/30" },
+  { name: "Claude", brand: "claude", Icon: Sparkles, tint: "text-orange-600 dark:text-orange-300 bg-orange-500/10 border-orange-400/30" },
+  { name: "Cursor", brand: "cursor", Icon: Terminal, tint: "text-violet-600 dark:text-violet-300 bg-violet-500/10 border-violet-400/30" },
   { name: "", Icon: Mail, tint: "text-pink-600 dark:text-pink-300 bg-pink-500/10 border-pink-400/30", email: true },
 ];
 
@@ -26,11 +27,17 @@ const RIGHT: Node[] = [
 const ROW_Y = [50, 150, 250, 350];
 
 function NodePill({ node, side, label }: { node: Node; side: "left" | "right"; label: string }) {
+  const logo = node.brand ? BRAND_LOGOS[node.brand] : undefined;
   return (
     <div className={cn("flex items-center", side === "left" ? "justify-start" : "justify-end")}>
       <div className="z-10 flex items-center gap-2.5 rounded-2xl border border-foreground/10 bg-card/90 p-2 shadow-lg backdrop-blur sm:pr-4">
-        <span className={cn("flex size-9 items-center justify-center rounded-xl border", node.tint)}>
-          <node.Icon size={17} aria-hidden />
+        <span className={cn("flex size-9 items-center justify-center rounded-xl border", node.tint, logo && "border-foreground/10 bg-background")}>
+          {logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logo} alt="" width={20} height={20} className="size-5 object-contain" />
+          ) : (
+            <node.Icon size={17} aria-hidden />
+          )}
         </span>
         <span className="hidden text-sm font-medium sm:block">{label}</span>
       </div>
@@ -91,6 +98,8 @@ export function IntegrationsSection() {
           </div>
         </div>
       </div>
+
+      <p className="mx-auto mt-10 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground">{t("integrationsLegal")}</p>
     </Reveal>
   );
 }

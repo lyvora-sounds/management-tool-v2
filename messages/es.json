@@ -3030,6 +3030,7 @@
     "faqStillCta": "Abrir el centro de ayuda",
     "legalToc": "En esta página",
     "legalEyebrow": "Legal",
-    "backToHome": "Volver al inicio"
+    "backToHome": "Volver al inicio",
+    "integrationsLegal": "Slack, Discord, Google Calendar, GitHub, ChatGPT, Claude y Cursor son marcas de sus respectivos propietarios. Kikiboard no está afiliado, patrocinado ni respaldado por ellos."
   }
 }

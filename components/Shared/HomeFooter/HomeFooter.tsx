@@ -74,7 +74,7 @@ export function HomeFooter() {
       </div>
 
       {/* The name, large and faint, as the last thing on the page. */}
-      <KikiWordmark className="pointer-events-none mx-auto mb-10 mt-6 w-[70%] max-w-3xl select-none text-foreground opacity-[0.07]" />
+      <KikiWordmark className="pointer-events-none mx-auto mb-10 mt-6 w-[70%] max-w-3xl mk-tone select-none opacity-[0.16]" />
     </footer>
   );
 }

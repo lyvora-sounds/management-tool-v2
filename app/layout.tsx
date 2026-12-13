@@ -68,10 +68,6 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description: t("ogDescription"),
     },
-    icons: {
-      icon: "/kikilogo.ico",
-      shortcut: "/kikilogo.ico",
-    },
   };
 }
 

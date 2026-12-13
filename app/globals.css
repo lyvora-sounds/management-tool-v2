@@ -587,3 +587,12 @@
 @media (prefers-reduced-motion: reduce) {
   .mk-beam, .mk-border-beam::after, .mk-scroll-up, .mk-scroll-down { animation: none !important; }
 }
+
+/* A single colour that drifts slowly between violet, sky and pink (the big name in the footer). */
+@keyframes mk-tone {
+  0%, 100% { color: rgb(139 92 246); }
+  33% { color: rgb(14 165 233); }
+  66% { color: rgb(236 72 153); }
+}
+.mk-tone { color: rgb(139 92 246); animation: mk-tone 16s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .mk-tone { animation: none !important; } }
