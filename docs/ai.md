@@ -24,6 +24,10 @@ A feature that needs the person's AI key (Brain Dump, Improve with AI, Kiki's su
 
 `@Kiki` in a comment needs no notice: without a key Kiki answers with a comment that says so.
 
+## The Kiki tab in Settings
+
+Settings has one tab for everything about Kiki (`?tab=kiki`; the old `?tab=ai` and `?tab=mcp` still open it). Top to bottom: the **status** (ready or not on, the provider and this month's tokens from `GET /api/settings/ai/usage`; without a key, a *Turn on Kiki* button that opens the same dialog as above), the provider and key, **Advanced** folded (model, custom address, voice language; it opens by itself for the custom provider), the ticket-summary switch, and **Use Kiki from other apps** (MCP, described below). The organization key, cap and usage view (KI-00110) will go in the same tab.
+
 ## Transcribe
 
 `POST /api/ai/transcribe` (multipart `file` + `language`)
@@ -157,7 +161,7 @@ for. The connection expires after 30 days. Revocation and board
 transfers invalidate access and refresh. Required deployment configuration and
 the manual ChatGPT linking check are documented in `mcp/README.md`.
 
-`/dashboard/settings?tab=mcp` creates either credential and shows it once in a
+`/dashboard/settings?tab=kiki` creates either credential and shows it once in a
 field that can be selected or copied. The same page lists tokens the current user
 created (name, prefix, last use) and can revoke them; the secret is never shown
 again. The board Integrations dialog creates the board credential.

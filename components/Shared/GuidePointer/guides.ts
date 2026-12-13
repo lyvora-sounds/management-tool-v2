@@ -31,7 +31,7 @@ export function guideHref(step: OnboardingStep, firstBoardId?: string): string {
     case "createBoard":
       return "/dashboard/boards?guide=createBoard";
     case "connectAi":
-      return "/dashboard/settings?tab=ai&guide=connectAi";
+      return "/dashboard/settings?tab=kiki&guide=connectAi";
     default:
       return firstBoardId
         ? `/board/${firstBoardId}?guide=${step}`

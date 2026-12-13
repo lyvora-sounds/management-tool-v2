@@ -96,7 +96,7 @@ A second organization or board is another connection: `/api/mcp/org/{organizatio
 or `/api/mcp/board/{boardId}`, each with its own token. `POST /api/mcp` remains
 valid for an existing single connection. OAuth grants are bound to the URL the
 client opened, and consent for a scoped URL can approve only that scope.
-Settings → MCP (`/dashboard/settings?tab=mcp`) creates either token and shows
+Settings → Kiki → Use Kiki from other apps (`/dashboard/settings?tab=kiki`) creates either token and shows
 it once in a selectable field. The board Integrations dialog creates the board
 token. The route is public in Clerk middleware only because it performs this
 machine authentication itself.
