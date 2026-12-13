@@ -2991,6 +2991,8 @@
     "actionsExpensive": "Más caro: dejar tableros abiertos (polling SSR cada 25 s + SSE opcional), subidas/descargas de adjuntos con proxy (hasta 25 MB vía Cloud Run), transcripción de audio y brain dump / mejorar / @Kiki (LLM BYOK + RAM de API), lecturas pesadas de dashboard/tablero y sesiones MCP.",
     "actionsCheap": "Más barato en la factura de Kikiboard: filtros y cambios de vista en cliente (0 $), ediciones simples de una fila (completar, renombrar, subtareas, etiquetas, marcar notificación leída), páginas estáticas y webhooks de Slack/Discord o GitHub App (0 $ de proveedor).",
     "capNote": "Con min_instances = 0, Cloud Run escala a 0 $ en reposo; una instancia activa ronda los ${instance}/mes y tres instancias limitan el cómputo de Cloud Run cerca de ${cap}/mes (sin tráfico saliente).",
-    "disclaimer": "No es una factura de GCP o Neon. Modela min_instances = 0 en kiki-infra, nivel gratuito de 50.000 MRU en Clerk, tráfico saliente de R2 con proxy, polling SSR cada 25 s, tope de 240 conexiones concurrentes e intensidad LLM compuesta (DAU/10)^0,65."
+    "disclaimer": "No es una factura de GCP o Neon. Modela min_instances = 0 en kiki-infra, nivel gratuito de 50.000 MRU en Clerk, tráfico saliente de R2 con proxy, polling SSR cada 25 s, tope de 240 conexiones concurrentes e intensidad LLM compuesta (DAU/10)^0,65.",
+    "tooltipTotal": "Total",
+    "distributionHint": "Pasa el cursor por una barra para ver el desglose · haz clic para ver su reparto abajo"
   }
 }

@@ -2991,6 +2991,8 @@
     "actionsExpensive": "Most expensive: leaving boards open (25s SSR polling + optional SSE), proxied attachment uploads/downloads (up to 25 MB via Cloud Run), audio transcription & Brain Dump / improve / @Kiki (BYOK LLM + API RAM), heavy dashboard/board reads, and MCP sessions.",
     "actionsCheap": "Cheapest on the Kikiboard bill: client-side filters & view toggles ($0), simple single-row edits (complete, rename, subtasks, labels, mark notification read), static pages, and Slack/Discord webhooks or GitHub App ($0 vendor fee).",
     "capNote": "With min_instances = 0, Cloud Run scales to $0 when idle; one busy instance is about ${instance}/month and three instances cap Cloud Run compute near ${cap}/month (excluding egress).",
-    "disclaimer": "Not a GCP or Neon invoice. Models kiki-infra min_instances = 0, Clerk's 50,000 MRU free tier, proxied R2 egress, 25s SSR polling, 240 concurrent connection cap, and (DAU/10)^0.65 compounding LLM intensity."
+    "disclaimer": "Not a GCP or Neon invoice. Models kiki-infra min_instances = 0, Clerk's 50,000 MRU free tier, proxied R2 egress, 25s SSR polling, 240 concurrent connection cap, and (DAU/10)^0.65 compounding LLM intensity.",
+    "tooltipTotal": "Total",
+    "distributionHint": "Hover any bar for full breakdown · click a bar to inspect its share below"
   }
 }

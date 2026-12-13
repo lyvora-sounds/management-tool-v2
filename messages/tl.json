@@ -2991,6 +2991,8 @@
     "actionsExpensive": "Pinakamahal: pag-iwan ng bukas na boards (25s SSR polling + opsyonal na SSE), proxied attachment upload/download (hanggang 25 MB via Cloud Run), audio transcription at brain dump / improve / @Kiki (BYOK LLM + API RAM), mabibigat na dashboard/board reads, at MCP sessions.",
     "actionsCheap": "Pinakamura sa bill ng Kikiboard: client-side filters at view toggles ($0), simpleng single-row edits (complete, rename, subtasks, labels, mark notification read), static pages, at Slack/Discord webhooks o GitHub App ($0 vendor fee).",
     "capNote": "Sa min_instances = 0, nag-scale to $0 ang Cloud Run kapag idle; ang isang busy instance ay mga ${instance}/buwan at tatlong instance ang cap ng Cloud Run compute malapit sa ${cap}/buwan (hindi kasama ang egress).",
-    "disclaimer": "Hindi ito invoice ng GCP o Neon. Minomodelo ang min_instances = 0 ng kiki-infra, 50,000 MRU free tier ng Clerk, proxied R2 egress, 25s SSR polling, cap na 240 concurrent connections, at (DAU/10)^0.65 compounding LLM intensity."
+    "disclaimer": "Hindi ito invoice ng GCP o Neon. Minomodelo ang min_instances = 0 ng kiki-infra, 50,000 MRU free tier ng Clerk, proxied R2 egress, 25s SSR polling, cap na 240 concurrent connections, at (DAU/10)^0.65 compounding LLM intensity.",
+    "tooltipTotal": "Kabuuan",
+    "distributionHint": "I-hover ang bar para sa buong detalye · i-click para makita ang bahagi sa ibaba"
   }
 }
