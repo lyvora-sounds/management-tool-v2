@@ -11,7 +11,7 @@ export function parseAllowedInvestorEmails(
     raw
       .split(",")
       .map((entry) => entry.trim().toLowerCase())
-      .filter(Boolean),
+      .filter((entry) => entry.length > 0 && entry.includes("@")),
   );
 }
 
@@ -19,8 +19,10 @@ export function isInvestorAuthorized(
   emails: readonly InvestorEmailCandidate[],
   envValue: string | undefined = process.env.INVESTORS_ALLOWED_EMAILS,
 ): boolean {
-  const allowed = parseAllowedInvestorEmails(envValue);
-  if (allowed.size === 0) return true;
+  const trimmedEnv = envValue?.trim();
+  if (!trimmedEnv) return true;
+  const allowed = parseAllowedInvestorEmails(trimmedEnv);
+  if (allowed.size === 0) return false;
   return emails.some(
     (candidate) =>
       candidate.verified &&

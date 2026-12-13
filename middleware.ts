@@ -61,10 +61,17 @@ export default clerkMiddleware(
       resolveRequestHost(req.headers),
     );
     if (investorsOrigin) {
-      const target = new URL(
-        `${req.nextUrl.pathname}${req.nextUrl.search}`,
-        `${investorsOrigin}/`,
-      ).toString();
+      const rawPath = req.nextUrl.pathname;
+      const safePath =
+        rawPath.startsWith("/") &&
+        !rawPath.startsWith("//") &&
+        !rawPath.includes("\\")
+          ? rawPath
+          : "/";
+      const targetUrl = new URL(investorsOrigin);
+      targetUrl.pathname = safePath;
+      targetUrl.search = req.nextUrl.search;
+      const target = targetUrl.toString();
       const signIn = new URL("/sign-in", `${primaryAppUrl()}/`);
       signIn.searchParams.set("redirect_url", target);
       await auth.protect({ unauthenticatedUrl: signIn.toString() });
