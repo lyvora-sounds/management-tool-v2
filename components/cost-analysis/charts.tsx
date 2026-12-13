@@ -115,7 +115,7 @@ function ChartTooltipCard({
             <span className="ml-4 inline-flex items-center tabular-nums">
               <span className="font-semibold text-white">{formatUsdExact(item.value)}</span>
               {item.pct !== undefined ? (
-                <span className="ml-1.5 w-8 text-right text-[11px] text-zinc-400">
+                <span className="ml-1.5 w-8 text-right text-xs text-zinc-400">
                   {item.pct}%
                 </span>
               ) : null}
@@ -519,8 +519,16 @@ export function PieChart({
   const r = 78;
   const inner = 46;
   let angle = -Math.PI / 2;
+  const paths: {
+    name: string;
+    value: number;
+    color: string;
+    d: string;
+    isFullCircle: boolean;
+    pct: number;
+  }[] = [];
 
-  const paths = visible.map((s) => {
+  for (const s of visible) {
     const frac = s.value / total;
     const start = angle;
     const sweep = frac * Math.PI * 2;
@@ -537,8 +545,8 @@ export function PieChart({
     const ix2 = cx + inner * Math.cos(start);
     const iy2 = cy + inner * Math.sin(start);
     const d = `M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} L ${ix1} ${iy1} A ${inner} ${inner} 0 ${large} 0 ${ix2} ${iy2} Z`;
-    return { ...s, d, isFullCircle, pct: Math.round((s.value / total) * 100) };
-  });
+    paths.push({ ...s, d, isFullCircle, pct: Math.round((s.value / total) * 100) });
+  }
 
   const allSlices = slices.map((s) => ({
     ...s,
