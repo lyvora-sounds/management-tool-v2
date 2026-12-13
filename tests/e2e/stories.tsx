@@ -57,6 +57,7 @@ import { BoardFilters } from "@/app/(routes)/(dashboard)/board/[boardId]/compone
 import type { BoardFiltersState } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardFilters/BoardFilters.types";
 import { MyTasksView } from "@/app/(routes)/(dashboard)/dashboard/tasks/components/MyTasksView";
 import { ActivateKikiNotice } from "@/components/Kiki/ActivateKikiNotice";
+import { KikiSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/KikiSettings";
 import en from "@/messages/en.json";
 
 export function ShareStory() {
@@ -891,6 +892,17 @@ export function ActivateKikiStory() {
       <div style={{ padding: 24, maxWidth: 480 }}>
         <ActivateKikiNotice onActivated={() => setActivated((n) => n + 1)} />
         <output data-testid="activated">{activated}</output>
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function KikiSettingsStory() {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <Toaster />
+      <div style={{ padding: 24, maxWidth: 760 }}>
+        <KikiSettings />
       </div>
     </NextIntlClientProvider>
   );

@@ -62,6 +62,10 @@ describe("Settings → Admin visibility", () => {
     expect(visibleSettingsTabs(true).at(-1)).toBe("admin");
     expect(resolveSettingsTab("admin", { showAdmin: true, accessLoaded: true })).toBe("admin");
     expect(resolveSettingsTab("admin", { showAdmin: false, accessLoaded: true })).toBe("account");
+    // AI and MCP became one tab: old links, guides and bookmarks still land there.
+    expect(resolveSettingsTab("ai", { showAdmin: false, accessLoaded: true })).toBe("kiki");
+    expect(resolveSettingsTab("mcp", { showAdmin: false, accessLoaded: true })).toBe("kiki");
+    expect(resolveSettingsTab("kiki", { showAdmin: false, accessLoaded: true })).toBe("kiki");
     expect(resolveSettingsTab("admin", { showAdmin: false, accessLoaded: false })).toBe("admin");
     expect(resolveSettingsTab("appearance", { showAdmin: false, accessLoaded: true })).toBe("appearance");
     expect(resolveSettingsTab(null, { showAdmin: true, accessLoaded: true })).toBe("account");

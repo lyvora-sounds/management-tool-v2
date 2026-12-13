@@ -38,11 +38,11 @@ describe("guideHref", () => {
     expect(guideHref("createBoard", "b1")).toBe("/dashboard/boards?guide=createBoard");
   });
 
-  it("abre ajustes ya en la pestaña de IA", () => {
-    // Sin tab=ai el usuario aterriza en la pestaña de cuenta y no ve el campo
+  it("abre ajustes ya en la pestaña de Kiki", () => {
+    // Sin tab=kiki el usuario aterriza en la pestaña de cuenta y no ve el campo
     // que la flecha intenta señalar.
     expect(guideHref("connectAi", "b1")).toBe(
-      "/dashboard/settings?tab=ai&guide=connectAi"
+      "/dashboard/settings?tab=kiki&guide=connectAi"
     );
   });
 
