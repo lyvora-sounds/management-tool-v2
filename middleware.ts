@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import {
+  isCostHost,
+  primaryAppUrl,
+  shouldRewriteCostPath,
+} from "./lib/costHost";
+import {
   createRateLimiter,
   extractClientIp,
   rateLimitHeaders,
@@ -33,25 +38,51 @@ const isBookRoute = createRouteMatcher(["/book(.*)"]);
 const shareTaskLimiter = createRateLimiter({ limit: 60, windowMs: 60_000 });
 const bookLimiter = createRateLimiter({ limit: 60, windowMs: 60_000 });
 
-export default clerkMiddleware(async (auth, req) => {
-  if (isShareTaskRoute(req) || isBookRoute(req)) {
-    const limiter = isBookRoute(req) ? bookLimiter : shareTaskLimiter;
-    const result = limiter.check(extractClientIp(req.headers));
-    if (!result.allowed) {
-      return new NextResponse("Too many requests", {
-        status: 429,
-        headers: {
-          "content-type": "text/plain; charset=utf-8",
-          "cache-control": "no-store",
-          ...rateLimitHeaders(result),
-        },
-      });
+export default clerkMiddleware(
+  async (auth, req) => {
+    if (isShareTaskRoute(req) || isBookRoute(req)) {
+      const limiter = isBookRoute(req) ? bookLimiter : shareTaskLimiter;
+      const result = limiter.check(extractClientIp(req.headers));
+      if (!result.allowed) {
+        return new NextResponse("Too many requests", {
+          status: 429,
+          headers: {
+            "content-type": "text/plain; charset=utf-8",
+            "cache-control": "no-store",
+            ...rateLimitHeaders(result),
+          },
+        });
+      }
     }
-  }
-  if (!isPublicRoute(req)) {
-    await auth.protect();
-  }
-});
+
+    const costHost = isCostHost(req.headers.get("host"));
+    if (costHost) {
+      const signIn = new URL("/sign-in", `${primaryAppUrl()}/`);
+      signIn.searchParams.set("redirect_url", req.url);
+      await auth.protect({ unauthenticatedUrl: signIn.toString() });
+      if (shouldRewriteCostPath(req.nextUrl.pathname)) {
+        const url = req.nextUrl.clone();
+        url.pathname = "/cost";
+        return NextResponse.rewrite(url);
+      }
+      return;
+    }
+
+    if (!isPublicRoute(req)) {
+      await auth.protect();
+    }
+  },
+  (req) => {
+    if (!isCostHost(req.headers.get("host"))) return {};
+    const appUrl = primaryAppUrl();
+    return {
+      isSatellite: true,
+      domain: "kikiboard.xyz",
+      signInUrl: `${appUrl}/sign-in`,
+      signUpUrl: `${appUrl}/sign-up`,
+    };
+  },
+);
 
 export const config = {
   matcher: [

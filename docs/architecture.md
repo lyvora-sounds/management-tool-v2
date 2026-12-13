@@ -77,6 +77,7 @@ Deletes cascade. Six links use `SetNull`: `Organization.createdById`, `ExternalA
 - **My tasks** — `/dashboard/tasks`.
 - **Settings** — per-user AI credentials, security (MFA) and custom fields.
 - **Cmd+K search** — `GET /v1/search` over boards and tasks the user can see.
+- **Cost analysis** — signed-in only, at `/cost` and on `https://cost.kikiboard.xyz` (Clerk satellite). List-price model of Cloud Run, Neon, Clerk, R2, Vercel, and user-paid AI; not a live invoice.
 
 ## Container image
 
