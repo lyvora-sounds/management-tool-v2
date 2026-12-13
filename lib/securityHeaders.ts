@@ -40,7 +40,7 @@ export function buildSecurityHeaders(
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    "form-action 'self' https://kikiboard.xyz https://clerk.kikiboard.xyz https://*.clerk.accounts.dev https://*.clerk.com",
     "frame-ancestors 'none'",
   ].join("; ");
 
