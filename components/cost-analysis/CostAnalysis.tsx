@@ -158,10 +158,10 @@ export function CostAnalysis() {
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-5 py-10 sm:px-8">
+    <div className="flex w-full flex-col gap-10">
       <header className="space-y-1.5">
         <p className="text-xs uppercase tracking-wide text-muted-foreground">{t("kicker")}</p>
-        <SectionHeading as="h1" title={t("title")} info={<p>{t("intro")}</p>} />
+        <SectionHeading as="h2" title={t("title")} info={<p>{t("intro")}</p>} />
       </header>
 
       <div className="flex flex-wrap gap-2">
