@@ -7,16 +7,15 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import "./globals.css";
 import { cn } from "@/lib/utils";
-import { headers } from "next/headers";
 import { CookieBanner } from "@/components/CookieBanner";
 import { ConsentFlush } from "@/components/ConsentFlush";
 import { APPEARANCE_COOKIE } from "@/lib/appearance";
-import { costAnalysisOrigins, isCostHost, primaryAppUrl } from "@/lib/costHost";
+import { investorsOrigins } from "@/lib/investorsHost";
 
 // Aplica la apariencia guardada antes del primer pintado, solo en las rutas de
 // la app. Las páginas públicas no se tocan. El Provider toma el relevo al montar.
 const APPEARANCE_BOOT_SCRIPT = `(function(){try{
-if(!/^\\/(dashboard|board|cost)(\\/|$)/.test(location.pathname))return;
+if(!/^\\/(dashboard|board)(\\/|$)/.test(location.pathname))return;
 var m=document.cookie.match(/(?:^|; )${APPEARANCE_COOKIE}=([^;]+)/);if(!m)return;
 var a=JSON.parse(decodeURIComponent(m[1])),r=document.documentElement;
 var d=a.mode==="dark"||(a.mode==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);
@@ -80,9 +79,6 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   const messages = await getMessages();
-  const host = (await headers()).get("host");
-  const satellite = isCostHost(host);
-  const appUrl = primaryAppUrl();
 
   return (
     <html
@@ -96,11 +92,7 @@ export default async function RootLayout({
       <body className={outfit.className}>
         <ClerkProvider
           localization={locale === "es" ? esES : undefined}
-          isSatellite={satellite}
-          domain={satellite ? "kikiboard.xyz" : undefined}
-          signInUrl={satellite ? `${appUrl}/sign-in` : undefined}
-          signUpUrl={satellite ? `${appUrl}/sign-up` : undefined}
-          allowedRedirectOrigins={costAnalysisOrigins()}
+          allowedRedirectOrigins={investorsOrigins()}
         >
           <NextIntlClientProvider key={locale} locale={locale} messages={messages}>
             {children}

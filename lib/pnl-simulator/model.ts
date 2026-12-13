@@ -1,0 +1,442 @@
+export interface PnlInputs {
+  customers: number;
+  arpu: number;
+  infraPct: number;
+  foundersPayroll: number;
+  engineersPayroll: number;
+  productPayroll: number;
+  csPayroll: number;
+  marketingSpend: number;
+  paymentFeesEnabled: boolean;
+}
+
+export type AutoAdjustableField =
+  | "infraPct"
+  | "foundersPayroll"
+  | "engineersPayroll"
+  | "productPayroll"
+  | "csPayroll"
+  | "marketingSpend";
+
+export const AUTO_ADJUSTABLE_FIELDS: readonly AutoAdjustableField[] = [
+  "infraPct",
+  "foundersPayroll",
+  "engineersPayroll",
+  "productPayroll",
+  "csPayroll",
+  "marketingSpend",
+];
+
+export interface InputFieldSpec {
+  key: Exclude<keyof PnlInputs, "paymentFeesEnabled">;
+  min: number;
+  max: number;
+  step: number;
+}
+
+export const PNL_INPUT_SPECS: Record<
+  Exclude<keyof PnlInputs, "paymentFeesEnabled">,
+  InputFieldSpec
+> = {
+  customers: { key: "customers", min: 0, max: 100_000, step: 500 },
+  arpu: { key: "arpu", min: 1, max: 50, step: 0.5 },
+  infraPct: { key: "infraPct", min: 0, max: 50, step: 1 },
+  foundersPayroll: { key: "foundersPayroll", min: 0, max: 50_000, step: 1_000 },
+  engineersPayroll: {
+    key: "engineersPayroll",
+    min: 0,
+    max: 50_000,
+    step: 1_000,
+  },
+  productPayroll: { key: "productPayroll", min: 0, max: 15_000, step: 500 },
+  csPayroll: { key: "csPayroll", min: 0, max: 25_000, step: 500 },
+  marketingSpend: { key: "marketingSpend", min: 0, max: 50_000, step: 1_000 },
+};
+
+export const DEFAULT_PNL_INPUTS: PnlInputs = {
+  customers: 50_000,
+  arpu: 5,
+  infraPct: 10,
+  foundersPayroll: 30_000,
+  engineersPayroll: 30_000,
+  productPayroll: 6_000,
+  csPayroll: 3_000,
+  marketingSpend: 20_000,
+  paymentFeesEnabled: false,
+};
+
+export type PnlPresetId = "50k-full" | "10k-modest" | "5k-modest" | "2k-modest";
+
+export interface PnlPreset {
+  id: PnlPresetId;
+  label: string;
+  inputs: Omit<PnlInputs, "paymentFeesEnabled">;
+}
+
+export const PNL_PRESETS: readonly PnlPreset[] = [
+  {
+    id: "50k-full",
+    label: "50k Full",
+    inputs: {
+      customers: 50_000,
+      arpu: 5,
+      infraPct: 10,
+      foundersPayroll: 30_000,
+      engineersPayroll: 30_000,
+      productPayroll: 6_000,
+      csPayroll: 3_000,
+      marketingSpend: 20_000,
+    },
+  },
+  {
+    id: "10k-modest",
+    label: "10k Modest",
+    inputs: {
+      customers: 10_000,
+      arpu: 5,
+      infraPct: 10,
+      foundersPayroll: 9_000,
+      engineersPayroll: 30_000,
+      productPayroll: 6_000,
+      csPayroll: 3_000,
+      marketingSpend: 20_000,
+    },
+  },
+  {
+    id: "5k-modest",
+    label: "5k Modest",
+    inputs: {
+      customers: 5_000,
+      arpu: 5,
+      infraPct: 10,
+      foundersPayroll: 9_000,
+      engineersPayroll: 30_000,
+      productPayroll: 6_000,
+      csPayroll: 3_000,
+      marketingSpend: 20_000,
+    },
+  },
+  {
+    id: "2k-modest",
+    label: "2k Modest",
+    inputs: {
+      customers: 2_000,
+      arpu: 5,
+      infraPct: 10,
+      foundersPayroll: 9_000,
+      engineersPayroll: 30_000,
+      productPayroll: 6_000,
+      csPayroll: 3_000,
+      marketingSpend: 20_000,
+    },
+  },
+];
+
+interface ScaleAnchor {
+  customers: number;
+  infraPct: number;
+  foundersPayroll: number;
+  engineersPayroll: number;
+  productPayroll: number;
+  csPayroll: number;
+  marketingSpend: number;
+}
+
+/**
+ * Calibration curve for a very low-maintenance self-serve B2C workspace tool.
+ * At default $5 ARPU, 50k customers aligns directly with the "50k Full" baseline,
+ * while smaller tiers stay lean with low CS and compact engineering headcount.
+ */
+const B2C_SCALE_ANCHORS: readonly ScaleAnchor[] = [
+  {
+    customers: 0,
+    infraPct: 6,
+    foundersPayroll: 0,
+    engineersPayroll: 6_000,
+    productPayroll: 0,
+    csPayroll: 0,
+    marketingSpend: 1_000,
+  },
+  {
+    customers: 2_000,
+    infraPct: 7,
+    foundersPayroll: 6_000,
+    engineersPayroll: 8_000,
+    productPayroll: 0,
+    csPayroll: 500,
+    marketingSpend: 2_000,
+  },
+  {
+    customers: 5_000,
+    infraPct: 8,
+    foundersPayroll: 9_000,
+    engineersPayroll: 12_000,
+    productPayroll: 2_000,
+    csPayroll: 1_000,
+    marketingSpend: 5_000,
+  },
+  {
+    customers: 10_000,
+    infraPct: 9,
+    foundersPayroll: 15_000,
+    engineersPayroll: 16_000,
+    productPayroll: 3_500,
+    csPayroll: 1_500,
+    marketingSpend: 8_000,
+  },
+  {
+    customers: 25_000,
+    infraPct: 10,
+    foundersPayroll: 24_000,
+    engineersPayroll: 22_000,
+    productPayroll: 5_000,
+    csPayroll: 2_000,
+    marketingSpend: 14_000,
+  },
+  {
+    customers: 50_000,
+    infraPct: 10,
+    foundersPayroll: 30_000,
+    engineersPayroll: 30_000,
+    productPayroll: 6_000,
+    csPayroll: 3_000,
+    marketingSpend: 20_000,
+  },
+  {
+    customers: 100_000,
+    infraPct: 12,
+    foundersPayroll: 42_000,
+    engineersPayroll: 42_000,
+    productPayroll: 10_000,
+    csPayroll: 6_000,
+    marketingSpend: 35_000,
+  },
+];
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+function snapToSpec(
+  key: Exclude<keyof PnlInputs, "paymentFeesEnabled">,
+  value: number,
+): number {
+  const spec = PNL_INPUT_SPECS[key];
+  const clamped = clamp(value, spec.min, spec.max);
+  const steps = Math.round((clamped - spec.min) / spec.step);
+  const snapped = spec.min + steps * spec.step;
+  return Number(clamp(snapped, spec.min, spec.max).toFixed(2));
+}
+
+function interpolateAnchor(
+  customers: number,
+  field: AutoAdjustableField,
+): number {
+  const clamped = clamp(customers, 0, 100_000);
+  for (let i = 0; i < B2C_SCALE_ANCHORS.length - 1; i++) {
+    const low = B2C_SCALE_ANCHORS[i]!;
+    const high = B2C_SCALE_ANCHORS[i + 1]!;
+    if (clamped <= high.customers) {
+      const span = high.customers - low.customers || 1;
+      const t = (clamped - low.customers) / span;
+      return low[field] + (high[field] - low[field]) * t;
+    }
+  }
+  return B2C_SCALE_ANCHORS[B2C_SCALE_ANCHORS.length - 1]![field];
+}
+
+export function autoAdjustForScale(
+  customers: number,
+  arpu: number,
+  pinned: Partial<Record<AutoAdjustableField, boolean>>,
+  current: PnlInputs,
+): PnlInputs {
+  const custSpec = PNL_INPUT_SPECS.customers;
+  const arpuSpec = PNL_INPUT_SPECS.arpu;
+  const safeCustomers = Math.round(clamp(customers, custSpec.min, custSpec.max));
+  const safeArpu = Number(clamp(arpu, arpuSpec.min, arpuSpec.max).toFixed(2));
+  const arpuFactor = safeArpu / 5;
+  const teamIncomeMultiplier =
+    safeCustomers === 0 ? 1 : clamp(Math.pow(arpuFactor, 0.25), 0.8, 1.25);
+  const infraArpuMultiplier = clamp(Math.pow(5 / safeArpu, 0.25), 0.7, 1.3);
+
+  const recommended: Record<AutoAdjustableField, number> = {
+    infraPct: snapToSpec(
+      "infraPct",
+      interpolateAnchor(safeCustomers, "infraPct") * infraArpuMultiplier,
+    ),
+    foundersPayroll: snapToSpec(
+      "foundersPayroll",
+      interpolateAnchor(safeCustomers, "foundersPayroll") * teamIncomeMultiplier,
+    ),
+    engineersPayroll: snapToSpec(
+      "engineersPayroll",
+      interpolateAnchor(safeCustomers, "engineersPayroll") * teamIncomeMultiplier,
+    ),
+    productPayroll: snapToSpec(
+      "productPayroll",
+      interpolateAnchor(safeCustomers, "productPayroll") * teamIncomeMultiplier,
+    ),
+    csPayroll: snapToSpec(
+      "csPayroll",
+      interpolateAnchor(safeCustomers, "csPayroll") * teamIncomeMultiplier,
+    ),
+    marketingSpend: snapToSpec(
+      "marketingSpend",
+      interpolateAnchor(safeCustomers, "marketingSpend") * teamIncomeMultiplier,
+    ),
+  };
+
+  return {
+    ...current,
+    customers: safeCustomers,
+    arpu: safeArpu,
+    infraPct: pinned.infraPct ? current.infraPct : recommended.infraPct,
+    foundersPayroll: pinned.foundersPayroll
+      ? current.foundersPayroll
+      : recommended.foundersPayroll,
+    engineersPayroll: pinned.engineersPayroll
+      ? current.engineersPayroll
+      : recommended.engineersPayroll,
+    productPayroll: pinned.productPayroll
+      ? current.productPayroll
+      : recommended.productPayroll,
+    csPayroll: pinned.csPayroll ? current.csPayroll : recommended.csPayroll,
+    marketingSpend: pinned.marketingSpend
+      ? current.marketingSpend
+      : recommended.marketingSpend,
+  };
+}
+
+export interface PnlMetrics {
+  revenue: number;
+  infrastructure: number;
+  paymentFees: number;
+  grossProfit: number;
+  totalPayroll: number;
+  totalOpEx: number;
+  totalCosts: number;
+  netProfit: number;
+  netMarginPct: number;
+  annualizedNet: number;
+  contributionMarginPerCustomer: number;
+  breakEvenCustomers: number | null;
+}
+
+export function computePnl(inputs: PnlInputs): PnlMetrics {
+  const revenue = inputs.customers * inputs.arpu;
+  const infrastructure = revenue * (inputs.infraPct / 100);
+  const paymentFees = inputs.paymentFeesEnabled
+    ? revenue * 0.029 + inputs.customers * 0.3
+    : 0;
+  const grossProfit = revenue - infrastructure - paymentFees;
+  const totalPayroll =
+    inputs.foundersPayroll +
+    inputs.engineersPayroll +
+    inputs.productPayroll +
+    inputs.csPayroll;
+  const totalOpEx = totalPayroll + inputs.marketingSpend;
+  const totalCosts = infrastructure + paymentFees + totalOpEx;
+  const netProfit = revenue - totalCosts;
+  const netMarginPct = revenue > 0 ? (netProfit / revenue) * 100 : 0;
+  const annualizedNet = netProfit * 12;
+  const contributionMarginPerCustomer =
+    inputs.arpu * (1 - inputs.infraPct / 100) -
+    (inputs.paymentFeesEnabled ? inputs.arpu * 0.029 + 0.3 : 0);
+  const breakEvenCustomers =
+    contributionMarginPerCustomer > 0
+      ? totalOpEx / contributionMarginPerCustomer
+      : null;
+
+  return {
+    revenue,
+    infrastructure,
+    paymentFees,
+    grossProfit,
+    totalPayroll,
+    totalOpEx,
+    totalCosts,
+    netProfit,
+    netMarginPct,
+    annualizedNet,
+    contributionMarginPerCustomer,
+    breakEvenCustomers,
+  };
+}
+
+export const COMPARISON_CUSTOMER_TIERS = [
+  50_000,
+  10_000,
+  5_000,
+  2_000,
+] as const;
+
+export type TierComparisonMode = "fixed" | "auto";
+
+export interface TierComparisonPoint {
+  customers: number;
+  label: string;
+  revenue: number;
+  totalCosts: number;
+  netProfit: number;
+  netMarginPct: number;
+  inputs: PnlInputs;
+}
+
+export function tierComparison(
+  baseInputs: PnlInputs,
+  mode: TierComparisonMode = "fixed",
+  pinned: Partial<Record<AutoAdjustableField, boolean>> = {},
+): TierComparisonPoint[] {
+  return COMPARISON_CUSTOMER_TIERS.map((tierCustomers) => {
+    const scenarioInputs =
+      mode === "auto"
+        ? autoAdjustForScale(tierCustomers, baseInputs.arpu, pinned, baseInputs)
+        : { ...baseInputs, customers: tierCustomers };
+    const metrics = computePnl(scenarioInputs);
+    return {
+      customers: tierCustomers,
+      label: `${tierCustomers / 1_000}k`,
+      revenue: metrics.revenue,
+      totalCosts: metrics.totalCosts,
+      netProfit: metrics.netProfit,
+      netMarginPct: metrics.netMarginPct,
+      inputs: scenarioInputs,
+    };
+  });
+}
+
+export function pnlToCsv(inputs: PnlInputs, metrics: PnlMetrics): string {
+  const pct = (monthly: number) =>
+    metrics.revenue > 0 ? `${((monthly / metrics.revenue) * 100).toFixed(1)}%` : "0.0%";
+  const money = (monthly: number) => monthly.toFixed(2);
+  const rows: Array<[string, number]> = [
+    ["Revenue", metrics.revenue],
+    ["Infrastructure Cost", -metrics.infrastructure],
+    ["Payment Processing Fees", -metrics.paymentFees],
+    ["Gross Profit", metrics.grossProfit],
+    ["Founders Payroll (3 founders)", -inputs.foundersPayroll],
+    ["Engineers Payroll", -inputs.engineersPayroll],
+    ["Product Payroll", -inputs.productPayroll],
+    ["Customer Service Payroll", -inputs.csPayroll],
+    ["Total Payroll", -metrics.totalPayroll],
+    ["Marketing Spend", -inputs.marketingSpend],
+    ["Total OpEx", -metrics.totalOpEx],
+    ["Total Costs", -metrics.totalCosts],
+    ["Net Profit / (Loss)", metrics.netProfit],
+  ];
+
+  const lines = [
+    "Line Item,Monthly (USD),Annualized (USD),% of Revenue",
+    ...rows.map(([label, monthly]) => {
+      const escaped = `"${label.replaceAll('"', '""')}"`;
+      return `${escaped},${money(monthly)},${money(monthly * 12)},${pct(monthly)}`;
+    }),
+    `"Active Customers",${inputs.customers},${inputs.customers},""`,
+    `"ARPU (USD)",${inputs.arpu.toFixed(2)},${inputs.arpu.toFixed(2)},""`,
+    `"Net Margin %",${metrics.netMarginPct.toFixed(1)}%,${metrics.netMarginPct.toFixed(1)}%,""`,
+    `"Break-Even Customers",${metrics.breakEvenCustomers === null ? "N/A" : Math.ceil(metrics.breakEvenCustomers)},${metrics.breakEvenCustomers === null ? "N/A" : Math.ceil(metrics.breakEvenCustomers)},""`,
+  ];
+
+  return lines.join("\n");
+}

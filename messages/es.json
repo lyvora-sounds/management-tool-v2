@@ -2994,5 +2994,94 @@
     "disclaimer": "No es una factura de GCP o Neon. Modela min_instances = 0 en kiki-infra, nivel gratuito de 50.000 MRU en Clerk, tráfico saliente de R2 con proxy, polling SSR cada 25 s, tope de 240 conexiones concurrentes e intensidad LLM compuesta (DAU/10)^0,65.",
     "tooltipTotal": "Total",
     "distributionHint": "Pasa el cursor por una barra para ver el desglose · haz clic para ver su reparto abajo"
+  },
+  "investorsPortal": {
+    "eyebrow": "Kikiboard · Inversores",
+    "title": "Portal de Inversores",
+    "subtitle": "Economía unitaria, escalado de infraestructura en la nube y simulador interactivo de P&L SaaS.",
+    "tabsAriaLabel": "Secciones del portal de inversores",
+    "tabs": {
+      "cost": "Coste de Infraestructura",
+      "pnl": "Simulador de P&L SaaS"
+    }
+  },
+  "pnlSimulator": {
+    "title": "Simulador de P&L y Escenarios SaaS",
+    "subtitle": "Modela economía unitaria, nómina del equipo y apalancamiento operativo por nivel de clientes. Se ejecuta 100 % en el navegador.",
+    "smartAutoAdjustLabel": "Autoajuste inteligente",
+    "smartAutoAdjustHint": "Ajusta automáticamente el % de infra y el gasto de equipo para una plataforma B2C autoservicio de bajo mantenimiento cuando cambian clientes o ARPU. Los campos editados manualmente quedan fijados hasta restablecerlos.",
+    "on": "Activo",
+    "off": "Inactivo",
+    "resetPins": "Restablecer fijados",
+    "pinnedField": "Fijado por edición manual — clic para soltar",
+    "presetsLabel": "Escenarios",
+    "presets": {
+      "50k-full": "50k Completo",
+      "10k-modest": "10k Modesto",
+      "5k-modest": "5k Modesto",
+      "2k-modest": "2k Modesto"
+    },
+    "kpiSectionLabel": "KPIs clave del P&L SaaS",
+    "kpis": {
+      "revenue": "Ingresos mensuales",
+      "totalCosts": "Costes totales",
+      "netProfit": "Beneficio / (Pérdida) neto mensual",
+      "netMargin": "Margen neto %",
+      "annualizedNet": "Neto anualizado",
+      "breakEven": "Clientes de equilibrio",
+      "breakEvenHint": "OpEx total dividido por el margen de contribución por cliente tras infraestructura y comisiones de pago."
+    },
+    "unreachable": "Inalcanzable",
+    "noRevenue": "0.0%",
+    "controlsHeading": "Variables del escenario",
+    "controlsSubheading": "Usa los controles deslizantes o escribe valores mensuales exactos.",
+    "contributionMarginLabel": "Margen de contribución / cliente",
+    "inputs": {
+      "customers": "Clientes activos",
+      "arpu": "Precio mensual / ARPU",
+      "infraPct": "Coste de infraestructura (% ing.)",
+      "foundersPayroll": "Nómina fundadores (3 fundadores)",
+      "engineersPayroll": "Nómina ingeniería (total)",
+      "productPayroll": "Nómina producto",
+      "csPayroll": "Atención al cliente (hasta 6)",
+      "marketingSpend": "Gasto en marketing",
+      "paymentFeesToggle": "Comisiones de pago (2,9 % + 0,30 $/cliente)",
+      "paymentFeesHint": "Incluye comisiones estándar de tarjeta (2,9 % de los ingresos más 0,30 $ por cliente activo al mes)."
+    },
+    "breakdownTitle": "Desglose mensual de beneficio y costes",
+    "breakdownSubtitle": "Impacto mensual en dólares y porcentaje sobre ingresos por partida.",
+    "tierTitle": "Comparativa de beneficio / (pérdida) neto por nivel",
+    "tierSubtitle": "Beneficio neto con 50k, 10k, 5k y 2k clientes usando los supuestos actuales.",
+    "tierFixed": "Costes actuales fijos",
+    "tierAuto": "Autoajuste inteligente",
+    "customersSuffix": "clientes",
+    "copyCsv": "Copiar CSV",
+    "exportCsv": "Exportar CSV",
+    "csvCopied": "CSV de P&L copiado al portapapeles",
+    "csvCopyFailed": "No se pudo copiar el CSV",
+    "table": {
+      "title": "Tabla de P&L mensual y anualizado",
+      "subtitle": "Estado de resultados completo del escenario activo.",
+      "lineItem": "Partida",
+      "monthly": "Mensual",
+      "annualized": "Anualizado",
+      "pctOfRevenue": "% de ingresos"
+    },
+    "rows": {
+      "revenue": "Ingresos",
+      "infrastructure": "Coste de infraestructura",
+      "paymentFees": "Comisiones de pago",
+      "grossProfit": "Beneficio bruto",
+      "foundersPayroll": "Nómina de fundadores",
+      "engineersPayroll": "Nómina de ingeniería",
+      "productPayroll": "Nómina de producto",
+      "csPayroll": "Nómina de atención al cliente",
+      "totalPayroll": "Nómina total",
+      "marketingSpend": "Gasto en marketing",
+      "totalOpEx": "OpEx total",
+      "totalCosts": "Costes totales",
+      "netProfit": "Beneficio neto",
+      "netLoss": "(Pérdida) neta"
+    }
   }
 }
