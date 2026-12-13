@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { Brain, MessageSquare, Plug, Sparkles, Undo2, Wand } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { CtaLink } from "@/components/Shared/Marketing/CtaLink";
+import { FeyCards } from "@/components/Shared/Marketing/FeyCards";
 import { SectionHeading } from "@/components/Shared/Marketing/SectionHeading";
 import { WindowFrame } from "@/components/Shared/Marketing/WindowFrame";
 import { Reveal } from "@/components/Shared/Reveal/Reveal";
@@ -27,26 +28,12 @@ export function KikiSection() {
       <div className="grid items-center gap-14 lg:grid-cols-[1fr_1.05fr]">
         <div className="flex flex-col gap-10">
           <SectionHeading align="left" eyebrow={t("kikiEyebrow")} title={t("kikiHeading")} subtitle={t("kikiSubtitle")} />
-          <ul className="grid gap-6 sm:grid-cols-2">
-            {POINTS.map(({ key, Icon }) => (
-              <li key={key} className="flex gap-3">
-                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border border-violet-400/25 bg-violet-500/10 text-violet-700 dark:text-violet-300">
-                  <Icon size={16} aria-hidden />
-                </span>
-                <span>
-                  <span className="block font-semibold">{t(`${key}T`)}</span>
-                  <span className="text-sm leading-relaxed text-muted-foreground">{t(`${key}D`)}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
           <div>
             <CtaLink href="/sign-up">{tHome("heroCta")}</CtaLink>
           </div>
         </div>
 
         <div className="relative">
-          <div aria-hidden className="pointer-events-none absolute -inset-6 -z-10 rounded-[3rem] bg-gradient-to-br from-violet-500/25 via-pink-500/10 to-transparent blur-3xl" />
           <WindowFrame title={tDemo("task1")} className="mk-border-beam">
             <div className="space-y-4 p-4 sm:p-6">
               <div className="flex gap-3">
@@ -63,7 +50,7 @@ export function KikiSection() {
                 viewport={{ once: true, margin: "-80px" }}
                 transition={{ delay: 0.5, duration: 0.5, ease: "easeOut" }}
               >
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-pink-500 text-white">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-violet-500 text-white">
                   <Sparkles size={15} aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-violet-400/30 bg-violet-500/10 px-4 py-3 text-sm">
@@ -93,6 +80,17 @@ export function KikiSection() {
           </WindowFrame>
         </div>
       </div>
+
+      <FeyCards
+        className="mt-16"
+        cards={POINTS.map(({ key, Icon }, index) => ({
+          id: key,
+          icon: <Icon size={18} aria-hidden />,
+          title: t(`${key}T`),
+          text: t(`${key}D`),
+          index: `0${index + 1}`,
+        }))}
+      />
     </Reveal>
   );
 }

@@ -21,7 +21,7 @@ const buttonVariants = cva(
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
         // The public site's main call to action: solid, a soft violet glow, a small lift on hover.
-        cta: "bg-foreground text-background font-semibold shadow-[inset_0_1px_0_0_rgb(255_255_255/0.4),0_8px_24px_-10px_rgb(139_92_246/0.8)] transition-[transform,box-shadow,background-color] duration-200 hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_0_rgb(255_255_255/0.4),0_14px_34px_-10px_rgb(139_92_246/0.95)] active:translate-y-0",
+        cta: "bg-foreground text-background font-semibold shadow-sm transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0",
         // Secondary on the public site: a translucent pill that brightens on hover.
         glass:
           "border-foreground/15 bg-foreground/5 text-foreground backdrop-blur-md transition-[background-color,border-color,transform] duration-200 hover:border-foreground/30 hover:bg-foreground/10",

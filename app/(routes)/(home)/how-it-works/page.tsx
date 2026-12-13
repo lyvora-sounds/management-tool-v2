@@ -115,10 +115,6 @@ export default async function HowItWorksPage() {
         <section className="px-4 sm:px-8 pb-24">
           <Reveal position="bottom">
             <div className="relative overflow-hidden rounded-3xl border bg-card px-6 py-14 text-center max-w-3xl mx-auto">
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -top-32 left-1/2 size-80 -translate-x-1/2 rounded-full bg-gradient-to-br from-primary/25 to-transparent blur-3xl"
-              />
               <div className="relative flex flex-col items-center gap-5">
                 <h2 className="text-2xl sm:text-3xl font-bold max-w-lg leading-tight">
                   {t("ctaTitle")}

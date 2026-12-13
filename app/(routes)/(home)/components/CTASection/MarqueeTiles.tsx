@@ -37,7 +37,7 @@ function Chart() {
     <Tile className="h-36">
       <div className="flex h-full items-end gap-1.5">
         {BARS.map((height, index) => (
-          <span key={index} className="flex-1 rounded-t-md bg-gradient-to-t from-violet-500 to-sky-400" style={{ height: `${height}%` }} />
+          <span key={index} className="flex-1 rounded-t-md bg-violet-500" style={{ height: `${height}%` }} />
         ))}
       </div>
     </Tile>
@@ -49,7 +49,7 @@ function KikiTile() {
   return (
     <Tile className="border-violet-400/40">
       <div className="flex items-center gap-2.5">
-        <span className="rounded-lg bg-gradient-to-br from-violet-500 to-pink-500 p-1.5 text-white">
+        <span className="rounded-lg bg-violet-500 p-1.5 text-white">
           <Sparkles size={14} />
         </span>
         <span className="text-sm">
@@ -122,12 +122,12 @@ function Roadmap() {
   return (
     <Tile className="space-y-2">
       {[
-        ["10%", "55%", "from-violet-500 to-violet-400"],
-        ["30%", "70%", "from-sky-500 to-sky-400"],
-        ["55%", "95%", "from-pink-500 to-pink-400"],
+        ["10%", "55%", "bg-violet-500"],
+        ["30%", "70%", "bg-sky-500"],
+        ["55%", "95%", "bg-pink-500"],
       ].map(([left, right, color]) => (
         <div key={left} className="relative h-5">
-          <span className={cn("absolute inset-y-0 rounded-md bg-gradient-to-r", color)} style={{ left, right: `calc(100% - ${right})` }} />
+          <span className={cn("absolute inset-y-0 rounded-md", color)} style={{ left, right: `calc(100% - ${right})` }} />
         </div>
       ))}
     </Tile>

@@ -23,7 +23,7 @@ export function CTASection() {
         />
         <h2 className="max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
           {t("ctaHeading")}{" "}
-          <span className="bg-gradient-to-r from-violet-600 to-pink-600 bg-clip-text text-transparent dark:from-violet-400 dark:to-pink-400">
+          <span className="text-violet-600 dark:text-violet-400">
             {t("ctaToday")}
           </span>
         </h2>

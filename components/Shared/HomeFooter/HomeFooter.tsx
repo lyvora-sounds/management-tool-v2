@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { KikiLogo } from "@/components/Shared/KikiLogo/KikiLogo";
+import { KikiWordmark } from "@/components/Shared/KikiLogo/KikiWordmark";
 import { openCookiePreferences } from "@/lib/cookieConsent";
 import { LEGAL_CONFIG } from "@/lib/legalConfig";
 
@@ -26,9 +26,8 @@ export function HomeFooter() {
     <footer className="relative mt-8 overflow-hidden border-t border-foreground/10">
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 pb-10 pt-16 sm:px-8 lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:gap-12">
         <div className="col-span-2 flex max-w-xs flex-col gap-4 lg:col-span-1">
-          <Link href="/" className="flex items-center gap-2.5 text-lg font-semibold text-foreground">
-            <KikiLogo size={22} />
-            {LEGAL_CONFIG.platformName}
+          <Link href="/" aria-label={LEGAL_CONFIG.platformName} className="text-foreground">
+            <KikiWordmark height={26} />
           </Link>
           <p className="text-sm leading-relaxed text-muted-foreground">{tLanding("footerTagline")}</p>
         </div>
@@ -74,14 +73,8 @@ export function HomeFooter() {
         © {new Date().getFullYear()} {LEGAL_CONFIG.platformName}. {tHome("footerRights")}
       </div>
 
-      {/* The name, large and faded into the page, as the last thing on it. */}
-      <div
-        aria-hidden
-        className="pointer-events-none -mb-[0.18em] select-none text-center text-[19vw] font-bold leading-none tracking-tighter text-transparent [background-clip:text] bg-gradient-to-b from-foreground/15 to-transparent lg:text-[13rem]"
-        style={{ WebkitBackgroundClip: "text" }}
-      >
-        {LEGAL_CONFIG.platformName}
-      </div>
+      {/* The name, large and faint, as the last thing on the page. */}
+      <KikiWordmark className="pointer-events-none mx-auto mb-10 mt-6 w-[70%] max-w-3xl select-none text-foreground/[0.06]" />
     </footer>
   );
 }

@@ -8,7 +8,7 @@ import { tasks } from "../BentoSection/BentoSection.data";
 const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 const STATUS = ["bg-sky-400/20 text-sky-600 dark:text-sky-300", "bg-violet-400/20 text-violet-700 dark:text-violet-300", "bg-emerald-400/20 text-emerald-300"] as const;
 const STATUS_OF = [1, 2, 0, 0, 1, 0] as const; // per demo ticket: in progress, to do or done, by position
-const BAR = ["from-violet-500 to-violet-400", "from-sky-500 to-sky-400", "from-pink-500 to-pink-400", "from-emerald-500 to-emerald-400", "from-amber-500 to-amber-400"] as const;
+const BAR = ["bg-violet-500", "bg-sky-500", "bg-pink-500", "bg-emerald-500", "bg-amber-500"] as const;
 
 /** Every mock is a drawn piece of the product in one pane of the same height, so switching tabs does not jump. */
 export function BoardMock() {
@@ -137,7 +137,7 @@ export function RoadmapMock() {
         {ROWS.map(({ task, from, to }, index) => (
           <div key={task} className="relative h-9">
             <div
-              className={cn("absolute inset-y-0 flex items-center rounded-lg bg-gradient-to-r px-3 text-xs font-medium text-white shadow-lg", BAR[index])}
+              className={cn("absolute inset-y-0 flex items-center rounded-lg px-3 text-xs font-medium text-white shadow-lg", BAR[index])}
               style={{ left: `${from}%`, width: `${to - from}%` }}
             >
               <span className="truncate">{t(tasks[task].title)}</span>

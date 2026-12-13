@@ -48,12 +48,6 @@ export function IntegrationsSection() {
 
       <div className="relative mx-auto mt-14 h-[22rem] max-w-3xl sm:h-[26rem]">
         <svg aria-hidden viewBox="0 0 1000 400" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full">
-          <defs>
-            <linearGradient id="mk-beam-gradient" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0%" stopColor="#8b5cf6" />
-              <stop offset="100%" stopColor="#ec4899" />
-            </linearGradient>
-          </defs>
           {[...LEFT.map((_, row) => ({ row, side: "left" as const })), ...RIGHT.map((_, row) => ({ row, side: "right" as const }))].map(({ row, side }) => {
             const y = ROW_Y[row];
             const startX = side === "left" ? 90 : 910;
@@ -66,7 +60,7 @@ export function IntegrationsSection() {
                   d={d}
                   pathLength={100}
                   fill="none"
-                  stroke="url(#mk-beam-gradient)"
+                  stroke="#8b5cf6"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   vectorEffect="non-scaling-stroke"
@@ -85,7 +79,7 @@ export function IntegrationsSection() {
             ))}
           </div>
           <div className="flex items-center justify-center">
-            <div className="relative z-10 flex size-20 items-center justify-center rounded-3xl border border-violet-400/40 bg-card shadow-[0_0_60px_-10px_rgb(139_92_246/0.7)] sm:size-24">
+            <div className="relative z-10 flex size-20 items-center justify-center rounded-3xl border border-violet-400/40 bg-card shadow-lg sm:size-24">
               <KikiLogo size={40} />
               <span aria-hidden className="absolute inset-0 -z-10 animate-ping rounded-3xl bg-violet-500/20 [animation-duration:3s]" />
             </div>

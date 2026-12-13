@@ -66,7 +66,6 @@ export function ShowcaseSection() {
       <p className="mt-4 text-center text-sm text-muted-foreground">{t(`tab${current.id}Desc`)}</p>
 
       <div className="relative mt-8">
-        <div aria-hidden className="pointer-events-none absolute -inset-x-6 -bottom-8 top-8 -z-10 rounded-[3rem] bg-gradient-to-b from-violet-500/20 to-sky-500/5 blur-3xl" />
         <WindowFrame>
           <div id="showcase-panel" role="tabpanel" aria-labelledby={`showcase-tab-${active}`} className="h-[21rem] sm:h-[22rem]">
             <AnimatePresence mode="wait" initial={false}>

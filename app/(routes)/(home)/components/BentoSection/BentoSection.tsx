@@ -174,7 +174,7 @@ function ProgressBackground() {
         {bars.map((h, i) => (
           <div
             key={i}
-            className="flex-1 rounded-t-md bg-gradient-to-t from-violet-500 to-sky-400"
+            className="flex-1 rounded-t-md bg-violet-500"
             style={{ height: `${Math.round((h / 100) * MAX_BAR_PX)}px` }}
           />
         ))}

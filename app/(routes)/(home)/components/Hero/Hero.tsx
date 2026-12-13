@@ -1,72 +1,62 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
-import { TextAnimate } from "@/components/ui/text-animate";
+import { ArrowRight } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { KikiWordmark } from "@/components/Shared/KikiLogo/KikiWordmark";
 import { CtaLink } from "@/components/Shared/Marketing/CtaLink";
-import { HeroPreview } from "./HeroPreview";
+import { AmbientTickets } from "./AmbientTickets";
+import { HeroStack } from "./HeroStack";
 
 export function Hero() {
   const t = useTranslations("home");
   const tNav = useTranslations("nav");
 
   return (
-    <section
-      className="relative flex flex-col items-center px-4 pb-24 pt-36 text-center sm:pt-44"
-      onPointerMove={(event) => {
-        const box = event.currentTarget.getBoundingClientRect();
-        event.currentTarget.style.setProperty("--mx", `${event.clientX - box.left}px`);
-        event.currentTarget.style.setProperty("--my", `${event.clientY - box.top}px`);
-      }}
-    >
-      {/* A soft light that follows the pointer across the hero. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 [background:radial-gradient(520px_circle_at_var(--mx,50%)_var(--my,30%),rgb(139_92_246/0.14),transparent_70%)]"
-      />
-      <Link
-        href="/functions"
-        className="group/badge mb-8 inline-flex items-center gap-2 rounded-full border border-foreground/10 bg-foreground/5 py-1.5 pl-2.5 pr-3 text-sm text-muted-foreground backdrop-blur transition-colors hover:border-violet-400/40 hover:text-foreground"
-      >
-        <Sparkles size={14} className="text-violet-600 dark:text-violet-400" aria-hidden />
-        {t("heroBadge")}
-        <ArrowRight size={13} aria-hidden className="transition-transform group-hover/badge:translate-x-0.5" />
-      </Link>
+    <section className="relative isolate overflow-hidden">
+      {/* Tickets, notifications and Kiki's suggestions appearing one at a time behind everything. */}
+      <AmbientTickets />
 
-      <h1 className="max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-7xl">
-        <TextAnimate as="span" animation="blurInUp" className="block" once>
-          {t("heroTitle1")}
-        </TextAnimate>
-        <span className="mt-1 block bg-gradient-to-r from-violet-600 via-pink-600 to-orange-500 dark:from-violet-400 dark:via-pink-400 dark:to-orange-300 bg-clip-text pb-2 text-transparent">
-          {t("heroTitle2")}
-        </span>
-      </h1>
+      <div className="mx-auto grid min-h-[46rem] max-w-7xl items-center gap-14 px-4 pb-24 pt-32 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:pt-36">
+        {/* The words sit to one side. */}
+        <div className="flex flex-col items-start text-left">
+          <KikiWordmark height={46} className="mb-8 text-foreground" />
 
-      {/* Los trozos resaltados van marcados dentro de la propia traducción:
-          cada idioma coloca el énfasis sobre las palabras que le tocan. */}
-      <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground">
-        {t.rich("heroDescription", {
-          underline: (chunks) => (
-            <span className="text-foreground underline decoration-orange-400/70 decoration-2 underline-offset-4">
-              {chunks}
-            </span>
-          ),
-          highlight: (chunks) => (
-            <span className="rounded-md bg-violet-500/20 px-1.5 py-0.5 text-foreground">{chunks}</span>
-          ),
-        })}
-      </p>
+          <Link
+            href="/functions"
+            className="group/badge mb-6 inline-flex items-center gap-2 rounded-full border border-foreground/10 bg-foreground/5 py-1.5 pl-3 pr-3 text-sm text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"
+          >
+            {t("heroBadge")}
+            <ArrowRight size={13} aria-hidden className="transition-transform group-hover/badge:translate-x-0.5" />
+          </Link>
 
-      <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row">
-        <CtaLink href="/sign-up">{t("heroCta")}</CtaLink>
-        <CtaLink href="/how-it-works" variant="glass" arrow={false}>
-          {tNav("howItWorks")}
-        </CtaLink>
+          <h1 className="text-4xl font-bold leading-[1.06] tracking-tight sm:text-5xl xl:text-6xl">
+            {t("heroTitle1")}
+            <span className="mt-1 block text-muted-foreground">{t("heroTitle2")}</span>
+          </h1>
+
+          {/* Los trozos resaltados van marcados dentro de la propia traducción:
+              cada idioma coloca el énfasis sobre las palabras que le tocan. */}
+          <p className="mt-7 max-w-lg text-lg leading-relaxed text-muted-foreground">
+            {t.rich("heroDescription", {
+              underline: (chunks) => (
+                <span className="text-foreground underline decoration-orange-400/70 decoration-2 underline-offset-4">{chunks}</span>
+              ),
+              highlight: (chunks) => <span className="rounded-md bg-violet-500/15 px-1.5 py-0.5 text-foreground">{chunks}</span>,
+            })}
+          </p>
+
+          <div className="mt-9 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+            <CtaLink href="/sign-up">{t("heroCta")}</CtaLink>
+            <CtaLink href="/how-it-works" variant="glass" arrow={false}>
+              {tNav("howItWorks")}
+            </CtaLink>
+          </div>
+          <p className="mt-4 text-xs text-muted-foreground">{t("heroSubtext")}</p>
+        </div>
+
+        <HeroStack />
       </div>
-      <p className="mt-4 text-xs text-muted-foreground">{t("heroSubtext")}</p>
-
-      <HeroPreview />
     </section>
   );
 }

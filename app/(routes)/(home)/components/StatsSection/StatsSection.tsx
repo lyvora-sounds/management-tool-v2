@@ -13,7 +13,7 @@ export function StatsSection() {
       <div className="mx-auto grid max-w-5xl grid-cols-2 overflow-hidden rounded-3xl border border-foreground/10 bg-card/40 backdrop-blur sm:grid-cols-4 sm:divide-x sm:divide-foreground/10">
         {stats.map(({ value, suffix, label }) => (
           <div key={label} className="flex flex-col items-center gap-1 border-foreground/10 px-4 py-10 text-center max-sm:odd:border-r max-sm:[&:nth-child(-n+2)]:border-b">
-            <div className="flex items-end justify-center gap-0.5 bg-gradient-to-b from-foreground to-foreground/60 bg-clip-text text-5xl font-bold tracking-tight text-transparent">
+            <div className="flex items-end justify-center gap-0.5 text-5xl font-bold tracking-tight">
               <NumberTicker value={value} />
               <span>{suffix}</span>
             </div>
