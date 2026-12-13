@@ -146,7 +146,7 @@ board edit permission. Read-only credentials remain unchanged. OAuth write
 access is approved explicitly during consent. Ticket writes store before/after
 state in `McpChange` and board activity in the same serializable transaction;
 completion sends the existing board webhooks after commit. Epic creation records
-board activity only and cannot be reverted through MCP. Settings → MCP
+board activity only and cannot be reverted through MCP. Settings → Kiki
 provides administrator-only history preview and confirmed revert, independently
 of whether the original credential remains active. Reverts reject later edits
 and missing original lists, and undo ticket creation by archiving. Sent integration

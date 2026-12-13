@@ -9,6 +9,8 @@ import {
   Users,
   ShieldCheck,
   Sparkles,
+  ChevronDown,
+  GitBranch,
   Layers,
   Archive,
   Webhook,
@@ -37,6 +39,7 @@ import { BoardEpicsModal } from "../BoardEpicsModal/BoardEpicsModal";
 import { ArchiveTasksModal } from "../ArchiveTasksModal/ArchiveTasksModal";
 import { BoardIntegrationsModal } from "../BoardIntegrationsModal/BoardIntegrationsModal";
 import { BoardQuartersModal } from "../BoardQuartersModal/BoardQuartersModal";
+import { SUGGEST_DEPENDENCIES_EVENT } from "@/lib/kikiEvents";
 import { AiBrainDumpModal } from "../AiBrainDumpModal/AiBrainDumpModal";
 import { ConfirmModal } from "@/components/Shared/ModalDeleteConfirmation/ModalDeleteConfirmation";
 import { apiFetch } from "@/lib/apiClient";
@@ -271,15 +274,28 @@ export function BoardHeader({ boardId, title, isOwner, canManage, canEdit, initi
 
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {canEdit && (
-            <Button
-              data-tour="board-ai"
-              size="sm"
-              onClick={() => setBrainDumpOpen(true)}
-              className="workspace-ai-button gap-1.5 h-8 text-xs bg-gradient-to-r from-primary to-primary/75 hover:from-primary/90 hover:to-primary/65 text-primary-foreground shadow-sm cursor-pointer"
-            >
-              <Sparkles size={13} />
-              <span className="hidden sm:inline">{t("aiBrainDump")}</span>
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                data-tour="board-ai"
+                data-testid="kiki-board-menu"
+                className="workspace-ai-button inline-flex items-center justify-center gap-1.5 h-8 px-3 text-xs rounded-md font-medium bg-gradient-to-r from-primary to-primary/75 hover:from-primary/90 hover:to-primary/65 text-primary-foreground shadow-sm cursor-pointer"
+              >
+                <Sparkles size={13} aria-hidden />
+                <span className="hidden sm:inline">{t("kikiButton")}</span>
+                <span className="sr-only sm:hidden">{t("kikiButton")}</span>
+                <ChevronDown size={12} aria-hidden />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-52">
+                <DropdownMenuItem onClick={() => setBrainDumpOpen(true)} className="cursor-pointer">
+                  <Sparkles size={14} />
+                  {t("aiBrainDump")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => window.dispatchEvent(new CustomEvent(SUGGEST_DEPENDENCIES_EVENT))} className="cursor-pointer">
+                  <GitBranch size={14} />
+                  {t("kikiSuggestDependencies")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
 
           <DropdownMenu>

@@ -22,7 +22,20 @@ kiki-api's AI engine routes:
 
 A feature that needs the person's AI key (Brain Dump, Improve with AI, Kiki's summary of a ticket, Suggest dependencies) no longer sends them to Settings. It shows one sentence and **Turn on Kiki**, which opens `ActivateKikiDialog` (`components/Kiki/`): provider (Claude, OpenAI and Gemini first, the others under "More providers"), a link to where that provider hands out keys, and the key. **Test and save** calls `POST /api/settings/ai/test` (kiki-api: a real tiny request, nothing saved), explains a refusal in the app's own words (invalid key, no access, model not found, quota, bad address, provider unavailable) and only then saves with `PUT /api/settings/ai`. Quota and "provider unavailable" offer **Save anyway**, since the key may be fine. The save keeps the voice language Settings already had (read at that moment) and sets no model or address, so the provider's defaults apply; the full form (model, address, voice) stays in Settings > AI. After saving, the feature carries on by itself (`onActivated`: the Brain Dump extracts, Improve runs, the summary loads, the dependencies are asked for).
 
+## The Kiki menus
+
+What Kiki can do is in one menu where the person is working, instead of separate buttons:
+
+- **Board header, `Kiki`** (editors): *AI Brain Dump* and *Suggest dependencies*. The second shows the roadmap, where the suggestions are drawn, and asks (the roadmap keeps its own button too).
+- **Ticket, `Kiki`** (editors): *Improve with AI* (opens the suggestions on the ticket), *Summarize*, *Suggest subtasks* and *Suggest priority* (each writes the matching request in the comment box), and *Ask Kiki* (opens the comment box with `@Kiki`).
+
+The menus are far from the code that does the work, so they ask with window events (`lib/kikiEvents.ts`, like `ASK_KIKI_EVENT`): `IMPROVE_TICKET_EVENT` is heard by `TaskAiImprove`, `SUGGEST_DEPENDENCIES_EVENT` by `SuggestDependenciesOnRequest` in `BoardContent`. Each feature still opens the turn-on dialog when there is no key. The comment box keeps its own sparkle menu, and Cmd/Ctrl+K keeps *Ask Kiki*.
+
 `@Kiki` in a comment needs no notice: without a key Kiki answers with a comment that says so.
+
+## The Kiki tab in Settings
+
+Settings has one tab for everything about Kiki (`?tab=kiki`; the old `?tab=ai` and `?tab=mcp` still open it). Top to bottom: the **status** (ready or not on, the provider and this month's tokens from `GET /api/settings/ai/usage`; without a key, a *Turn on Kiki* button that opens the same dialog as above), the provider and key, **Advanced** folded (model, custom address, voice language; it opens by itself for the custom provider), the ticket-summary switch, and **Use Kiki from other apps** (MCP, described below). The organization key, cap and usage view (KI-00110) will go in the same tab.
 
 ## Transcribe
 
@@ -157,12 +170,12 @@ for. The connection expires after 30 days. Revocation and board
 transfers invalidate access and refresh. Required deployment configuration and
 the manual ChatGPT linking check are documented in `mcp/README.md`.
 
-`/dashboard/settings?tab=mcp` creates either credential and shows it once in a
+`/dashboard/settings?tab=kiki` creates either credential and shows it once in a
 field that can be selected or copied. The same page lists tokens the current user
 created (name, prefix, last use) and can revoke them; the secret is never shown
 again. The board Integrations dialog creates the board credential.
 
-Users generate account-owned ChatGPT client credentials in Settings → MCP.
+Users generate account-owned ChatGPT client credentials in Settings → Kiki.
 The callback is allowlisted exactly, the secret is shown once and stored only
 as a hash, and client revocation invalidates its grants. The legacy deployment
 client remains optional. See `mcp/README.md` for provider-specific guides.

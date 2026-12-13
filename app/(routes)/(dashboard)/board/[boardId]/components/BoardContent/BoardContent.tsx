@@ -32,7 +32,8 @@ import { CreateListForm } from "../CreateListForm/CreateListForm";
 import { TaskModal } from "../TaskModal/TaskModal";
 import { BoardContentProps } from "./BoardContent.types";
 import { BoardAccessProvider } from "../BoardAccess";
-import { BoardRelationsProvider } from "../BoardRelations";
+import { BoardRelationsProvider, useBoardRelations } from "../BoardRelations";
+import { SUGGEST_DEPENDENCIES_EVENT } from "@/lib/kikiEvents";
 import { HierarchyStepsProvider } from "../TaskHierarchy/HierarchySteps";
 import { BoardFilters } from "../BoardFilters/BoardFilters";
 import { BoardFiltersState } from "../BoardFilters/BoardFilters.types";
@@ -47,6 +48,28 @@ import { useTranslations } from "next-intl";
 import { apiFetch } from "@/lib/apiClient";
 import { boardTaskHref } from "@/lib/boardTaskUrl";
 import type { BoardQuarterDto } from "@/lib/boardQuarters";
+
+/**
+ * The board's Kiki menu (in the header, outside this provider) asks for dependencies by event: show the roadmap,
+ * where they are drawn, and ask. Nothing happens for people who cannot edit the board.
+ */
+export function SuggestDependenciesOnRequest({ canEdit, showRoadmap }: { canEdit: boolean; showRoadmap: () => void }) {
+  const { suggest } = useBoardRelations();
+  const latest = useRef({ suggest, showRoadmap });
+  useEffect(() => {
+    latest.current = { suggest, showRoadmap };
+  });
+  useEffect(() => {
+    if (!canEdit) return;
+    const onRequest = () => {
+      latest.current.showRoadmap();
+      void latest.current.suggest();
+    };
+    window.addEventListener(SUGGEST_DEPENDENCIES_EVENT, onRequest);
+    return () => window.removeEventListener(SUGGEST_DEPENDENCIES_EVENT, onRequest);
+  }, [canEdit]);
+  return null;
+}
 
 export function BoardContent({
   lists: initialLists,
@@ -331,6 +354,7 @@ export function BoardContent({
   return (
     <BoardAccessProvider canEdit={canEdit} boardKey={boardKey}>
       <BoardRelationsProvider boardId={boardId}>
+      <SuggestDependenciesOnRequest canEdit={canEdit} showRoadmap={() => setView("roadmap")} />
       <HierarchyStepsProvider lists={effectiveLists}>
     <div className="flex flex-col gap-4 h-full">
       <div className="flex items-center gap-2">

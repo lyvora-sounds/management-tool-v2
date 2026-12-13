@@ -22,12 +22,19 @@ export function mcpScopeEndpoint(
   return `${origin}/api/mcp`;
 }
 
-export function mcpConnectionSnippet(provider: "grok" | "gemini" | "header", endpoint: string, connectionName: string) {
-  if (provider === "grok") {
-    return `grok mcp add --transport http ${connectionName} ${endpoint} --header "Authorization: Bearer \${KIKIBOARD_TOKEN}"`;
+export type McpSnippetKind = "grok" | "gemini" | "cursor" | "header";
+
+/**
+ * What a client that sends a bearer header is configured with. `token` is the one just created (shown once in the
+ * settings); without it the snippet keeps a placeholder to fill in.
+ */
+export function mcpConnectionSnippet(kind: McpSnippetKind, endpoint: string, connectionName: string, token?: string) {
+  const bearer = token || "kiki_YOUR_TOKEN";
+  if (kind === "grok") {
+    return `grok mcp add --transport http ${connectionName} ${endpoint} --header "Authorization: Bearer ${token ? bearer : "\${KIKIBOARD_TOKEN}"}"`;
   }
-  if (provider === "gemini") {
-    return JSON.stringify({ mcpServers: { [connectionName]: { url: endpoint, headers: { Authorization: "Bearer kiki_YOUR_TOKEN" } } } }, null, 2);
+  if (kind === "gemini" || kind === "cursor") {
+    return JSON.stringify({ mcpServers: { [connectionName]: { url: endpoint, headers: { Authorization: `Bearer ${bearer}` } } } }, null, 2);
   }
-  return "Authorization: Bearer kiki_YOUR_TOKEN";
+  return `Authorization: Bearer ${bearer}`;
 }

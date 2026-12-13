@@ -7,9 +7,8 @@
 export const SETTINGS_BASE_TABS = [
   "account",
   "appearance",
-  "ai",
+  "kiki",
   "custom-fields",
-  "mcp",
   "availability",
 ] as const;
 
@@ -45,6 +44,8 @@ export function resolveSettingsTab(
     if (!options.accessLoaded) return "admin";
     return options.showAdmin ? "admin" : "account";
   }
+  // AI and MCP were two tabs; both live in Kiki now, and old links, guides and bookmarks still land there.
+  if (requested === "ai" || requested === "mcp") return "kiki";
   if (requested && (SETTINGS_BASE_TABS as readonly string[]).includes(requested)) {
     return requested as SettingsBaseTab;
   }

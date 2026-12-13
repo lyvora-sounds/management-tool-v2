@@ -12,20 +12,38 @@ import { apiFetch } from "@/lib/apiClient";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
 import { ChoiceCheckbox } from "@/components/ui/choice-checkbox";
 
-type Provider = "chatgpt" | "claude" | "grok" | "gemini";
+export type McpProvider = "chatgpt" | "claude" | "cursor" | "other";
 type OAuthClient = { id: string; redirectUris: string[]; allowWrite: boolean };
-const providers: Provider[] = ["chatgpt", "claude", "grok", "gemini"];
-const names = { chatgpt: "ChatGPT", claude: "Claude", grok: "Grok", gemini: "Gemini" };
+export const MCP_PROVIDERS: McpProvider[] = ["chatgpt", "claude", "cursor", "other"];
+export const MCP_PROVIDER_NAMES: Record<McpProvider, string> = { chatgpt: "ChatGPT", claude: "Claude", cursor: "Cursor", other: "Other" };
 const docs = {
   chatgpt: "https://developers.openai.com/api/docs/guides/custom-mcp-server",
   claude: "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
-  grok: "https://docs.x.ai/build/features/mcp-servers",
-  gemini: "https://geminicli.com/docs/tools/mcp-server/",
+  cursor: "https://cursor.com/docs/context/mcp",
+  other: "https://modelcontextprotocol.io/docs/getting-started/intro",
 };
 
-export function McpConnectionGuide({ endpoint, connectionName }: { endpoint: string; connectionName: string }) {
+export function McpConnectionGuide({
+  endpoint,
+  connectionName,
+  provider,
+  onProviderChange,
+  token,
+  tokenSlot,
+  advancedSlot,
+}: {
+  endpoint: string;
+  connectionName: string;
+  provider: McpProvider;
+  onProviderChange: (provider: McpProvider) => void;
+  /** The token just created, to put in the snippet in place of the placeholder. */
+  token: string;
+  /** Where a person makes the token that header-based apps need (Cursor, other). */
+  tokenSlot: React.ReactNode;
+  /** Scope and write access, folded away. */
+  advancedSlot: React.ReactNode;
+}) {
   const t = useTranslations("mcpGuide");
-  const [provider, setProvider] = useState<Provider>("chatgpt");
   const [activeStep, setActiveStep] = useState<number | null>(1);
   const [callback, setCallback] = useState("");
   const [allowWrite, setAllowWrite] = useState(false);
@@ -82,13 +100,13 @@ export function McpConnectionGuide({ endpoint, connectionName }: { endpoint: str
     finally { setBusy(false); }
   }
 
-  const snippet = mcpConnectionSnippet(provider === "grok" || provider === "gemini" ? provider : "header", endpoint, connectionName);
+  const snippet = mcpConnectionSnippet(provider === "cursor" ? "cursor" : "header", endpoint, connectionName, token);
 
   return <section className="overflow-hidden rounded-xl border bg-card" aria-label={t("title")}>
     <div className="space-y-4 border-b p-5 sm:p-6">
       <h3 className="font-semibold">{t("title")}</h3>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label={t("provider")}>
-        {providers.map((item) => <Button key={item} type="button" variant={provider === item ? "default" : "outline"} aria-pressed={provider === item} onClick={() => { setProvider(item); setActiveStep(1); setCreated(null); }}>{names[item]}</Button>)}
+        {MCP_PROVIDERS.map((item) => <Button key={item} type="button" variant={provider === item ? "default" : "outline"} aria-pressed={provider === item} onClick={() => { onProviderChange(item); setActiveStep(1); setCreated(null); }}>{item === "other" ? t("otherName") : MCP_PROVIDER_NAMES[item]}</Button>)}
       </div>
     </div>
     <div className="grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
@@ -138,19 +156,30 @@ export function McpConnectionGuide({ endpoint, connectionName }: { endpoint: str
       {providerClients.length > 0 && <details className="space-y-2"><summary className="cursor-pointer text-sm font-semibold">{t(provider === "claude" ? "clientsClaude" : "clients")} ({providerClients.length})</summary><p className="text-xs text-muted-foreground">{t("revokeHint")}</p>
         {providerClients.map((client) => <div key={client.id} className="flex items-start justify-between gap-2 rounded-md border p-2"><div className="min-w-0"><code className="block truncate text-xs">{client.id}</code><p className="break-all text-xs text-muted-foreground">{client.redirectUris[0]}</p></div><Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => revoke(client.id)}>{t("revoke")}</Button></div>)}
       </details>}
-    </div> : <div className="space-y-2">
-      <pre className="overflow-x-auto rounded-lg border bg-muted p-3 text-xs">{snippet}</pre>
-      <div className="flex items-center gap-2">
-        <Button type="button" size="sm" variant="outline" onClick={() => copy(snippet)}>{t("copy")}</Button>
-        <InfoBubble text={t("tokenHint")} align="start" />
+    </div> : <div className="space-y-4">
+      {tokenSlot}
+      <div className="space-y-2">
+        <pre className="overflow-x-auto rounded-lg border bg-muted p-3 text-xs" data-testid="mcp-snippet">{snippet}</pre>
+        <div className="flex items-center gap-2">
+          <Button type="button" size="sm" variant="outline" onClick={() => copy(snippet)}>{t("copy")}</Button>
+          <InfoBubble text={t("tokenHint")} align="start" />
+        </div>
       </div>
+      {provider === "other" && <details className="text-xs">
+        <summary className="cursor-pointer font-medium text-muted-foreground">{t("otherClients")}</summary>
+        <p className="mt-2 text-muted-foreground">{t("otherGrok")}</p>
+        <pre className="mt-1 overflow-x-auto rounded-lg border bg-muted p-3">{mcpConnectionSnippet("grok", endpoint, connectionName, token)}</pre>
+        <p className="mt-2 text-muted-foreground">{t("otherGemini")}</p>
+        <pre className="mt-1 overflow-x-auto rounded-lg border bg-muted p-3">{mcpConnectionSnippet("gemini", endpoint, connectionName, token)}</pre>
+      </details>}
     </div>}
+        {advancedSlot}
       </div>
     </div>
     <div className="flex flex-col gap-3 border-t px-5 py-4 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">{t("test")}</p>
-        <a className="text-xs font-medium text-primary hover:underline" href={docs[provider]} target="_blank" rel="noreferrer">{t("officialDocs", { provider: names[provider] })} ↗</a>
+        <a className="text-xs font-medium text-primary hover:underline" href={docs[provider]} target="_blank" rel="noreferrer">{t("officialDocs", { provider: provider === "other" ? t("otherName") : MCP_PROVIDER_NAMES[provider] })} ↗</a>
       </div>
       <details className="text-xs leading-relaxed"><summary className="cursor-pointer text-muted-foreground">{t("troubleshootingTitle")}</summary><p className="mt-2 text-muted-foreground">{t("troubleshooting")}</p><a className="mt-2 inline-block text-primary hover:underline" href="https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation" target="_blank" rel="noreferrer">{t("vercelDocs")}</a></details>
     </div>
