@@ -9,11 +9,11 @@ export function StatsSection() {
   const t = useTranslations("home");
 
   return (
-    <Reveal position="bottom" className="border-y bg-muted/30 py-20">
+    <Reveal position="bottom" className="border-y border-foreground/10 bg-foreground/[0.02] py-20">
       <div className="max-w-4xl mx-auto px-4 grid grid-cols-2 sm:grid-cols-4 gap-8 text-center">
         {stats.map(({ value, suffix, label }) => (
           <div key={label} className="flex flex-col gap-1">
-            <div className="text-4xl font-bold flex items-end justify-center gap-0.5">
+            <div className="flex items-end justify-center gap-0.5 bg-gradient-to-b from-foreground to-foreground/60 bg-clip-text text-5xl font-bold tracking-tight text-transparent">
               <NumberTicker value={value} />
               <span>{suffix}</span>
             </div>

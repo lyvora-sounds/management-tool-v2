@@ -6,7 +6,7 @@ import { HomeNavbar } from "@/components/Shared/HomeNavbar/HomeNavbar";
 import { HomeFooter } from "@/components/Shared/HomeFooter/HomeFooter";
 import { Reveal } from "@/components/Shared/Reveal/Reveal";
 import { Highlighter } from "@/components/ui/highlighter";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { CtaLink } from "@/components/Shared/Marketing/CtaLink";
 import { cn } from "@/lib/utils";
 import { FLOW } from "./data";
 import { FlowVisual } from "./components/FlowVisual";
@@ -124,9 +124,7 @@ export default async function HowItWorksPage() {
                 </h2>
                 <p className="text-muted-foreground max-w-md">{t("ctaBody")}</p>
                 <div className="flex flex-col sm:flex-row items-center gap-3">
-                  <Link href="/sign-up">
-                    <InteractiveHoverButton>{t("ctaButton")}</InteractiveHoverButton>
-                  </Link>
+                  <CtaLink href="/sign-up">{t("ctaButton")}</CtaLink>
                   <Link
                     href="/functions"
                     className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"

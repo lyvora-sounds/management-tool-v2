@@ -502,3 +502,58 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ── Public site ─────────────────────────────────────────────────────────── */
+@keyframes mk-drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(7%, 6%, 0) scale(1.1); }
+}
+@keyframes mk-drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-9%, 8%, 0) scale(1.12); }
+}
+@keyframes mk-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.mk-drift-a { animation: mk-drift-a 22s ease-in-out infinite; }
+.mk-drift-b { animation: mk-drift-b 28s ease-in-out infinite; }
+.mk-float { animation: mk-float 7s ease-in-out infinite; }
+.mk-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, #000 25%, transparent 75%);
+}
+/* A card whose border and surface light up around the pointer. */
+.mk-glow-card { position: relative; --mx: 50%; --my: 0%; }
+.mk-glow-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--mx) var(--my), rgb(167 139 250 / 0.8), transparent 70%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box xor, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.mk-glow-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(360px circle at var(--mx) var(--my), rgb(139 92 246 / 0.12), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.mk-glow-card:hover::before,
+.mk-glow-card:hover::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .mk-anim, .mk-float { animation: none !important; }
+}

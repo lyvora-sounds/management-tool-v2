@@ -13,19 +13,19 @@ export const fadeIn = (position: string, delay?: number): Variants => {
       opacity: 1,
       transition: {
         type: "tween",
-        duration: 1.4,
-        delay: delay ? delay : 0.5,
-        ease: [0.25, 0.25, 0.25, 0.75],
+        duration: 0.8,
+        delay: delay ? delay : 0.05,
+        ease: [0.22, 1, 0.36, 1],
       } as const,
     },
     hidden: {
-      y: position === "bottom" ? -80 : 0,
-      x: position === "right" ? 80 : 0,
+      y: position === "bottom" ? 28 : 0,
+      x: position === "right" ? 40 : 0,
       opacity: 0,
       transition: {
         type: "tween",
-        duration: 0.5,
-        delay: 0.5,
+        duration: 0.3,
+        delay: 0,
         ease: [0.25, 0.25, 0.25, 0.25],
       } as const,
     },
@@ -55,10 +55,6 @@ export function Reveal(props: RevealProps) {
         initial="hidden"
         animate={mainControls}
         exit="hidden"
-        transition={{
-          duration: 0.5,
-          delay: 0.5,
-        }}
       >
         {children}
       </motion.div>

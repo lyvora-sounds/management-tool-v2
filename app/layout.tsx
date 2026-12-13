@@ -12,8 +12,10 @@ import { ConsentFlush } from "@/components/ConsentFlush";
 import { APPEARANCE_COOKIE } from "@/lib/appearance";
 
 // Aplica la apariencia guardada antes del primer pintado, solo en las rutas de
-// la app. Las páginas públicas no se tocan. El Provider toma el relevo al montar.
+// la app. Las páginas públicas van siempre en oscuro (MarketingTheme lo mantiene
+// al navegar). El Provider toma el relevo al montar.
 const APPEARANCE_BOOT_SCRIPT = `(function(){try{
+if(/^\\/(functions|how-it-works|stats|privacy|terms|cookies)?\\/?$/.test(location.pathname)){document.documentElement.classList.add("dark");return;}
 if(!/^\\/(dashboard|board)(\\/|$)/.test(location.pathname))return;
 var m=document.cookie.match(/(?:^|; )${APPEARANCE_COOKIE}=([^;]+)/);if(!m)return;
 var a=JSON.parse(decodeURIComponent(m[1])),r=document.documentElement;

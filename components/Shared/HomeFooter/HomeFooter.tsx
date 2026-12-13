@@ -11,18 +11,13 @@ export function HomeFooter() {
   const tHome = useTranslations("home");
 
   return (
-    <footer className="relative border-t px-4 sm:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-      <Link
-        href="/"
-        className="flex items-center gap-2 font-semibold text-foreground"
-      >
-        <KikiLogo size={16} />
-        {LEGAL_CONFIG.platformName}
-      </Link>
-      <p className="lg:absolute lg:left-1/2 lg:-translate-x-1/2">
-        © {new Date().getFullYear()} {LEGAL_CONFIG.platformName}. {tHome("footerRights")}
-      </p>
-      <div className="flex flex-wrap items-center justify-center gap-4">
+    <footer className="mx-auto flex w-full max-w-6xl flex-col gap-8 border-t border-foreground/10 px-4 py-10 text-sm text-muted-foreground sm:px-8">
+      <div className="flex flex-col items-center justify-between gap-6 lg:flex-row lg:items-start">
+        <Link href="/" className="flex items-center gap-2.5 text-base font-semibold text-foreground">
+          <KikiLogo size={20} />
+          {LEGAL_CONFIG.platformName}
+        </Link>
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 lg:justify-end">
         <Link
           href="/terms"
           className="hover:text-foreground transition-colors"
@@ -60,7 +55,11 @@ export function HomeFooter() {
         >
           {tNav("signUp")}
         </Link>
+        </div>
       </div>
+      <p className="text-center text-xs lg:text-left">
+        © {new Date().getFullYear()} {LEGAL_CONFIG.platformName}. {tHome("footerRights")}
+      </p>
     </footer>
   );
 }

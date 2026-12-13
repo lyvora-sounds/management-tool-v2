@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { KIKI_MARK_PATHS, KIKI_MARK_VIEWBOX } from "@/components/Shared/KikiLogo/KikiLogo";
 
 export const size = { width: 32, height: 32 };
 export const contentType = "image/png";
@@ -13,18 +14,16 @@ export default function Icon() {
           borderRadius: 8,
           background: "#09090b",
           display: "flex",
-          position: "relative",
+          alignItems: "center",
+          justifyContent: "center",
         }}
       >
-        {/* columna izquierda */}
-        <div style={{ position: "absolute", left: 5, top: 8, width: 6, height: 9, borderRadius: 2, background: "#fff" }} />
-        <div style={{ position: "absolute", left: 5, top: 20, width: 6, height: 5, borderRadius: 2, background: "rgba(255,255,255,0.5)" }} />
-        {/* columna central */}
-        <div style={{ position: "absolute", left: 13, top: 8, width: 6, height: 5, borderRadius: 2, background: "rgba(255,255,255,0.5)" }} />
-        <div style={{ position: "absolute", left: 13, top: 16, width: 6, height: 9, borderRadius: 2, background: "#fff" }} />
-        {/* columna derecha */}
-        <div style={{ position: "absolute", left: 21, top: 8, width: 6, height: 7, borderRadius: 2, background: "#fff" }} />
-        <div style={{ position: "absolute", left: 21, top: 18, width: 6, height: 7, borderRadius: 2, background: "rgba(255,255,255,0.5)" }} />
+        <svg width="17" height="20" viewBox={KIKI_MARK_VIEWBOX} fill="#fff" xmlns="http://www.w3.org/2000/svg">
+          <circle {...KIKI_MARK_PATHS.headLeft} />
+          <circle {...KIKI_MARK_PATHS.headRight} />
+          <path d={KIKI_MARK_PATHS.bodyLeft} />
+          <path d={KIKI_MARK_PATHS.bodyRight} />
+        </svg>
       </div>
     ),
     { ...size }
