@@ -1,3 +1,5 @@
+import { investorsOrigins } from "./investorsHost";
+
 function extractOrigin(rawUrl: string | undefined): string | null {
   const trimmed = rawUrl?.trim();
   if (!trimmed) return null;
@@ -40,7 +42,14 @@ export function buildSecurityHeaders(
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self' https://kikiboard.xyz https://clerk.kikiboard.xyz https://*.clerk.accounts.dev https://*.clerk.com",
+    `form-action ${[
+      "'self'",
+      "https://kikiboard.xyz",
+      "https://clerk.kikiboard.xyz",
+      "https://*.clerk.accounts.dev",
+      "https://*.clerk.com",
+      ...investorsOrigins(),
+    ].join(" ")}`,
     "frame-ancestors 'none'",
   ].join("; ");
 

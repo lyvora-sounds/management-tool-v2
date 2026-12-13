@@ -18,7 +18,7 @@ Identity has two stores: **Clerk** (session, OAuth, password) and **Neon `User`*
 
 `/sign-in` and `/sign-up` live under `app/(auth)/` and use Clerk's catch-all components.
 
-The infrastructure cost analysis is a Clerk-protected page at `/cost`. Production also serves it on the satellite host `cost.kikiboard.xyz` (same Vercel project): unauthenticated visitors are sent to `https://kikiboard.xyz/sign-in?redirect_url=https://cost.kikiboard.xyz/`, and middleware treats that host as a Clerk satellite (`isSatellite`, `domain: kikiboard.xyz`) so a session on the main app works there. Add `cost.kikiboard.xyz` as a Clerk satellite domain and as a Vercel domain; DNS is a CNAME to Vercel (not Terraform). Locally, open `/cost` while signed in.
+The investors portal (infrastructure cost analysis and SaaS P&L simulator) is a Clerk-protected page at `/investors` (`noindex`, optionally gated by verified email via `INVESTORS_ALLOWED_EMAILS`). Production also serves it on `investors.kikiboard.xyz` (same Vercel project): because both hosts share the root domain `kikiboard.xyz`, Clerk shares sessions natively via root-domain cookies (`authorizedParties` includes both origins — no satellite mode required), and unauthenticated visitors are redirected to `https://kikiboard.xyz/sign-in?redirect_url=https://investors.kikiboard.xyz/...`. Add `investors.kikiboard.xyz` as a domain on Vercel and under Clerk Dashboard → Allowed subdomains (not a satellite domain). Locally, open `/investors` while signed in.
 
 ## Public vs protected
 
@@ -33,7 +33,7 @@ See `mcp/README.md` for configuration and token lifetimes.
 
 | Public | Protected |
 |---|---|
-| `/`, `/functions`, `/stats`, `/privacy` | `/dashboard/*`, `/board/*`, `/cost` |
+| `/`, `/functions`, `/stats`, `/privacy` | `/dashboard/*`, `/board/*`, `/investors` |
 | `/sign-in`, `/sign-up` | `/invite/[token]` (not public — Clerk forces sign-in first) |
 | `/share/task/*` | All `/api/*` except the MCP paths (forwarded to kiki-api) and the GitHub setup callback |
 | `/api/mcp/*`, `/.well-known/oauth-*` | |
