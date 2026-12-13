@@ -152,46 +152,46 @@ const B2C_SCALE_ANCHORS: readonly ScaleAnchor[] = [
     customers: 0,
     infraPct: 6,
     foundersPayroll: 0,
-    engineersPayroll: 6_000,
+    engineersPayroll: 4_000,
+    productPayroll: 0,
+    csPayroll: 0,
+    marketingSpend: 500,
+  },
+  {
+    customers: 2_000,
+    infraPct: 7,
+    foundersPayroll: 3_000,
+    engineersPayroll: 4_000,
     productPayroll: 0,
     csPayroll: 0,
     marketingSpend: 1_000,
   },
   {
-    customers: 2_000,
-    infraPct: 7,
-    foundersPayroll: 6_000,
-    engineersPayroll: 8_000,
-    productPayroll: 0,
-    csPayroll: 500,
-    marketingSpend: 2_000,
-  },
-  {
     customers: 5_000,
     infraPct: 8,
     foundersPayroll: 9_000,
-    engineersPayroll: 12_000,
-    productPayroll: 2_000,
-    csPayroll: 1_000,
-    marketingSpend: 5_000,
+    engineersPayroll: 6_000,
+    productPayroll: 0,
+    csPayroll: 500,
+    marketingSpend: 3_000,
   },
   {
     customers: 10_000,
     infraPct: 9,
     foundersPayroll: 15_000,
-    engineersPayroll: 16_000,
-    productPayroll: 3_500,
-    csPayroll: 1_500,
-    marketingSpend: 8_000,
+    engineersPayroll: 12_000,
+    productPayroll: 3_000,
+    csPayroll: 1_000,
+    marketingSpend: 6_000,
   },
   {
     customers: 25_000,
     infraPct: 10,
     foundersPayroll: 24_000,
-    engineersPayroll: 22_000,
+    engineersPayroll: 20_000,
     productPayroll: 5_000,
     csPayroll: 2_000,
-    marketingSpend: 14_000,
+    marketingSpend: 12_000,
   },
   {
     customers: 50_000,
@@ -206,9 +206,9 @@ const B2C_SCALE_ANCHORS: readonly ScaleAnchor[] = [
     customers: 100_000,
     infraPct: 12,
     foundersPayroll: 42_000,
-    engineersPayroll: 42_000,
+    engineersPayroll: 40_000,
     productPayroll: 10_000,
-    csPayroll: 6_000,
+    csPayroll: 5_000,
     marketingSpend: 35_000,
   },
 ];
@@ -377,6 +377,8 @@ export interface TierComparisonPoint {
   customers: number;
   label: string;
   revenue: number;
+  variableCosts: number;
+  opEx: number;
   totalCosts: number;
   netProfit: number;
   netMarginPct: number;
@@ -386,18 +388,19 @@ export interface TierComparisonPoint {
 export function tierComparison(
   baseInputs: PnlInputs,
   mode: TierComparisonMode = "fixed",
-  pinned: Partial<Record<AutoAdjustableField, boolean>> = {},
 ): TierComparisonPoint[] {
   return COMPARISON_CUSTOMER_TIERS.map((tierCustomers) => {
     const scenarioInputs =
       mode === "auto"
-        ? autoAdjustForScale(tierCustomers, baseInputs.arpu, pinned, baseInputs)
+        ? autoAdjustForScale(tierCustomers, baseInputs.arpu, {}, baseInputs)
         : { ...baseInputs, customers: tierCustomers };
     const metrics = computePnl(scenarioInputs);
     return {
       customers: tierCustomers,
       label: `${tierCustomers / 1_000}k`,
       revenue: metrics.revenue,
+      variableCosts: metrics.infrastructure + metrics.paymentFees,
+      opEx: metrics.totalOpEx,
       totalCosts: metrics.totalCosts,
       netProfit: metrics.netProfit,
       netMarginPct: metrics.netMarginPct,

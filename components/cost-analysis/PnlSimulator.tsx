@@ -177,8 +177,8 @@ export function PnlSimulator() {
 
   const metrics = useMemo(() => computePnl(inputs), [inputs]);
   const tiers = useMemo(
-    () => tierComparison(inputs, tierMode, pinnedFields),
-    [inputs, tierMode, pinnedFields],
+    () => tierComparison(inputs, tierMode),
+    [inputs, tierMode],
   );
 
   const breakdownItems = useMemo<BreakdownBarItem[]>(() => {
@@ -747,7 +747,11 @@ export function PnlSimulator() {
           <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="text-base font-semibold">{t("tierTitle")}</h3>
-              <p className="text-xs text-muted-foreground">{t("tierSubtitle")}</p>
+              <p className="text-xs text-muted-foreground">
+                {tierMode === "fixed"
+                  ? t("tierSubtitleFixed", { opEx: formatUsdExact(metrics.totalOpEx) })
+                  : t("tierSubtitleAuto", { arpu: formatUsdExact(inputs.arpu) })}
+              </p>
             </div>
             <div className="flex items-center gap-1 rounded-full border border-border p-0.5">
               <button
@@ -778,6 +782,8 @@ export function PnlSimulator() {
           <TierComparisonChart
             points={tiers}
             revenueLabel={t("kpis.revenue")}
+            variableCostsLabel={t("tierVariableCosts")}
+            opExLabel={t("rows.totalOpEx")}
             totalCostsLabel={t("kpis.totalCosts")}
             netProfitLabel={t("kpis.netProfit")}
             netMarginLabel={t("kpis.netMargin")}
