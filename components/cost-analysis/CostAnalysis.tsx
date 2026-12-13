@@ -11,8 +11,10 @@ import {
   R2_MB_PRESETS,
   R2_STORAGE,
   R2_STORAGE_2027,
+  cloudRunExcludingAttachment,
   connectionSteps,
   defaultR2MbPerUser,
+  ownedBreakdown,
   r2PerUserBreakdown,
   round2,
   scalePoints,
@@ -20,6 +22,14 @@ import {
   type Mix,
   type R2Delivery,
 } from "@/lib/cost-analysis/model";
+import {
+  HorizontalBars,
+  LineChart,
+  PieChart,
+  SERVICE_COLORS,
+  StackedBarChart,
+  formatUsd,
+} from "./charts";
 
 function Pill({
   active,
@@ -45,81 +55,38 @@ function Pill({
   );
 }
 
-function Sparkline({
-  values,
-  labels,
-  caption,
-}: {
-  values: number[];
-  labels: string[];
-  caption: string;
-}) {
-  const max = Math.max(...values, 1);
-  const min = Math.min(...values, 0);
-  const span = Math.max(max - min, 1);
-  const w = 640;
-  const h = 160;
-  const pts = values
-    .map((v, i) => {
-      const x = (i / Math.max(values.length - 1, 1)) * (w - 16) + 8;
-      const y = h - 12 - ((v - min) / span) * (h - 28);
-      return `${x},${y}`;
-    })
-    .join(" ");
-  return (
-    <figure className="w-full">
-      <svg viewBox={`0 0 ${w} ${h}`} className="h-44 w-full text-foreground" role="img" aria-label={caption}>
-        <polyline
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          points={pts}
-        />
-      </svg>
-      <div className="flex justify-between text-xs text-muted-foreground">
-        <span>{labels[0]}</span>
-        <span>{labels[Math.floor(labels.length / 2)]}</span>
-        <span>{labels[labels.length - 1]}</span>
-      </div>
-      <figcaption className="mt-1 text-xs text-muted-foreground">{caption}</figcaption>
-    </figure>
-  );
+function stackedSeries(points: ReturnType<typeof scalePoints>) {
+  return [
+    {
+      name: "Cloud Run API ($/mo)",
+      color: SERVICE_COLORS.cloudRun,
+      data: points.map((p) => ownedBreakdown(p).cloudRun),
+    },
+    { name: "Vercel ($/mo)", color: SERVICE_COLORS.vercel, data: points.map((p) => p.vercel) },
+    { name: "Neon compute ($/mo)", color: SERVICE_COLORS.neonCompute, data: points.map((p) => p.neonCompute) },
+    { name: "Neon storage ($/mo)", color: SERVICE_COLORS.neonStore, data: points.map((p) => p.neonStore) },
+    { name: "Clerk ($/mo)", color: SERVICE_COLORS.clerk, data: points.map((p) => p.clerk) },
+    {
+      name: "R2 + email + other ($/mo)",
+      color: SERVICE_COLORS.r2,
+      data: points.map((p) => ownedBreakdown(p).r2),
+    },
+  ];
 }
 
-function Bars({
-  rows,
-  caption,
-  suffix = "",
-  prefix = "$",
-}: {
-  rows: { label: string; value: number }[];
-  caption: string;
-  suffix?: string;
-  prefix?: string;
-}) {
-  const max = Math.max(...rows.map((r) => r.value), 1);
-  return (
-    <figure className="space-y-2">
-      {rows.map((row) => (
-        <div key={row.label} className="grid grid-cols-[9rem_1fr_5rem] items-center gap-2 text-xs">
-          <span className="truncate text-muted-foreground">{row.label}</span>
-          <div className="h-2 rounded-full bg-muted">
-            <div
-              className="h-2 rounded-full bg-foreground"
-              style={{ width: `${Math.max(2, (row.value / max) * 100)}%` }}
-            />
-          </div>
-          <span className="text-right tabular-nums">
-            {prefix}
-            {round2(row.value)}
-            {suffix}
-          </span>
-        </div>
-      ))}
-      <figcaption className="text-xs text-muted-foreground">{caption}</figcaption>
-    </figure>
-  );
+function pieSlices(point: ReturnType<typeof scalePoints>[number]) {
+  const parts = ownedBreakdown(point);
+  return [
+    { name: "Cloud Run API", value: parts.cloudRun, color: SERVICE_COLORS.cloudRun },
+    { name: "Vercel", value: parts.vercel, color: SERVICE_COLORS.vercel },
+    { name: "Neon compute", value: parts.neonCompute, color: SERVICE_COLORS.neonCompute },
+    { name: "Neon storage", value: parts.neonStore, color: SERVICE_COLORS.neonStore },
+    { name: "Clerk", value: parts.clerk, color: SERVICE_COLORS.clerk },
+    { name: "R2 + email + other", value: parts.r2, color: SERVICE_COLORS.r2 },
+  ];
 }
+
+const PIE_MAU = [50, 1_000, 10_000, 50_000] as const;
 
 export function CostAnalysis() {
   const t = useTranslations("costAnalysis");
@@ -128,11 +95,16 @@ export function CostAnalysis() {
   const [compounding, setCompounding] = useState(false);
   const [r2MbPerUser, setR2MbPerUser] = useState<number | null>(null);
   const [r2Delivery, setR2Delivery] = useState<R2Delivery>("proxied");
+  const [pieMau, setPieMau] = useState<(typeof PIE_MAU)[number]>(10_000);
 
   const effectiveMbPerUser = r2MbPerUser ?? defaultR2MbPerUser(mix);
   const points = useMemo(
-    () => scalePoints(mix, compounding, { r2MbPerUser, r2Delivery }),
-    [mix, compounding, r2MbPerUser, r2Delivery],
+    () =>
+      scalePoints(mix, compounding, {
+        r2MbPerUser: effectiveMbPerUser,
+        r2Delivery,
+      }),
+    [mix, compounding, effectiveMbPerUser, r2Delivery],
   );
   const r2Rows = useMemo(
     () => r2PerUserBreakdown(effectiveMbPerUser, r2Delivery),
@@ -141,9 +113,11 @@ export function CostAnalysis() {
   const at50 = points.find((p) => p.mau === 50)!;
   const at1k = points.find((p) => p.mau === 1_000)!;
   const at10k = points.find((p) => p.mau === 10_000)!;
+  const piePoint = points.find((p) => p.mau === pieMau) ?? at10k;
   const labels = points.map((p) => (p.mau >= 1000 ? `${p.mau / 1000}k` : String(p.mau)));
   const conn = connectionSteps();
   const fmtGb = (gb: number) => (gb >= 1_000 ? `${round2(gb / 1_000)} TB` : `${round2(gb)} GB`);
+  const capUsd = round2(MAX_INSTANCES * API_INSTANCE_USD);
 
   const mixes: [Mix, string][] = [
     ["balanced", t("mixBalanced")],
@@ -160,11 +134,11 @@ export function CostAnalysis() {
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6">
-      <header className="space-y-2">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-5 py-10 sm:px-8">
+      <header className="space-y-3">
         <p className="text-xs uppercase tracking-wide text-muted-foreground">{t("kicker")}</p>
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="max-w-3xl text-sm text-muted-foreground">{t("intro")}</p>
+        <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{t("intro")}</p>
       </header>
 
       <div className="flex flex-wrap gap-2">
@@ -236,7 +210,7 @@ export function CostAnalysis() {
           [t("stat10k"), `$${round2(at10k.kikiboard / 10_000)}`],
           [t("statLlm"), `$${round2(at10k.llm / 10_000)}`],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-lg border border-border p-3">
+          <div key={label} className="rounded-lg border border-border p-4">
             <dt className="text-xs text-muted-foreground">{label}</dt>
             <dd className="mt-1 text-lg font-semibold tabular-nums">{value}</dd>
           </div>
@@ -244,19 +218,62 @@ export function CostAnalysis() {
       </dl>
 
       {setId === "users" ? (
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">{t("usersTitle")}</h2>
-          <p className="text-sm text-muted-foreground">{t("usersBody")}</p>
-          <Sparkline
-            labels={labels}
-            values={points.map((p) => p.kikiboard)}
-            caption={t("usersCaptionOwned")}
-          />
-          <Sparkline
-            labels={labels}
-            values={points.map((p) => p.llm)}
-            caption={t("usersCaptionLlm")}
-          />
+        <section className="space-y-10">
+          <p className="rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+            {t("usersCallout")}
+          </p>
+          <div className="space-y-3">
+            <h2 className="text-lg font-semibold">{t("stackedTitle")}</h2>
+            <p className="text-sm text-muted-foreground">{t("usersBody")}</p>
+            <StackedBarChart
+              categories={labels}
+              series={stackedSeries(points)}
+              caption={t("usersCaptionOwned")}
+              yLabel={t("axisUsd")}
+            />
+          </div>
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start">
+            <div className="space-y-3">
+              <h2 className="text-lg font-semibold">{t("pieTitle")}</h2>
+              <p className="text-sm text-muted-foreground">{t("pieBody")}</p>
+              <div className="flex flex-wrap gap-2">
+                {PIE_MAU.map((mau) => (
+                  <Pill key={mau} active={pieMau === mau} onClick={() => setPieMau(mau)}>
+                    {mau >= 1000 ? `${mau / 1000}k MAU` : `${mau} MAU`}
+                  </Pill>
+                ))}
+              </div>
+              <PieChart
+                slices={pieSlices(piePoint)}
+                center={formatUsd(piePoint.kikiboard)}
+                centerHint={t("pieCenterHint")}
+                caption={t("pieCaption", { mau: pieMau >= 1000 ? `${pieMau / 1000}k` : String(pieMau) })}
+              />
+            </div>
+            <div className="space-y-3">
+              <h2 className="text-lg font-semibold">{t("lineTitle")}</h2>
+              <p className="text-sm text-muted-foreground">{t("lineBody")}</p>
+              <LineChart
+                fill
+                categories={labels}
+                yLabel={t("axisUsd")}
+                caption={t("usersCaptionLlm")}
+                referenceLines={[{ value: capUsd, label: t("cloudRunCap") }]}
+                series={[
+                  {
+                    name: t("legendOwned"),
+                    color: SERVICE_COLORS.owned,
+                    data: points.map((p) => p.kikiboard),
+                  },
+                  {
+                    name: t("legendLlm"),
+                    color: SERVICE_COLORS.llm,
+                    data: points.map((p) => p.llm),
+                  },
+                ]}
+              />
+            </div>
+          </div>
         </section>
       ) : null}
 
@@ -264,41 +281,79 @@ export function CostAnalysis() {
         <section className="space-y-4">
           <h2 className="text-lg font-semibold">{t("perUserTitle")}</h2>
           <p className="text-sm text-muted-foreground">{t("perUserBody")}</p>
-          <Sparkline
-            labels={labels}
-            values={points.map((p) => p.kikiboard / p.mau)}
+          <LineChart
+            categories={labels}
+            yLabel={t("axisUsdMau")}
             caption={t("perUserCaptionOwned")}
-          />
-          <Sparkline
-            labels={labels}
-            values={points.map((p) => p.llm / p.mau)}
-            caption={t("perUserCaptionLlm")}
+            series={[
+              {
+                name: "Cloud Run $ / MAU",
+                color: SERVICE_COLORS.cloudRun,
+                data: points.map((p) => cloudRunExcludingAttachment(p) / p.mau),
+              },
+              {
+                name: "Vercel $ / MAU",
+                color: SERVICE_COLORS.vercel,
+                data: points.map((p) => p.vercel / p.mau),
+              },
+              {
+                name: "Neon $ / MAU",
+                color: SERVICE_COLORS.neonCompute,
+                data: points.map((p) => (p.neonCompute + p.neonStore) / p.mau),
+              },
+              {
+                name: "Clerk $ / MAU",
+                color: SERVICE_COLORS.clerk,
+                data: points.map((p) => p.clerk / p.mau),
+              },
+              {
+                name: "R2 $ / MAU",
+                color: SERVICE_COLORS.r2,
+                data: points.map((p) => (p.r2 + p.attachmentEgress) / p.mau),
+              },
+              {
+                name: t("legendLlmPerUser"),
+                color: SERVICE_COLORS.llm,
+                data: points.map((p) => p.llm / p.mau),
+              },
+            ]}
           />
         </section>
       ) : null}
 
       {setId === "r2" ? (
-        <section className="space-y-6">
+        <section className="space-y-8">
           <h2 className="text-lg font-semibold">{t("r2Title")}</h2>
           <p className="text-sm text-muted-foreground">{t("r2Body", { mb: effectiveMbPerUser })}</p>
-          <Bars
-            rows={r2Rows.map((r) => ({
-              label: `${r.mau >= 1000 ? `${r.mau / 1000}k` : r.mau} (${fmtGb(r.totalGb)})`,
-              value: r.r2Usd,
-            }))}
+          <LineChart
+            fill
+            categories={r2Rows.map((r) => (r.mau >= 1000 ? `${r.mau / 1000}k` : String(r.mau)))}
+            yLabel={t("axisUsd")}
             caption={t("r2StorageCaption", { mb: effectiveMbPerUser })}
+            series={[
+              {
+                name: t("legendR2Storage"),
+                color: SERVICE_COLORS.r2,
+                data: r2Rows.map((r) => r.r2Usd),
+              },
+              {
+                name: t("legendR2Egress"),
+                color: SERVICE_COLORS.clerk,
+                data: r2Rows.map((r) => r.egressUsd),
+              },
+            ]}
           />
-          <Bars
-            rows={r2Rows.map((r) => ({
-              label: `${r.mau >= 1000 ? `${r.mau / 1000}k` : r.mau} (${fmtGb(r.totalGb)})`,
-              value: r.egressUsd,
-            }))}
-            caption={t("r2EgressCaption")}
-          />
-          <Sparkline
-            labels={labels}
-            values={points.map((p) => round2(p.r2 + p.attachmentEgress))}
+          <LineChart
+            categories={labels}
+            yLabel={t("axisUsd")}
             caption={t("r2TotalCaption", { mb: effectiveMbPerUser })}
+            series={[
+              {
+                name: t("legendR2Total"),
+                color: SERVICE_COLORS.r2,
+                data: points.map((p) => round2(p.r2 + p.attachmentEgress)),
+              },
+            ]}
           />
           <p className="text-xs text-muted-foreground">
             {t("r2RateNote", {
@@ -310,34 +365,38 @@ export function CostAnalysis() {
       ) : null}
 
       {setId === "volume" ? (
-        <section className="space-y-6">
+        <section className="space-y-8">
           <h2 className="text-lg font-semibold">{t("volumeTitle")}</h2>
           <p className="text-sm text-muted-foreground">{t("volumeBody")}</p>
-          <Bars
+          <HorizontalBars
             rows={conn.map((c) => ({
-              label: `${c.connections}`,
+              label: `${c.connections} conn.`,
               value: c.usd,
+              color: SERVICE_COLORS.cloudRun,
             }))}
             caption={t("volumeConnCaption")}
           />
-          <Bars
+          <HorizontalBars
             rows={[1, 10, 50, 100, 500, 1000].map((gb) => ({
-              label: `${gb} GB`,
+              label: `${gb} GB Neon`,
               value: gb * NEON_STORAGE,
+              color: SERVICE_COLORS.neonStore,
             }))}
             caption={t("volumeNeonCaption")}
           />
-          <Bars
+          <HorizontalBars
             rows={[1, 10, 50, 100, 500, 1000].map((gb) => ({
-              label: `${gb} GB`,
+              label: `${gb} GB R2`,
               value: gb * R2_STORAGE,
+              color: SERVICE_COLORS.r2,
             }))}
             caption={t("volumeR2Caption")}
           />
-          <Bars
+          <HorizontalBars
             rows={[0.25, 0.5, 1, 2, 4, 8].map((cu) => ({
               label: `${cu} CU`,
               value: cu * 730 * NEON_CU_HOUR,
+              color: SERVICE_COLORS.neonCompute,
             }))}
             caption={t("volumeCuCaption")}
           />
@@ -351,32 +410,33 @@ export function CostAnalysis() {
         <section className="space-y-4">
           <h2 className="text-lg font-semibold">{t("shapeTitle")}</h2>
           <p className="text-sm text-muted-foreground">{t("shapeBody")}</p>
-          <Bars
+          <HorizontalBars
             prefix=""
             suffix="×"
             rows={[
-              { label: "Cloud Run", value: at10k.cloudRun / at50.cloudRun },
-              { label: "Vercel", value: at10k.vercel / at50.vercel },
+              { label: "Cloud Run", value: at10k.cloudRun / at50.cloudRun, color: SERVICE_COLORS.cloudRun },
+              { label: "Vercel", value: at10k.vercel / at50.vercel, color: SERVICE_COLORS.vercel },
               {
                 label: "Neon",
                 value: at10k.neonCompute / Math.max(at50.neonCompute, 0.01),
+                color: SERVICE_COLORS.neonCompute,
               },
-              { label: "R2", value: at10k.r2Gb / Math.max(at50.r2Gb, 0.001) },
-              { label: "LLM", value: at10k.llm / Math.max(at50.llm, 0.01) },
+              { label: "R2", value: at10k.r2Gb / Math.max(at50.r2Gb, 0.001), color: SERVICE_COLORS.r2 },
+              { label: "LLM", value: at10k.llm / Math.max(at50.llm, 0.01), color: SERVICE_COLORS.llm },
             ]}
             caption={t("shapeCaption")}
           />
         </section>
       ) : null}
 
-      <section className="space-y-2 border-t border-border pt-6 text-sm text-muted-foreground">
+      <section className="space-y-2 border-t border-border pt-8 text-sm text-muted-foreground">
         <h2 className="text-base font-semibold text-foreground">{t("actionsTitle")}</h2>
         <p>{t("actionsExpensive")}</p>
         <p>{t("actionsCheap")}</p>
         <p>
           {t("capNote", {
             instance: round2(API_INSTANCE_USD),
-            cap: round2(MAX_INSTANCES * API_INSTANCE_USD),
+            cap: capUsd,
           })}
         </p>
         <p className="text-xs">{t("disclaimer")}</p>

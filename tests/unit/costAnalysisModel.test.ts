@@ -4,8 +4,13 @@ import {
   MAX_INSTANCES,
   VERCEL_PRO,
   connectionSteps,
+  defaultR2MbPerUser,
   estimate,
+  ownedBreakdown,
+  r2PerUserBreakdown,
   r2StorageEstimate,
+  round2,
+  scalePoints,
 } from "@/lib/cost-analysis/model";
 
 describe("cost analysis model", () => {
@@ -95,4 +100,31 @@ describe("cost analysis model", () => {
     expect(presigned300mb.cloudRun).toBeLessThan(at300mb.cloudRun);
     expect(presigned300mb.attachmentEgress).toBe(0);
   });
+
+  it("does not double-count proxied attachment egress in the owned breakdown", () => {
+    const point = estimate({ mau: 10_000, mix: "balanced", compounding: false });
+    const parts = ownedBreakdown(point);
+    expect(parts.cloudRun).toBeLessThan(point.cloudRun);
+    expect(parts.cloudRun + point.attachmentEgress).toBeCloseTo(point.cloudRun, 2);
+    expect(
+      Math.abs(
+        roundSum([parts.cloudRun, parts.vercel, parts.neonCompute, parts.neonStore, parts.clerk, parts.r2]) -
+          point.kikiboard,
+      ),
+    ).toBeLessThanOrEqual(0.01);
+  });
+
+  it("uses the same MB/user storage and egress as the R2 tab when mbPerUser is set", () => {
+    const mb = defaultR2MbPerUser("balanced");
+    const points = scalePoints("balanced", false, { r2MbPerUser: mb, r2Delivery: "proxied" });
+    const at10k = points.find((p) => p.mau === 10_000)!;
+    const row = r2PerUserBreakdown(mb, "proxied").find((r) => r.mau === 10_000)!;
+    expect(at10k.r2).toBe(row.r2Usd);
+    expect(at10k.attachmentEgress).toBe(row.egressUsd);
+    expect(round2(at10k.r2 + at10k.attachmentEgress)).toBe(row.totalUsd);
+  });
 });
+
+function roundSum(ns: number[]) {
+  return round2(ns.reduce((a, b) => a + b, 0));
+}
