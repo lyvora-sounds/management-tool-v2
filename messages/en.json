@@ -744,7 +744,9 @@
     "archiveArchivedOn": "Archived: {date}",
     "archiveRestore": "Restore",
     "observabilityView": "Observability & ISO 27001 Audit",
-    "roadmapView": "Roadmap view"
+    "roadmapView": "Roadmap view",
+    "kikiButton": "Kiki",
+    "kikiSuggestDependencies": "Suggest dependencies"
   },
   "help": {
     "title": "Help center",
@@ -1476,7 +1478,8 @@
     "peekHintOpen": "open",
     "peekHintClose": "close",
     "summaryNoKey": "Kiki can summarize this ticket once it is turned on.",
-    "summaryTurnOn": "Turn on Kiki"
+    "summaryTurnOn": "Turn on Kiki",
+    "kikiButton": "Kiki"
   },
   "members": {
     "title": "Board members",
@@ -2201,8 +2204,8 @@
         "body": "Narrow it down by label, person, priority, epic or quarter. They combine, so you can go from the whole board to one person's week."
       },
       "board-ai": {
-        "title": "Brain Dump",
-        "body": "Write or dictate everything on your mind and the AI turns it into separate tickets. You need your own key, which you set in Settings."
+        "title": "Kiki",
+        "body": "Open the Kiki menu to turn a brain dump into tickets or ask for dependencies between them. You need your own AI key; Kiki asks for it the first time."
       },
       "board-members": {
         "title": "Your team",
