@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/select";
 import { copyToClipboard } from "@/lib/copyText";
 import { mcpConnectionName, mcpScopeEndpoint } from "@/lib/mcp/connectionName";
-import { McpConnectionGuide } from "./McpConnectionGuide";
+import { McpConnectionGuide, MCP_PROVIDER_NAMES, type McpProvider } from "./McpConnectionGuide";
 import { McpChangeHistory } from "./McpChangeHistory";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -66,6 +66,8 @@ export function McpSettings() {
   const t = useTranslations("settings");
   const [organizations, setOrganizations] = useState<OrganizationSummary[]>([]);
   const [loading, setLoading] = useState(true);
+  const [provider, setProvider] = useState<McpProvider>("chatgpt");
+  // Personal and read-only is the way in; one organization, one board and write access are under Advanced.
   const [scope, setScope] = useState<McpScope>("organization");
   const [organizationId, setOrganizationId] = useState("");
   const [boardId, setBoardId] = useState("");
@@ -78,6 +80,7 @@ export function McpSettings() {
   const [tokens, setTokens] = useState<AccessTokenSummary[]>([]);
   const [tokensLoading, setTokensLoading] = useState(true);
   const [canCreateFull, setCanCreateFull] = useState(false);
+  const [createdTokenId, setCreatedTokenId] = useState("");
 
   useEffect(() => {
     const configured = process.env.NEXT_PUBLIC_APP_URL;
@@ -100,7 +103,9 @@ export function McpSettings() {
         setOrganizations(data);
         setOrganizationId(data[0]?.id ?? "");
         setBoardId(data[0]?.boards[0]?.id ?? "");
-        setCanCreateFull(Array.isArray(readableBoards) && readableBoards.length > 0);
+        const canFull = Array.isArray(readableBoards) && readableBoards.length > 0;
+        setCanCreateFull(canFull);
+        if (canFull) setScope("full");
       } catch {
         if (!cancelled) toast.error(t("mcpLoadError"));
       } finally {
@@ -119,7 +124,8 @@ export function McpSettings() {
     : scope === "organization"
       ? !!organization && canManage(organization.role)
       : !!board?.canIssueToken;
-  const canCreate = tokenName.trim().length > 0 && allowed;
+  const canCreate = allowed;
+  const connectionLabel = tokenName.trim() || (provider === "other" ? t("mcpOtherTokenName") : MCP_PROVIDER_NAMES[provider]);
   const endpoint = mcpScopeEndpoint(origin, scope, organization?.id, scope === "board" ? board?.id : undefined);
   const connectionName = mcpConnectionName(
     scope === "full"
@@ -153,6 +159,25 @@ export function McpSettings() {
       cancelled = true;
     };
   }, [t]);
+
+  // Once a token is made, look for its first use so the page can say the app is connected. It stops at the first call
+  // or after ten minutes; the list is the same one that shows "last used" below.
+  const watched = tokens.find((item) => item.id === createdTokenId);
+  const connected = !!watched?.lastUsedAt;
+  useEffect(() => {
+    if (!createdTokenId || connected) return;
+    const startedAt = Date.now();
+    const timer = window.setInterval(() => {
+      if (Date.now() - startedAt > 10 * 60_000) {
+        window.clearInterval(timer);
+        return;
+      }
+      loadMyTokens().catch(() => {});
+    }, 4000);
+    return () => window.clearInterval(timer);
+    // loadMyTokens only sets state from the same endpoint every time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [createdTokenId, connected]);
 
   const selectOrganization = (nextId: string) => {
     const next = organizations.find((item) => item.id === nextId);
@@ -197,11 +222,12 @@ export function McpSettings() {
       const res = await apiFetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: tokenName.trim(), access }),
+        body: JSON.stringify({ name: connectionLabel, access }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) throw new Error(typeof data?.message === "string" ? data.message : typeof data?.error === "string" ? data.error : t("mcpTokenCreateError"));
       setCreatedToken(data.token);
+      setCreatedTokenId(typeof data.id === "string" ? data.id : "");
       setTokenName("");
       toast.success(t("mcpTokenCreated"));
       try {
@@ -251,118 +277,120 @@ export function McpSettings() {
     );
   }
 
-  return (
-    <div className="space-y-6">
-      <div className="rounded-xl border bg-card p-5 sm:p-6 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-primary/10 text-primary">
-            <Bot size={20} />
-          </div>
-          <div className="flex items-center gap-1.5">
-            <h2 className="text-lg font-semibold">{t("mcpTitle")}</h2>
-            <InfoBubble
-              text={`${t("mcpIntro")} ${scope === "full" ? t("mcpFullAccessRule") : t("mcpOneOrgRule")}`}
-              align="start"
-              contentClassName="w-76"
-            />
-          </div>
-        </div>
-      </div>
+  const noOrganizations = organizations.length === 0 && !canCreateFull;
 
-      {organizations.length === 0 && !canCreateFull ? (
-        <div className="rounded-xl border bg-card p-6 shadow-sm space-y-3">
-          <p className="text-sm font-medium">{t("mcpNoOrganizations")}</p>
-          <p className="text-sm text-muted-foreground">{t("mcpNoOrganizationsHint")}</p>
-          <Button render={<Link href="/dashboard/organizations" />} nativeButton={false} variant="outline">
-            {t("mcpOpenOrganizations")}
-          </Button>
-        </div>
-      ) : (
-        <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+  // Scope, the connection name and write access are the "Advanced" part; personal, read-only is the default.
+  const advancedSlot = noOrganizations ? null : (
+    <details data-testid="mcp-advanced" className="overflow-hidden rounded-xl border bg-card" open={scope !== "full"}>
+      <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">{t("mcpAdvanced")}</summary>
+      <div className="space-y-4 border-t">
           <fieldset aria-label={t("mcpScopeTitle")} className="m-0 min-w-0 divide-y border-0 p-0">
-            {SCOPES.map((item) => {
-              const selected = scope === item.id;
-              const needsOrg = item.id !== "full";
-              if (needsOrg && !organization) return null;
-              return (
-                <div key={item.id} className={selected ? "bg-primary/5" : undefined}>
-                  <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
-                    <button
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => selectScope(item.id)}
-                      className="flex flex-1 items-center gap-3 text-left"
+        {SCOPES.map((item) => {
+          const selected = scope === item.id;
+          const needsOrg = item.id !== "full";
+          if (needsOrg && !organization) return null;
+          return (
+            <div key={item.id} className={selected ? "bg-primary/5" : undefined}>
+              <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
+                <button
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => selectScope(item.id)}
+                  className="flex flex-1 items-center gap-3 text-left"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`flex size-4 shrink-0 items-center justify-center rounded-full border ${
+                      selected ? "border-primary" : "border-muted-foreground/50"
+                    }`}
+                  >
+                    {selected && <span className="size-2 rounded-full bg-primary" />}
+                  </span>
+                  <span className={`text-sm font-semibold ${selected ? "text-primary" : "text-foreground"}`}>
+                    {t(item.labelKey)}
+                  </span>
+                </button>
+                <InfoBubble text={itemHint(item.id)} align="end" />
+              </div>
+              {selected && item.id !== "full" && organization && (
+                <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2 sm:px-6">
+                  <div className="space-y-2">
+                    <Label>{t("mcpChooseOrganization")}</Label>
+                    <Select
+                      value={organization.id}
+                      onValueChange={(value) => {
+                        if (typeof value === "string") selectOrganization(value);
+                      }}
                     >
-                      <span
-                        aria-hidden="true"
-                        className={`flex size-4 shrink-0 items-center justify-center rounded-full border ${
-                          selected ? "border-primary" : "border-muted-foreground/50"
-                        }`}
-                      >
-                        {selected && <span className="size-2 rounded-full bg-primary" />}
-                      </span>
-                      <span className={`text-sm font-semibold ${selected ? "text-primary" : "text-foreground"}`}>
-                        {t(item.labelKey)}
-                      </span>
-                    </button>
-                    <InfoBubble text={itemHint(item.id)} align="end" />
+                      <SelectTrigger className="w-full bg-background">
+                        <SelectValue>{organization.name}</SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {organizations.map((org) => (
+                          <SelectItem key={org.id} value={org.id}>
+                            {org.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
-                  {selected && item.id !== "full" && organization && (
-                    <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2 sm:px-6">
-                      <div className="space-y-2">
-                        <Label>{t("mcpChooseOrganization")}</Label>
-                        <Select
-                          value={organization.id}
-                          onValueChange={(value) => {
-                            if (typeof value === "string") selectOrganization(value);
-                          }}
-                        >
-                          <SelectTrigger className="w-full bg-background">
-                            <SelectValue>{organization.name}</SelectValue>
-                          </SelectTrigger>
-                          <SelectContent>
-                            {organizations.map((org) => (
-                              <SelectItem key={org.id} value={org.id}>
-                                {org.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      {item.id === "board" && board && (
-                        <div className="space-y-2">
-                          <Label>{t("mcpChooseBoard")}</Label>
-                          <Select
-                            value={board.id}
-                            onValueChange={(value) => {
-                              if (typeof value === "string") selectBoard(value);
-                            }}
-                          >
-                            <SelectTrigger className="w-full bg-background">
-                              <SelectValue>{board.title}</SelectValue>
-                            </SelectTrigger>
-                            <SelectContent>
-                              {organization.boards.map((boardOption) => (
-                                <SelectItem key={boardOption.id} value={boardOption.id}>
-                                  {boardOption.title}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <Link href={`/board/${board.id}`} className="inline-block text-xs font-medium text-primary hover:underline">
-                            {t("mcpOpenBoard")}
-                          </Link>
-                        </div>
-                      )}
+                  {item.id === "board" && board && (
+                    <div className="space-y-2">
+                      <Label>{t("mcpChooseBoard")}</Label>
+                      <Select
+                        value={board.id}
+                        onValueChange={(value) => {
+                          if (typeof value === "string") selectBoard(value);
+                        }}
+                      >
+                        <SelectTrigger className="w-full bg-background">
+                          <SelectValue>{board.title}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {organization.boards.map((boardOption) => (
+                            <SelectItem key={boardOption.id} value={boardOption.id}>
+                              {boardOption.title}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Link href={`/board/${board.id}`} className="inline-block text-xs font-medium text-primary hover:underline">
+                        {t("mcpOpenBoard")}
+                      </Link>
                     </div>
                   )}
                 </div>
-              );
-            })}
-          </fieldset>
+              )}
+            </div>
+          );
+        })}
+      </fieldset>
+        <div className="grid items-start gap-3 px-4 pb-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="mcp-token-name">{t("mcpTokenName")}</Label>
+            <Input
+              id="mcp-token-name"
+              value={tokenName}
+              onChange={(event) => setTokenName(event.target.value)}
+              placeholder={connectionLabel}
+              maxLength={80}
+            />
+          </div>
+          <label className="flex min-w-0 items-start gap-2 pt-7 text-sm leading-snug">
+            <ChoiceCheckbox className="mt-0.5 shrink-0"
+              checked={access === "write"}
+              onChange={(event) => setAccess(event.target.checked ? "write" : "read")}
+            />
+            <span className="min-w-0">{t("mcpWriteAccess")}</span>
+          </label>
+        </div>
+      </div>
+    </details>
+  );
 
-          <div className="space-y-5 border-t p-5 sm:p-6">
-            {createdToken && (
+  const tokenSlot = noOrganizations ? null : (
+    <div className="space-y-3">
+      {createdToken && (
               <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:bg-amber-950/20">
                 <Label htmlFor="mcp-token">{t("mcpTokenLabel")}</Label>
                 <p className="text-xs text-amber-800 dark:text-amber-200">{t("mcpCopyTokenNow")}</p>
@@ -387,43 +415,54 @@ export function McpSettings() {
                 </div>
               </div>
             )}
+      <form
+        className="flex items-center gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void createToken();
+        }}
+      >
+        <Button type="submit" disabled={!canCreate || creating}>
+          {creating && <Loader2 size={14} className="animate-spin" />}
+          {t("mcpCreateToken")}
+        </Button>
+        <InfoBubble text={t(scope === "full" ? "mcpPersonalHint" : "mcpAdminHint")} align="start" />
+      </form>
+      {createdTokenId && (
+        <p role="status" aria-live="polite" data-testid="mcp-connection-status" className={`text-sm ${connected ? "font-medium text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}>
+          {connected && watched?.lastUsedAt
+            ? t("mcpConnected", { time: new Date(watched.lastUsedAt).toLocaleString() })
+            : t("mcpWaitingFirstCall")}
+        </p>
+      )}
+    </div>
+  );
 
-            <form
-              className="grid items-start gap-x-4 gap-y-2 sm:grid-cols-2"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void createToken();
-              }}
-            >
-              <Label htmlFor="mcp-token-name" className="order-1">{t("mcpTokenName")}</Label>
-              <label className="order-3 flex min-w-0 items-start gap-2 text-sm leading-snug sm:order-2">
-                <ChoiceCheckbox className="mt-0.5 shrink-0"
-                  checked={access === "write"}
-                  onChange={(event) => setAccess(event.target.checked ? "write" : "read")}
-                />
-                <span className="min-w-0">{t("mcpWriteAccess")}</span>
-              </label>
-              <Input
-                id="mcp-token-name"
-                className="order-2 sm:order-3"
-                value={tokenName}
-                onChange={(event) => setTokenName(event.target.value)}
-                placeholder={t("mcpTokenNamePlaceholder")}
-                maxLength={80}
-              />
-              <div className="order-4 flex items-center gap-2">
-                <Button type="submit" disabled={!canCreate || creating}>
-                  {creating && <Loader2 size={14} className="animate-spin" />}
-                  {t("mcpCreateToken")}
-                </Button>
-                <InfoBubble
-                  text={t(scope === "full" ? "mcpPersonalHint" : "mcpAdminHint")}
-                  align="start"
-                />
-              </div>
-            </form>
-
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border bg-card p-5 sm:p-6 shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-primary/10 text-primary">
+            <Bot size={20} />
           </div>
+          <div className="flex items-center gap-1.5">
+            <h2 className="text-lg font-semibold">{t("mcpTitle")}</h2>
+            <InfoBubble
+              text={`${t("mcpIntro")} ${scope === "full" ? t("mcpFullAccessRule") : t("mcpOneOrgRule")}`}
+              align="start"
+              contentClassName="w-76"
+            />
+          </div>
+        </div>
+      </div>
+
+      {noOrganizations && (
+        <div className="rounded-xl border bg-card p-6 shadow-sm space-y-3">
+          <p className="text-sm font-medium">{t("mcpNoOrganizations")}</p>
+          <p className="text-sm text-muted-foreground">{t("mcpNoOrganizationsHint")}</p>
+          <Button render={<Link href="/dashboard/organizations" />} nativeButton={false} variant="outline">
+            {t("mcpOpenOrganizations")}
+          </Button>
         </div>
       )}
 
@@ -478,7 +517,15 @@ export function McpSettings() {
         )}
       </div>
 
-      <McpConnectionGuide endpoint={endpoint} connectionName={connectionName} />
+      <McpConnectionGuide
+        endpoint={endpoint}
+        connectionName={connectionName}
+        provider={provider}
+        onProviderChange={setProvider}
+        token={createdToken}
+        tokenSlot={tokenSlot}
+        advancedSlot={advancedSlot}
+      />
       {scope !== "full" && organization && allowed && (
         <McpChangeHistory key={`${organization.id}:${scope}:${board?.id ?? ""}`} organizationId={organization.id} boardId={scope === "board" ? board?.id ?? null : null} />
       )}

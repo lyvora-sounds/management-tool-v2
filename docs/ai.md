@@ -175,7 +175,7 @@ field that can be selected or copied. The same page lists tokens the current use
 created (name, prefix, last use) and can revoke them; the secret is never shown
 again. The board Integrations dialog creates the board credential.
 
-Users generate account-owned ChatGPT client credentials in Settings → MCP.
+Users generate account-owned ChatGPT client credentials in Settings → Kiki.
 The callback is allowlisted exactly, the secret is shown once and stored only
 as a hash, and client revocation invalidates its grants. The legacy deployment
 client remains optional. See `mcp/README.md` for provider-specific guides.

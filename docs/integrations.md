@@ -106,7 +106,7 @@ ChatGPT connects through the OAuth flow described in `mcp/README.md`. Settings
 clients. OAuth-created ChatGPT credentials appear in the same scope's token
 list and use the existing revocation endpoints.
 
-Settings → MCP offers ChatGPT, Claude, Grok CLI/API and Gemini CLI guides.
+Settings → Kiki (*Use Kiki from other apps*) offers ChatGPT, Claude, Cursor and Other guides (Grok CLI and Gemini CLI are examples under Other). The default is a personal read-only token; scope, write access and the name are under Advanced, and the page shows *Connected* once the token's first call arrives.
 The guide pairs expandable numbered instructions with a connection panel, keeps
 access guidance and troubleshooting available on demand, and collapses existing
 ChatGPT setups beneath the credential form.
@@ -120,7 +120,7 @@ archiving within their organization/board scope. The creator must still have
 board edit permission. Read-only credentials remain unchanged. OAuth write
 access is approved explicitly during consent. Each operation stores before/after
 state in `McpChange` and board activity in the same serializable transaction;
-completion sends the existing board webhooks after commit. Settings → MCP
+completion sends the existing board webhooks after commit. Settings → Kiki
 provides administrator-only history preview and confirmed revert, independently
 of whether the original credential remains active. Reverts reject later edits
 and missing original lists, and undo creation by archiving. Sent integration

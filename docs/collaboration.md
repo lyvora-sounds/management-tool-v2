@@ -89,7 +89,7 @@ archiving within their organization/board scope. The creator must still have
 board edit permission. Read-only credentials remain unchanged. OAuth write
 access is approved explicitly during consent. Each operation stores before/after
 state in `McpChange` and board activity in the same serializable transaction;
-completion sends the existing board webhooks after commit. Settings → MCP
+completion sends the existing board webhooks after commit. Settings → Kiki
 provides administrator-only history preview and confirmed revert, independently
 of whether the original credential remains active. Reverts reject later edits
 and missing original lists, and undo creation by archiving. Sent integration
