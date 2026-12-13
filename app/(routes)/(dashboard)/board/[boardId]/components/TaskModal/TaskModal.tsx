@@ -86,6 +86,8 @@ import { TaskReporter } from "../TaskReporter/TaskReporter";
 import { TaskSubtasks } from "../TaskSubtasks/TaskSubtasks";
 import { TaskPriority } from "../TaskPriority/TaskPriority";
 import { TaskAiImprove } from "../TaskAiImprove/TaskAiImprove";
+import { KikiTicketMenu, type KikiTicketAction } from "./KikiTicketMenu";
+import { IMPROVE_TICKET_EVENT } from "@/lib/kikiEvents";
 import { TaskShareModal } from "../TaskShareModal/TaskShareModal";
 import { TicketSheetBar } from "./TicketSheetBar";
 import { TaskCustomFields } from "../TaskCustomFields/TaskCustomFields";
@@ -629,6 +631,13 @@ export function TaskModal({
   };
   const askKikiFor = (kind: "propose_subtasks" | "answer_comment" | "suggest_priority") =>
     askKiki(t(kind === "propose_subtasks" ? "kikiPromptSubtasks" : kind === "answer_comment" ? "kikiPromptReply" : "kikiPromptPriority"));
+
+  const chooseKikiAction = (action: KikiTicketAction) => {
+    if (action === "improve") window.dispatchEvent(new CustomEvent(IMPROVE_TICKET_EVENT));
+    else if (action === "ask") askKiki();
+    else if (action === "summarize") askKiki(t("kikiPromptSummarize"));
+    else askKikiFor(action);
+  };
 
   const buildCommands = (): TicketCommand[] => {
     const commands: TicketCommand[] = [];
@@ -1272,8 +1281,10 @@ export function TaskModal({
               </div>
 
               <div className="flex flex-wrap items-center gap-2 min-w-0">
+                {canEdit && <KikiTicketMenu onChoose={chooseKikiAction} />}
                 {canEdit && (
                   <TaskAiImprove
+                    showTrigger={false}
                     taskId={currentTask.id}
                     currentTitle={savedTitle}
                     currentDescription={savedDescription}

@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/apiClient";
 import { Sparkles, Loader2, Check, X, ChevronDown, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
+import { IMPROVE_TICKET_EVENT } from "@/lib/kikiEvents";
 import { ActivateKikiNotice } from "@/components/Kiki/ActivateKikiNotice";
 import { useLocale, useTranslations } from "next-intl";
 import { ImproveTaskResult } from "@/lib/ai/types";
@@ -24,6 +25,8 @@ interface TaskAiImproveProps {
   onDescriptionLanguageChange?: (language: DescriptionLanguage) => void;
   /** Hide the inline language chip (parent renders it elsewhere, e.g. Attributes). */
   showLanguageSelect?: boolean;
+  /** False when the ticket's Kiki menu starts it (through `IMPROVE_TICKET_EVENT`) and this draws no button of its own. */
+  showTrigger?: boolean;
   onApply: (
     newTitle: string,
     newDescription: string,
@@ -38,6 +41,7 @@ export function TaskAiImprove({
   descriptionLanguage: descriptionLanguageProp,
   onDescriptionLanguageChange,
   showLanguageSelect = true,
+  showTrigger = true,
   onApply,
 }: TaskAiImproveProps) {
   const locale = useLocale();
@@ -98,6 +102,17 @@ export function TaskAiImprove({
     }
   };
 
+  // The ticket's Kiki menu asks for this by event; the latest `startImprove` is read through a ref.
+  const startRef = useRef(startImprove);
+  useEffect(() => {
+    startRef.current = startImprove;
+  });
+  useEffect(() => {
+    const onImprove = () => void startRef.current();
+    window.addEventListener(IMPROVE_TICKET_EVENT, onImprove);
+    return () => window.removeEventListener(IMPROVE_TICKET_EVENT, onImprove);
+  }, []);
+
   const toggleSubtask = (index: number) => {
     setSelectedSubtasks((prev) =>
       prev.map((checked, i) => (i === index ? !checked : checked)),
@@ -119,15 +134,17 @@ export function TaskAiImprove({
   if (!open) {
     return (
       <>
-        <button
-          type="button"
-          onClick={startImprove}
-          disabled={loading}
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 pointer-coarse:h-11 rounded-full bg-violet-600 px-3 text-sm font-sans font-bold text-white hover:bg-violet-700 disabled:opacity-60"
-        >
-          <Sparkles size={13} />
-          <span>{t("improveWithAi")}</span>
-        </button>
+        {showTrigger && (
+          <button
+            type="button"
+            onClick={startImprove}
+            disabled={loading}
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 pointer-coarse:h-11 rounded-full bg-violet-600 px-3 text-sm font-sans font-bold text-white hover:bg-violet-700 disabled:opacity-60"
+          >
+            <Sparkles size={13} />
+            <span>{t("improveWithAi")}</span>
+          </button>
+        )}
         {showLanguageSelect && (
           <span className="relative inline-flex h-8 shrink-0 items-center rounded-full border bg-background pl-2.5 pr-2 shadow-2xs">
             <Globe size={13} className="shrink-0 text-muted-foreground" aria-hidden />

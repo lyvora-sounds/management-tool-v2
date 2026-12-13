@@ -22,6 +22,15 @@ kiki-api's AI engine routes:
 
 A feature that needs the person's AI key (Brain Dump, Improve with AI, Kiki's summary of a ticket, Suggest dependencies) no longer sends them to Settings. It shows one sentence and **Turn on Kiki**, which opens `ActivateKikiDialog` (`components/Kiki/`): provider (Claude, OpenAI and Gemini first, the others under "More providers"), a link to where that provider hands out keys, and the key. **Test and save** calls `POST /api/settings/ai/test` (kiki-api: a real tiny request, nothing saved), explains a refusal in the app's own words (invalid key, no access, model not found, quota, bad address, provider unavailable) and only then saves with `PUT /api/settings/ai`. Quota and "provider unavailable" offer **Save anyway**, since the key may be fine. The save keeps the voice language Settings already had (read at that moment) and sets no model or address, so the provider's defaults apply; the full form (model, address, voice) stays in Settings > AI. After saving, the feature carries on by itself (`onActivated`: the Brain Dump extracts, Improve runs, the summary loads, the dependencies are asked for).
 
+## The Kiki menus
+
+What Kiki can do is in one menu where the person is working, instead of separate buttons:
+
+- **Board header, `Kiki`** (editors): *AI Brain Dump* and *Suggest dependencies*. The second shows the roadmap, where the suggestions are drawn, and asks (the roadmap keeps its own button too).
+- **Ticket, `Kiki`** (editors): *Improve with AI* (opens the suggestions on the ticket), *Summarize*, *Suggest subtasks* and *Suggest priority* (each writes the matching request in the comment box), and *Ask Kiki* (opens the comment box with `@Kiki`).
+
+The menus are far from the code that does the work, so they ask with window events (`lib/kikiEvents.ts`, like `ASK_KIKI_EVENT`): `IMPROVE_TICKET_EVENT` is heard by `TaskAiImprove`, `SUGGEST_DEPENDENCIES_EVENT` by `SuggestDependenciesOnRequest` in `BoardContent`. Each feature still opens the turn-on dialog when there is no key. The comment box keeps its own sparkle menu, and Cmd/Ctrl+K keeps *Ask Kiki*.
+
 `@Kiki` in a comment needs no notice: without a key Kiki answers with a comment that says so.
 
 ## The Kiki tab in Settings

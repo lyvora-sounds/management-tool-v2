@@ -56,6 +56,10 @@ import { BOARD_AUDIT_ACTIONS, saveBoardImpersonation, clearBoardImpersonation } 
 import { BoardFilters } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardFilters/BoardFilters";
 import type { BoardFiltersState } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardFilters/BoardFilters.types";
 import { MyTasksView } from "@/app/(routes)/(dashboard)/dashboard/tasks/components/MyTasksView";
+import { KikiTicketMenu, type KikiTicketAction } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/KikiTicketMenu";
+import { TaskAiImprove } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAiImprove/TaskAiImprove";
+import { SuggestDependenciesOnRequest } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardContent/BoardContent";
+import { IMPROVE_TICKET_EVENT, SUGGEST_DEPENDENCIES_EVENT } from "@/lib/kikiEvents";
 import { ActivateKikiNotice } from "@/components/Kiki/ActivateKikiNotice";
 import { KikiSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/KikiSettings";
 import en from "@/messages/en.json";
@@ -904,6 +908,42 @@ export function KikiSettingsStory() {
       <div style={{ padding: 24, maxWidth: 760 }}>
         <KikiSettings />
       </div>
+    </NextIntlClientProvider>
+  );
+}
+
+/** The ticket's Kiki menu next to the improve panel, as the ticket draws them: the menu starts the improvement by event. */
+export function KikiTicketMenuStory() {
+  const [chosen, setChosen] = useState<KikiTicketAction[]>([]);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <Toaster />
+      <div style={{ padding: 24, maxWidth: 520 }}>
+        <KikiTicketMenu
+          onChoose={(action) => {
+            setChosen((list) => [...list, action]);
+            if (action === "improve") window.dispatchEvent(new CustomEvent(IMPROVE_TICKET_EVENT));
+          }}
+        />
+        <TaskAiImprove showTrigger={false} taskId="t1" currentTitle="Fix login" currentDescription="<p>It fails</p>" onApply={async () => {}} />
+        <output data-testid="chosen">{chosen.join(",")}</output>
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+/** The board's side of "Suggest dependencies": the header menu fires the event, this shows the roadmap and asks. */
+export function SuggestOnRequestStory({ canEdit = true }) {
+  const [view, setView] = useState("kanban");
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardRelationsProvider boardId="b1">
+        <SuggestDependenciesOnRequest canEdit={canEdit} showRoadmap={() => setView("roadmap")} />
+        <button type="button" data-testid="fire" onClick={() => window.dispatchEvent(new CustomEvent(SUGGEST_DEPENDENCIES_EVENT))}>
+          fire
+        </button>
+        <output data-testid="view">{view}</output>
+      </BoardRelationsProvider>
     </NextIntlClientProvider>
   );
 }
