@@ -131,8 +131,18 @@ describe("pnlSimulator model", () => {
     expect(fixed[2]!.netProfit).toBe(25_000 - 2_500 - 89_000); // -66,500
     expect(fixed[3]!.netProfit).toBe(10_000 - 1_000 - 89_000); // -80,000
 
-    const auto = tierComparison(DEFAULT_PNL_INPUTS, "auto");
-    expect(auto[1]!.netProfit).toBeGreaterThan(fixed[1]!.netProfit);
+    const editedHighOpEx = {
+      ...DEFAULT_PNL_INPUTS,
+      foundersPayroll: 45_000,
+      engineersPayroll: 45_000,
+    };
+    const fixedHigh = tierComparison(editedHighOpEx, "fixed");
+    const auto = tierComparison(editedHighOpEx, "auto");
+    // Auto mode ignores manual slider pins and scales OpEx smoothly per tier
+    expect(auto[1]!.opEx).toBeLessThan(fixedHigh[1]!.opEx);
+    expect(auto[1]!.netProfit).toBeGreaterThan(0);
+    expect(auto[2]!.netProfit).toBeGreaterThan(0);
+    expect(auto[3]!.netProfit).toBeGreaterThan(0);
   });
 
   it("exports structured CSV rows with monthly and annualized figures", () => {

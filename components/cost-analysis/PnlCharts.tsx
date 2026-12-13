@@ -226,6 +226,8 @@ export function PnlBreakdownChart({
 export function TierComparisonChart({
   points,
   revenueLabel,
+  variableCostsLabel,
+  opExLabel,
   totalCostsLabel,
   netProfitLabel,
   netMarginLabel,
@@ -234,6 +236,8 @@ export function TierComparisonChart({
 }: {
   points: TierComparisonPoint[];
   revenueLabel: string;
+  variableCostsLabel: string;
+  opExLabel: string;
   totalCostsLabel: string;
   netProfitLabel: string;
   netMarginLabel: string;
@@ -393,9 +397,15 @@ export function TierComparisonChart({
                 </span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-zinc-300">{totalCostsLabel}</span>
+                <span className="text-zinc-300">{variableCostsLabel}</span>
                 <span className="font-mono font-semibold tabular-nums text-white">
-                  {formatUsdExact(hovered.totalCosts)}
+                  {formatUsdExact(hovered.variableCosts)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-zinc-300">{opExLabel}</span>
+                <span className="font-mono font-semibold tabular-nums text-white">
+                  {formatUsdExact(hovered.opEx)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-4 border-t border-white/10 pt-1">
@@ -420,6 +430,49 @@ export function TierComparisonChart({
           </PnlTooltipCard>
         </div>
       ) : null}
+
+      <div className="mt-3 grid grid-cols-2 gap-2 border-t border-border pt-3 sm:grid-cols-4">
+        {points.map((point) => {
+          const isProfit = point.netProfit >= 0;
+          return (
+            <div
+              key={point.customers}
+              className="rounded-lg border border-border/80 bg-background/60 px-2.5 py-2 text-xs"
+            >
+              <div className="flex items-center justify-between gap-1 font-semibold">
+                <span>{point.label}</span>
+                <span
+                  className={
+                    isProfit
+                      ? "font-mono tabular-nums text-emerald-600 dark:text-emerald-400"
+                      : "font-mono tabular-nums text-red-600 dark:text-red-400"
+                  }
+                >
+                  {point.netMarginPct.toFixed(1)}%
+                </span>
+              </div>
+              <div className="mt-1 flex items-center justify-between gap-1 text-muted-foreground">
+                <span>{revenueLabel}</span>
+                <span className="font-mono tabular-nums text-foreground">
+                  {formatUsd(point.revenue)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-1 text-muted-foreground">
+                <span>{opExLabel}</span>
+                <span className="font-mono tabular-nums text-foreground">
+                  {formatUsd(point.opEx)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-1 text-muted-foreground">
+                <span>{totalCostsLabel}</span>
+                <span className="font-mono tabular-nums text-foreground">
+                  {formatUsd(point.totalCosts)}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
