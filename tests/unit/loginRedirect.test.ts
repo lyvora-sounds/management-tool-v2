@@ -68,6 +68,14 @@ describe("sanitizeRedirectUrl", () => {
     ).toBe("/invite/t1");
     expect(sanitizeRedirectUrl("https://kikiboard.xyz/invite/t1")).toBeNull();
   });
+
+  it("keeps cost.kikiboard.xyz absolute so sign-in can return to the satellite", () => {
+    expect(
+      sanitizeRedirectUrl("https://cost.kikiboard.xyz/", {
+        allowedOrigins: ["https://kikiboard.xyz", "https://cost.kikiboard.xyz"],
+      }),
+    ).toBe("https://cost.kikiboard.xyz/");
+  });
 });
 
 describe("resolveAllowedRedirectOrigins", () => {
@@ -77,9 +85,11 @@ describe("resolveAllowedRedirectOrigins", () => {
 
   it("defaults to the production host and merges extras", () => {
     vi.stubEnv("NEXT_PUBLIC_APP_URL", "");
-    expect(resolveAllowedRedirectOrigins(["https://preview.example"])).toEqual(
-      ["https://kikiboard.xyz", "https://preview.example"],
-    );
+    expect(resolveAllowedRedirectOrigins(["https://preview.example"])).toEqual([
+      "https://kikiboard.xyz",
+      "https://cost.kikiboard.xyz",
+      "https://preview.example",
+    ]);
   });
 });
 

@@ -18,6 +18,8 @@ Identity has two stores: **Clerk** (session, OAuth, password) and **Neon `User`*
 
 `/sign-in` and `/sign-up` live under `app/(auth)/` and use Clerk's catch-all components.
 
+The infrastructure cost analysis is a Clerk-protected page at `/cost`. Production also serves it on the satellite host `cost.kikiboard.xyz` (same Vercel project): unauthenticated visitors are sent to `https://kikiboard.xyz/sign-in?redirect_url=https://cost.kikiboard.xyz/`, and middleware treats that host as a Clerk satellite (`isSatellite`, `domain: kikiboard.xyz`) so a session on the main app works there. Add `cost.kikiboard.xyz` as a Clerk satellite domain and as a Vercel domain; DNS is a CNAME to Vercel (not Terraform). Locally, open `/cost` while signed in.
+
 ## Public vs protected
 
 Defined in `middleware.ts`:
@@ -31,7 +33,7 @@ See `mcp/README.md` for configuration and token lifetimes.
 
 | Public | Protected |
 |---|---|
-| `/`, `/functions`, `/stats`, `/privacy` | `/dashboard/*`, `/board/*` |
+| `/`, `/functions`, `/stats`, `/privacy` | `/dashboard/*`, `/board/*`, `/cost` |
 | `/sign-in`, `/sign-up` | `/invite/[token]` (not public — Clerk forces sign-in first) |
 | `/share/task/*` | All `/api/*` except the MCP paths (forwarded to kiki-api) and the GitHub setup callback |
 | `/api/mcp/*`, `/.well-known/oauth-*` | |

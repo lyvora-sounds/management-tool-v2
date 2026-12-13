@@ -24,7 +24,7 @@ describe("buildSecurityHeaders", () => {
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("base-uri 'self'");
-    expect(csp).toContain("form-action 'self'");
+    expect(csp).toContain("form-action 'self' https://kikiboard.xyz https://clerk.kikiboard.xyz");
     expect(csp).toContain("https://*.clerk.accounts.dev");
     expect(csp).toContain("https://challenges.cloudflare.com");
   });
