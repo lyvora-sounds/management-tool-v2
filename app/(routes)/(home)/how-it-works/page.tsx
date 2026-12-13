@@ -10,7 +10,7 @@ import { CtaLink } from "@/components/Shared/Marketing/CtaLink";
 import { cn } from "@/lib/utils";
 import { FLOW } from "./data";
 import { FlowVisual } from "./components/FlowVisual";
-import { FaqList } from "./components/FaqList";
+import { FaqSection } from "../components/FaqSection/FaqSection";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("howItWorks");
@@ -51,17 +51,19 @@ export default async function HowItWorksPage() {
 
         {/* Recorrido: pasos alternando lado en escritorio, apilados en móvil */}
         <section className="px-4 sm:px-8 pb-8 max-w-5xl mx-auto w-full">
-          <ol className="flex flex-col gap-16 sm:gap-24">
+          <ol className="relative flex flex-col gap-16 sm:gap-24">
+            {/* The rail the steps hang from, drawn behind the numbers. */}
+            <span aria-hidden className="absolute bottom-0 left-1/2 top-0 hidden w-px -translate-x-1/2 bg-foreground/10 sm:block" />
             {FLOW.map((step, i) => {
               const isEven = i % 2 === 0;
               return (
                 <li key={step.key}>
                   <Reveal position="bottom">
-                    <div className="grid items-center gap-8 sm:grid-cols-2">
+                    <div className="grid items-center gap-8 sm:grid-cols-[1fr_3rem_1fr] sm:gap-6">
                       {/* Texto */}
-                      <div className={cn("flex flex-col gap-4", !isEven && "sm:order-2")}>
+                      <div className={cn("flex flex-col gap-4", isEven ? "sm:order-1" : "sm:order-3")}>
                         <div className="flex items-center gap-3">
-                          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                          <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-violet-400/25 bg-violet-500/10 text-violet-700 dark:text-violet-300">
                             <step.Icon size={17} />
                           </span>
                           <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
@@ -80,15 +82,22 @@ export default async function HowItWorksPage() {
                         <ul className="flex flex-col gap-2">
                           {step.bullets.map((bullet) => (
                             <li key={bullet} className="flex items-start gap-2.5 text-sm">
-                              <Check size={15} className="mt-0.5 shrink-0 text-primary" />
+                              <Check size={15} className="mt-0.5 shrink-0 text-violet-600 dark:text-violet-400" />
                               <span className="text-muted-foreground">{t(bullet)}</span>
                             </li>
                           ))}
                         </ul>
                       </div>
 
+                      <span
+                        aria-hidden
+                        className="relative z-10 hidden size-10 place-items-center justify-self-center rounded-full border border-foreground/15 bg-background font-mono text-sm sm:grid sm:order-2"
+                      >
+                        {i + 1}
+                      </span>
+
                       {/* Maqueta */}
-                      <div className={cn(!isEven && "sm:order-1")}>
+                      <div className={cn(isEven ? "sm:order-3" : "sm:order-1")}>
                         <FlowVisual visual={step.visual} />
                       </div>
                     </div>
@@ -99,17 +108,7 @@ export default async function HowItWorksPage() {
           </ol>
         </section>
 
-        {/* FAQ */}
-        <section className="px-4 sm:px-8 py-20 max-w-3xl mx-auto w-full">
-          <Reveal position="bottom" className="text-center mb-10">
-            <h2 className="text-2xl sm:text-3xl font-bold mb-3">{t("faqHeading")}</h2>
-            <p className="text-muted-foreground">{t("faqSubtitle")}</p>
-          </Reveal>
-
-          <Reveal position="bottom">
-            <FaqList />
-          </Reveal>
-        </section>
+        <FaqSection />
 
         {/* Cierre */}
         <section className="px-4 sm:px-8 pb-24">

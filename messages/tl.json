@@ -3021,6 +3021,15 @@
     "integrationsEyebrow": "Mga integrasyon",
     "integrationsHeading": "Nakakonekta sa mga tool na gamit mo na",
     "integrationsSubtitle": "Mga alerto sa Slack at Discord, mga petsa sa Google Calendar, mga branch at na-merge na pull request mula sa GitHub, at ang sarili mong AI sa pamamagitan ng MCP.",
-    "integrationsEmail": "Email"
+    "integrationsEmail": "Email",
+    "faqGroupStart": "Para makapagsimula",
+    "faqGroupData": "Ang iyong data",
+    "faqGroupAi": "AI at mga integrasyon",
+    "faqStillTitle": "May mga tanong ka pa ba?",
+    "faqStillText": "May gabay na hakbang-hakbang sa help center para sa bawat bahagi ng app.",
+    "faqStillCta": "Buksan ang help center",
+    "legalToc": "Sa pahinang ito",
+    "legalEyebrow": "Legal",
+    "backToHome": "Bumalik sa home"
   }
 }

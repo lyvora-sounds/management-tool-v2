@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { KikiWordmark } from "@/components/Shared/KikiLogo/KikiWordmark";
 import { CtaLink } from "@/components/Shared/Marketing/CtaLink";
-import { AmbientTickets } from "./AmbientTickets";
+import { AmbientTickets } from "@/components/Shared/Marketing/AmbientTickets";
 import { HeroStack } from "./HeroStack";
 
 export function Hero() {

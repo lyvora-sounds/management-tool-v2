@@ -3021,6 +3021,15 @@
     "integrationsEyebrow": "Integraciones",
     "integrationsHeading": "Conectado con las herramientas que ya usas",
     "integrationsSubtitle": "Avisos a Slack y Discord, fechas en Google Calendar, ramas y pull requests fusionados desde GitHub, y tu propia IA por MCP.",
-    "integrationsEmail": "Correo"
+    "integrationsEmail": "Correo",
+    "faqGroupStart": "Para empezar",
+    "faqGroupData": "Tus datos",
+    "faqGroupAi": "IA e integraciones",
+    "faqStillTitle": "¿Sigues con dudas?",
+    "faqStillText": "El centro de ayuda tiene una guía paso a paso de cada parte de la app.",
+    "faqStillCta": "Abrir el centro de ayuda",
+    "legalToc": "En esta página",
+    "legalEyebrow": "Legal",
+    "backToHome": "Volver al inicio"
   }
 }
