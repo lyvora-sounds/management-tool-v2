@@ -14,10 +14,10 @@ import { APPEARANCE_COOKIE } from "@/lib/appearance";
 import { costAnalysisOrigins, isCostHost, primaryAppUrl } from "@/lib/costHost";
 
 // Aplica la apariencia guardada antes del primer pintado, solo en las rutas de
-// la app. Las páginas públicas van siempre en oscuro (MarketingTheme lo mantiene
-// al navegar). El Provider toma el relevo al montar.
+// la app. Las páginas públicas siguen la misma elección (cookie) o, sin ella, el sistema
+// (MarketingTheme lo mantiene al navegar). El Provider toma el relevo al montar.
 const APPEARANCE_BOOT_SCRIPT = `(function(){try{
-if(/^\\/(functions|how-it-works|stats|privacy|terms|cookies)?\\/?$/.test(location.pathname)){document.documentElement.classList.add("dark");return;}
+if(/^\\/(functions|how-it-works|stats|privacy|terms|cookies)?\\/?$/.test(location.pathname)){var c=document.cookie.match(/(?:^|; )${APPEARANCE_COOKIE}=([^;]+)/),md="system";try{md=JSON.parse(decodeURIComponent(c[1])).mode||"system"}catch(e){}if(md==="dark"||(md!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark");return;}
 if(!/^\\/(dashboard|board|cost)(\\/|$)/.test(location.pathname))return;
 var m=document.cookie.match(/(?:^|; )${APPEARANCE_COOKIE}=([^;]+)/);if(!m)return;
 var a=JSON.parse(decodeURIComponent(m[1])),r=document.documentElement;

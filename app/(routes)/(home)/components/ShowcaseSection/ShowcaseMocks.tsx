@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { tasks } from "../BentoSection/BentoSection.data";
 
 const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
-const STATUS = ["bg-sky-400/20 text-sky-300", "bg-violet-400/20 text-violet-300", "bg-emerald-400/20 text-emerald-300"] as const;
+const STATUS = ["bg-sky-400/20 text-sky-600 dark:text-sky-300", "bg-violet-400/20 text-violet-700 dark:text-violet-300", "bg-emerald-400/20 text-emerald-300"] as const;
 const STATUS_OF = [1, 2, 0, 0, 1, 0] as const; // per demo ticket: in progress, to do or done, by position
 const BAR = ["from-violet-500 to-violet-400", "from-sky-500 to-sky-400", "from-pink-500 to-pink-400", "from-emerald-500 to-emerald-400", "from-amber-500 to-amber-400"] as const;
 
@@ -29,7 +29,7 @@ export function BoardMock() {
           {items.map((index) => (
             <div key={index} className="rounded-lg border border-foreground/10 bg-background/70 p-3 shadow-sm">
               <div className="flex items-start gap-1.5">
-                {tasks[index].done ? <CheckCircle2 size={13} className="mt-px shrink-0 text-emerald-400" /> : <Circle size={13} className="mt-px shrink-0 text-muted-foreground" />}
+                {tasks[index].done ? <CheckCircle2 size={13} className="mt-px shrink-0 text-emerald-600 dark:text-emerald-400" /> : <Circle size={13} className="mt-px shrink-0 text-muted-foreground" />}
                 <span className="text-xs font-medium leading-snug">{t(tasks[index].title)}</span>
               </div>
               <div className="mt-3 flex gap-1">
@@ -61,7 +61,7 @@ export function ListMock() {
           className="grid grid-cols-[1fr_auto_3.5rem] items-center gap-3 border-b border-foreground/5 px-3 py-3 text-xs last:border-0 sm:grid-cols-[1fr_7rem_4rem]"
         >
           <span className="flex min-w-0 items-center gap-2">
-            {task.done ? <CheckCircle2 size={13} className="shrink-0 text-emerald-400" /> : <Circle size={13} className="shrink-0 text-muted-foreground" />}
+            {task.done ? <CheckCircle2 size={13} className="shrink-0 text-emerald-600 dark:text-emerald-400" /> : <Circle size={13} className="shrink-0 text-muted-foreground" />}
             <span className={cn("truncate font-medium", task.done && "text-muted-foreground line-through")}>{t(task.title)}</span>
           </span>
           <span className={cn("w-fit rounded-full px-2 py-0.5 text-[11px]", STATUS[STATUS_OF[index]])}>{t(task.list)}</span>

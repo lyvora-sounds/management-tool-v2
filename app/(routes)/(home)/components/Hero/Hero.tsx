@@ -12,12 +12,24 @@ export function Hero() {
   const tNav = useTranslations("nav");
 
   return (
-    <section className="flex flex-col items-center px-4 pb-24 pt-36 text-center sm:pt-44">
+    <section
+      className="relative flex flex-col items-center px-4 pb-24 pt-36 text-center sm:pt-44"
+      onPointerMove={(event) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        event.currentTarget.style.setProperty("--mx", `${event.clientX - box.left}px`);
+        event.currentTarget.style.setProperty("--my", `${event.clientY - box.top}px`);
+      }}
+    >
+      {/* A soft light that follows the pointer across the hero. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 [background:radial-gradient(520px_circle_at_var(--mx,50%)_var(--my,30%),rgb(139_92_246/0.14),transparent_70%)]"
+      />
       <Link
         href="/functions"
         className="group/badge mb-8 inline-flex items-center gap-2 rounded-full border border-foreground/10 bg-foreground/5 py-1.5 pl-2.5 pr-3 text-sm text-muted-foreground backdrop-blur transition-colors hover:border-violet-400/40 hover:text-foreground"
       >
-        <Sparkles size={14} className="text-violet-400" aria-hidden />
+        <Sparkles size={14} className="text-violet-600 dark:text-violet-400" aria-hidden />
         {t("heroBadge")}
         <ArrowRight size={13} aria-hidden className="transition-transform group-hover/badge:translate-x-0.5" />
       </Link>
@@ -26,7 +38,7 @@ export function Hero() {
         <TextAnimate as="span" animation="blurInUp" className="block" once>
           {t("heroTitle1")}
         </TextAnimate>
-        <span className="mt-1 block bg-gradient-to-r from-violet-400 via-pink-400 to-orange-300 bg-clip-text pb-2 text-transparent">
+        <span className="mt-1 block bg-gradient-to-r from-violet-600 via-pink-600 to-orange-500 dark:from-violet-400 dark:via-pink-400 dark:to-orange-300 bg-clip-text pb-2 text-transparent">
           {t("heroTitle2")}
         </span>
       </h1>

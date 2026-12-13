@@ -56,7 +56,7 @@ const BentoCard = ({
     <div>{background}</div>
     <div className="p-4">
       <div className="pointer-events-none z-10 flex transform-gpu flex-col gap-1 transition-all duration-300 lg:group-hover:-translate-y-10">
-        <Icon className="h-10 w-10 origin-left transform-gpu text-violet-400 transition-all duration-300 ease-in-out group-hover:scale-75" />
+        <Icon className="h-10 w-10 origin-left transform-gpu text-violet-600 dark:text-violet-400 transition-all duration-300 ease-in-out group-hover:scale-75" />
         <h3 className="text-xl font-semibold text-foreground">
           {name}
         </h3>

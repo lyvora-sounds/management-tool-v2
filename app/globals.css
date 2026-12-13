@@ -557,3 +557,33 @@
 @media (prefers-reduced-motion: reduce) {
   .mk-anim, .mk-float { animation: none !important; }
 }
+
+/* Beams: a bright dash travels along a faint line (paths use pathLength="100"). */
+@keyframes mk-beam { from { stroke-dashoffset: 100; } to { stroke-dashoffset: -100; } }
+.mk-beam { stroke-dasharray: 14 86; animation: mk-beam 3.2s linear infinite; }
+
+/* A light that travels around a rounded border. */
+@property --mk-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes mk-spin { to { --mk-angle: 360deg; } }
+.mk-border-beam { position: relative; }
+.mk-border-beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--mk-angle), transparent 0 72%, rgb(167 139 250), rgb(244 114 182), transparent);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box xor, linear-gradient(#000 0 0);
+  animation: mk-spin 6s linear infinite;
+  pointer-events: none;
+}
+
+/* The 3D marquee's columns: the content is twice as tall as needed and slides by half, so the loop is seamless. */
+@keyframes mk-scroll-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes mk-scroll-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+.mk-scroll-up { animation: mk-scroll-up var(--mk-duration, 40s) linear infinite; }
+.mk-scroll-down { animation: mk-scroll-down var(--mk-duration, 40s) linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .mk-beam, .mk-border-beam::after, .mk-scroll-up, .mk-scroll-down { animation: none !important; }
+}

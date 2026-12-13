@@ -51,7 +51,7 @@ function TaskCard({
     >
       <div className="flex items-center gap-2">
         {done ? (
-          <CheckCircle2 size={13} className="text-violet-400 shrink-0" />
+          <CheckCircle2 size={13} className="text-violet-600 dark:text-violet-400 shrink-0" />
         ) : (
           <Circle size={13} className="text-muted-foreground shrink-0" />
         )}
@@ -101,7 +101,7 @@ function NotifItem({
 }) {
   return (
     <div className="flex items-center gap-2.5 rounded-lg border bg-card px-3 py-2 w-64 shadow-sm">
-      <span className="text-violet-400 shrink-0">{icon}</span>
+      <span className="text-violet-600 dark:text-violet-400 shrink-0">{icon}</span>
       <span className="text-xs flex-1 truncate">{msg}</span>
       <span className="text-[10px] text-muted-foreground shrink-0">{time}</span>
     </div>
@@ -167,7 +167,7 @@ function ProgressBackground() {
       {/* mini stats row */}
       <div className="flex justify-between text-[10px] text-muted-foreground mb-1">
         <span>{t("bentoThisWeek")}</span>
-        <span className="text-violet-400 font-semibold">{t("bentoCompletedCount")}</span>
+        <span className="text-violet-600 dark:text-violet-400 font-semibold">{t("bentoCompletedCount")}</span>
       </div>
       {/* bars */}
       <div className="flex items-end gap-1.5" style={{ height: MAX_BAR_PX }}>
@@ -247,7 +247,7 @@ function SubtasksBackground() {
           className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2"
         >
           {s.done ? (
-            <CheckCircle2 size={13} className="text-violet-400 shrink-0" />
+            <CheckCircle2 size={13} className="text-violet-600 dark:text-violet-400 shrink-0" />
           ) : (
             <Circle size={13} className="text-muted-foreground shrink-0" />
           )}
@@ -282,7 +282,7 @@ function CalendarBackground() {
             className={cn(
               "h-8 rounded-md flex items-center justify-center text-[10px]",
               highlighted.includes(i)
-                ? "bg-primary text-violet-400-foreground font-semibold"
+                ? "bg-primary text-violet-600 dark:text-violet-400-foreground font-semibold"
                 : "bg-muted",
             )}
           >

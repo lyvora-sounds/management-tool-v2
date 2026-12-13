@@ -14,7 +14,7 @@ function FeatureChip({
 }) {
   return (
     <div className="flex items-center gap-2 rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm font-medium whitespace-nowrap backdrop-blur">
-      <span className="text-violet-400">{icon}</span>
+      <span className="text-violet-600 dark:text-violet-400">{icon}</span>
       {label}
     </div>
   );

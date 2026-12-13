@@ -3014,6 +3014,13 @@
     "footerTagline": "Mga boards, tickets at isang AI assistant para sa mga team na gusto ng mas kaunting ingay.",
     "footerProduct": "Produkto",
     "footerLegal": "Legal",
-    "footerAccount": "Account"
+    "footerAccount": "Account",
+    "themeToLight": "Lumipat sa day mode",
+    "themeToDark": "Lumipat sa night mode",
+    "manifesto": "Mabilis ang takbo ng trabaho. Sumasabay ang Kikiboard: mga boards na nauunawaan ng team mo sa isang sulyap, mga tickets na nagpapaliwanag sa sarili at isang assistant na gumagawa ng mga nakakapagod na gawain.",
+    "integrationsEyebrow": "Mga integrasyon",
+    "integrationsHeading": "Nakakonekta sa mga tool na gamit mo na",
+    "integrationsSubtitle": "Mga alerto sa Slack at Discord, mga petsa sa Google Calendar, mga branch at na-merge na pull request mula sa GitHub, at ang sarili mong AI sa pamamagitan ng MCP.",
+    "integrationsEmail": "Email"
   }
 }

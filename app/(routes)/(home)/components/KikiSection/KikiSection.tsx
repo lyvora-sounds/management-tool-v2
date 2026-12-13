@@ -30,7 +30,7 @@ export function KikiSection() {
           <ul className="grid gap-6 sm:grid-cols-2">
             {POINTS.map(({ key, Icon }) => (
               <li key={key} className="flex gap-3">
-                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border border-violet-400/25 bg-violet-500/10 text-violet-300">
+                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border border-violet-400/25 bg-violet-500/10 text-violet-700 dark:text-violet-300">
                   <Icon size={16} aria-hidden />
                 </span>
                 <span>
@@ -47,12 +47,12 @@ export function KikiSection() {
 
         <div className="relative">
           <div aria-hidden className="pointer-events-none absolute -inset-6 -z-10 rounded-[3rem] bg-gradient-to-br from-violet-500/25 via-pink-500/10 to-transparent blur-3xl" />
-          <WindowFrame title={tDemo("task1")}>
+          <WindowFrame title={tDemo("task1")} className="mk-border-beam">
             <div className="space-y-4 p-4 sm:p-6">
               <div className="flex gap-3">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sky-500 text-xs font-bold text-white">{t("kikiMockName")[0]}</span>
                 <div className="rounded-2xl rounded-tl-sm border border-foreground/10 bg-foreground/5 px-4 py-3 text-sm">
-                  <span className="font-medium text-violet-300">{t("kikiMockAsk").split(" ")[0]}</span> {t("kikiMockAsk").split(" ").slice(1).join(" ")}
+                  <span className="font-medium text-violet-700 dark:text-violet-300">{t("kikiMockAsk").split(" ")[0]}</span> {t("kikiMockAsk").split(" ").slice(1).join(" ")}
                 </div>
               </div>
 

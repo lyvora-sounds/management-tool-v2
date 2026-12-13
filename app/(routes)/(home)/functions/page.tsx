@@ -27,7 +27,7 @@ export default async function FuncionesPage() {
         {/* Hero */}
         <div className="px-4 sm:px-8 py-20 text-center max-w-3xl mx-auto">
           <Reveal position="bottom">
-            <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-violet-400/25 bg-violet-500/10 px-3 py-1 text-xs font-medium uppercase tracking-widest text-violet-300">
+            <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-violet-400/25 bg-violet-500/10 px-3 py-1 text-xs font-medium uppercase tracking-widest text-violet-700 dark:text-violet-300">
               <span className="size-1.5 rounded-full bg-violet-400" aria-hidden />
               {t("kicker")}
             </span>
@@ -80,7 +80,7 @@ export default async function FuncionesPage() {
               <Reveal key={title} position="bottom">
                 <GlowCard className="flex flex-col gap-3 rounded-3xl border border-foreground/10 bg-card/50 p-6 backdrop-blur-sm transition-colors">
                   <div className="flex items-center gap-3">
-                    <span className="rounded-xl border border-violet-400/25 bg-violet-500/10 p-2 text-violet-300">
+                    <span className="rounded-xl border border-violet-400/25 bg-violet-500/10 p-2 text-violet-700 dark:text-violet-300">
                       <Icon size={18} />
                     </span>
                     <h3 className="font-semibold text-base">{t(title)}</h3>

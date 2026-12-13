@@ -3014,6 +3014,13 @@
     "footerTagline": "Tableros, tickets y un asistente de IA para equipos que quieren menos ruido.",
     "footerProduct": "Producto",
     "footerLegal": "Legal",
-    "footerAccount": "Cuenta"
+    "footerAccount": "Cuenta",
+    "themeToLight": "Cambiar a modo día",
+    "themeToDark": "Cambiar a modo noche",
+    "manifesto": "El trabajo va rápido. Kikiboard le sigue el ritmo: tableros que tu equipo entiende de un vistazo, tickets que se explican solos y un asistente que se encarga de lo tedioso.",
+    "integrationsEyebrow": "Integraciones",
+    "integrationsHeading": "Conectado con las herramientas que ya usas",
+    "integrationsSubtitle": "Avisos a Slack y Discord, fechas en Google Calendar, ramas y pull requests fusionados desde GitHub, y tu propia IA por MCP.",
+    "integrationsEmail": "Correo"
   }
 }
