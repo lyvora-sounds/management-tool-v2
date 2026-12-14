@@ -45,6 +45,7 @@ import { BoardRoadmap } from "@/app/(routes)/(dashboard)/board/[boardId]/compone
 import { AccountProfileSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/account/AccountProfileSettings";
 import { AccountEmailsSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/account/AccountEmailsSettings";
 import { AccountConnectedSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/account/AccountConnectedSettings";
+import { GoogleCalendarSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/account/GoogleCalendarSettings";
 import { setMockActor, setMockUser } from "./clerk-mock";
 import { BoardImpersonationRuntime } from "@/components/Shared/BoardImpersonationRuntime/BoardImpersonationRuntime";
 import { BoardImpersonationFrame } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardImpersonationFrame/BoardImpersonationFrame";
@@ -685,6 +686,21 @@ export function AccountSettingsStory({
           <AccountProfileSettings locked={locked} />
           <AccountEmailsSettings locked={locked} />
           <AccountConnectedSettings locked={locked} />
+        </div>
+      </ConfirmProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+/** The Google Calendar card of Settings; `outcome` is what the address carries when Google sends the person back. */
+export function GoogleCalendarSettingsStory({ locked = false, outcome = null as string | null }) {
+  const [shown, setShown] = React.useState<string | null>(outcome);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <ConfirmProvider>
+        <Toaster />
+        <div style={{ padding: 24, maxWidth: 640 }}>
+          <GoogleCalendarSettings locked={locked} outcome={shown} onOutcomeShown={() => setShown(null)} />
         </div>
       </ConfirmProvider>
     </NextIntlClientProvider>

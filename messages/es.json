@@ -3186,5 +3186,27 @@
       "refresh": "Actualizar",
       "applied": "Hosting actualizado con la estimación de Infraestructura"
     }
+  },
+  "googleCalendar": {
+    "title": "Google Calendar",
+    "intro": "Tus tickets con fecha de entrega aparecen en un calendario llamado Kikiboard de tu cuenta de Google.",
+    "shared": "Solo los tickets asignados a ti, con fecha de entrega y sin completar. Kikiboard envía la clave, el título y un enlace de vuelta; nunca la descripción ni los comentarios. No puede ver ni cambiar tus otros calendarios.",
+    "connect": "Conectar Google Calendar",
+    "connectAgain": "Conectar de nuevo",
+    "connectedStatus": "Conectado",
+    "syncNow": "Sincronizar ahora",
+    "disconnect": "Desconectar",
+    "disconnectConfirm": "¿Desconectar Google Calendar? Kikiboard deja de actualizarlo. Los eventos que ya están en tu calendario Kikiboard se quedan hasta que los borres en Google.",
+    "needsReconnect": "Google ya no acepta la conexión. Conéctalo de nuevo para mantener tu calendario al día.",
+    "loadFailed": "No se pudo cargar la conexión con Google Calendar.",
+    "connectFailed": "No se pudo iniciar la conexión con Google. Inténtalo de nuevo.",
+    "syncStarted": "Sincronizando tus tickets con Google Calendar.",
+    "syncFailed": "No se pudo iniciar la sincronización. Inténtalo de nuevo.",
+    "disconnected": "Google Calendar desconectado.",
+    "disconnectFailed": "No se pudo desconectar Google Calendar. Inténtalo de nuevo.",
+    "outcomeConnected": "Google Calendar conectado. Se están añadiendo tus tickets.",
+    "outcomeDenied": "No diste acceso, así que no se conectó nada.",
+    "outcomeInvalid": "Ese enlace ya no es válido. Intenta conectar de nuevo.",
+    "outcomeFailed": "Google no pudo terminar la conexión. Inténtalo de nuevo en un momento."
   }
 }

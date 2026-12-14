@@ -3186,5 +3186,27 @@
       "refresh": "Refresh",
       "applied": "Hosting updated from the Infrastructure tab estimate"
     }
+  },
+  "googleCalendar": {
+    "title": "Google Calendar",
+    "intro": "Your tickets with a due date show up in a calendar called Kikiboard in your Google account.",
+    "shared": "Only tickets assigned to you, with a due date and not completed. Kikiboard sends the key, the title and a link back; never the description or the comments. It cannot see or change your other calendars.",
+    "connect": "Connect Google Calendar",
+    "connectAgain": "Connect again",
+    "connectedStatus": "Connected",
+    "syncNow": "Sync now",
+    "disconnect": "Disconnect",
+    "disconnectConfirm": "Disconnect Google Calendar? Kikiboard stops updating it. The events already in your Kikiboard calendar stay until you delete them in Google.",
+    "needsReconnect": "Google no longer accepts the connection. Connect again to keep your calendar up to date.",
+    "loadFailed": "Could not load the Google Calendar connection.",
+    "connectFailed": "Could not start the connection with Google. Try again.",
+    "syncStarted": "Syncing your tickets with Google Calendar.",
+    "syncFailed": "Could not start the sync. Try again.",
+    "disconnected": "Google Calendar disconnected.",
+    "disconnectFailed": "Could not disconnect Google Calendar. Try again.",
+    "outcomeConnected": "Google Calendar connected. Your tickets are being added.",
+    "outcomeDenied": "You did not allow access, so nothing was connected.",
+    "outcomeInvalid": "That link is no longer valid. Try connecting again.",
+    "outcomeFailed": "Google could not finish connecting. Try again in a moment."
   }
 }
