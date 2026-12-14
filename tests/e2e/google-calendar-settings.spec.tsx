@@ -124,6 +124,7 @@ test("impersonating: the buttons that change the connection are off", async ({ m
 for (const [outcome, text] of [
   ["connected", "Google Calendar connected. Your tickets are being added."],
   ["denied", "You did not allow access, so nothing was connected."],
+  ["permission", "Google did not give Kikiboard access to your calendars. Connect again and keep the calendar permission ticked."],
   ["invalid", "That link is no longer valid. Try connecting again."],
   ["failed", "Google could not finish connecting. Try again in a moment."],
 ] as const) {
