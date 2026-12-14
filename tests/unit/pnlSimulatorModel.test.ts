@@ -57,7 +57,8 @@ describe("pnl with cost lines", () => {
   });
 
   it("carries the full cost breakdown on every tier point", () => {
-    const [tier] = tierComparison({ ...DEFAULT_PNL_INPUTS, costLines: DEFAULT_COST_LINES });
+    const tiers = tierComparison({ ...DEFAULT_PNL_INPUTS, costLines: DEFAULT_COST_LINES });
+    const tier = tiers.find((point) => point.customers === 50_000)!;
     expect(tier.breakdown).toEqual({
       hosting: DEFAULT_COST_LINES.find((line) => line.id === "hosting")!.percent! / 100 * tier.revenue,
       paymentFees: 0,
@@ -98,21 +99,21 @@ describe("pnlSimulator model", () => {
     expect(m.paymentFees).toBe(0);
     // Gross Profit = 250,000 - 25,000 - 0 = 225,000
     expect(m.grossProfit).toBe(225_000);
-    // Payroll = 30k + 30k + 6k + 3k = 69,000
-    expect(m.totalPayroll).toBe(69_000);
-    // OpEx = 69k + 20k marketing = 89,000
-    expect(m.totalOpEx).toBe(89_000);
-    // Total Costs = 25k + 0 + 89k = 114,000
-    expect(m.totalCosts).toBe(114_000);
-    // Net Profit = 250,000 - 114,000 = 136,000
-    expect(m.netProfit).toBe(136_000);
-    // Net Margin = 136,000 / 250,000 * 100 = 54.4%
-    expect(m.netMarginPct).toBeCloseTo(54.4, 6);
-    expect(m.annualizedNet).toBe(136_000 * 12);
+    // Payroll = 30k + 30k + 6k + 8k = 74,000
+    expect(m.totalPayroll).toBe(74_000);
+    // OpEx = 74k + 20k marketing = 94,000
+    expect(m.totalOpEx).toBe(94_000);
+    // Total Costs = 25k + 0 + 94k = 119,000
+    expect(m.totalCosts).toBe(119_000);
+    // Net Profit = 250,000 - 119,000 = 131,000
+    expect(m.netProfit).toBe(131_000);
+    // Net Margin = 131,000 / 250,000 * 100 = 52.4%
+    expect(m.netMarginPct).toBeCloseTo(52.4, 6);
+    expect(m.annualizedNet).toBe(131_000 * 12);
     // Contribution Margin / customer = 5 * (1 - 0.10) = 4.50
     expect(m.contributionMarginPerCustomer).toBeCloseTo(4.5, 6);
-    // Break-Even Customers = 89,000 / 4.50 = 19,777.777...
-    expect(m.breakEvenCustomers).toBeCloseTo(89_000 / 4.5, 4);
+    // Break-Even Customers = 94,000 / 4.50
+    expect(m.breakEvenCustomers).toBeCloseTo(94_000 / 4.5, 4);
   });
 
   it("includes payment processing fees (2.9% + $0.30/customer) when toggled ON", () => {
@@ -124,34 +125,53 @@ describe("pnlSimulator model", () => {
     // 250,000 * 0.029 + 50,000 * 0.30 = 7,250 + 15,000 = 22,250
     expect(m.paymentFees).toBeCloseTo(22_250, 6);
     expect(m.grossProfit).toBeCloseTo(202_750, 6);
-    expect(m.totalCosts).toBeCloseTo(136_250, 6);
-    expect(m.netProfit).toBeCloseTo(113_750, 6);
+    expect(m.totalCosts).toBeCloseTo(141_250, 6);
+    expect(m.netProfit).toBeCloseTo(108_750, 6);
     // Contribution margin = 5 * 0.90 - (5 * 0.029 + 0.30) = 4.50 - 0.445 = 4.055
     expect(m.contributionMarginPerCustomer).toBeCloseTo(4.055, 6);
-    expect(m.breakEvenCustomers).toBeCloseTo(89_000 / 4.055, 4);
+    expect(m.breakEvenCustomers).toBeCloseTo(94_000 / 4.055, 4);
   });
 
-  it("defines exact values for all 4 quick-load presets", () => {
-    expect(PNL_PRESETS.map((p) => p.label)).toEqual([
-      "50k Full",
-      "10k Modest",
-      "5k Modest",
-      "2k Modest",
+  it("defines quick-load presets including 100k and 1M", () => {
+    expect(PNL_PRESETS.map((p) => p.id)).toEqual([
+      "1m-scale",
+      "100k-scale",
+      "50k-full",
+      "10k-modest",
+      "5k-modest",
+      "2k-modest",
     ]);
+
+    const at100k = PNL_PRESETS.find((p) => p.id === "100k-scale")!;
+    expect(at100k.inputs.customers).toBe(100_000);
+    const at1m = PNL_PRESETS.find((p) => p.id === "1m-scale")!;
+    expect(at1m.inputs.customers).toBe(1_000_000);
 
     const modest10k = PNL_PRESETS.find((p) => p.id === "10k-modest")!;
     expect(modest10k.inputs.customers).toBe(10_000);
-    expect(modest10k.inputs.foundersPayroll).toBe(9_000);
-    const m10k = computePnl({ ...modest10k.inputs, paymentFeesEnabled: false });
-    // Rev 50k; Infra 5k; Payroll 9+30+6+3 = 48k; OpEx 48+20 = 68k; TotalCosts 73k -> Net -23k
-    expect(m10k.netProfit).toBe(-23_000);
+    expect(modest10k.inputs.foundersPayroll).toBe(15_000);
+    expect(modest10k.inputs.csPayroll).toBe(4_000);
+  });
+
+  it("scales customer support faster than a flat lean curve", () => {
+    const at10k = autoAdjustForScale(10_000, 5, {}, DEFAULT_PNL_INPUTS);
+    const at50k = autoAdjustForScale(50_000, 5, {}, DEFAULT_PNL_INPUTS);
+    const at100k = autoAdjustForScale(100_000, 5, {}, DEFAULT_PNL_INPUTS);
+    const at1m = autoAdjustForScale(1_000_000, 5, {}, DEFAULT_PNL_INPUTS);
+
+    // Roughly 1 CS FTE (~$4k) per ~12-15k self-serve customers once past early stage.
+    expect(at10k.csPayroll).toBeGreaterThanOrEqual(3_000);
+    expect(at50k.csPayroll).toBeGreaterThanOrEqual(8_000);
+    expect(at100k.csPayroll).toBeGreaterThan(at50k.csPayroll);
+    expect(at1m.csPayroll).toBeGreaterThanOrEqual(80_000);
+    expect(at1m.csPayroll).toBeGreaterThan(at100k.csPayroll * 4);
   });
 
   it("handles zero customers and non-positive contribution margin without NaN/Infinity", () => {
     const zeroCustomers = computePnl({ ...DEFAULT_PNL_INPUTS, customers: 0 });
     expect(zeroCustomers.revenue).toBe(0);
     expect(zeroCustomers.netMarginPct).toBe(0);
-    expect(zeroCustomers.netProfit).toBe(-89_000);
+    expect(zeroCustomers.netProfit).toBe(-94_000);
 
     const negativeCm = computePnl({
       ...DEFAULT_PNL_INPUTS,
@@ -202,13 +222,31 @@ describe("pnlSimulator model", () => {
     expect(withPin.foundersPayroll).toBe(small.foundersPayroll);
   });
 
-  it("computes multi-tier comparison across 50k, 10k, 5k, and 2k in fixed and auto modes", () => {
+  it("computes multi-tier comparison across 1M down to 2k in fixed and auto modes", () => {
     const fixed = tierComparison(DEFAULT_PNL_INPUTS, "fixed");
-    expect(fixed.map((p) => p.customers)).toEqual([50_000, 10_000, 5_000, 2_000]);
-    expect(fixed[0]!.netProfit).toBe(136_000);
-    expect(fixed[1]!.netProfit).toBe(50_000 - 5_000 - 89_000); // -44,000
-    expect(fixed[2]!.netProfit).toBe(25_000 - 2_500 - 89_000); // -66,500
-    expect(fixed[3]!.netProfit).toBe(10_000 - 1_000 - 89_000); // -80,000
+    expect(fixed.map((p) => p.customers)).toEqual([
+      1_000_000,
+      100_000,
+      50_000,
+      10_000,
+      5_000,
+      2_000,
+    ]);
+    expect(fixed.map((p) => p.label)).toEqual([
+      "1M",
+      "100k",
+      "50k",
+      "10k",
+      "5k",
+      "2k",
+    ]);
+    const opEx = DEFAULT_PNL_INPUTS.foundersPayroll +
+      DEFAULT_PNL_INPUTS.engineersPayroll +
+      DEFAULT_PNL_INPUTS.productPayroll +
+      DEFAULT_PNL_INPUTS.csPayroll +
+      DEFAULT_PNL_INPUTS.marketingSpend;
+    const at50k = fixed.find((p) => p.customers === 50_000)!;
+    expect(at50k.netProfit).toBe(250_000 - 25_000 - opEx);
 
     const editedHighOpEx = {
       ...DEFAULT_PNL_INPUTS,
@@ -217,11 +255,13 @@ describe("pnlSimulator model", () => {
     };
     const fixedHigh = tierComparison(editedHighOpEx, "fixed");
     const auto = tierComparison(editedHighOpEx, "auto");
+    const auto10k = auto.find((p) => p.customers === 10_000)!;
+    const fixed10k = fixedHigh.find((p) => p.customers === 10_000)!;
     // Auto mode ignores manual slider pins and scales OpEx smoothly per tier
-    expect(auto[1]!.opEx).toBeLessThan(fixedHigh[1]!.opEx);
-    expect(auto[1]!.netProfit).toBeGreaterThan(0);
-    expect(auto[2]!.netProfit).toBeGreaterThan(0);
-    expect(auto[3]!.netProfit).toBeGreaterThan(0);
+    expect(auto10k.opEx).toBeLessThan(fixed10k.opEx);
+    expect(auto10k.netProfit).toBeGreaterThan(0);
+    expect(auto.find((p) => p.customers === 5_000)!.netProfit).toBeGreaterThan(0);
+    expect(auto.find((p) => p.customers === 2_000)!.netProfit).toBeGreaterThan(0);
   });
 
   it("exports structured CSV rows with monthly and annualized figures", () => {
@@ -229,7 +269,7 @@ describe("pnlSimulator model", () => {
     const csv = pnlToCsv(DEFAULT_PNL_INPUTS, m);
     expect(csv).toContain("Line Item,Monthly (USD),Annualized (USD),% of Revenue");
     expect(csv).toContain('"Revenue",250000.00,3000000.00,100.0%');
-    expect(csv).toContain('"Net Profit / (Loss)",136000.00,1632000.00,54.4%');
+    expect(csv).toContain('"Net Profit / (Loss)",131000.00,1572000.00,52.4%');
   });
 });
 

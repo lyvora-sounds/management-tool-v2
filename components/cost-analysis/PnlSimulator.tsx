@@ -757,7 +757,7 @@ export function PnlSimulator() {
               value={inputs.customers}
               min={PNL_INPUT_SPECS.customers.min}
               step={PNL_INPUT_SPECS.customers.step}
-              defaultCeiling={100_000}
+              defaultCeiling={1_000_000}
               detail={t("inputs.customersDetail", { revenue: formatUsd(metrics.revenue) })}
               onChange={(val) => handleScaleChange("customers", val)}
             />
@@ -952,7 +952,7 @@ export function PnlSimulator() {
               min={PNL_INPUT_SPECS.csPayroll.min}
               step={PNL_INPUT_SPECS.csPayroll.step}
               prefix="$"
-              defaultCeiling={25_000}
+              defaultCeiling={100_000}
               detail={t("inputs.perMonthDetail")}
               isPinned={Boolean(pinnedFields.csPayroll)}
               pinnedTitle={t("pinnedField")}

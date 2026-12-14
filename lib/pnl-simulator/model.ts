@@ -73,12 +73,18 @@ export const DEFAULT_PNL_INPUTS: PnlInputs = {
   foundersPayroll: 30_000,
   engineersPayroll: 30_000,
   productPayroll: 6_000,
-  csPayroll: 3_000,
+  csPayroll: 8_000,
   marketingSpend: 20_000,
   paymentFeesEnabled: false,
 };
 
-export type PnlPresetId = "50k-full" | "10k-modest" | "5k-modest" | "2k-modest";
+export type PnlPresetId =
+  | "1m-scale"
+  | "100k-scale"
+  | "50k-full"
+  | "10k-modest"
+  | "5k-modest"
+  | "2k-modest";
 
 export interface PnlPreset {
   id: PnlPresetId;
@@ -87,6 +93,34 @@ export interface PnlPreset {
 }
 
 export const PNL_PRESETS: readonly PnlPreset[] = [
+  {
+    id: "1m-scale",
+    label: "1M customers",
+    inputs: {
+      customers: 1_000_000,
+      arpu: 5,
+      infraPct: 11,
+      foundersPayroll: 55_000,
+      engineersPayroll: 180_000,
+      productPayroll: 28_000,
+      csPayroll: 90_000,
+      marketingSpend: 180_000,
+    },
+  },
+  {
+    id: "100k-scale",
+    label: "100k customers",
+    inputs: {
+      customers: 100_000,
+      arpu: 5,
+      infraPct: 11,
+      foundersPayroll: 42_000,
+      engineersPayroll: 48_000,
+      productPayroll: 12_000,
+      csPayroll: 16_000,
+      marketingSpend: 40_000,
+    },
+  },
   {
     id: "50k-full",
     label: "50k Full",
@@ -97,7 +131,7 @@ export const PNL_PRESETS: readonly PnlPreset[] = [
       foundersPayroll: 30_000,
       engineersPayroll: 30_000,
       productPayroll: 6_000,
-      csPayroll: 3_000,
+      csPayroll: 8_000,
       marketingSpend: 20_000,
     },
   },
@@ -107,12 +141,12 @@ export const PNL_PRESETS: readonly PnlPreset[] = [
     inputs: {
       customers: 10_000,
       arpu: 5,
-      infraPct: 10,
-      foundersPayroll: 9_000,
-      engineersPayroll: 30_000,
-      productPayroll: 6_000,
-      csPayroll: 3_000,
-      marketingSpend: 20_000,
+      infraPct: 9,
+      foundersPayroll: 15_000,
+      engineersPayroll: 12_000,
+      productPayroll: 3_000,
+      csPayroll: 4_000,
+      marketingSpend: 6_000,
     },
   },
   {
@@ -121,12 +155,12 @@ export const PNL_PRESETS: readonly PnlPreset[] = [
     inputs: {
       customers: 5_000,
       arpu: 5,
-      infraPct: 10,
+      infraPct: 8,
       foundersPayroll: 9_000,
-      engineersPayroll: 30_000,
-      productPayroll: 6_000,
-      csPayroll: 3_000,
-      marketingSpend: 20_000,
+      engineersPayroll: 6_000,
+      productPayroll: 0,
+      csPayroll: 2_000,
+      marketingSpend: 3_000,
     },
   },
   {
@@ -135,12 +169,12 @@ export const PNL_PRESETS: readonly PnlPreset[] = [
     inputs: {
       customers: 2_000,
       arpu: 5,
-      infraPct: 10,
-      foundersPayroll: 9_000,
-      engineersPayroll: 30_000,
-      productPayroll: 6_000,
-      csPayroll: 3_000,
-      marketingSpend: 20_000,
+      infraPct: 7,
+      foundersPayroll: 3_000,
+      engineersPayroll: 4_000,
+      productPayroll: 0,
+      csPayroll: 0,
+      marketingSpend: 1_000,
     },
   },
 ];
@@ -156,9 +190,12 @@ interface ScaleAnchor {
 }
 
 /**
- * Calibration curve for a very low-maintenance self-serve B2C workspace tool.
- * At default $5 ARPU, 50k customers aligns directly with the "50k Full" baseline,
- * while smaller tiers stay lean with low CS and compact engineering headcount.
+ * Calibration curve for a self-serve B2C workspace tool.
+ *
+ * Customer support assumes ~1 nearshore CS FTE (~$4k loaded / mo) can cover
+ * about 12–15k paying customers once the product is past early stage. Founders
+ * still cover the first couple thousand. That is leaner than high-touch SaaS,
+ * but denser than the previous curve which understated support at scale.
  */
 const B2C_SCALE_ANCHORS: readonly ScaleAnchor[] = [
   {
@@ -185,7 +222,7 @@ const B2C_SCALE_ANCHORS: readonly ScaleAnchor[] = [
     foundersPayroll: 9_000,
     engineersPayroll: 6_000,
     productPayroll: 0,
-    csPayroll: 500,
+    csPayroll: 2_000,
     marketingSpend: 3_000,
   },
   {
@@ -194,7 +231,7 @@ const B2C_SCALE_ANCHORS: readonly ScaleAnchor[] = [
     foundersPayroll: 15_000,
     engineersPayroll: 12_000,
     productPayroll: 3_000,
-    csPayroll: 1_000,
+    csPayroll: 4_000,
     marketingSpend: 6_000,
   },
   {
@@ -203,7 +240,7 @@ const B2C_SCALE_ANCHORS: readonly ScaleAnchor[] = [
     foundersPayroll: 24_000,
     engineersPayroll: 20_000,
     productPayroll: 5_000,
-    csPayroll: 2_000,
+    csPayroll: 6_000,
     marketingSpend: 12_000,
   },
   {
@@ -212,17 +249,26 @@ const B2C_SCALE_ANCHORS: readonly ScaleAnchor[] = [
     foundersPayroll: 30_000,
     engineersPayroll: 30_000,
     productPayroll: 6_000,
-    csPayroll: 3_000,
+    csPayroll: 8_000,
     marketingSpend: 20_000,
   },
   {
     customers: 100_000,
-    infraPct: 12,
+    infraPct: 11,
     foundersPayroll: 42_000,
-    engineersPayroll: 40_000,
-    productPayroll: 10_000,
-    csPayroll: 5_000,
-    marketingSpend: 35_000,
+    engineersPayroll: 48_000,
+    productPayroll: 12_000,
+    csPayroll: 16_000,
+    marketingSpend: 40_000,
+  },
+  {
+    customers: 1_000_000,
+    infraPct: 11,
+    foundersPayroll: 55_000,
+    engineersPayroll: 180_000,
+    productPayroll: 28_000,
+    csPayroll: 90_000,
+    marketingSpend: 180_000,
   },
 ];
 
@@ -465,11 +511,22 @@ export function computePnl(inputs: PnlInputs): PnlMetrics {
 }
 
 export const COMPARISON_CUSTOMER_TIERS = [
+  1_000_000,
+  100_000,
   50_000,
   10_000,
   5_000,
   2_000,
 ] as const;
+
+function formatTierLabel(customers: number): string {
+  if (customers >= 1_000_000) {
+    const millions = customers / 1_000_000;
+    return Number.isInteger(millions) ? `${millions}M` : `${millions}M`;
+  }
+  if (customers >= 1_000) return `${customers / 1_000}k`;
+  return String(customers);
+}
 
 export type TierComparisonMode = "fixed" | "auto";
 
@@ -508,7 +565,7 @@ export function tierComparison(
     const metrics = computePnl(scenarioInputs);
     return {
       customers: tierCustomers,
-      label: `${tierCustomers / 1_000}k`,
+      label: formatTierLabel(tierCustomers),
       revenue: metrics.revenue,
       variableCosts: metrics.infrastructure + metrics.paymentFees + metrics.clerk,
       opEx: metrics.totalOpEx,

@@ -159,7 +159,7 @@ export const DEFAULT_COST_LINES: CostLine[] = [
     name: "Customer service payroll",
     category: "payroll",
     driver: "fixed",
-    amount: 3_000,
+    amount: 8_000,
   },
   {
     id: "marketing",
