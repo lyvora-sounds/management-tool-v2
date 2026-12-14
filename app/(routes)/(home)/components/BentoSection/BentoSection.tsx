@@ -26,6 +26,7 @@ import {
   subtasks,
 } from "./BentoSection.data";
 import { Reveal } from "@/components/Shared/Reveal/Reveal";
+import { SectionHeading } from "@/components/Shared/Marketing/SectionHeading";
 
 const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
@@ -44,14 +45,13 @@ function TaskCard({
     <figure
       className={cn(
         "relative w-44 cursor-pointer overflow-hidden rounded-xl border p-3",
-        "border-gray-950/[.1] bg-gray-950/[.01] hover:bg-gray-950/[.05]",
-        "dark:border-gray-50/[.1] dark:bg-gray-50/[.10] dark:hover:bg-gray-50/[.15]",
+        "border-foreground/10 bg-foreground/[0.06] hover:bg-foreground/[0.12]",
         "transform-gpu blur-[1px] transition-all duration-300 ease-out hover:blur-none",
       )}
     >
       <div className="flex items-center gap-2">
         {done ? (
-          <CheckCircle2 size={13} className="text-primary shrink-0" />
+          <CheckCircle2 size={13} className="text-violet-600 dark:text-violet-400 shrink-0" />
         ) : (
           <Circle size={13} className="text-muted-foreground shrink-0" />
         )}
@@ -101,7 +101,7 @@ function NotifItem({
 }) {
   return (
     <div className="flex items-center gap-2.5 rounded-lg border bg-card px-3 py-2 w-64 shadow-sm">
-      <span className="text-primary shrink-0">{icon}</span>
+      <span className="text-violet-600 dark:text-violet-400 shrink-0">{icon}</span>
       <span className="text-xs flex-1 truncate">{msg}</span>
       <span className="text-[10px] text-muted-foreground shrink-0">{time}</span>
     </div>
@@ -167,14 +167,14 @@ function ProgressBackground() {
       {/* mini stats row */}
       <div className="flex justify-between text-[10px] text-muted-foreground mb-1">
         <span>{t("bentoThisWeek")}</span>
-        <span className="text-primary font-semibold">{t("bentoCompletedCount")}</span>
+        <span className="text-violet-600 dark:text-violet-400 font-semibold">{t("bentoCompletedCount")}</span>
       </div>
       {/* bars */}
       <div className="flex items-end gap-1.5" style={{ height: MAX_BAR_PX }}>
         {bars.map((h, i) => (
           <div
             key={i}
-            className="flex-1 rounded-t-md bg-primary/80"
+            className="flex-1 rounded-t-md bg-violet-500"
             style={{ height: `${Math.round((h / 100) * MAX_BAR_PX)}px` }}
           />
         ))}
@@ -237,7 +237,7 @@ function SubtasksBackground() {
       </div>
       <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden mb-2">
         <div
-          className="h-full bg-primary rounded-full"
+          className="h-full bg-violet-500 rounded-full"
           style={{ width: "40%" }}
         />
       </div>
@@ -247,7 +247,7 @@ function SubtasksBackground() {
           className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2"
         >
           {s.done ? (
-            <CheckCircle2 size={13} className="text-primary shrink-0" />
+            <CheckCircle2 size={13} className="text-violet-600 dark:text-violet-400 shrink-0" />
           ) : (
             <Circle size={13} className="text-muted-foreground shrink-0" />
           )}
@@ -282,7 +282,7 @@ function CalendarBackground() {
             className={cn(
               "h-8 rounded-md flex items-center justify-center text-[10px]",
               highlighted.includes(i)
-                ? "bg-primary text-primary-foreground font-semibold"
+                ? "bg-primary text-violet-600 dark:text-violet-400-foreground font-semibold"
                 : "bg-muted",
             )}
           >
@@ -296,6 +296,7 @@ function CalendarBackground() {
 
 export function BentoSection() {
   const t = useTranslations("home");
+  const tl = useTranslations("landing");
 
   const features = [
     {
@@ -365,14 +366,12 @@ export function BentoSection() {
 
   return (
     <Reveal position="right" className="px-4 sm:px-8 py-20 max-w-6xl mx-auto">
-      <div className="text-center mb-12">
-        <h2 className="text-3xl sm:text-4xl font-bold mb-3">
-          {t("bentoHeading")}
-        </h2>
-        <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-          {t("bentoSubtitle")}
-        </p>
-      </div>
+      <SectionHeading
+        className="mb-12"
+        eyebrow={tl("bentoEyebrow")}
+        title={t("bentoHeading")}
+        subtitle={t("bentoSubtitle")}
+      />
       <BentoGrid>
         {features.map((f) => (
           <BentoCard key={f.name} {...f} />

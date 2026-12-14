@@ -502,3 +502,97 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ── Public site ─────────────────────────────────────────────────────────── */
+@keyframes mk-drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(7%, 6%, 0) scale(1.1); }
+}
+@keyframes mk-drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-9%, 8%, 0) scale(1.12); }
+}
+@keyframes mk-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.mk-drift-a { animation: mk-drift-a 22s ease-in-out infinite; }
+.mk-drift-b { animation: mk-drift-b 28s ease-in-out infinite; }
+.mk-float { animation: mk-float 7s ease-in-out infinite; }
+.mk-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, #000 25%, transparent 75%);
+}
+/* A card whose border and surface light up around the pointer. */
+.mk-glow-card { position: relative; --mx: 50%; --my: 0%; }
+.mk-glow-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--mx) var(--my), rgb(167 139 250 / 0.8), transparent 70%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box xor, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.mk-glow-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(360px circle at var(--mx) var(--my), rgb(139 92 246 / 0.12), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.mk-glow-card:hover::before,
+.mk-glow-card:hover::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .mk-anim, .mk-float { animation: none !important; }
+}
+
+/* Beams: a bright dash travels along a faint line (paths use pathLength="100"). */
+@keyframes mk-beam { from { stroke-dashoffset: 100; } to { stroke-dashoffset: -100; } }
+.mk-beam { stroke-dasharray: 14 86; animation: mk-beam 3.2s linear infinite; }
+
+/* A light that travels around a rounded border. */
+@property --mk-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes mk-spin { to { --mk-angle: 360deg; } }
+.mk-border-beam { position: relative; }
+.mk-border-beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--mk-angle), transparent 0 75%, rgb(139 92 246), transparent);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box xor, linear-gradient(#000 0 0);
+  animation: mk-spin 6s linear infinite;
+  pointer-events: none;
+}
+
+/* The 3D marquee's columns: the content is twice as tall as needed and slides by half, so the loop is seamless. */
+@keyframes mk-scroll-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes mk-scroll-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+.mk-scroll-up { animation: mk-scroll-up var(--mk-duration, 40s) linear infinite; }
+.mk-scroll-down { animation: mk-scroll-down var(--mk-duration, 40s) linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .mk-beam, .mk-border-beam::after, .mk-scroll-up, .mk-scroll-down { animation: none !important; }
+}
+
+/* A single colour that drifts slowly between violet, sky and pink (the big name in the footer). */
+@keyframes mk-tone {
+  0%, 100% { color: rgb(139 92 246); }
+  33% { color: rgb(14 165 233); }
+  66% { color: rgb(236 72 153); }
+}
+.mk-tone { color: rgb(139 92 246); animation: mk-tone 16s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .mk-tone { animation: none !important; } }

@@ -13,8 +13,8 @@ function FeatureChip({
   label: string;
 }) {
   return (
-    <div className="flex items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-medium shadow-sm whitespace-nowrap">
-      <span className="text-primary">{icon}</span>
+    <div className="flex items-center gap-2 rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm font-medium whitespace-nowrap backdrop-blur">
+      <span className="text-violet-600 dark:text-violet-400">{icon}</span>
       {label}
     </div>
   );

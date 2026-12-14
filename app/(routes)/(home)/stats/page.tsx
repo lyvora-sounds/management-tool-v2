@@ -3,6 +3,7 @@ import { HomeNavbar } from "@/components/Shared/HomeNavbar/HomeNavbar";
 import { HomeFooter } from "@/components/Shared/HomeFooter/HomeFooter";
 import { CTASection } from "../components/CTASection/CTASection";
 import { NumberTicker } from "@/components/ui/number-ticker";
+import { GlowCard } from "@/components/Shared/Marketing/GlowCard";
 import { Reveal } from "@/components/Shared/Reveal/Reveal";
 import { mainStats, benefits, pillars } from "./data";
 
@@ -19,10 +20,11 @@ export default async function EstadisticasPage() {
           position="bottom"
           className="px-4 sm:px-8 py-20 text-center max-w-3xl mx-auto"
         >
-          <p className="text-sm font-medium text-muted-foreground uppercase tracking-widest mb-4">
-            {t("kicker")}
-          </p>
-          <h1 className="text-4xl sm:text-5xl font-bold leading-tight mb-4">
+          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-violet-400/25 bg-violet-500/10 px-3 py-1 text-xs font-medium uppercase tracking-widest text-violet-700 dark:text-violet-300">
+              <span className="size-1.5 rounded-full bg-violet-400" aria-hidden />
+              {t("kicker")}
+            </span>
+          <h1 className="text-4xl sm:text-6xl font-bold leading-tight tracking-tight mb-4">
             {t("title")}
           </h1>
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">
@@ -31,8 +33,8 @@ export default async function EstadisticasPage() {
         </Reveal>
 
         {/* Main stats */}
-        <Reveal position="bottom" className="border-y bg-muted/30 py-20">
-          <div className="max-w-5xl mx-auto px-4 grid grid-cols-2 sm:grid-cols-4 gap-8 text-center">
+        <Reveal position="bottom" className="px-4 py-10 sm:px-8">
+          <div className="mx-auto grid max-w-5xl grid-cols-2 gap-y-10 overflow-hidden rounded-3xl border border-foreground/10 bg-card/40 px-4 py-12 text-center backdrop-blur sm:grid-cols-4">
             {mainStats.map(({ value, suffix, label, desc }) => (
               <div key={label} className="flex flex-col gap-2">
                 <div className="text-4xl sm:text-5xl font-bold flex items-end justify-center gap-0.5">
@@ -62,9 +64,9 @@ export default async function EstadisticasPage() {
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {benefits.map(({ Icon, title, value, desc }) => (
               <Reveal key={title} position="bottom">
-                <div className="p-6 rounded-xl border bg-card hover:shadow-md transition-shadow flex flex-col gap-3">
+                <GlowCard className="flex flex-col gap-3 rounded-3xl border border-foreground/10 bg-card/50 p-6 backdrop-blur-sm">
                   <div className="flex items-center gap-3">
-                    <span className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
+                    <span className="shrink-0 rounded-xl border border-violet-400/25 bg-violet-500/10 p-2 text-violet-700 dark:text-violet-300">
                       <Icon size={18} />
                     </span>
                     <span className="text-sm font-medium text-muted-foreground">
@@ -75,14 +77,14 @@ export default async function EstadisticasPage() {
                   <p className="text-sm text-muted-foreground leading-relaxed">
                     {t(desc)}
                   </p>
-                </div>
+                </GlowCard>
               </Reveal>
             ))}
           </div>
         </section>
 
         {/* Pillars */}
-        <section className="border-t bg-muted/20 px-4 sm:px-8 py-20">
+        <section className="px-4 py-20 sm:px-8">
           <div className="max-w-5xl mx-auto">
             <Reveal position="bottom" className="text-center mb-14">
               <h2 className="text-2xl sm:text-3xl font-bold mb-3">
@@ -96,9 +98,9 @@ export default async function EstadisticasPage() {
             <div className="grid gap-6 sm:grid-cols-3">
               {pillars.map(({ Icon, title, points }) => (
                 <Reveal key={title} position="bottom">
-                  <div className="p-6 rounded-xl border bg-card flex flex-col gap-4">
+                  <GlowCard className="flex flex-col gap-4 rounded-3xl border border-foreground/10 bg-card/50 p-6 backdrop-blur-sm">
                     <div className="flex items-center gap-3">
-                      <span className="p-2 rounded-lg bg-primary/10 text-primary">
+                      <span className="rounded-xl border border-violet-400/25 bg-violet-500/10 p-2 text-violet-700 dark:text-violet-300">
                         <Icon size={18} />
                       </span>
                       <h3 className="font-semibold">{t(title)}</h3>
@@ -109,12 +111,12 @@ export default async function EstadisticasPage() {
                           key={p}
                           className="flex items-start gap-2 text-sm text-muted-foreground"
                         >
-                          <span className="mt-1 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500" />
                           {t(p)}
                         </li>
                       ))}
                     </ul>
-                  </div>
+                  </GlowCard>
                 </Reveal>
               ))}
             </div>

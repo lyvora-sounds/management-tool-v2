@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 619 737">
+  <style>
+    path, circle { fill: #09090b; }
+    @media (prefers-color-scheme: dark) { path, circle { fill: #fafafa; } }
+  </style>
+  <circle cx="142" cy="132" r="123"/>
+  <circle cx="455" cy="132" r="123"/>
+  <path d="M59 728H208A40 40 0 0 0 248 688V440C248 430 245 425 240 420C222 368 182 333 133.5 333C85 333 45 368 27 420C22 425 19 430 19 440V688A40 40 0 0 0 59 728Z"/>
+  <path d="M395 333H500C560 333 600 420 600 530C600 640 560 728 500 728H395A40 40 0 0 1 355 688V373A40 40 0 0 1 395 333Z"/>
+</svg>

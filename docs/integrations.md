@@ -140,3 +140,15 @@ journaled across all affected tickets; reverts check nested state for later
 edits. System IDs/timestamps and calendar integration IDs remain read-only.
 See `mcp/README.md` for request shapes, upload limits, retained blobs and client
 tool refresh after deployment.
+
+## Brand logos on the public site
+
+The integrations section of the home page (`IntegrationsSection`) names Slack, Discord, Google Calendar, GitHub, ChatGPT, Claude and Cursor and draws a generic icon for each. A real logo is shown instead when `lib/brandLogos.ts` has an entry for it, pointing to a file in `public/brands/`; with no entries the icons are used. A line under the section says the names are the owners' trademarks and that Kikiboard is not affiliated with them.
+
+Rules to follow when adding one (they differ by owner, and none of this is legal advice):
+
+- Take the file from the owner's own brand kit, unaltered (no recolouring, cropping, effects or redrawing), and keep it smaller and less prominent than Kikiboard's own mark. Several owners say so explicitly.
+- Show it only to say that Kikiboard works with the tool, never as if the owner sponsored, partnered with or endorsed Kikiboard.
+- Do not put two owners' logos together as a lockup, and do not use a logo in the name of a product, a button that looks like the owner's, or anything sold.
+- Check each owner's page first: Slack (`slack.com/brand-guidelines` and its media kit; asks for its own files and no co-branding), Discord (`discord.com/branding`), GitHub (its logos and usage page), Google (product icon guidelines in the brand resource center; use approved artwork only), OpenAI (`openai.com/brand`; use as provided, no more prominent than your own marks, and permission for the logo on request), Anthropic (trademark guidelines; use of its marks in partner material needs written approval) and Cursor (`cursor.com/brand`).
+- For ChatGPT, Claude and Cursor, which Kikiboard only reaches through MCP and is not partnered with, the safest choice is to keep the generic icon unless the owner has agreed.

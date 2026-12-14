@@ -1,25 +1,35 @@
 "use client";
 
-import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { CtaLink } from "@/components/Shared/Marketing/CtaLink";
+import { ThreeDMarquee } from "@/components/Shared/Marketing/ThreeDMarquee";
 import { Reveal } from "@/components/Shared/Reveal/Reveal";
+import { marqueeColumns } from "./MarqueeTiles";
 
 export function CTASection() {
   const t = useTranslations("home");
 
   return (
-    <Reveal position="right" className="px-4 py-28 flex flex-col items-center text-center gap-6">
-      <h2 className="text-3xl sm:text-5xl font-bold max-w-2xl leading-tight">
-        {t("ctaHeading")}{" "}
-        <span className="text-primary">{t("ctaToday")}</span>
-      </h2>
-      <p className="text-muted-foreground text-lg max-w-md">
-        {t("ctaSubtitle")}
-      </p>
-      <Link href="/sign-in">
-        <InteractiveHoverButton>{t("ctaButton")}</InteractiveHoverButton>
-      </Link>
+    <Reveal position="scale" className="px-4 pb-28 pt-8 sm:px-8">
+      <div className="mk-border-beam relative isolate mx-auto flex max-w-5xl flex-col items-center gap-6 overflow-hidden rounded-[2rem] border border-foreground/10 bg-card/50 px-6 py-28 text-center">
+        {/* The product, drawn and tilted, sliding by behind the words. */}
+        <ThreeDMarquee
+          columns={marqueeColumns()}
+          className="absolute left-1/2 top-1/2 -z-20 h-[240%] w-[150%] -translate-x-1/2 -translate-y-1/2 opacity-60"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_65%_70%_at_50%_50%,color-mix(in_oklab,var(--background)_94%,transparent)_30%,transparent_100%)]"
+        />
+        <h2 className="max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+          {t("ctaHeading")}{" "}
+          <span className="text-violet-600 dark:text-violet-400">
+            {t("ctaToday")}
+          </span>
+        </h2>
+        <p className="max-w-md text-lg text-muted-foreground">{t("ctaSubtitle")}</p>
+        <CtaLink href="/sign-up">{t("ctaButton")}</CtaLink>
+      </div>
     </Reveal>
   );
 }
