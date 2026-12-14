@@ -3064,10 +3064,11 @@
   "investorsPortal": {
     "eyebrow": "Kikiboard · Investors",
     "title": "Portal ng mga Investor",
-    "subtitle": "Unit economics, pag-scale ng cloud infrastructure, at interactive na SaaS P&L simulator.",
+    "subtitle": "Architecture overview, unit economics, cloud scaling, at interactive SaaS P&L modeling.",
     "tabsAriaLabel": "Mga seksyon ng investors portal",
     "tabs": {
-      "cost": "Gastos sa Infrastructure",
+      "architecture": "Architecture",
+      "cost": "Infrastructure Cost",
       "pnl": "SaaS P&L Simulator"
     }
   },
@@ -3218,5 +3219,58 @@
     "outcomeInvalid": "Hindi na wasto ang link na iyon. Subukang kumonekta muli.",
     "outcomeFailed": "Hindi natapos ng Google ang pagkonekta. Subukan muli sa ilang sandali.",
     "outcomePermission": "Hindi nagbigay ang Google ng access sa Kikiboard sa iyong mga calendar. Kumonekta muli at panatilihing may tsek ang permiso sa calendar."
+  },
+  "infrastructureDesign": {
+    "hero": {
+      "eyebrow": "Paano kami nagtatayo",
+      "title": "Infrastructure na lean, mabilis, at secure.",
+      "body": "Hinahati ng Kikiboard ang produkto sa Vercel UI at Cloud Run API, kasama ang Neon, Clerk, R2, at Resend. Ipinapakita ng mga diagram ang totoong production shape.",
+      "chips": {
+        "lean": "Scale to zero",
+        "fast": "Edge + pooled data",
+        "secure": "OIDC · private objects"
+      }
+    },
+    "system": {
+      "eyebrow": "01 · System map",
+      "title": "Paano magkakonekta ang mga bahagi",
+      "body": "Ang browser ay kausap ang Next.js app sa Vercel. Ang authenticated work ay papunta sa kiki-api sa Cloud Run, na may-ari ng database, files, email, at webhooks.",
+      "bullets": {
+        "edge": "Clerk ang may hawak ng identity; hindi nakikita ng UI ang database credentials.",
+        "api": "Isang API ang nag-a-apply ng migrations, nagche-check ng board access, at kausap ang providers.",
+        "data": "Neon para sa Postgres, Cloudflare R2 para sa private files, Resend para sa mail."
+      }
+    },
+    "cost": {
+      "eyebrow": "02 · Cost discipline",
+      "title": "Murang tumakbo kapag tahimik",
+      "body": "Nagbabayad kami sa demand, hindi sa walang-laman na containers. Pwedeng mag-zero ang API, nasa Vercel ang UI, at pwedeng iwasan ang proxy egress sa file downloads.",
+      "bullets": {
+        "scaleZero": "Cloud Run min instances = 0 para hindi magbayad ng warm box buong araw.",
+        "cap": "Max na tatlong API instances ang naglalagay ng ceiling sa bill.",
+        "r2": "Optional R2 presigned URLs para hindi dumaan ang attachments sa Cloud Run."
+      }
+    },
+    "performance": {
+      "eyebrow": "03 · Performance",
+      "title": "Latency kung saan ito nararamdaman",
+      "body": "May global CDN ang UI. Pinananatili ng API ang CPU habang buhay ang instance, at pinapagaan ng Neon pooler ang connections.",
+      "bullets": {
+        "cdn": "Malapit sa user ang UI sa Vercel edge.",
+        "cpu": "Ang warm API CPU ay para sa SSE, triage, at MCP-style work.",
+        "pool": "Pooled Neon para sa requests; direct URL para sa migrations lang."
+      }
+    },
+    "security": {
+      "eyebrow": "04 · Cybersecurity",
+      "title": "Least privilege bilang default",
+      "body": "GitHub OIDC papuntang GCP ang deploys — walang service-account keys. Nasa Secret Manager ang secrets. Private ang objects; signed ang webhooks; allowlist ang CORS.",
+      "bullets": {
+        "identity": "Clerk sessions at optional MFA; bine-verify ng API ang bearer sa bawat call.",
+        "secrets": "Secret Manager; hiwalay ang staging at production GCP projects.",
+        "isolation": "Private R2, Svix-signed Clerk webhooks, locked CORS at authorized parties."
+      }
+    },
+    "footnote": "Inilalarawan ng mga diagram ang production topology sa kiki-infra at kiki-api. Ang prices sa Cost tab ay models, hindi live invoices."
   }
 }
