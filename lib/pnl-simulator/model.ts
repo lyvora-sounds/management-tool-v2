@@ -18,10 +18,31 @@ export interface PnlInputs {
   productPayroll: number;
   csPayroll: number;
   marketingSpend: number;
+  /** People-ops / HR tooling and contractors (near $0 while the company is tiny). */
+  hrSpend: number;
+  /** Counsel, filings, contracts — modest in UAE for a small entity. */
+  legalSpend: number;
+  /** Compliance tooling and audits (SOC 2 / ISO grow later). */
+  complianceSpend: number;
+  /**
+   * Corporate income tax rate applied to taxable profit.
+   * UAE federal CT is typically 9% above the free allowance.
+   */
+  incomeTaxPct: number;
+  /**
+   * Annual pretax profit that stays tax-free (USD).
+   * Defaults near AED 375,000 (~$102k) for UAE corporate tax.
+   */
+  incomeTaxFreeAnnual: number;
   paymentFeesEnabled: boolean;
   /** When set, costs come from these lines instead of the fixed fields above. */
   costLines?: CostLine[];
 }
+
+/** Approx USD for AED 375,000 UAE corporate-tax free allowance. */
+export const UAE_CT_FREE_ANNUAL_USD = 102_000;
+/** Standard UAE corporate tax rate above the free allowance. */
+export const UAE_CT_RATE_PCT = 9;
 
 export type AutoAdjustableField =
   | "infraPct"
@@ -29,7 +50,10 @@ export type AutoAdjustableField =
   | "engineersPayroll"
   | "productPayroll"
   | "csPayroll"
-  | "marketingSpend";
+  | "marketingSpend"
+  | "hrSpend"
+  | "legalSpend"
+  | "complianceSpend";
 
 export const AUTO_ADJUSTABLE_FIELDS: readonly AutoAdjustableField[] = [
   "infraPct",
@@ -38,6 +62,9 @@ export const AUTO_ADJUSTABLE_FIELDS: readonly AutoAdjustableField[] = [
   "productPayroll",
   "csPayroll",
   "marketingSpend",
+  "hrSpend",
+  "legalSpend",
+  "complianceSpend",
 ];
 
 export interface InputFieldSpec {
@@ -64,6 +91,11 @@ export const PNL_INPUT_SPECS: Record<
   productPayroll: { key: "productPayroll", min: 0, step: 500 },
   csPayroll: { key: "csPayroll", min: 0, step: 500 },
   marketingSpend: { key: "marketingSpend", min: 0, step: 1_000 },
+  hrSpend: { key: "hrSpend", min: 0, step: 250 },
+  legalSpend: { key: "legalSpend", min: 0, step: 100 },
+  complianceSpend: { key: "complianceSpend", min: 0, step: 100 },
+  incomeTaxPct: { key: "incomeTaxPct", min: 0, max: 100, step: 0.5 },
+  incomeTaxFreeAnnual: { key: "incomeTaxFreeAnnual", min: 0, step: 1_000 },
 };
 
 export const DEFAULT_PNL_INPUTS: PnlInputs = {
@@ -75,6 +107,11 @@ export const DEFAULT_PNL_INPUTS: PnlInputs = {
   productPayroll: 6_000,
   csPayroll: 8_000,
   marketingSpend: 20_000,
+  hrSpend: 3_000,
+  legalSpend: 1_500,
+  complianceSpend: 1_200,
+  incomeTaxPct: UAE_CT_RATE_PCT,
+  incomeTaxFreeAnnual: UAE_CT_FREE_ANNUAL_USD,
   paymentFeesEnabled: false,
 };
 
@@ -92,6 +129,11 @@ export interface PnlPreset {
   inputs: Omit<PnlInputs, "paymentFeesEnabled">;
 }
 
+const TAX_DEFAULTS = {
+  incomeTaxPct: UAE_CT_RATE_PCT,
+  incomeTaxFreeAnnual: UAE_CT_FREE_ANNUAL_USD,
+} as const;
+
 export const PNL_PRESETS: readonly PnlPreset[] = [
   {
     id: "1m-scale",
@@ -105,6 +147,10 @@ export const PNL_PRESETS: readonly PnlPreset[] = [
       productPayroll: 28_000,
       csPayroll: 90_000,
       marketingSpend: 180_000,
+      hrSpend: 25_000,
+      legalSpend: 12_000,
+      complianceSpend: 10_000,
+      ...TAX_DEFAULTS,
     },
   },
   {
@@ -119,6 +165,10 @@ export const PNL_PRESETS: readonly PnlPreset[] = [
       productPayroll: 12_000,
       csPayroll: 16_000,
       marketingSpend: 40_000,
+      hrSpend: 6_000,
+      legalSpend: 3_000,
+      complianceSpend: 2_500,
+      ...TAX_DEFAULTS,
     },
   },
   {
@@ -133,6 +183,10 @@ export const PNL_PRESETS: readonly PnlPreset[] = [
       productPayroll: 6_000,
       csPayroll: 8_000,
       marketingSpend: 20_000,
+      hrSpend: 3_000,
+      legalSpend: 1_500,
+      complianceSpend: 1_200,
+      ...TAX_DEFAULTS,
     },
   },
   {
@@ -147,6 +201,10 @@ export const PNL_PRESETS: readonly PnlPreset[] = [
       productPayroll: 3_000,
       csPayroll: 4_000,
       marketingSpend: 6_000,
+      hrSpend: 500,
+      legalSpend: 600,
+      complianceSpend: 400,
+      ...TAX_DEFAULTS,
     },
   },
   {
@@ -161,6 +219,10 @@ export const PNL_PRESETS: readonly PnlPreset[] = [
       productPayroll: 0,
       csPayroll: 2_000,
       marketingSpend: 3_000,
+      hrSpend: 0,
+      legalSpend: 400,
+      complianceSpend: 200,
+      ...TAX_DEFAULTS,
     },
   },
   {
@@ -175,6 +237,10 @@ export const PNL_PRESETS: readonly PnlPreset[] = [
       productPayroll: 0,
       csPayroll: 0,
       marketingSpend: 1_000,
+      hrSpend: 0,
+      legalSpend: 300,
+      complianceSpend: 100,
+      ...TAX_DEFAULTS,
     },
   },
 ];
@@ -187,6 +253,9 @@ interface ScaleAnchor {
   productPayroll: number;
   csPayroll: number;
   marketingSpend: number;
+  hrSpend: number;
+  legalSpend: number;
+  complianceSpend: number;
 }
 
 /**
@@ -196,6 +265,9 @@ interface ScaleAnchor {
  * about 12–15k paying customers once the product is past early stage. Founders
  * still cover the first couple thousand. That is leaner than high-touch SaaS,
  * but denser than the previous curve which understated support at scale.
+ *
+ * Legal stays a light UAE-entity burden early (filings, contracts). HR stays
+ * near zero until headcount needs people-ops. Compliance ramps with audits.
  */
 const B2C_SCALE_ANCHORS: readonly ScaleAnchor[] = [
   {
@@ -206,6 +278,9 @@ const B2C_SCALE_ANCHORS: readonly ScaleAnchor[] = [
     productPayroll: 0,
     csPayroll: 0,
     marketingSpend: 500,
+    hrSpend: 0,
+    legalSpend: 200,
+    complianceSpend: 0,
   },
   {
     customers: 2_000,
@@ -215,6 +290,9 @@ const B2C_SCALE_ANCHORS: readonly ScaleAnchor[] = [
     productPayroll: 0,
     csPayroll: 0,
     marketingSpend: 1_000,
+    hrSpend: 0,
+    legalSpend: 300,
+    complianceSpend: 100,
   },
   {
     customers: 5_000,
@@ -224,6 +302,9 @@ const B2C_SCALE_ANCHORS: readonly ScaleAnchor[] = [
     productPayroll: 0,
     csPayroll: 2_000,
     marketingSpend: 3_000,
+    hrSpend: 0,
+    legalSpend: 400,
+    complianceSpend: 200,
   },
   {
     customers: 10_000,
@@ -233,6 +314,9 @@ const B2C_SCALE_ANCHORS: readonly ScaleAnchor[] = [
     productPayroll: 3_000,
     csPayroll: 4_000,
     marketingSpend: 6_000,
+    hrSpend: 500,
+    legalSpend: 600,
+    complianceSpend: 400,
   },
   {
     customers: 25_000,
@@ -242,6 +326,9 @@ const B2C_SCALE_ANCHORS: readonly ScaleAnchor[] = [
     productPayroll: 5_000,
     csPayroll: 6_000,
     marketingSpend: 12_000,
+    hrSpend: 1_500,
+    legalSpend: 1_000,
+    complianceSpend: 800,
   },
   {
     customers: 50_000,
@@ -251,6 +338,9 @@ const B2C_SCALE_ANCHORS: readonly ScaleAnchor[] = [
     productPayroll: 6_000,
     csPayroll: 8_000,
     marketingSpend: 20_000,
+    hrSpend: 3_000,
+    legalSpend: 1_500,
+    complianceSpend: 1_200,
   },
   {
     customers: 100_000,
@@ -260,6 +350,9 @@ const B2C_SCALE_ANCHORS: readonly ScaleAnchor[] = [
     productPayroll: 12_000,
     csPayroll: 16_000,
     marketingSpend: 40_000,
+    hrSpend: 6_000,
+    legalSpend: 3_000,
+    complianceSpend: 2_500,
   },
   {
     customers: 1_000_000,
@@ -269,6 +362,9 @@ const B2C_SCALE_ANCHORS: readonly ScaleAnchor[] = [
     productPayroll: 28_000,
     csPayroll: 90_000,
     marketingSpend: 180_000,
+    hrSpend: 25_000,
+    legalSpend: 12_000,
+    complianceSpend: 10_000,
   },
 ];
 
@@ -355,6 +451,18 @@ export function autoAdjustForScale(
       "marketingSpend",
       interpolateAnchor(safeCustomers, "marketingSpend") * teamIncomeMultiplier,
     ),
+    hrSpend: snapToSpec(
+      "hrSpend",
+      interpolateAnchor(safeCustomers, "hrSpend") * teamIncomeMultiplier,
+    ),
+    legalSpend: snapToSpec(
+      "legalSpend",
+      interpolateAnchor(safeCustomers, "legalSpend") * teamIncomeMultiplier,
+    ),
+    complianceSpend: snapToSpec(
+      "complianceSpend",
+      interpolateAnchor(safeCustomers, "complianceSpend") * teamIncomeMultiplier,
+    ),
   };
 
   return {
@@ -375,7 +483,27 @@ export function autoAdjustForScale(
     marketingSpend: pinned.marketingSpend
       ? current.marketingSpend
       : recommended.marketingSpend,
+    hrSpend: pinned.hrSpend ? current.hrSpend : recommended.hrSpend,
+    legalSpend: pinned.legalSpend ? current.legalSpend : recommended.legalSpend,
+    complianceSpend: pinned.complianceSpend
+      ? current.complianceSpend
+      : recommended.complianceSpend,
   };
+}
+
+/**
+ * Monthly corporate income tax from annual pretax profit, free annual allowance,
+ * and a flat rate (UAE-style: 0% under the allowance, then `ratePct`).
+ */
+export function computeIncomeTaxMonthly(
+  pretaxMonthly: number,
+  ratePct: number,
+  freeAnnualUsd: number,
+): number {
+  if (ratePct <= 0 || pretaxMonthly <= 0) return 0;
+  const annualPretax = pretaxMonthly * 12;
+  const taxable = Math.max(0, annualPretax - Math.max(0, freeAnnualUsd));
+  return (taxable * (ratePct / 100)) / 12;
 }
 
 export interface PnlMetrics {
@@ -385,7 +513,13 @@ export interface PnlMetrics {
   grossProfit: number;
   totalPayroll: number;
   totalOpEx: number;
+  /** Operating costs only (no income tax). */
   totalCosts: number;
+  /** Profit after operating costs, before income tax. */
+  pretaxProfit: number;
+  /** Monthly income tax estimate. */
+  incomeTax: number;
+  /** Profit after income tax. */
   netProfit: number;
   netMarginPct: number;
   annualizedNet: number;
@@ -465,18 +599,26 @@ export function computePnl(inputs: PnlInputs): PnlMetrics {
       inputs.engineersPayroll +
       inputs.productPayroll +
       inputs.csPayroll;
-    totalOpEx = totalPayroll + inputs.marketingSpend;
+    const opsSpend =
+      inputs.hrSpend + inputs.legalSpend + inputs.complianceSpend;
+    totalOpEx = totalPayroll + inputs.marketingSpend + opsSpend;
     byCategory = {
       cogs: infrastructure,
       payroll: totalPayroll,
       marketing: inputs.marketingSpend,
-      other: 0,
+      other: opsSpend,
     };
   }
 
   const grossProfit = revenue - infrastructure - paymentFees;
   const totalCosts = infrastructure + paymentFees + totalOpEx + clerk;
-  const netProfit = revenue - totalCosts;
+  const pretaxProfit = revenue - totalCosts;
+  const incomeTax = computeIncomeTaxMonthly(
+    pretaxProfit,
+    inputs.incomeTaxPct,
+    inputs.incomeTaxFreeAnnual,
+  );
+  const netProfit = pretaxProfit - incomeTax;
   const netMarginPct = revenue > 0 ? (netProfit / revenue) * 100 : 0;
   const annualizedNet = netProfit * 12;
   const revenueBasedPct = lines
@@ -498,6 +640,8 @@ export function computePnl(inputs: PnlInputs): PnlMetrics {
     totalPayroll,
     totalOpEx,
     totalCosts,
+    pretaxProfit,
+    incomeTax,
     netProfit,
     netMarginPct,
     annualizedNet,
@@ -617,6 +761,9 @@ export function pnlToCsv(inputs: PnlInputs, metrics: PnlMetrics): string {
       ["Customer Service Payroll", -inputs.csPayroll],
       ["Total Payroll", -metrics.totalPayroll],
       ["Marketing Spend", -inputs.marketingSpend],
+      ["HR", -inputs.hrSpend],
+      ["Legal", -inputs.legalSpend],
+      ["Compliance", -inputs.complianceSpend],
     );
   }
 
@@ -630,7 +777,12 @@ export function pnlToCsv(inputs: PnlInputs, metrics: PnlMetrics): string {
     ["Gross Profit", metrics.grossProfit],
     ...costRows,
     ["Total OpEx", -metrics.totalOpEx],
-    ["Total Costs", -metrics.totalCosts],
+    ["Total Operating Costs", -metrics.totalCosts],
+    ["Pretax Profit / (Loss)", metrics.pretaxProfit],
+    [
+      `Income Tax (${inputs.incomeTaxPct}% above $${inputs.incomeTaxFreeAnnual.toLocaleString("en-US")}/yr free)`,
+      -metrics.incomeTax,
+    ],
     ["Net Profit / (Loss)", metrics.netProfit],
   ];
 
