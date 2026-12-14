@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_COST_LINES,
+  clerkMonthlyCost,
+  type CostLine,
+} from "@/lib/pnl-simulator/costLines";
+import {
   DEFAULT_PNL_INPUTS,
   PNL_PRESETS,
   autoAdjustForScale,
@@ -7,6 +12,80 @@ import {
   pnlToCsv,
   tierComparison,
 } from "@/lib/pnl-simulator/model";
+
+describe("pnl with cost lines", () => {
+  it("matches the original P&L when Clerk is free and the default lines are used", () => {
+    const legacy = computePnl(DEFAULT_PNL_INPUTS);
+    const m = computePnl({ ...DEFAULT_PNL_INPUTS, costLines: DEFAULT_COST_LINES });
+    expect(m.infrastructure).toBe(legacy.infrastructure);
+    expect(m.totalPayroll).toBe(legacy.totalPayroll);
+    expect(m.totalCosts).toBe(legacy.totalCosts);
+    expect(m.netProfit).toBe(legacy.netProfit);
+  });
+
+  it("adds Clerk to costs only above the free tier", () => {
+    const at60k = computePnl({
+      ...DEFAULT_PNL_INPUTS,
+      customers: 60_000,
+      costLines: DEFAULT_COST_LINES,
+    });
+    const clerk = clerkMonthlyCost(60_000);
+    expect(clerk).toBeGreaterThan(0);
+    expect(at60k.clerk).toBe(clerk);
+    expect(at60k.totalCosts).toBeCloseTo(
+      at60k.infrastructure + at60k.totalOpEx + at60k.clerk,
+      6,
+    );
+    expect(at60k.netProfit).toBeCloseTo(at60k.revenue - at60k.totalCosts, 6);
+  });
+
+  it("reflects an added cost line and its category in the P&L", () => {
+    const legal: CostLine = {
+      id: "legal",
+      name: "Legal",
+      category: "other",
+      driver: "fixed",
+      amount: 500,
+    };
+    const m = computePnl({
+      ...DEFAULT_PNL_INPUTS,
+      costLines: [...DEFAULT_COST_LINES, legal],
+    });
+    const base = computePnl({ ...DEFAULT_PNL_INPUTS, costLines: DEFAULT_COST_LINES });
+    expect(m.totalCosts).toBeCloseTo(base.totalCosts + 500, 6);
+    expect(m.byCategory.other).toBeCloseTo(base.byCategory.other + 500, 6);
+  });
+
+  it("carries the full cost breakdown on every tier point", () => {
+    const [tier] = tierComparison({ ...DEFAULT_PNL_INPUTS, costLines: DEFAULT_COST_LINES });
+    expect(tier.breakdown).toEqual({
+      hosting: DEFAULT_COST_LINES.find((line) => line.id === "hosting")!.percent! / 100 * tier.revenue,
+      paymentFees: 0,
+      clerk: 0,
+      payroll: DEFAULT_PNL_INPUTS.foundersPayroll +
+        DEFAULT_PNL_INPUTS.engineersPayroll +
+        DEFAULT_PNL_INPUTS.productPayroll +
+        DEFAULT_PNL_INPUTS.csPayroll,
+      marketing: DEFAULT_PNL_INPUTS.marketingSpend,
+      other: 0,
+    });
+    const sum = Object.values(tier.breakdown).reduce((total, value) => total + value, 0);
+    expect(sum).toBeCloseTo(tier.totalCosts, 6);
+  });
+
+  it("exports every cost line and the category totals", () => {
+    const inputs = { ...DEFAULT_PNL_INPUTS, costLines: DEFAULT_COST_LINES };
+    const csv = pnlToCsv(inputs, computePnl(inputs));
+    const quotedLabels = [...csv.matchAll(/"([^"]*)"/g)].map((match) => match[1]!.trim());
+    for (const line of DEFAULT_COST_LINES) {
+      expect(quotedLabels).toContain(line.name);
+    }
+    expect(csv).toContain('"Category: Cost of revenue"');
+    expect(csv).toContain('"Category: Payroll"');
+    expect(csv).toContain('"Category: Marketing"');
+    expect(csv).not.toContain('"Category: Other"');
+  });
+});
 
 describe("pnlSimulator model", () => {
   it("computes all 12 formulas accurately on default 50k Full inputs (payment fees OFF)", () => {

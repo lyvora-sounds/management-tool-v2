@@ -3055,6 +3055,7 @@
     "tierSubtitleFixed": "Mantiene fijo tu OpEx actual de {opEx}/mes en 50k, 10k, 5k y 2k clientes.",
     "tierSubtitleAuto": "Escala automáticamente nómina, marketing y % de infra por nivel con ARPU de {arpu}.",
     "tierVariableCosts": "Infra + comisiones de pago",
+    "tierCostOfRevenue": "Coste de ingresos",
     "tierFixed": "Costes actuales fijos",
     "tierAuto": "Autoajuste inteligente",
     "customersSuffix": "clientes",
@@ -3082,6 +3083,8 @@
       "totalPayroll": "Nómina total",
       "marketingSpend": "Gasto en marketing",
       "totalOpEx": "OpEx total",
+      "clerk": "Clerk (autenticación)",
+      "other": "Otros",
       "totalCosts": "Costes totales",
       "netProfit": "Beneficio neto",
       "netLoss": "(Pérdida) neta"

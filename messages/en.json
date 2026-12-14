@@ -3055,6 +3055,7 @@
     "tierSubtitleFixed": "Holds your current {opEx}/mo OpEx flat across 50k, 10k, 5k, and 2k customers.",
     "tierSubtitleAuto": "Auto-scales team payroll, marketing, and infra % per tier at {arpu} ARPU.",
     "tierVariableCosts": "Infra + Payment Fees",
+    "tierCostOfRevenue": "Cost of revenue",
     "tierFixed": "Fixed Current Costs",
     "tierAuto": "Smart Auto-Adjusted",
     "customersSuffix": "customers",
@@ -3082,6 +3083,8 @@
       "totalPayroll": "Total Payroll",
       "marketingSpend": "Marketing Spend",
       "totalOpEx": "Total OpEx",
+      "clerk": "Clerk (authentication)",
+      "other": "Other",
       "totalCosts": "Total Costs",
       "netProfit": "Net Profit",
       "netLoss": "Net (Loss)"

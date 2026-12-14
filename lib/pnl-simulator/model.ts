@@ -1,3 +1,14 @@
+import {
+  DEFAULT_COST_LINES,
+  EXPENSE_CATEGORIES,
+  clerkMonthlyCost,
+  costOfLine,
+  expenseTotalsByCategory,
+  scaleCostLines,
+  type CostLine,
+  type ExpenseCategory,
+} from "./costLines";
+
 export interface PnlInputs {
   customers: number;
   arpu: number;
@@ -8,6 +19,8 @@ export interface PnlInputs {
   csPayroll: number;
   marketingSpend: number;
   paymentFeesEnabled: boolean;
+  /** When set, costs come from these lines instead of the fixed fields above. */
+  costLines?: CostLine[];
 }
 
 export type AutoAdjustableField =
@@ -28,14 +41,14 @@ export const AUTO_ADJUSTABLE_FIELDS: readonly AutoAdjustableField[] = [
 ];
 
 export interface InputFieldSpec {
-  key: Exclude<keyof PnlInputs, "paymentFeesEnabled">;
+  key: Exclude<keyof PnlInputs, "paymentFeesEnabled" | "costLines">;
   min: number;
   max: number;
   step: number;
 }
 
 export const PNL_INPUT_SPECS: Record<
-  Exclude<keyof PnlInputs, "paymentFeesEnabled">,
+  Exclude<keyof PnlInputs, "paymentFeesEnabled" | "costLines">,
   InputFieldSpec
 > = {
   customers: { key: "customers", min: 0, max: 100_000, step: 500 },
@@ -218,7 +231,7 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 function snapToSpec(
-  key: Exclude<keyof PnlInputs, "paymentFeesEnabled">,
+  key: Exclude<keyof PnlInputs, "paymentFeesEnabled" | "costLines">,
   value: number,
 ): number {
   const spec = PNL_INPUT_SPECS[key];
@@ -321,31 +334,97 @@ export interface PnlMetrics {
   annualizedNet: number;
   contributionMarginPerCustomer: number;
   breakEvenCustomers: number | null;
+  /** Clerk's monthly charge when the scenario has a Clerk line; otherwise 0. */
+  clerk: number;
+  /** Every cost line except the hosting line, including Clerk. */
+  otherCosts: number;
+  /** Monthly cost per line id when cost lines are in use. */
+  lineCosts: Record<string, number>;
+  /** Monthly spend per expense category. */
+  byCategory: Record<ExpenseCategory, number>;
+}
+/** Monthly cost of every line with this driver. */
+function sumDriver(
+  lines: CostLine[],
+  driver: CostLine["driver"],
+  lineCosts: Record<string, number>,
+): number {
+  return lines
+    .filter((line) => line.driver === driver)
+    .reduce((total, line) => total + (lineCosts[line.id] ?? 0), 0);
+}
+
+/** Monthly cost of every line in this category. */
+function sumCategory(
+  lines: CostLine[],
+  category: ExpenseCategory,
+  lineCosts: Record<string, number>,
+): number {
+  return lines
+    .filter((line) => line.category === category)
+    .reduce((total, line) => total + (lineCosts[line.id] ?? 0), 0);
 }
 
 export function computePnl(inputs: PnlInputs): PnlMetrics {
   const revenue = inputs.customers * inputs.arpu;
-  const infrastructure = revenue * (inputs.infraPct / 100);
   const paymentFees = inputs.paymentFeesEnabled
     ? revenue * 0.029 + inputs.customers * 0.3
     : 0;
+  const lineContext = { revenue, customers: inputs.customers };
+  const lines = inputs.costLines;
+
+  let infrastructure: number;
+  let totalPayroll: number;
+  let totalOpEx: number;
+  let clerk = 0;
+  let lineCosts: Record<string, number> = {};
+  let byCategory: Record<ExpenseCategory, number> = {
+    cogs: 0,
+    payroll: 0,
+    marketing: 0,
+    other: 0,
+  };
+
+  if (lines) {
+    lineCosts = Object.fromEntries(
+      lines.map((line) => [line.id, costOfLine(line, lineContext)]),
+    );
+    clerk = sumDriver(lines, "clerk", lineCosts);
+    // Cost of revenue: hosting (percent of revenue) and anything filed under COGS.
+    // Clerk sits here too because it is usage-based, like payment fees.
+    byCategory = {
+      cogs: sumCategory(lines, "cogs", lineCosts),
+      payroll: sumCategory(lines, "payroll", lineCosts),
+      marketing: sumCategory(lines, "marketing", lineCosts),
+      other: sumCategory(lines, "other", lineCosts),
+    };
+    infrastructure = Math.round((byCategory.cogs - clerk) * 100) / 100;
+    totalPayroll = byCategory.payroll;
+    totalOpEx = totalPayroll + byCategory.marketing + byCategory.other;
+  } else {
+    infrastructure = revenue * (inputs.infraPct / 100);
+    totalPayroll =
+      inputs.foundersPayroll +
+      inputs.engineersPayroll +
+      inputs.productPayroll +
+      inputs.csPayroll;
+    totalOpEx = totalPayroll + inputs.marketingSpend;
+  }
+
   const grossProfit = revenue - infrastructure - paymentFees;
-  const totalPayroll =
-    inputs.foundersPayroll +
-    inputs.engineersPayroll +
-    inputs.productPayroll +
-    inputs.csPayroll;
-  const totalOpEx = totalPayroll + inputs.marketingSpend;
-  const totalCosts = infrastructure + paymentFees + totalOpEx;
+  const totalCosts = infrastructure + paymentFees + totalOpEx + clerk;
   const netProfit = revenue - totalCosts;
   const netMarginPct = revenue > 0 ? (netProfit / revenue) * 100 : 0;
   const annualizedNet = netProfit * 12;
+  const revenueBasedPct = lines
+    ? (infrastructure / Math.max(revenue, 1)) * 100
+    : inputs.infraPct;
   const contributionMarginPerCustomer =
-    inputs.arpu * (1 - inputs.infraPct / 100) -
+    inputs.arpu * (1 - revenueBasedPct / 100) -
     (inputs.paymentFeesEnabled ? inputs.arpu * 0.029 + 0.3 : 0);
   const breakEvenCustomers =
     contributionMarginPerCustomer > 0
-      ? totalOpEx / contributionMarginPerCustomer
+      ? (totalOpEx + clerk) / contributionMarginPerCustomer
       : null;
 
   return {
@@ -361,6 +440,10 @@ export function computePnl(inputs: PnlInputs): PnlMetrics {
     annualizedNet,
     contributionMarginPerCustomer,
     breakEvenCustomers,
+    clerk,
+    otherCosts: totalCosts - infrastructure - paymentFees - clerk,
+    lineCosts,
+    byCategory,
   };
 }
 
@@ -373,6 +456,16 @@ export const COMPARISON_CUSTOMER_TIERS = [
 
 export type TierComparisonMode = "fixed" | "auto";
 
+/** Where a tier's money goes each month. Sums to `totalCosts`. */
+export interface TierCostBreakdown {
+  hosting: number;
+  paymentFees: number;
+  clerk: number;
+  payroll: number;
+  marketing: number;
+  other: number;
+}
+
 export interface TierComparisonPoint {
   customers: number;
   label: string;
@@ -382,6 +475,7 @@ export interface TierComparisonPoint {
   totalCosts: number;
   netProfit: number;
   netMarginPct: number;
+  breakdown: TierCostBreakdown;
   inputs: PnlInputs;
 }
 
@@ -399,31 +493,68 @@ export function tierComparison(
       customers: tierCustomers,
       label: `${tierCustomers / 1_000}k`,
       revenue: metrics.revenue,
-      variableCosts: metrics.infrastructure + metrics.paymentFees,
+      variableCosts: metrics.infrastructure + metrics.paymentFees + metrics.clerk,
       opEx: metrics.totalOpEx,
       totalCosts: metrics.totalCosts,
       netProfit: metrics.netProfit,
       netMarginPct: metrics.netMarginPct,
+      breakdown: {
+        hosting: metrics.infrastructure,
+        paymentFees: metrics.paymentFees,
+        clerk: metrics.clerk,
+        payroll: metrics.totalPayroll,
+        marketing: metrics.byCategory.marketing,
+        other: metrics.byCategory.other,
+      },
       inputs: scenarioInputs,
     };
   });
 }
 
+const CATEGORY_LABELS: Record<ExpenseCategory, string> = {
+  cogs: "Cost of revenue",
+  payroll: "Payroll",
+  marketing: "Marketing",
+  other: "Other",
+};
+
 export function pnlToCsv(inputs: PnlInputs, metrics: PnlMetrics): string {
   const pct = (monthly: number) =>
     metrics.revenue > 0 ? `${((monthly / metrics.revenue) * 100).toFixed(1)}%` : "0.0%";
   const money = (monthly: number) => monthly.toFixed(2);
+
+  // Cost rows: one per cost line grouped by category when the scenario has lines,
+  // otherwise the fixed payroll and marketing fields.
+  const costRows: Array<[string, number]> = [];
+  if (inputs.costLines) {
+    for (const category of EXPENSE_CATEGORIES) {
+      const categoryLines = inputs.costLines.filter((line) => line.category === category);
+      if (categoryLines.length === 0) continue;
+      costRows.push([`Category: ${CATEGORY_LABELS[category]}`, -metrics.byCategory[category]]);
+      for (const line of categoryLines) {
+        costRows.push([`  ${line.name}`, -(metrics.lineCosts[line.id] ?? 0)]);
+      }
+    }
+  } else {
+    costRows.push(
+      ["Founders Payroll (3 founders)", -inputs.foundersPayroll],
+      ["Engineers Payroll", -inputs.engineersPayroll],
+      ["Product Payroll", -inputs.productPayroll],
+      ["Customer Service Payroll", -inputs.csPayroll],
+      ["Total Payroll", -metrics.totalPayroll],
+      ["Marketing Spend", -inputs.marketingSpend],
+    );
+  }
+
   const rows: Array<[string, number]> = [
     ["Revenue", metrics.revenue],
-    ["Infrastructure Cost", -metrics.infrastructure],
+    ["Cost of Revenue (hosting)", -metrics.infrastructure],
     ["Payment Processing Fees", -metrics.paymentFees],
+    ...(metrics.clerk > 0
+      ? ([["Clerk (authentication)", -metrics.clerk]] as Array<[string, number]>)
+      : []),
     ["Gross Profit", metrics.grossProfit],
-    ["Founders Payroll (3 founders)", -inputs.foundersPayroll],
-    ["Engineers Payroll", -inputs.engineersPayroll],
-    ["Product Payroll", -inputs.productPayroll],
-    ["Customer Service Payroll", -inputs.csPayroll],
-    ["Total Payroll", -metrics.totalPayroll],
-    ["Marketing Spend", -inputs.marketingSpend],
+    ...costRows,
     ["Total OpEx", -metrics.totalOpEx],
     ["Total Costs", -metrics.totalCosts],
     ["Net Profit / (Loss)", metrics.netProfit],

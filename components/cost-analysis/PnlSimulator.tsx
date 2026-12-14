@@ -782,11 +782,17 @@ export function PnlSimulator() {
           <TierComparisonChart
             points={tiers}
             revenueLabel={t("kpis.revenue")}
-            variableCostsLabel={t("tierVariableCosts")}
-            opExLabel={t("rows.totalOpEx")}
             totalCostsLabel={t("kpis.totalCosts")}
             netProfitLabel={t("kpis.netProfit")}
             netMarginLabel={t("kpis.netMargin")}
+            costOfRevenueLabel={t("tierCostOfRevenue")}
+            opExLabel={t("rows.totalOpEx")}
+            hostingLabel={t("rows.infrastructure")}
+            paymentFeesLabel={t("rows.paymentFees")}
+            clerkLabel={t("rows.clerk")}
+            payrollLabel={t("rows.totalPayroll")}
+            marketingLabel={t("rows.marketingSpend")}
+            otherLabel={t("rows.other")}
             customersSuffix={t("customersSuffix")}
             title={t("tierTitle")}
           />

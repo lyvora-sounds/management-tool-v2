@@ -3055,6 +3055,7 @@
     "tierSubtitleFixed": "Pinapanatiling pareho ang kasalukuyang {opEx}/buwan OpEx sa 50k, 10k, 5k, at 2k customers.",
     "tierSubtitleAuto": "Awtomatikong inaangkop ang payroll, marketing, at infra % bawat tier sa {arpu} ARPU.",
     "tierVariableCosts": "Infra + Payment Fees",
+    "tierCostOfRevenue": "Cost of revenue",
     "tierFixed": "Nakapirming Kasalukuyang Gastos",
     "tierAuto": "Smart Auto-Adjusted",
     "customersSuffix": "customers",
@@ -3082,6 +3083,8 @@
       "totalPayroll": "Kabuuang Payroll",
       "marketingSpend": "Gastos sa Marketing",
       "totalOpEx": "Kabuuang OpEx",
+      "clerk": "Clerk (authentication)",
+      "other": "Iba pa",
       "totalCosts": "Kabuuang Gastos",
       "netProfit": "Netong Kita",
       "netLoss": "Netong (Lugi)"

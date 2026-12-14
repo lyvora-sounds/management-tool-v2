@@ -33,6 +33,37 @@ function formatSignedUsd(n: number, compact = false): string {
   return fmt(n);
 }
 
+/** One cost row in the tier tooltip: name, share of revenue, and amount. */
+function TooltipLine({
+  label,
+  amount,
+  revenue,
+}: {
+  label: string;
+  amount: number;
+  revenue: number;
+}) {
+  const share = revenue > 0 ? Math.min(100, (amount / revenue) * 100) : 0;
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-zinc-300">{label}</span>
+          <span className="font-mono text-[11px] tabular-nums text-zinc-400">
+            {share.toFixed(1)}%
+          </span>
+        </div>
+        <div className="mt-0.5 h-1 w-full overflow-hidden rounded-full bg-white/10">
+          <div className="h-full rounded-full bg-zinc-300" style={{ width: `${share}%` }} />
+        </div>
+      </div>
+      <span className="font-mono font-semibold tabular-nums text-white">
+        {formatUsdExact(amount)}
+      </span>
+    </div>
+  );
+}
+
 export function PnlBreakdownChart({
   items,
   revenue,
@@ -226,21 +257,33 @@ export function PnlBreakdownChart({
 export function TierComparisonChart({
   points,
   revenueLabel,
-  variableCostsLabel,
-  opExLabel,
   totalCostsLabel,
   netProfitLabel,
   netMarginLabel,
+  costOfRevenueLabel,
+  opExLabel,
+  hostingLabel,
+  paymentFeesLabel,
+  clerkLabel,
+  payrollLabel,
+  marketingLabel,
+  otherLabel,
   customersSuffix,
   title,
 }: {
   points: TierComparisonPoint[];
   revenueLabel: string;
-  variableCostsLabel: string;
-  opExLabel: string;
   totalCostsLabel: string;
   netProfitLabel: string;
   netMarginLabel: string;
+  costOfRevenueLabel: string;
+  opExLabel: string;
+  hostingLabel: string;
+  paymentFeesLabel: string;
+  clerkLabel: string;
+  payrollLabel: string;
+  marketingLabel: string;
+  otherLabel: string;
   customersSuffix: string;
   title: string;
 }) {
@@ -389,42 +432,87 @@ export function TierComparisonChart({
           <PnlTooltipCard
             title={`${hovered.customers.toLocaleString("en-US")} ${customersSuffix}`}
           >
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-4">
                 <span className="text-zinc-300">{revenueLabel}</span>
                 <span className="font-mono font-semibold tabular-nums text-white">
                   {formatUsdExact(hovered.revenue)}
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-zinc-300">{variableCostsLabel}</span>
-                <span className="font-mono font-semibold tabular-nums text-white">
-                  {formatUsdExact(hovered.variableCosts)}
-                </span>
+
+              <div className="space-y-1 border-t border-white/10 pt-1.5">
+                <div className="text-[11px] font-medium uppercase tracking-wide text-zinc-400">
+                  {costOfRevenueLabel}
+                </div>
+                <TooltipLine
+                  label={hostingLabel}
+                  amount={hovered.breakdown.hosting}
+                  revenue={hovered.revenue}
+                />
+                {hovered.breakdown.paymentFees > 0 ? (
+                  <TooltipLine
+                    label={paymentFeesLabel}
+                    amount={hovered.breakdown.paymentFees}
+                    revenue={hovered.revenue}
+                  />
+                ) : null}
+                {hovered.breakdown.clerk > 0 ? (
+                  <TooltipLine
+                    label={clerkLabel}
+                    amount={hovered.breakdown.clerk}
+                    revenue={hovered.revenue}
+                  />
+                ) : null}
               </div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-zinc-300">{opExLabel}</span>
-                <span className="font-mono font-semibold tabular-nums text-white">
-                  {formatUsdExact(hovered.opEx)}
-                </span>
+
+              <div className="space-y-1 border-t border-white/10 pt-1.5">
+                <div className="text-[11px] font-medium uppercase tracking-wide text-zinc-400">
+                  {opExLabel}
+                </div>
+                <TooltipLine
+                  label={payrollLabel}
+                  amount={hovered.breakdown.payroll}
+                  revenue={hovered.revenue}
+                />
+                <TooltipLine
+                  label={marketingLabel}
+                  amount={hovered.breakdown.marketing}
+                  revenue={hovered.revenue}
+                />
+                {hovered.breakdown.other > 0 ? (
+                  <TooltipLine
+                    label={otherLabel}
+                    amount={hovered.breakdown.other}
+                    revenue={hovered.revenue}
+                  />
+                ) : null}
               </div>
-              <div className="flex items-center justify-between gap-4 border-t border-white/10 pt-1">
-                <span className="text-zinc-300">{netProfitLabel}</span>
-                <span
-                  className={
-                    hovered.netProfit >= 0
-                      ? "font-mono font-semibold tabular-nums text-emerald-400"
-                      : "font-mono font-semibold tabular-nums text-red-400"
-                  }
-                >
-                  {formatSignedUsd(hovered.netProfit)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-zinc-300">{netMarginLabel}</span>
-                <span className="font-mono font-semibold tabular-nums text-white">
-                  {hovered.netMarginPct.toFixed(1)}%
-                </span>
+
+              <div className="space-y-1 border-t border-white/10 pt-1.5">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-zinc-300">{totalCostsLabel}</span>
+                  <span className="font-mono font-semibold tabular-nums text-white">
+                    {formatUsdExact(hovered.totalCosts)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-zinc-300">{netProfitLabel}</span>
+                  <span
+                    className={
+                      hovered.netProfit >= 0
+                        ? "font-mono font-semibold tabular-nums text-emerald-400"
+                        : "font-mono font-semibold tabular-nums text-red-400"
+                    }
+                  >
+                    {formatSignedUsd(hovered.netProfit)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-zinc-300">{netMarginLabel}</span>
+                  <span className="font-mono font-semibold tabular-nums text-white">
+                    {hovered.netMarginPct.toFixed(1)}%
+                  </span>
+                </div>
               </div>
             </div>
           </PnlTooltipCard>
