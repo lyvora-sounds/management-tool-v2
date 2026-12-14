@@ -3063,8 +3063,8 @@
       "paymentFeesDetail": "Activado · {amount} / mes",
       "paymentFeesOff": "Desactivado · no incluido en este escenario"
     },
-    "breakdownTitle": "Desglose mensual de beneficio y costes",
-    "breakdownSubtitle": "Impacto mensual en dólares y porcentaje sobre ingresos por partida.",
+    "breakdownTitle": "A dónde va el dinero",
+    "breakdownSubtitle": "Parte de los costes mensuales por partida.",
     "tierTitle": "Comparativa de beneficio / (pérdida) neto por nivel",
     "tierSubtitle": "Beneficio neto con 50k, 10k, 5k y 2k clientes usando los supuestos actuales.",
     "tierSubtitleFixed": "Mantiene fijo tu OpEx actual de {opEx}/mes en 50k, 10k, 5k y 2k clientes.",
@@ -3117,6 +3117,15 @@
       "costOfRevenue": "Costes que crecen con los ingresos.",
       "payroll": "Salarios mensuales de todo el equipo.",
       "marketing": "Lo que gastas en conseguir nuevos clientes."
+    },
+    "breakdownCenterHint": "Costes totales",
+    "breakdownCaption": "Distribución de costes del escenario actual",
+    "infraImport": {
+      "hint": "La pestaña de infraestructura estima {amount}/mes con este número de clientes.",
+      "linked": "Vinculado a Infraestructura · {amount}/mes",
+      "action": "Importar",
+      "refresh": "Actualizar",
+      "applied": "Hosting actualizado con la estimación de Infraestructura"
     }
   }
 }

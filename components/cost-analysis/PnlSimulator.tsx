@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Copy, Download, Pin, RotateCcw } from "lucide-react";
+import { Check, Copy, Download, Link2, Pin, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
+import { infraUsdToPct } from "@/lib/cost-analysis/sharedInfra";
 import {
   AUTO_ADJUSTABLE_FIELDS,
   DEFAULT_PNL_INPUTS,
@@ -20,12 +21,20 @@ import {
   type TierComparisonMode,
 } from "@/lib/pnl-simulator/model";
 import { sliderCeiling } from "@/lib/pnl-simulator/inputRange";
-import { formatUsd, formatUsdExact } from "./charts";
-import {
-  PnlBreakdownChart,
-  TierComparisonChart,
-  type BreakdownBarItem,
-} from "./PnlCharts";
+import { PieChart, formatUsd, formatUsdExact } from "./charts";
+import { useInvestorsInfra } from "./InvestorsInfraContext";
+import { TierComparisonChart } from "./PnlCharts";
+
+const COST_PIE_COLORS = [
+  "#6BA8D1",
+  "#3D7EA6",
+  "#E09B3D",
+  "#C97A2A",
+  "#B5521F",
+  "#D4B43A",
+  "#7A8F4A",
+  "#E08A2E",
+] as const;
 
 function formatSignedExact(n: number): string {
   return n < 0 ? `-${formatUsdExact(Math.abs(n))}` : formatUsdExact(n);
@@ -235,6 +244,7 @@ function InputGroup({ title, note, total, children }: InputGroupProps) {
 
 export function PnlSimulator() {
   const t = useTranslations("pnlSimulator");
+  const { estimateAtCustomers } = useInvestorsInfra();
 
   const [inputs, setInputs] = useState<PnlInputs>(DEFAULT_PNL_INPUTS);
   const [activePreset, setActivePreset] = useState<PnlPresetId | null>("50k-full");
@@ -242,100 +252,90 @@ export function PnlSimulator() {
   const [pinnedFields, setPinnedFields] = useState<
     Partial<Record<AutoAdjustableField, boolean>>
   >({});
-  const [tierMode, setTierMode] = useState<TierComparisonMode>("fixed");
+  const [tierMode, setTierMode] = useState<TierComparisonMode>("auto");
   const [copied, setCopied] = useState(false);
+  const [infraLinked, setInfraLinked] = useState(false);
 
   const metrics = useMemo(() => computePnl(inputs), [inputs]);
   const tiers = useMemo(
     () => tierComparison(inputs, tierMode),
     [inputs, tierMode],
   );
+  const estimatedInfraUsd = useMemo(
+    () => estimateAtCustomers(inputs.customers),
+    [estimateAtCustomers, inputs.customers],
+  );
 
-  const breakdownItems = useMemo<BreakdownBarItem[]>(() => {
-    const rev = metrics.revenue;
-    const pct = (val: number) => (rev > 0 ? (val / rev) * 100 : 0);
-    const items: BreakdownBarItem[] = [
-      {
-        key: "netProfit",
-        label:
-          metrics.netProfit >= 0
-            ? t("rows.netProfit")
-            : t("rows.netLoss"),
-        amount: metrics.netProfit,
-        pctOfRevenue: pct(metrics.netProfit),
-        kind: metrics.netProfit >= 0 ? "profit" : "loss",
-      },
-      {
-        key: "infrastructure",
-        label: t("rows.infrastructure"),
-        amount: metrics.infrastructure,
-        pctOfRevenue: pct(metrics.infrastructure),
-        kind: "cost",
-      },
+  const applyLinkedInfra = (
+    next: PnlInputs,
+    customers = next.customers,
+  ): PnlInputs => {
+    const usd = estimateAtCustomers(customers);
+    const revenue = customers * next.arpu;
+    const infraPct = infraUsdToPct(usd, revenue);
+    if (next.infraPct === infraPct) return next;
+    return { ...next, infraPct };
+  };
+
+  // Keep hosting in sync when the Infrastructure tab settings change.
+  useEffect(() => {
+    if (!infraLinked) return;
+    setInputs((prev) => applyLinkedInfra(prev));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only re-run when the estimate changes
+  }, [estimatedInfraUsd, infraLinked]);
+
+  const costPieSlices = useMemo(() => {
+    const rows = [
+      { name: t("rows.infrastructure"), value: metrics.infrastructure },
       ...(inputs.paymentFeesEnabled
-        ? [
-            {
-              key: "paymentFees",
-              label: t("rows.paymentFees"),
-              amount: metrics.paymentFees,
-              pctOfRevenue: pct(metrics.paymentFees),
-              kind: "cost" as const,
-            },
-          ]
+        ? [{ name: t("rows.paymentFees"), value: metrics.paymentFees }]
         : []),
-      {
-        key: "foundersPayroll",
-        label: t("rows.foundersPayroll"),
-        amount: inputs.foundersPayroll,
-        pctOfRevenue: pct(inputs.foundersPayroll),
-        kind: "cost",
-      },
-      {
-        key: "engineersPayroll",
-        label: t("rows.engineersPayroll"),
-        amount: inputs.engineersPayroll,
-        pctOfRevenue: pct(inputs.engineersPayroll),
-        kind: "cost",
-      },
-      {
-        key: "productPayroll",
-        label: t("rows.productPayroll"),
-        amount: inputs.productPayroll,
-        pctOfRevenue: pct(inputs.productPayroll),
-        kind: "cost",
-      },
-      {
-        key: "csPayroll",
-        label: t("rows.csPayroll"),
-        amount: inputs.csPayroll,
-        pctOfRevenue: pct(inputs.csPayroll),
-        kind: "cost",
-      },
-      {
-        key: "marketingSpend",
-        label: t("rows.marketingSpend"),
-        amount: inputs.marketingSpend,
-        pctOfRevenue: pct(inputs.marketingSpend),
-        kind: "cost",
-      },
+      ...(metrics.clerk > 0
+        ? [{ name: t("rows.clerk"), value: metrics.clerk }]
+        : []),
+      { name: t("rows.foundersPayroll"), value: inputs.foundersPayroll },
+      { name: t("rows.engineersPayroll"), value: inputs.engineersPayroll },
+      { name: t("rows.productPayroll"), value: inputs.productPayroll },
+      { name: t("rows.csPayroll"), value: inputs.csPayroll },
+      { name: t("rows.marketingSpend"), value: inputs.marketingSpend },
     ];
-    return items;
+    return rows.map((row, index) => ({
+      ...row,
+      color: COST_PIE_COLORS[index % COST_PIE_COLORS.length]!,
+    }));
   }, [inputs, metrics, t]);
+
+  const handleImportInfra = () => {
+    setActivePreset(null);
+    setInfraLinked(true);
+    setPinnedFields((prev) => ({ ...prev, infraPct: true }));
+    setInputs((prev) => applyLinkedInfra(prev));
+    toast.success(t("infraImport.applied"));
+  };
 
   const handleScaleChange = (field: "customers" | "arpu", value: number) => {
     setActivePreset(null);
     setInputs((prev) => {
       const nextCustomers = field === "customers" ? value : prev.customers;
       const nextArpu = field === "arpu" ? value : prev.arpu;
+      let next: PnlInputs;
       if (!smartAutoAdjust) {
-        return { ...prev, customers: nextCustomers, arpu: nextArpu };
+        next = { ...prev, customers: nextCustomers, arpu: nextArpu };
+      } else {
+        next = autoAdjustForScale(nextCustomers, nextArpu, pinnedFields, prev);
       }
-      return autoAdjustForScale(nextCustomers, nextArpu, pinnedFields, prev);
+      if (infraLinked) {
+        return applyLinkedInfra(next, nextCustomers);
+      }
+      return next;
     });
   };
 
   const handleCostFieldChange = (field: AutoAdjustableField, value: number) => {
     setActivePreset(null);
+    if (field === "infraPct") {
+      setInfraLinked(false);
+    }
     if (smartAutoAdjust) {
       setPinnedFields((prev) => ({ ...prev, [field]: true }));
     }
@@ -349,13 +349,14 @@ export function PnlSimulator() {
     // Keep auto-adjust on so switching scenarios stays easy to manage.
     // Clear pins so the new customer count can rescale costs if needed.
     setSmartAutoAdjust(true);
-    setPinnedFields({});
+    setPinnedFields(infraLinked ? { infraPct: true } : {});
     setInputs((prev) => {
       const next = {
         ...preset.inputs,
         paymentFeesEnabled: prev.paymentFeesEnabled,
       };
-      return autoAdjustForScale(next.customers, next.arpu, {}, next);
+      const scaled = autoAdjustForScale(next.customers, next.arpu, {}, next);
+      return infraLinked ? applyLinkedInfra(scaled) : scaled;
     });
   };
 
@@ -637,6 +638,99 @@ export function PnlSimulator() {
         </div>
       </section>
 
+      <section className="grid gap-4 lg:grid-cols-2">
+        <div className="rounded-xl border border-border bg-card p-4">
+          <div className="mb-2 flex items-start justify-between gap-3">
+            <div>
+              <h3 className="text-base font-semibold">{t("breakdownTitle")}</h3>
+              <p className="text-xs text-muted-foreground">{t("breakdownSubtitle")}</p>
+            </div>
+            <div
+              className={
+                isProfitable
+                  ? "rounded-lg bg-emerald-500/10 px-2.5 py-1 text-right"
+                  : "rounded-lg bg-red-500/10 px-2.5 py-1 text-right"
+              }
+            >
+              <div className="text-xs text-muted-foreground">
+                {metrics.netProfit >= 0 ? t("rows.netProfit") : t("rows.netLoss")}
+              </div>
+              <div
+                className={
+                  isProfitable
+                    ? "font-mono text-sm font-semibold tabular-nums text-emerald-600 dark:text-emerald-400"
+                    : "font-mono text-sm font-semibold tabular-nums text-red-600 dark:text-red-400"
+                }
+              >
+                {formatSignedExact(metrics.netProfit)}
+              </div>
+            </div>
+          </div>
+          <PieChart
+            slices={costPieSlices}
+            center={formatUsd(metrics.totalCosts)}
+            centerHint={t("breakdownCenterHint")}
+            caption={t("breakdownCaption")}
+            totalLabel={t("kpis.totalCosts")}
+          />
+        </div>
+
+        <div className="rounded-xl border border-border bg-card p-4">
+          <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="text-base font-semibold">{t("tierTitle")}</h3>
+              <p className="text-xs text-muted-foreground">
+                {tierMode === "fixed"
+                  ? t("tierSubtitleFixed", { opEx: formatUsdExact(metrics.totalOpEx) })
+                  : t("tierSubtitleAuto", { arpu: formatUsdExact(inputs.arpu) })}
+              </p>
+            </div>
+            <div className="flex items-center gap-1 rounded-full border border-border p-0.5">
+              <button
+                type="button"
+                onClick={() => setTierMode("fixed")}
+                className={
+                  tierMode === "fixed"
+                    ? "rounded-full bg-foreground px-2.5 py-1 text-xs font-medium text-background"
+                    : "rounded-full px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
+                }
+              >
+                {t("tierFixed")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTierMode("auto")}
+                className={
+                  tierMode === "auto"
+                    ? "rounded-full bg-foreground px-2.5 py-1 text-xs font-medium text-background"
+                    : "rounded-full px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
+                }
+              >
+                {t("tierAuto")}
+              </button>
+            </div>
+          </div>
+
+          <TierComparisonChart
+            points={tiers}
+            revenueLabel={t("kpis.revenue")}
+            totalCostsLabel={t("kpis.totalCosts")}
+            netProfitLabel={t("kpis.netProfit")}
+            netMarginLabel={t("kpis.netMargin")}
+            costOfRevenueLabel={t("tierCostOfRevenue")}
+            opExLabel={t("rows.totalOpEx")}
+            hostingLabel={t("rows.infrastructure")}
+            paymentFeesLabel={t("rows.paymentFees")}
+            clerkLabel={t("rows.clerk")}
+            payrollLabel={t("rows.totalPayroll")}
+            marketingLabel={t("rows.marketingSpend")}
+            otherLabel={t("rows.other")}
+            customersSuffix={t("customersSuffix")}
+            title={t("tierTitle")}
+          />
+        </div>
+      </section>
+
       <section className="rounded-xl border border-border bg-card p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
@@ -686,35 +780,57 @@ export function PnlSimulator() {
               amount: formatUsd(metrics.byCategory.cogs + metrics.paymentFees),
             })}
           >
-            <SliderNumericControl
-              id="pnl-infra"
-              label={t("inputs.infraPct")}
-              value={inputs.infraPct}
-              min={PNL_INPUT_SPECS.infraPct.min}
-              max={PNL_INPUT_SPECS.infraPct.max}
-              step={PNL_INPUT_SPECS.infraPct.step}
-              suffix="%"
-              defaultCeiling={50}
-              detail={t("inputs.infraPctDetail", {
-                amount: formatUsd((inputs.infraPct / 100) * metrics.revenue),
-              })}
-              isPinned={Boolean(pinnedFields.infraPct)}
-              pinnedTitle={t("pinnedField")}
-              onResetPin={() => {
-                setPinnedFields((prev) => ({ ...prev, infraPct: false }));
-                if (smartAutoAdjust) {
-                  setInputs((prev) =>
-                    autoAdjustForScale(
-                      prev.customers,
-                      prev.arpu,
-                      { ...pinnedFields, infraPct: false },
-                      prev,
-                    ),
-                  );
-                }
-              }}
-              onChange={(val) => handleCostFieldChange("infraPct", val)}
-            />
+            <div className="space-y-2">
+              <SliderNumericControl
+                id="pnl-infra"
+                label={t("inputs.infraPct")}
+                value={inputs.infraPct}
+                min={PNL_INPUT_SPECS.infraPct.min}
+                max={PNL_INPUT_SPECS.infraPct.max}
+                step={PNL_INPUT_SPECS.infraPct.step}
+                suffix="%"
+                defaultCeiling={50}
+                detail={t("inputs.infraPctDetail", {
+                  amount: formatUsd((inputs.infraPct / 100) * metrics.revenue),
+                })}
+                isPinned={Boolean(pinnedFields.infraPct)}
+                pinnedTitle={t("pinnedField")}
+                onResetPin={() => {
+                  setInfraLinked(false);
+                  setPinnedFields((prev) => ({ ...prev, infraPct: false }));
+                  if (smartAutoAdjust) {
+                    setInputs((prev) =>
+                      autoAdjustForScale(
+                        prev.customers,
+                        prev.arpu,
+                        { ...pinnedFields, infraPct: false },
+                        prev,
+                      ),
+                    );
+                  }
+                }}
+                onChange={(val) => handleCostFieldChange("infraPct", val)}
+              />
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-border/70 bg-muted/30 px-3 py-2">
+                <Link2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                <p className="min-w-0 flex-1 text-xs text-muted-foreground">
+                  {infraLinked
+                    ? t("infraImport.linked", {
+                        amount: formatUsd(estimatedInfraUsd),
+                      })
+                    : t("infraImport.hint", {
+                        amount: formatUsd(estimatedInfraUsd),
+                      })}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleImportInfra}
+                  className="shrink-0 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted"
+                >
+                  {infraLinked ? t("infraImport.refresh") : t("infraImport.action")}
+                </button>
+              </div>
+            </div>
             <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-border/50 bg-background/70 px-3 py-2">
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-sm font-medium text-foreground">
@@ -898,80 +1014,6 @@ export function PnlSimulator() {
               onChange={(val) => handleCostFieldChange("marketingSpend", val)}
             />
           </InputGroup>
-        </div>
-      </section>
-
-      <section className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-border bg-card p-5">
-          <div className="mb-3 flex items-start justify-between gap-3">
-            <div>
-              <h3 className="text-base font-semibold">{t("breakdownTitle")}</h3>
-              <p className="text-xs text-muted-foreground">{t("breakdownSubtitle")}</p>
-            </div>
-          </div>
-          <PnlBreakdownChart
-            items={breakdownItems}
-            revenue={metrics.revenue}
-            monthlyLabel={t("table.monthly")}
-            annualizedLabel={t("table.annualized")}
-            shareLabel={t("table.pctOfRevenue")}
-            noRevenueLabel={t("noRevenue")}
-          />
-        </div>
-
-        <div className="rounded-xl border border-border bg-card p-5">
-          <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h3 className="text-base font-semibold">{t("tierTitle")}</h3>
-              <p className="text-xs text-muted-foreground">
-                {tierMode === "fixed"
-                  ? t("tierSubtitleFixed", { opEx: formatUsdExact(metrics.totalOpEx) })
-                  : t("tierSubtitleAuto", { arpu: formatUsdExact(inputs.arpu) })}
-              </p>
-            </div>
-            <div className="flex items-center gap-1 rounded-full border border-border p-0.5">
-              <button
-                type="button"
-                onClick={() => setTierMode("fixed")}
-                className={
-                  tierMode === "fixed"
-                    ? "rounded-full bg-foreground px-2.5 py-1 text-xs font-medium text-background"
-                    : "rounded-full px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
-                }
-              >
-                {t("tierFixed")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setTierMode("auto")}
-                className={
-                  tierMode === "auto"
-                    ? "rounded-full bg-foreground px-2.5 py-1 text-xs font-medium text-background"
-                    : "rounded-full px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
-                }
-              >
-                {t("tierAuto")}
-              </button>
-            </div>
-          </div>
-
-          <TierComparisonChart
-            points={tiers}
-            revenueLabel={t("kpis.revenue")}
-            totalCostsLabel={t("kpis.totalCosts")}
-            netProfitLabel={t("kpis.netProfit")}
-            netMarginLabel={t("kpis.netMargin")}
-            costOfRevenueLabel={t("tierCostOfRevenue")}
-            opExLabel={t("rows.totalOpEx")}
-            hostingLabel={t("rows.infrastructure")}
-            paymentFeesLabel={t("rows.paymentFees")}
-            clerkLabel={t("rows.clerk")}
-            payrollLabel={t("rows.totalPayroll")}
-            marketingLabel={t("rows.marketingSpend")}
-            otherLabel={t("rows.other")}
-            customersSuffix={t("customersSuffix")}
-            title={t("tierTitle")}
-          />
         </div>
       </section>
 

@@ -3063,8 +3063,8 @@
       "paymentFeesDetail": "Naka-on · {amount} / buwan",
       "paymentFeesOff": "Naka-off · hindi kasama sa scenario na ito"
     },
-    "breakdownTitle": "Buwanang Detalye ng Kita at Gastos",
-    "breakdownSubtitle": "Buwanang halaga sa dolyar at bahagi ng kita bawat item.",
+    "breakdownTitle": "Saan napupunta ang pera",
+    "breakdownSubtitle": "Bahagi ng buwanang gastos ayon sa line item.",
     "tierTitle": "Paghahambing ng Netong Kita / (Lugi) sa Bawat Tier",
     "tierSubtitle": "Netong kita sa 50k, 10k, 5k, at 2k customers gamit ang kasalukuyang mga input.",
     "tierSubtitleFixed": "Pinapanatiling pareho ang kasalukuyang {opEx}/buwan OpEx sa 50k, 10k, 5k, at 2k customers.",
@@ -3117,6 +3117,15 @@
       "costOfRevenue": "Mga gastos na tumataas kasama ng kita.",
       "payroll": "Buwanang sahod ng buong team.",
       "marketing": "Ang ginagastos mo para makakuha ng bagong customer."
+    },
+    "breakdownCenterHint": "Kabuuang gastos",
+    "breakdownCaption": "Distribusyon ng gastos para sa kasalukuyang scenario",
+    "infraImport": {
+      "hint": "Tinataya ng Infrastructure tab ang {amount}/buwan sa bilang na ito ng customers.",
+      "linked": "Naka-link sa Infrastructure tab · {amount}/buwan",
+      "action": "I-import",
+      "refresh": "I-refresh",
+      "applied": "Na-update ang hosting mula sa estimate ng Infrastructure tab"
     }
   }
 }
