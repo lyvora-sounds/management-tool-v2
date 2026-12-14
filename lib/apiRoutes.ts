@@ -169,6 +169,12 @@ const MIGRATED: Route[] = [
   ...["install", "finish", "choose"].map((part) => ({ method: "POST", pattern: new RegExp(`^/api/organizations/[^/]+/github/${part}$`), to: sameUnderV1 })),
   { method: "GET", pattern: /^\/api\/tasks\/[^/]+\/development$/, to: sameUnderV1 },
 
+  // Google Calendar: the caller's own connection. The browser goes to Google and comes back to the API's callback,
+  // which sends it to Settings, so that step is not called from here.
+  { method: "GET", pattern: /^\/api\/integrations\/google-calendar$/, to: sameUnderV1 },
+  { method: "DELETE", pattern: /^\/api\/integrations\/google-calendar$/, to: sameUnderV1 },
+  ...["connect", "sync"].map((part) => ({ method: "POST", pattern: new RegExp(`^/api/integrations/google-calendar/${part}$`), to: sameUnderV1 })),
+
   // AI (the caller's own key) and personal settings
   ...["parse", "improve", "transcribe"].map((part) => ({ method: "POST", pattern: new RegExp(`^/api/ai/${part}$`), to: sameUnderV1 })),
   { method: "POST", pattern: /^\/api\/settings\/ai\/test$/, to: sameUnderV1 },

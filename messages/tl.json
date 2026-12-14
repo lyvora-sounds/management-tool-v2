@@ -3186,5 +3186,27 @@
       "refresh": "I-refresh",
       "applied": "Na-update ang hosting mula sa estimate ng Infrastructure tab"
     }
+  },
+  "googleCalendar": {
+    "title": "Google Calendar",
+    "intro": "Ang iyong mga tickets na may due date ay lumalabas sa isang calendar na tinatawag na Kikiboard sa iyong Google account.",
+    "shared": "Mga tickets lang na naka-assign sa iyo, may due date at hindi pa tapos. Ang ipinapadala ng Kikiboard ay ang key, ang pamagat at isang link pabalik; hindi kailanman ang paglalarawan o ang mga komento. Hindi nito nakikita o binabago ang iba mong mga calendar.",
+    "connect": "Ikonekta ang Google Calendar",
+    "connectAgain": "Ikonekta muli",
+    "connectedStatus": "Nakakonekta",
+    "syncNow": "I-sync ngayon",
+    "disconnect": "Idiskonekta",
+    "disconnectConfirm": "Idiskonekta ang Google Calendar? Titigil ang Kikiboard sa pag-update nito. Mananatili ang mga event na nasa Kikiboard calendar mo hanggang burahin mo ang mga ito sa Google.",
+    "needsReconnect": "Hindi na tinatanggap ng Google ang koneksyon. Ikonekta muli para manatiling napapanahon ang iyong calendar.",
+    "loadFailed": "Hindi ma-load ang koneksyon sa Google Calendar.",
+    "connectFailed": "Hindi masimulan ang koneksyon sa Google. Subukan muli.",
+    "syncStarted": "Sini-sync ang iyong mga tickets sa Google Calendar.",
+    "syncFailed": "Hindi masimulan ang pag-sync. Subukan muli.",
+    "disconnected": "Nadiskonekta ang Google Calendar.",
+    "disconnectFailed": "Hindi maidiskonekta ang Google Calendar. Subukan muli.",
+    "outcomeConnected": "Nakakonekta na ang Google Calendar. Idinadagdag na ang iyong mga tickets.",
+    "outcomeDenied": "Hindi ka nagbigay ng access, kaya walang nakonekta.",
+    "outcomeInvalid": "Hindi na wasto ang link na iyon. Subukang kumonekta muli.",
+    "outcomeFailed": "Hindi natapos ng Google ang pagkonekta. Subukan muli sa ilang sandali."
   }
 }
