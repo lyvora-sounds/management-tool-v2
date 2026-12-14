@@ -1,4 +1,4 @@
-import { costAnalysisOrigins, isCostAnalysisOrigin } from "./costHost";
+import { investorsOrigins, isInvestorsOrigin } from "./investorsHost";
 
 /** Default destination after Clerk sign-in / sign-up when no safe redirect is present. */
 export const DEFAULT_POST_AUTH_REDIRECT = "/dashboard";
@@ -46,7 +46,7 @@ export function resolveAllowedRedirectOrigins(
   if (configuredOrigin) origins.add(configuredOrigin);
   else origins.add(FALLBACK_APP_ORIGIN);
 
-  for (const origin of costAnalysisOrigins()) origins.add(origin);
+  for (const origin of investorsOrigins()) origins.add(origin);
 
   for (const extra of extraOrigins) {
     const origin = normalizeOrigin(extra);
@@ -91,7 +91,7 @@ function toSafeRelativePath(url: URL): string | null {
  * - relative paths that start with a single `/`
  * - absolute `http(s)` URLs whose origin is in the allowlist — converted to
  *   path + search + hash on the primary app, kept absolute on
- *   cost.kikiboard.xyz so sign-in on kikiboard.xyz can return to the satellite
+ *   investors.kikiboard.xyz so sign-in on kikiboard.xyz can return to the satellite
  *
  * Rejects `//…`, backslash tricks, credentials in the URL, and off-origin
  * absolute targets.
@@ -127,7 +127,7 @@ export function sanitizeRedirectUrl(
       if (!allowed.has(url.origin)) return null;
       const relative = toSafeRelativePath(url);
       if (!relative) return null;
-      if (isCostAnalysisOrigin(url.origin)) return `${url.origin}${relative}`;
+      if (isInvestorsOrigin(url.origin)) return `${url.origin}${relative}`;
       return relative;
     } catch {
       return null;

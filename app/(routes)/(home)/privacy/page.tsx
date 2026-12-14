@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { LegalShell } from "@/components/Shared/Legal/LegalShell";
 import { getLegalTemplateVars } from "@/lib/legalConfig";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,28 +18,16 @@ export default async function PrivacyPage() {
   const legalVars = getLegalTemplateVars();
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="max-w-3xl mx-auto px-6 py-12">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8"
-        >
-          <ArrowLeft size={15} />
-          {t("back", legalVars)}
-        </Link>
-
-        <h1 className="text-2xl font-semibold mb-1">{t("title", legalVars)}</h1>
-        <p className="text-sm text-muted-foreground mb-8">{t("updated", legalVars)}</p>
-
-        <div className="flex flex-col gap-8 text-sm text-muted-foreground leading-relaxed">
+    <LegalShell title={t("title", legalVars)} updated={t("updated", legalVars)}>
+        <div className="flex flex-col gap-10 text-[0.95rem] leading-relaxed text-muted-foreground">
           <section className="flex flex-col gap-2">
-            <h2 className="text-base font-medium text-foreground">{t("s1Title", legalVars)}</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t("s1Title", legalVars)}</h2>
             <p>{t("s1Body", legalVars)}</p>
             <p>{t("s1Jurisdictions", legalVars)}</p>
           </section>
 
           <section className="flex flex-col gap-2">
-            <h2 className="text-base font-medium text-foreground">{t("s2Title", legalVars)}</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t("s2Title", legalVars)}</h2>
             <ul className="list-disc list-inside flex flex-col gap-1.5">
               <li>
                 <span className="text-foreground font-medium">{t("s2Account", legalVars)}</span>{" "}
@@ -65,7 +53,7 @@ export default async function PrivacyPage() {
           </section>
 
           <section className="flex flex-col gap-2">
-            <h2 className="text-base font-medium text-foreground">{t("s3Title", legalVars)}</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t("s3Title", legalVars)}</h2>
             <p>{t("s3Intro", legalVars)}</p>
             <ul className="list-disc list-inside flex flex-col gap-1.5">
               <li>{t("s3P1", legalVars)}</li>
@@ -77,7 +65,7 @@ export default async function PrivacyPage() {
           </section>
 
           <section className="flex flex-col gap-2">
-            <h2 className="text-base font-medium text-foreground">{t("s4Title", legalVars)}</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t("s4Title", legalVars)}</h2>
             <p>{t("s4Intro", legalVars)}</p>
             <ul className="list-disc list-inside flex flex-col gap-1.5">
               <li>
@@ -101,7 +89,7 @@ export default async function PrivacyPage() {
           </section>
 
           <section className="flex flex-col gap-2">
-            <h2 className="text-base font-medium text-foreground">{t("s5Title", legalVars)}</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t("s5Title", legalVars)}</h2>
             <p>{t("s5Intro", legalVars)}</p>
             <ul className="list-disc list-inside flex flex-col gap-1.5">
               <li>{t("s5Clerk", legalVars)}</li>
@@ -115,24 +103,24 @@ export default async function PrivacyPage() {
           </section>
 
           <section className="flex flex-col gap-2">
-            <h2 className="text-base font-medium text-foreground">{t("s6Title", legalVars)}</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t("s6Title", legalVars)}</h2>
             <p>{t("s6Body", legalVars)}</p>
             <p>{t("s6AuditNote", legalVars)}</p>
           </section>
 
           <section className="flex flex-col gap-2">
-            <h2 className="text-base font-medium text-foreground">{t("s7Title", legalVars)}</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t("s7Title", legalVars)}</h2>
             <p>{t("s7Body", legalVars)}</p>
           </section>
 
           <section className="flex flex-col gap-2">
-            <h2 className="text-base font-medium text-foreground">{t("s8Title", legalVars)}</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t("s8Title", legalVars)}</h2>
             <p>{t("s8Body", legalVars)}</p>
             <p>{t("s8Transfers", legalVars)}</p>
           </section>
 
           <section className="flex flex-col gap-2">
-            <h2 className="text-base font-medium text-foreground">{t("s9Title", legalVars)}</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t("s9Title", legalVars)}</h2>
             <p>{t("s9Body", legalVars)}</p>
             <ul className="list-disc list-inside flex flex-col gap-1.5">
               <li>{t("s9Categories", legalVars)}</li>
@@ -144,7 +132,7 @@ export default async function PrivacyPage() {
           </section>
 
           <section className="flex flex-col gap-2">
-            <h2 className="text-base font-medium text-foreground">{t("s10Title", legalVars)}</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t("s10Title", legalVars)}</h2>
             <p>{t("s10Body", legalVars)}</p>
           </section>
 
@@ -163,7 +151,6 @@ export default async function PrivacyPage() {
             </Link>
           </div>
         </div>
-      </div>
-    </div>
+    </LegalShell>
   );
 }

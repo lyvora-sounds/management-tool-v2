@@ -77,7 +77,7 @@ Deletes cascade. Six links use `SetNull`: `Organization.createdById`, `ExternalA
 - **My tasks** — `/dashboard/tasks`.
 - **Settings** — per-user AI credentials, security (MFA) and custom fields.
 - **Cmd+K search** — `GET /v1/search` over boards and tasks the user can see.
-- **Cost analysis** — signed-in only, at `/cost` and on `https://cost.kikiboard.xyz` (Clerk satellite). List-price model of Cloud Run, Neon, Clerk, R2, Vercel, and user-paid AI; not a live invoice.
+- **Investors portal** — signed-in only (with optional `INVESTORS_ALLOWED_EMAILS` verified-email allowlist), at `/investors` and on `https://investors.kikiboard.xyz` (same-root Clerk subdomain sharing sessions under `kikiboard.xyz`). Includes the infrastructure cost list-price model (Cloud Run, Neon, Clerk, R2, Vercel, and user-paid AI; not a live invoice) and the client-side SaaS P&L simulator.
 
 ## Container image
 

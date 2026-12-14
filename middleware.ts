@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import {
-  isCostHost,
+  canonicalInvestorsOrigin,
+  investorsOrigins,
   primaryAppUrl,
-  shouldRewriteCostPath,
-} from "./lib/costHost";
+  resolveRequestHost,
+  shouldRewriteInvestorsPath,
+} from "./lib/investorsHost";
 import {
   createRateLimiter,
   extractClientIp,
@@ -55,14 +57,27 @@ export default clerkMiddleware(
       }
     }
 
-    const costHost = isCostHost(req.headers.get("host"));
-    if (costHost) {
+    const investorsOrigin = canonicalInvestorsOrigin(
+      resolveRequestHost(req.headers),
+    );
+    if (investorsOrigin) {
+      const rawPath = req.nextUrl.pathname;
+      const safePath =
+        rawPath.startsWith("/") &&
+        !rawPath.startsWith("//") &&
+        !rawPath.includes("\\")
+          ? rawPath
+          : "/";
+      const targetUrl = new URL(investorsOrigin);
+      targetUrl.pathname = safePath;
+      targetUrl.search = req.nextUrl.search;
+      const target = targetUrl.toString();
       const signIn = new URL("/sign-in", `${primaryAppUrl()}/`);
-      signIn.searchParams.set("redirect_url", req.url);
+      signIn.searchParams.set("redirect_url", target);
       await auth.protect({ unauthenticatedUrl: signIn.toString() });
-      if (shouldRewriteCostPath(req.nextUrl.pathname)) {
+      if (shouldRewriteInvestorsPath(req.nextUrl.pathname)) {
         const url = req.nextUrl.clone();
-        url.pathname = "/cost";
+        url.pathname = "/investors";
         return NextResponse.rewrite(url);
       }
       return;
@@ -72,15 +87,8 @@ export default clerkMiddleware(
       await auth.protect();
     }
   },
-  (req) => {
-    if (!isCostHost(req.headers.get("host"))) return {};
-    const appUrl = primaryAppUrl();
-    return {
-      isSatellite: true,
-      domain: "kikiboard.xyz",
-      signInUrl: `${appUrl}/sign-in`,
-      signUpUrl: `${appUrl}/sign-up`,
-    };
+  {
+    authorizedParties: [primaryAppUrl(), ...investorsOrigins()],
   },
 );
 

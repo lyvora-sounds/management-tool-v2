@@ -6,6 +6,7 @@ import { HomeNavbar } from "@/components/Shared/HomeNavbar/HomeNavbar";
 import { HomeFooter } from "@/components/Shared/HomeFooter/HomeFooter";
 import { BentoSection } from "../components/BentoSection/BentoSection";
 import { CTASection } from "../components/CTASection/CTASection";
+import { GlowCard } from "@/components/Shared/Marketing/GlowCard";
 import { Reveal } from "@/components/Shared/Reveal/Reveal";
 import { Highlighter } from "@/components/ui/highlighter";
 import { details } from "./data";
@@ -26,10 +27,11 @@ export default async function FuncionesPage() {
         {/* Hero */}
         <div className="px-4 sm:px-8 py-20 text-center max-w-3xl mx-auto">
           <Reveal position="bottom">
-            <p className="text-sm font-medium text-muted-foreground uppercase tracking-widest mb-4">
+            <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-violet-400/25 bg-violet-500/10 px-3 py-1 text-xs font-medium uppercase tracking-widest text-violet-700 dark:text-violet-300">
+              <span className="size-1.5 rounded-full bg-violet-400" aria-hidden />
               {t("kicker")}
-            </p>
-            <h1 className="text-4xl sm:text-5xl font-bold leading-tight mb-4">
+            </span>
+            <h1 className="mb-4 text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
               {t("title")}
             </h1>
           </Reveal>
@@ -76,9 +78,9 @@ export default async function FuncionesPage() {
           <div className="grid gap-10 sm:grid-cols-2">
             {details.map(({ Icon, title, description, points }) => (
               <Reveal key={title} position="bottom">
-                <div className="flex flex-col gap-3 p-6 rounded-xl border bg-card hover:shadow-md transition-shadow">
+                <GlowCard className="flex flex-col gap-3 rounded-3xl border border-foreground/10 bg-card/50 p-6 backdrop-blur-sm transition-colors">
                   <div className="flex items-center gap-3">
-                    <span className="p-2 rounded-lg bg-primary/10 text-primary">
+                    <span className="rounded-xl border border-violet-400/25 bg-violet-500/10 p-2 text-violet-700 dark:text-violet-300">
                       <Icon size={18} />
                     </span>
                     <h3 className="font-semibold text-base">{t(title)}</h3>
@@ -92,12 +94,12 @@ export default async function FuncionesPage() {
                         key={p}
                         className="flex items-start gap-2 text-sm text-muted-foreground"
                       >
-                        <span className="mt-1 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-400" />
                         {t(p)}
                       </li>
                     ))}
                   </ul>
-                </div>
+                </GlowCard>
               </Reveal>
             ))}
           </div>

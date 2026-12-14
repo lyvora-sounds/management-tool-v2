@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { LegalShell } from "@/components/Shared/Legal/LegalShell";
 import { LEGAL_CONFIG, getLegalTemplateVars } from "@/lib/legalConfig";
 import { OpenCookieSettingsButton } from "./OpenCookieSettingsButton";
 
@@ -85,32 +85,15 @@ export default async function CookiesPolicyPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="max-w-3xl mx-auto px-6 py-12">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8"
-        >
-          <ArrowLeft size={15} />
-          {t("back", legalVars)}
-        </Link>
-
-        <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
-          <div>
-            <h1 className="text-2xl font-semibold mb-1">{t("title", legalVars)}</h1>
-            <p className="text-sm text-muted-foreground">{t("updated", legalVars)}</p>
-          </div>
-          <OpenCookieSettingsButton label={t("manageButton", legalVars)} />
-        </div>
-
-        <div className="flex flex-col gap-8 text-sm text-muted-foreground leading-relaxed">
+    <LegalShell title={t("title", legalVars)} updated={t("updated", legalVars)} aside={<OpenCookieSettingsButton label={t("manageButton", legalVars)} />}>
+        <div className="flex flex-col gap-10 text-[0.95rem] leading-relaxed text-muted-foreground">
           <section className="flex flex-col gap-2">
-            <h2 className="text-base font-medium text-foreground">{t("s1Title", legalVars)}</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t("s1Title", legalVars)}</h2>
             <p>{t("s1Body", legalVars)}</p>
           </section>
 
           <section className="flex flex-col gap-3">
-            <h2 className="text-base font-medium text-foreground">{t("s2Title", legalVars)}</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t("s2Title", legalVars)}</h2>
             <div className="overflow-x-auto rounded-lg border">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
@@ -140,12 +123,12 @@ export default async function CookiesPolicyPage() {
           </section>
 
           <section className="flex flex-col gap-2">
-            <h2 className="text-base font-medium text-foreground">{t("s3Title", legalVars)}</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t("s3Title", legalVars)}</h2>
             <p>{t("s3Body", legalVars)}</p>
           </section>
 
           <section className="flex flex-col gap-2">
-            <h2 className="text-base font-medium text-foreground">{t("s4Title", legalVars)}</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t("s4Title", legalVars)}</h2>
             <p>{t("s4EuCh", legalVars)}</p>
             <p>{t("s4Us", legalVars)}</p>
           </section>
@@ -165,7 +148,6 @@ export default async function CookiesPolicyPage() {
             </Link>
           </div>
         </div>
-      </div>
-    </div>
+    </LegalShell>
   );
 }
