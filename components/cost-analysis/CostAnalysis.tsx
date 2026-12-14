@@ -31,6 +31,7 @@ import {
   formatUsd,
 } from "./charts";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
+import { useInvestorsInfra } from "./InvestorsInfraContext";
 
 function Pill({
   active,
@@ -113,11 +114,17 @@ const PIE_MAU = [50, 1_000, 10_000, 50_000, 100_000] as const;
 
 export function CostAnalysis() {
   const t = useTranslations("costAnalysis");
-  const [mix, setMix] = useState<Mix>("balanced");
+  const {
+    mix,
+    setMix,
+    compounding,
+    setCompounding,
+    r2MbPerUser,
+    setR2MbPerUser,
+    r2Delivery,
+    setR2Delivery,
+  } = useInvestorsInfra();
   const [setId, setSetId] = useState<ChartSet>("users");
-  const [compounding, setCompounding] = useState(false);
-  const [r2MbPerUser, setR2MbPerUser] = useState<number | null>(null);
-  const [r2Delivery, setR2Delivery] = useState<R2Delivery>("proxied");
   const [pieMau, setPieMau] = useState<number>(10_000);
 
   const effectiveMbPerUser = r2MbPerUser ?? defaultR2MbPerUser(mix);
