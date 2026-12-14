@@ -3,22 +3,29 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { CostAnalysis } from "./CostAnalysis";
+import { InfrastructureDesign } from "./InfrastructureDesign";
 import { InvestorsInfraProvider } from "./InvestorsInfraContext";
 import { PnlSimulator } from "./PnlSimulator";
 
-export type InvestorsTab = "cost" | "pnl";
+export type InvestorsTab = "architecture" | "cost" | "pnl";
+
+const TAB_IDS: InvestorsTab[] = ["architecture", "cost", "pnl"];
+
+function parseTab(raw: string | null): InvestorsTab {
+  if (raw === "pnl" || raw === "cost" || raw === "architecture") return raw;
+  return "architecture";
+}
 
 export function InvestorsPortal() {
   const t = useTranslations("investorsPortal");
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const activeTab: InvestorsTab =
-    searchParams.get("tab") === "pnl" ? "pnl" : "cost";
+  const activeTab = parseTab(searchParams.get("tab"));
 
   const selectTab = (tab: InvestorsTab) => {
     const next = new URLSearchParams(searchParams.toString());
-    if (tab === "cost") {
+    if (tab === "architecture") {
       next.delete("tab");
     } else {
       next.set("tab", tab);
@@ -46,44 +53,42 @@ export function InvestorsPortal() {
           <div
             role="tablist"
             aria-label={t("tabsAriaLabel")}
-            className="inline-flex w-fit items-center gap-1 rounded-full border border-border bg-card p-1"
+            className="inline-flex w-fit flex-wrap items-center gap-1 rounded-full border border-border bg-card p-1"
           >
-            <button
-              type="button"
-              role="tab"
-              id="investors-tab-cost"
-              aria-controls="investors-panel-cost"
-              aria-selected={activeTab === "cost"}
-              tabIndex={activeTab === "cost" ? 0 : -1}
-              onClick={() => selectTab("cost")}
-              className={
-                activeTab === "cost"
-                  ? "rounded-full bg-foreground px-4 py-1.5 text-xs font-medium text-background transition"
-                  : "rounded-full px-4 py-1.5 text-xs font-medium text-muted-foreground transition hover:text-foreground"
-              }
-            >
-              {t("tabs.cost")}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="investors-tab-pnl"
-              aria-controls="investors-panel-pnl"
-              aria-selected={activeTab === "pnl"}
-              tabIndex={activeTab === "pnl" ? 0 : -1}
-              onClick={() => selectTab("pnl")}
-              className={
-                activeTab === "pnl"
-                  ? "rounded-full bg-foreground px-4 py-1.5 text-xs font-medium text-background transition"
-                  : "rounded-full px-4 py-1.5 text-xs font-medium text-muted-foreground transition hover:text-foreground"
-              }
-            >
-              {t("tabs.pnl")}
-            </button>
+            {TAB_IDS.map((tab) => {
+              const selected = activeTab === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  id={`investors-tab-${tab}`}
+                  aria-controls={`investors-panel-${tab}`}
+                  aria-selected={selected}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => selectTab(tab)}
+                  className={
+                    selected
+                      ? "rounded-full bg-foreground px-3.5 py-1.5 text-xs font-medium text-background transition"
+                      : "rounded-full px-3.5 py-1.5 text-xs font-medium text-muted-foreground transition hover:text-foreground"
+                  }
+                >
+                  {t(`tabs.${tab}`)}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Keep both panels mounted so infra and P&L inputs survive tab switches. */}
+        {/* Keep every panel mounted so edits survive tab switches. */}
+        <div
+          id="investors-panel-architecture"
+          role="tabpanel"
+          aria-labelledby="investors-tab-architecture"
+          hidden={activeTab !== "architecture"}
+        >
+          <InfrastructureDesign />
+        </div>
         <div
           id="investors-panel-cost"
           role="tabpanel"

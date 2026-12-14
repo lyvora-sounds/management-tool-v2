@@ -3064,9 +3064,10 @@
   "investorsPortal": {
     "eyebrow": "Kikiboard · Inversores",
     "title": "Portal de Inversores",
-    "subtitle": "Economía unitaria, escalado de infraestructura en la nube y simulador interactivo de P&L SaaS.",
+    "subtitle": "Arquitectura, economía unitaria, escalado en la nube y simulador interactivo de P&L SaaS.",
     "tabsAriaLabel": "Secciones del portal de inversores",
     "tabs": {
+      "architecture": "Arquitectura",
       "cost": "Coste de Infraestructura",
       "pnl": "Simulador de P&L SaaS"
     }
@@ -3218,5 +3219,58 @@
     "outcomeInvalid": "Ese enlace ya no es válido. Intenta conectar de nuevo.",
     "outcomeFailed": "Google no pudo terminar la conexión. Inténtalo de nuevo en un momento.",
     "outcomePermission": "Google no dio a Kikiboard acceso a tus calendarios. Conecta de nuevo y deja marcado el permiso de calendario."
+  },
+  "infrastructureDesign": {
+    "hero": {
+      "eyebrow": "Cómo construimos",
+      "title": "Infraestructura pensada para ser eficiente, rápida y segura.",
+      "body": "Kikiboard separa la UI en Vercel y la API en Cloud Run, con Neon, Clerk, R2 y Resend como servicios gestionados. Los diagramas muestran la forma real de producción.",
+      "chips": {
+        "lean": "Escala a cero",
+        "fast": "Edge + datos en pool",
+        "secure": "OIDC · objetos privados"
+      }
+    },
+    "system": {
+      "eyebrow": "01 · Mapa del sistema",
+      "title": "Cómo se conectan las piezas",
+      "body": "El navegador habla con la app Next.js en Vercel. El trabajo autenticado va a kiki-api en Cloud Run, que posee la base de datos, los archivos, el correo y los webhooks.",
+      "bullets": {
+        "edge": "Clerk guarda la identidad; la UI nunca ve credenciales de base de datos.",
+        "api": "Una sola API aplica migraciones, comprueba acceso al tablero y habla con proveedores.",
+        "data": "Neon para Postgres, Cloudflare R2 para archivos privados, Resend para correo."
+      }
+    },
+    "cost": {
+      "eyebrow": "02 · Disciplina de coste",
+      "title": "Barata cuando hay poco tráfico",
+      "body": "Pagamos por demanda, no por contenedores vacíos. La API puede bajar a cero, la UI vive en Vercel y las descargas pueden evitar el egress del proxy.",
+      "bullets": {
+        "scaleZero": "Mínimo de instancias Cloud Run = 0 para no pagar una caja caliente todo el día.",
+        "cap": "Máximo de tres instancias de API limita facturas sorpresa.",
+        "r2": "URLs prefirmadas de R2 opcionales evitan pasar archivos por Cloud Run."
+      }
+    },
+    "performance": {
+      "eyebrow": "03 · Rendimiento",
+      "title": "Latencia donde el usuario la nota",
+      "body": "La UI usa una CDN global. La API mantiene CPU mientras la instancia vive, y el pooler de Neon aligera las conexiones.",
+      "bullets": {
+        "cdn": "La UI llega cerca del usuario en el edge de Vercel.",
+        "cpu": "La CPU caliente sostiene SSE, triage y trabajo tipo MCP.",
+        "pool": "Conexiones Neon en pool para peticiones; URL directa solo para migraciones."
+      }
+    },
+    "security": {
+      "eyebrow": "04 · Ciberseguridad",
+      "title": "Mínimo privilegio por defecto",
+      "body": "Los deploys usan OIDC de GitHub hacia GCP, sin claves de cuenta de servicio. Los secretos viven en Secret Manager. Los objetos son privados; los webhooks van firmados; el CORS es una lista blanca.",
+      "bullets": {
+        "identity": "Sesiones Clerk y MFA opcional; la API verifica el bearer en cada llamada.",
+        "secrets": "Secret Manager; staging y producción son proyectos GCP separados.",
+        "isolation": "R2 privado, webhooks Clerk firmados con Svix, CORS y parties autorizados."
+      }
+    },
+    "footnote": "Los diagramas describen la topología de producción en kiki-infra y kiki-api. Los precios de la pestaña de costes son modelos, no facturas en vivo."
   }
 }
