@@ -51,7 +51,10 @@ export function InvestorsPortal() {
             <button
               type="button"
               role="tab"
+              id="investors-tab-cost"
+              aria-controls="investors-panel-cost"
               aria-selected={activeTab === "cost"}
+              tabIndex={activeTab === "cost" ? 0 : -1}
               onClick={() => selectTab("cost")}
               className={
                 activeTab === "cost"
@@ -64,7 +67,10 @@ export function InvestorsPortal() {
             <button
               type="button"
               role="tab"
+              id="investors-tab-pnl"
+              aria-controls="investors-panel-pnl"
               aria-selected={activeTab === "pnl"}
+              tabIndex={activeTab === "pnl" ? 0 : -1}
               onClick={() => selectTab("pnl")}
               className={
                 activeTab === "pnl"
@@ -77,7 +83,23 @@ export function InvestorsPortal() {
           </div>
         </div>
 
-        {activeTab === "cost" ? <CostAnalysis /> : <PnlSimulator />}
+        {/* Keep both panels mounted so infra and P&L inputs survive tab switches. */}
+        <div
+          id="investors-panel-cost"
+          role="tabpanel"
+          aria-labelledby="investors-tab-cost"
+          hidden={activeTab !== "cost"}
+        >
+          <CostAnalysis />
+        </div>
+        <div
+          id="investors-panel-pnl"
+          role="tabpanel"
+          aria-labelledby="investors-tab-pnl"
+          hidden={activeTab !== "pnl"}
+        >
+          <PnlSimulator />
+        </div>
       </div>
     </InvestorsInfraProvider>
   );
