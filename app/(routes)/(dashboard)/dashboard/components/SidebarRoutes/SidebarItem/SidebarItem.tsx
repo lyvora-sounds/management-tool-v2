@@ -16,15 +16,18 @@ export function SidebarItem({ item }: Props) {
   return (
     <Link
       href={item.href}
+      title={item.label}
+      aria-label={item.label}
+      aria-current={isActive ? "page" : undefined}
       className={cn(
-        "flex items-center gap-2 px-3 py-2 rounded-md text-sm transition",
+        "flex h-10 items-center gap-3 overflow-hidden whitespace-nowrap rounded-xl px-[9px] text-sm font-medium transition-colors",
         isActive
-          ? "workspace-nav-active font-medium text-foreground"
-          : "text-muted-foreground hover:bg-muted"
+          ? "bg-violet-500/10 text-violet-700 dark:text-violet-300"
+          : "text-muted-foreground hover:bg-muted hover:text-foreground"
       )}
     >
-      {item.icon}
-      {item.label}
+      <span className="shrink-0">{item.icon}</span>
+      <span className="transition-opacity duration-150 group-data-[collapsible=icon]:opacity-0">{item.label}</span>
     </Link>
   )
 }

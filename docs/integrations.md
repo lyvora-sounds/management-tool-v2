@@ -147,7 +147,7 @@ tool refresh after deployment.
 
 ## Brand logos on the public site
 
-The integrations section of the home page (`IntegrationsSection`) names Slack, Discord, Google Calendar, GitHub, ChatGPT, Claude and Cursor and draws a generic icon for each. A real logo is shown instead when `lib/brandLogos.ts` has an entry for it, pointing to a file in `public/brands/`; with no entries the icons are used. A line under the section says the names are the owners' trademarks and that Kikiboard is not affiliated with them.
+The integrations section of the home page (`IntegrationsSection`) names Slack, Discord, Google Calendar, GitHub, ChatGPT, Claude and Cursor and draws a generic icon for each. A real logo is shown instead when `lib/brandLogos.ts` has an entry for it, pointing to a file in `public/brands/`; with no entries the icons are used. All seven entries are set: the files are the Simple Icons set (CC0) and are drawn as a mask in the owner's colour from `BRAND_COLORS` (the text colour for GitHub, ChatGPT and Cursor, so they read in dark mode). They are not the owners' own brand-kit files, so swap them for those before anything beyond a small marketing mention, and drop the entry for ChatGPT, Claude or Cursor if the owner objects. A line under the section says the names are the owners' trademarks and that Kikiboard is not affiliated with them.
 
 Rules to follow when adding one (they differ by owner, and none of this is legal advice):
 

@@ -2,79 +2,62 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { CalendarDays, CheckCircle2, Circle, AlertCircle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { CheckCircle2, Circle, AlertCircle } from "lucide-react";
 import { formatDueDate } from "@/lib/i18nFormat";
 import { UpcomingTasksProps } from "./UpcomingTasks.types";
+import { PANEL, SectionLabel } from "../SectionLabel";
 import { PriorityBadge } from "@/components/Shared/PriorityBadge/PriorityBadge";
 
 export function UpcomingTasks({ tasks }: UpcomingTasksProps) {
   const t = useTranslations();
   const locale = useLocale();
 
-  if (tasks.length === 0) {
-    return (
-      <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">{t("dashboard.upcomingTasks")}</h2>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground rounded-xl border p-4">
-          <CalendarDays size={16} className="shrink-0" />
-          <span>{t("dashboard.noUpcoming")}</span>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">{t("dashboard.upcomingTasks")}</h2>
-        <span className="text-xs text-muted-foreground">{t("dashboard.next7Days")}</span>
-      </div>
+    <section className={PANEL}>
+      <SectionLabel aside={t("dashboard.next7Days")}>{t("dashboard.upcomingTasks")}</SectionLabel>
 
-      <div className="flex flex-col gap-2">
-        {tasks.map((task) => {
-          if (!task.dueDate) return null;
-          const due = formatDueDate(task.dueDate, t, locale);
-          return (
-            <Link
-              key={task.id}
-              href={`/board/${task.list.board.id}?taskId=${task.id}`}
-              className="flex items-center gap-3 rounded-xl border bg-card p-3 hover:bg-muted/50 hover:border-primary/40 transition-colors group cursor-pointer"
-            >
-              <span className="shrink-0 text-muted-foreground group-hover:text-primary transition-colors">
-                {task.completed ? (
-                  <CheckCircle2 size={16} className="text-primary" />
-                ) : due.isOverdue ? (
-                  <AlertCircle size={16} className="text-destructive" />
-                ) : (
-                  <Circle size={16} />
-                )}
-              </span>
-
-              <div className="flex-1 min-w-0">
-                <p
-                  className={`text-sm font-medium truncate ${task.completed ? "line-through text-muted-foreground" : ""}`}
+      {tasks.length === 0 ? (
+        <p className="py-6 text-sm text-muted-foreground">{t("dashboard.noUpcoming")}</p>
+      ) : (
+        <ul role="list" className="flex flex-col divide-y">
+          {tasks.map((task) => {
+            if (!task.dueDate) return null;
+            const due = formatDueDate(task.dueDate, t, locale);
+            return (
+              <li key={task.id}>
+                <Link
+                  href={`/board/${task.list.board.id}?taskId=${task.id}`}
+                  className="group -mx-2 grid grid-cols-[5.5rem_1fr_auto] items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
-                  {task.title}
-                </p>
-                <p className="text-xs text-muted-foreground truncate">
-                  {task.list.board.title} · {task.list.title}
-                </p>
-              </div>
+                  <span className={`flex items-center gap-2 text-xs tabular-nums ${due.isOverdue ? "font-medium text-destructive" : "text-muted-foreground"}`}>
+                    {task.completed ? (
+                      <CheckCircle2 size={14} className="shrink-0 text-brand" />
+                    ) : due.isOverdue ? (
+                      <AlertCircle size={14} className="shrink-0" />
+                    ) : (
+                      <Circle size={14} className="shrink-0" />
+                    )}
+                    <span className="truncate">{due.label}</span>
+                  </span>
 
-              <div className="flex items-center gap-2 shrink-0">
-                {task.priority && <PriorityBadge priority={task.priority} label={t(`priority.${task.priority}` as "priority.urgent")} showLabel={false} />}
-                <Badge
-                  variant={due.isOverdue ? "destructive" : "secondary"}
-                  className="text-xs tabular-nums"
-                >
-                  {due.label}
-                </Badge>
-              </div>
-            </Link>
-          );
-        })}
-      </div>
-    </div>
+                  <span className="min-w-0">
+                    <span className={`block truncate text-sm font-medium ${task.completed ? "text-muted-foreground line-through" : ""}`}>{task.title}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {task.list.board.title} · {task.list.title}
+                    </span>
+                  </span>
+
+                  {task.priority ? (
+                    <PriorityBadge priority={task.priority} label={t(`priority.${task.priority}` as "priority.urgent")} showLabel={false} />
+                  ) : (
+                    <span />
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
