@@ -433,7 +433,16 @@
     "s10Title": "10. Mga Pagbabago sa Patakarang Ito",
     "s10Body": "Maaari naming i-update ang Patakaran sa Privacy na ito habang lumalawak ang platform. Ipapaalam namin ang mahahalagang pagbabago sa platform o sa email.",
     "relatedTerms": "Mga Tuntunin ng Serbisyo",
-    "relatedCookies": "Patakaran sa Cookie"
+    "relatedCookies": "Patakaran sa Cookie",
+    "sGoogleTitle": "Data ng user mula sa Google (Google Calendar)",
+    "sGoogleIntro": "Kapag ikinonekta mo ang Google Calendar, humihingi ang {platformName} ng access sa iyong Google account. Ipinapaliwanag ng seksyong ito kung ano ang natatanggap namin mula sa Google at ano ang ginagawa namin dito.",
+    "sGoogleData": "Ano ang ina-access namin: isang permiso lamang, https://www.googleapis.com/auth/calendar.app.created, na nagpapahintulot sa {platformName} na gumawa ng sarili nitong pangalawang calendar na tinatawag na \"Kikiboard\" sa iyong Google account at gumawa, mag-update at magbura ng mga event dito. Natatanggap din namin ang email address ng Google account (mga scope na openid at email) para lang ipakita sa iyo kung aling account ang nakakonekta. Hindi namin nakikita, nababasa o nababago ang iba mong mga calendar o event.",
+    "sGoogleUse": "Paano namin ito ginagamit: para lang ipakita bilang mga all-day event sa calendar na iyon ang mga tickets na naka-assign sa iyo na may due date, at panatilihin silang napapanahon kapag nagbago ang ticket. Sa bawat event, ipinapadala namin ang key ng ticket, ang pamagat, ang due date at isang link pabalik sa ticket. Hindi kami kailanman nagpapadala ng mga paglalarawan, komento o attachment.",
+    "sGoogleShare": "Pagbabahagi: hindi namin ibinebenta ang data ng user mula sa Google, hindi namin ito ginagamit sa advertising at hindi namin ito inililipat kaninuman maliban kung kinakailangan para patakbuhin ang feature na ito o sumunod sa batas. Hindi ito binabasa ng mga tao sa {platformName}, maliban kung kinakailangan para sa seguridad, para sa support na hiniling mo, o para sa mga legal na dahilan.",
+    "sGoogleStore": "Pag-iimbak at pagpapanatili: ang access at refresh tokens ay iniimbak nang naka-encrypt (AES-256-GCM) sa aming database, kasama ang listahan ng mga event na ginawa namin, hangga't tumatagal ang koneksyon. Kapag nag-disconnect ka, binubura ang mga token at ang listahan at hinihiling sa Google na bawiin ang permiso. Kapag tinanggal mo ang iyong account, kasama itong binubura.",
+    "sGoogleControl": "Ang iyong kontrol: maaari kang mag-disconnect anumang oras sa Settings, Account, Google Calendar, o alisin ang access ng {platformName} sa iyong Google Account (myaccount.google.com/permissions). Mananatili sa iyong Google calendar ang mga event na nagawa na hanggang burahin mo ang mga ito roon; maaari mo ring burahin mismo ang Kikiboard calendar.",
+    "sGoogleLimitedUse": "Ang paggamit ng {platformName} at ang paglilipat sa anumang ibang app ng impormasyong natanggap mula sa mga Google API ay susunod sa Google API Services User Data Policy, kasama ang mga kinakailangan sa Limited Use.",
+    "sGoogleLimitedUseLink": "Google API Services User Data Policy"
   },
   "auth": {
     "badge": "Pamamahala ng proyekto, pina-simple",

@@ -433,7 +433,16 @@
     "s10Title": "10. Changes to This Policy",
     "s10Body": "We may update this Privacy Policy as our platform evolves. Material changes will be notified via the platform or email, and the version date at the top will be updated.",
     "relatedTerms": "Terms of Service",
-    "relatedCookies": "Cookie Policy"
+    "relatedCookies": "Cookie Policy",
+    "sGoogleTitle": "Google user data (Google Calendar)",
+    "sGoogleIntro": "If you connect Google Calendar, {platformName} asks Google for access to your Google account. This section says what we receive from Google and what we do with it.",
+    "sGoogleData": "What we access: one permission, https://www.googleapis.com/auth/calendar.app.created, which lets {platformName} create its own secondary calendar called \"Kikiboard\" in your Google account and create, update and delete the events inside it. We also receive the email address of the Google account (scopes openid and email) only to show you which account is connected. We cannot see, read or change your other calendars or events.",
+    "sGoogleUse": "How we use it: only to show the tickets assigned to you that have a due date as all-day events in that calendar, and to keep them up to date when the ticket changes. For each event we send the ticket key, title, due date and a link back to the ticket. We never send descriptions, comments or attachments.",
+    "sGoogleShare": "Sharing: we do not sell Google user data, do not use it for advertising and do not transfer it to anyone except as needed to run this feature or to comply with the law. People at {platformName} do not read it, except when needed for security, for support you ask for, or for legal reasons.",
+    "sGoogleStore": "Storage and retention: the access and refresh tokens are stored encrypted (AES-256-GCM) in our database, together with the list of events we created, for as long as the connection lasts. Disconnecting deletes the tokens and the list and asks Google to revoke the permission. If you delete your account, they are deleted with it.",
+    "sGoogleControl": "Your control: you can disconnect at any time in Settings, Account, Google Calendar, or remove {platformName}'s access in your Google Account (myaccount.google.com/permissions). Events already created stay in your Google calendar until you delete them there; you can also delete the Kikiboard calendar yourself.",
+    "sGoogleLimitedUse": "{platformName}'s use and transfer to any other app of information received from Google APIs will adhere to the Google API Services User Data Policy, including the Limited Use requirements.",
+    "sGoogleLimitedUseLink": "Google API Services User Data Policy"
   },
   "auth": {
     "badge": "Project management, simplified",
