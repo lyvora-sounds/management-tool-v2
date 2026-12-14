@@ -177,14 +177,14 @@ flowchart TD
 
 ### 3.6 Google Calendar OAuth Integration
 
-* **Architecture**: OAuth 2.0 flow (`/api/integrations/google-calendar/*`) requests offline access to Google Calendar; stores encrypted tokens in `UserCalendarSync`.
+* **Architecture**: OAuth 2.0 flow with PKCE, served by kiki-api (`/v1/integrations/google-calendar/*`, `docs/google-calendar.md` there), requests offline access; stores encrypted tokens in `UserCalendarSync` and the ids of the events it created in `GoogleEventLink`.
 * **ISO Control Ref**: A.8.24 (*Key Management*), ISO 27018 (*PII Management*).
 
 | Aspect | Current Status | Audit Finding & Gap | Required Remediation |
 |---|---|---|---|
 | **Token Encryption** | Encrypted using AES-256-GCM | Strong cipher, but affected by the fallback key risk in `lib/crypto.ts`. | Fixed by Phase 1 secret management hardening. |
-| **Account Deletion Revocation** | Clerk webhook deletes DB row via Cascade | **Orphaned OAuth Token**: Deleting a user in Clerk deletes the database row, but does not revoke the token at Google's OAuth endpoint. | Dispatch a token revocation request to `https://oauth2.googleapis.com/revoke` upon user deletion or disconnection. |
-| **Scope Minimization** | `calendar.events` scope | Minimal scope requested. | Maintain least-privilege scope. |
+| **Account Deletion Revocation** | Disconnecting revokes the token at Google (`oauth2.googleapis.com/revoke`) and deletes the rows; the Clerk webhook deletes the rows by cascade | **Open gap**: deleting a user in Clerk deletes the database rows but does not revoke the token at Google. | Dispatch the revocation request upon user deletion too. |
+| **Scope Minimization** | `calendar.app.created` (non-sensitive) plus `openid email` | Minimal scope requested: only the app's own secondary calendar. | Maintain least-privilege scope. |
 
 ---
 

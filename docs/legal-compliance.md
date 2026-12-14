@@ -29,7 +29,7 @@ All legal pages (`/terms`, `/privacy`, `/cookies`), footer copyright notices (`H
 | Hosting | Next.js 16 (Vercel and/or standalone container / Google Cloud Run) | `next.config.ts`, `docs/architecture.md`, `kiki-infra` |
 | Payments / Billing | **None** — no Stripe, Paddle, or PayPal SDK or webhook in repo (`Free forever on basic plan`) | `package.json`, `messages/en.json` |
 | Analytics / Ad Trackers | **None** — zero Google Analytics, Meta Pixel, PostHog, Sentry, or ad scripts in repo | `package.json`, `app/layout.tsx` |
-| Optional Integrations | Google Calendar OAuth (`UserCalendarSync`), GitHub App (`OrganizationGithubConnection`), Slack/Discord board webhooks, MCP OAuth/bearer tokens, BYOK AI (`UserSettings.aiProvider` + AES-256-GCM `aiApiKey`) | `prisma/schema.prisma`, `lib/crypto.ts`, `lib/externalAccess.ts` |
+| Optional Integrations | Google Calendar OAuth (`UserCalendarSync`, `GoogleEventLink`, served by kiki-api; scope `calendar.app.created` plus `openid email`), GitHub App (`OrganizationGithubConnection`), Slack/Discord board webhooks, MCP OAuth/bearer tokens, BYOK AI (`UserSettings.aiProvider` + AES-256-GCM `aiApiKey`) | `prisma/schema.prisma`, `lib/crypto.ts`, `lib/externalAccess.ts` |
 | Client Storage | Cookies: Clerk session, `github_setup_result`, `NEXT_LOCALE`, `kiki_appearance`, `sidebar_state`. `localStorage`: `cookie_consent_v2`, `recent_boards`, `kiki.hierarchy.open`, `kiki.comments.open`. `sessionStorage`: `kiki_pending_signup_consent`. `IndexedDB`: `kikiboard-local-first` (Dexie). | `actions/locale.ts`, `components/Appearance/AppearanceProvider.tsx`, `components/ui/sidebar.tsx`, `components/CookieBanner.tsx`, `lib/cookieConsent.ts`, `lib/local-first/db.ts` |
 
 ### `[TO CONFIRM]` Items Required from Founder / Legal Counsel Before Production Publish
@@ -116,7 +116,7 @@ FOR EACH ROW EXECUTE FUNCTION prevent_legal_consent_log_mutation();
 | Organizations / Boards / Epics / Tickets | Title, description, dates, priority, custom fields, assignees | **Minimized** to core project-management functionality. |
 | MFA Settings (`UserMfa`) | Optional `phone` (only if user enables SMS MFA) or `totpSecret` | **Minimized** (opt-in only). |
 | AI Settings (`UserSettings`) | `aiProvider`, encrypted `aiApiKey`, `aiModel`, `aiBaseUrl`, `voiceLanguage` | **Minimized** (opt-in BYOK, AES-256-GCM encrypted at rest). |
-| Integrations (`UserCalendarSync`, `OrganizationGithubConnection`, `Board`) | Encrypted OAuth tokens, GitHub installation metadata, Slack/Discord webhook URL | **Minimized** (opt-in per user/org/board). |
+| Integrations (`UserCalendarSync`, `GoogleEventLink`, `OrganizationGithubConnection`, `Board`) | Encrypted OAuth tokens, the Google account email, the ids of the events created in the person's own "Kikiboard" Google calendar, GitHub installation metadata, Slack/Discord webhook URL | **Minimized** (opt-in per user/org/board). Google Calendar sends only ticket key, title, due date and a link; never descriptions, comments or attachments. |
 | Public Contact / Newsletter / Checkout Forms | **None exist in repo** | N/A — zero unnecessary public forms. |
 
 ### Hard Security & Data Minimization Rule
@@ -156,6 +156,7 @@ FOR EACH ROW EXECUTE FUNCTION prevent_legal_consent_log_mutation();
 
 ### Compliant (Verified in Code)
 - [x] Zero third-party analytics, ad pixels, or cross-site trackers (`package.json`, `app/layout.tsx`).
+- [x] Google user data: the privacy page has its own section (`sGoogle*` keys) with what is accessed, how it is used, shared, stored and removed, and the Google API Services User Data Policy Limited Use statement, as Google's verification asks for.
 - [x] Accurate sub-processor disclosure matching code: Clerk, Neon, Cloudflare R2, Resend, optional Google Calendar / GitHub / Slack / Discord / BYOK AI / MCP.
 - [x] Fixed `contact@kikiboard.xyz` vs `contacto@kikiboard.xyz` inconsistency in `/privacy`.
 - [x] Fixed stale `Vercel Blob` claim in `/privacy` (now discloses Cloudflare R2).

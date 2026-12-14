@@ -12,6 +12,7 @@ import {
 import { AccountProfileSettings } from "./components/account/AccountProfileSettings";
 import { AccountEmailsSettings } from "./components/account/AccountEmailsSettings";
 import { AccountConnectedSettings } from "./components/account/AccountConnectedSettings";
+import { GoogleCalendarSettings } from "./components/account/GoogleCalendarSettings";
 import { useTranslations } from "next-intl";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useIsImpersonating } from "@/hooks/useIsImpersonating";
@@ -99,6 +100,11 @@ export default function SettingsPage() {
           <AccountProfileSettings locked={accountSecurityLocked} />
           <AccountEmailsSettings locked={accountSecurityLocked} />
           <AccountConnectedSettings locked={accountSecurityLocked} />
+          <GoogleCalendarSettings
+            locked={isImpersonating}
+            outcome={searchParams.get("google_calendar")}
+            onOutcomeShown={() => router.replace("/dashboard/settings", { scroll: false })}
+          />
           <TwoFactorSettings locked={accountSecurityLocked} />
           <DataExportSettings />
         </div>

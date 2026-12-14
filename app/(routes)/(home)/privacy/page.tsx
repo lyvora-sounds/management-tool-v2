@@ -102,6 +102,29 @@ export default async function PrivacyPage() {
             <p>{t("s5Footer", legalVars)}</p>
           </section>
 
+          <section className="flex flex-col gap-2" id="google-user-data">
+            <h2 className="text-xl font-semibold text-foreground">{t("sGoogleTitle", legalVars)}</h2>
+            <p>{t("sGoogleIntro", legalVars)}</p>
+            <ul className="list-disc list-inside flex flex-col gap-1.5">
+              <li>{t("sGoogleData", legalVars)}</li>
+              <li>{t("sGoogleUse", legalVars)}</li>
+              <li>{t("sGoogleShare", legalVars)}</li>
+              <li>{t("sGoogleStore", legalVars)}</li>
+              <li>{t("sGoogleControl", legalVars)}</li>
+            </ul>
+            <p>{t("sGoogleLimitedUse", legalVars)}</p>
+            <p>
+              <a
+                href="https://developers.google.com/terms/api-services-user-data-policy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2 text-foreground hover:text-primary"
+              >
+                {t("sGoogleLimitedUseLink", legalVars)}
+              </a>
+            </p>
+          </section>
+
           <section className="flex flex-col gap-2">
             <h2 className="text-xl font-semibold text-foreground">{t("s6Title", legalVars)}</h2>
             <p>{t("s6Body", legalVars)}</p>

@@ -24,7 +24,11 @@ Admins configure URLs at `/api/boards/[boardId]/integrations`.
 
 ## Google Calendar
 
-The Google OAuth routes and the sync helper that were dormant in this app (nothing called them) were removed in KI-00059; the `UserCalendarSync` table and `Task.googleEventId` remain in the database. The in-app `/dashboard/calendar` is Neon due dates, not Google: it reads `GET /v1/calendar` from kiki-api. A real sync would need a signed `state`, a Settings entry and a handler in kiki-api.
+Each person can connect their own Google account in **Settings → Account → Google Calendar**. Kikiboard then keeps an all-day event in a secondary Google calendar called **Kikiboard** for every ticket assigned to them that has a due date and is not completed or archived. The event holds the ticket key, the title and a link back; never the description or the comments. The only permission requested is `calendar.app.created` (a non-sensitive scope: Kikiboard can create its own calendar and manage the events in it, and cannot see or change any other calendar of the person), plus `openid email` to show which Google account is connected.
+
+**Where it runs.** The OAuth flow, the encrypted tokens (`UserCalendarSync`), the sync and its retries are in kiki-api (`docs/google-calendar.md` in that repository). This app has only the card: it reads `GET /v1/integrations/google-calendar` (`configured`, `connected`, `needsReconnect`, `email`), starts a connection with `POST .../connect` (the API returns the Google address and the browser leaves for it), repeats the sync with `POST .../sync`, and disconnects with `DELETE`. Google sends the browser back to the API, which redirects to `/dashboard/settings?google_calendar=connected|denied|invalid|failed`; the page shows that once and clears it from the address. The card is hidden when the API reports `configured: false`, and its buttons are off while impersonating (the API refuses connect and disconnect then too).
+
+The in-app `/dashboard/calendar` is separate: it shows Neon due dates and busy blocks, read from `GET /v1/calendar`.
 
 ## GitHub
 
