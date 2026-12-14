@@ -3216,6 +3216,7 @@
     "outcomeConnected": "Google Calendar conectado. Se están añadiendo tus tickets.",
     "outcomeDenied": "No diste acceso, así que no se conectó nada.",
     "outcomeInvalid": "Ese enlace ya no es válido. Intenta conectar de nuevo.",
-    "outcomeFailed": "Google no pudo terminar la conexión. Inténtalo de nuevo en un momento."
+    "outcomeFailed": "Google no pudo terminar la conexión. Inténtalo de nuevo en un momento.",
+    "outcomePermission": "Google no dio a Kikiboard acceso a tus calendarios. Conecta de nuevo y deja marcado el permiso de calendario."
   }
 }

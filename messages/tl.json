@@ -3216,6 +3216,7 @@
     "outcomeConnected": "Nakakonekta na ang Google Calendar. Idinadagdag na ang iyong mga tickets.",
     "outcomeDenied": "Hindi ka nagbigay ng access, kaya walang nakonekta.",
     "outcomeInvalid": "Hindi na wasto ang link na iyon. Subukang kumonekta muli.",
-    "outcomeFailed": "Hindi natapos ng Google ang pagkonekta. Subukan muli sa ilang sandali."
+    "outcomeFailed": "Hindi natapos ng Google ang pagkonekta. Subukan muli sa ilang sandali.",
+    "outcomePermission": "Hindi nagbigay ang Google ng access sa Kikiboard sa iyong mga calendar. Kumonekta muli at panatilihing may tsek ang permiso sa calendar."
   }
 }
