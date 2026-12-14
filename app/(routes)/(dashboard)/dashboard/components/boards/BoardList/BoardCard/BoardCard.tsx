@@ -83,14 +83,14 @@ export function BoardCard({ board }: BoardCardProps) {
 
   return (
     <div
-      className="group relative flex flex-col rounded-xl border overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5"
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-foreground/10 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-violet-400/40 hover:shadow-lg"
       style={hasColor ? { backgroundColor: color! } : undefined}
     >
       {/* Header */}
-      <div className={`flex items-start justify-between p-4 pb-3 ${!hasColor ? "bg-muted/40" : ""}`}>
+      <div className={`flex items-start justify-between p-5 pb-4 ${!hasColor ? "bg-card" : ""}`}>
         <div
-          className={`w-9 h-9 rounded-lg flex items-center justify-center text-base font-bold shrink-0 ${
-            hasColor ? "bg-white/20 text-white" : "bg-background text-foreground"
+          className={`size-10 rounded-xl flex items-center justify-center text-lg font-bold shrink-0 ${
+            hasColor ? "bg-white/20 text-white" : "border border-violet-400/25 bg-violet-500/10 text-violet-700 dark:text-violet-300"
           }`}
         >
           {initial}
@@ -144,7 +144,7 @@ export function BoardCard({ board }: BoardCardProps) {
 
       {/* Title + meta — clickable area */}
       <Link href={`/board/${id}`} className="group flex-1 flex flex-col">
-        <div className="px-4 pb-3 flex flex-col gap-1">
+        <div className={`flex flex-col gap-1 px-5 pb-4 ${!hasColor ? "bg-card" : ""}`}>
           {isRenaming ? (
             <Input
               value={renameValue}
@@ -160,7 +160,7 @@ export function BoardCard({ board }: BoardCardProps) {
               className="h-7 text-sm font-semibold px-1 py-0"
             />
           ) : (
-            <h3 className={`font-semibold text-sm leading-tight line-clamp-2 ${textColor}`}>
+            <h3 className={`text-lg font-bold leading-tight tracking-tight line-clamp-2 ${textColor}`}>
               {currentTitle}
             </h3>
           )}
@@ -170,10 +170,10 @@ export function BoardCard({ board }: BoardCardProps) {
         </div>
 
         {/* Progress bar */}
-        <div className="px-4 pb-4 flex flex-col gap-1.5 mt-auto">
-          <div className={`w-full h-1.5 rounded-full overflow-hidden ${hasColor ? "bg-white/25" : "bg-muted"}`}>
+        <div className={`mt-auto flex flex-col gap-2 px-5 pb-5 ${!hasColor ? "bg-card" : ""}`}>
+          <div className={`w-full h-1.5 rounded-full overflow-hidden ${hasColor ? "bg-white/25" : "bg-violet-500/10"}`}>
             <div
-              className={`h-full rounded-full transition-all ${hasColor ? "bg-white" : "bg-primary"}`}
+              className={`h-full rounded-full transition-all ${hasColor ? "bg-white" : "bg-gradient-to-r from-violet-500 to-fuchsia-500"}`}
               style={{ width: `${pct}%` }}
             />
           </div>

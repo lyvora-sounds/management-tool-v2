@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { Activity } from "lucide-react";
+import { PANEL, SectionLabel } from "../SectionLabel";
 import { formatRelativeTime } from "@/lib/i18nFormat";
 import { FormattedLogMessage } from "@/components/Shared/FormattedLogMessage";
 import { ActivityReferences } from "@/components/Shared/ActivityReferences";
@@ -13,27 +13,16 @@ export function RecentActivity({ logs }: RecentActivityProps) {
   const t = useTranslations();
   const locale = useLocale();
 
-  if (logs.length === 0) {
-    return (
-      <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">{t("dashboard.recentActivity")}</h2>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground rounded-xl border p-4">
-          <Activity size={16} className="shrink-0" />
-          <span>{t("dashboard.noActivity")}</span>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">{t("dashboard.recentActivity")}</h2>
-      <ul role="list" className="flex flex-col divide-y rounded-xl border bg-card overflow-hidden">
+    <section className={PANEL}>
+      <SectionLabel>{t("dashboard.recentActivity")}</SectionLabel>
+      {logs.length === 0 && <p className="py-6 text-sm text-muted-foreground">{t("dashboard.noActivity")}</p>}
+      <ul role="list" className="flex flex-col divide-y">
         {logs.map((log) => (
-          <li key={log.id} className="flex items-start gap-3 px-4 py-3">
+          <li key={log.id} className="flex items-start gap-3 py-3">
             <span
               aria-hidden="true"
-              className="shrink-0 w-6 h-6 rounded-full bg-muted flex items-center justify-center text-xs mt-0.5"
+              className="shrink-0 w-6 h-6 rounded-full bg-brand/10 flex items-center justify-center text-xs mt-0.5"
             >
               {TYPE_ICON[log.type] ?? "•"}
             </span>
@@ -61,6 +50,6 @@ export function RecentActivity({ logs }: RecentActivityProps) {
           </li>
         ))}
       </ul>
-    </div>
+    </section>
   );
 }

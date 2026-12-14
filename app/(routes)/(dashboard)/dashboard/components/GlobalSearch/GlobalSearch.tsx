@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Search, LayoutDashboard, CheckCircle2, Circle, Zap, Shield } from "lucide-react";
+import { Search, LayoutDashboard, CheckCircle2, Circle, Zap, Shield, Building2 } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,8 @@ import { useAdminAccess } from "@/hooks/useAdminAccess";
 
 const DEBOUNCE_MS = 300;
 
+type OrganizationHit = { id: string; name: string; description: string | null };
+
 import { useTranslations } from "next-intl";
 
 export function GlobalSearch() {
@@ -27,6 +29,7 @@ export function GlobalSearch() {
     boards: [],
     tasks: [],
   });
+  const [organizations, setOrganizations] = useState<OrganizationHit[]>([]);
   const [loading, setLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -57,6 +60,11 @@ export function GlobalSearch() {
       setQuery("");
       setResults({ boards: [], tasks: [] });
       setActiveIndex(0);
+      // The API's search has no organizations, so the list is read once per opening and matched here.
+      apiFetch("/api/organizations")
+        .then((response) => (response.ok ? (response.json() as Promise<OrganizationHit[]>) : []))
+        .then((data) => setOrganizations(Array.isArray(data) ? data : []))
+        .catch(() => setOrganizations([]));
     }
   }, [open]);
 
@@ -86,10 +94,17 @@ export function GlobalSearch() {
     debounceRef.current = setTimeout(() => search(value), DEBOUNCE_MS);
   };
 
+  const needle = query.trim().toLowerCase();
+  const organizationHits =
+    needle.length >= 2
+      ? organizations.filter((organization) => organization.name.toLowerCase().includes(needle) || (organization.description ?? "").toLowerCase().includes(needle)).slice(0, 5)
+      : [];
+
   // Flatten all items for keyboard nav
   const allItems = [
     ...(showAdminCommand ? [{ type: "admin" as const }] : []),
     ...commands.map((c) => ({ type: "command" as const, item: c })),
+    ...organizationHits.map((o) => ({ type: "organization" as const, item: o })),
     ...results.boards.map((b) => ({ type: "board" as const, item: b })),
     ...results.tasks.map((t) => ({ type: "task" as const, item: t })),
   ];
@@ -106,6 +121,10 @@ export function GlobalSearch() {
       // After the palette has closed, so focus is back in the ticket when the action runs.
       const run = entry.item.run;
       window.setTimeout(() => void run(), 120);
+      return;
+    }
+    if (entry.type === "organization") {
+      router.push("/dashboard/organizations");
       return;
     }
     if (entry.type === "board") {
@@ -127,7 +146,7 @@ export function GlobalSearch() {
     }
   };
 
-  const hasResults = results.boards.length > 0 || results.tasks.length > 0 || commands.length > 0 || showAdminCommand;
+  const hasResults = organizationHits.length > 0 || results.boards.length > 0 || results.tasks.length > 0 || commands.length > 0 || showAdminCommand;
   let itemCounter = showAdminCommand ? 1 : 0;
 
   return (
@@ -135,7 +154,7 @@ export function GlobalSearch() {
       <Button
         variant="outline"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 h-8 px-15 rounded-full border-muted-foreground/20 bg-card text-sm text-foreground hover:bg-muted transition-colors"
+        className="flex items-center gap-2 h-9 px-15 rounded-full border border-foreground/10 bg-card text-sm text-foreground shadow-sm hover:border-violet-400/40 hover:bg-muted transition-colors"
       >
         <Search size={14} />
         <span>{t("searchButton")}</span>
@@ -216,6 +235,29 @@ export function GlobalSearch() {
               <p className="text-sm text-muted-foreground text-center py-8">
                 {t("searchBoardsAndTasks")}
               </p>
+            )}
+
+            {!loading && organizationHits.length > 0 && (
+              <div className="flex flex-col">
+                <p className="text-xs font-medium text-muted-foreground px-3 py-1.5">{t("searchOrganizations")}</p>
+                {organizationHits.map((organization) => {
+                  const idx = itemCounter++;
+                  return (
+                    <button
+                      key={organization.id}
+                      onClick={() => navigate(idx)}
+                      onMouseEnter={() => setActiveIndex(idx)}
+                      className={cn("flex items-center gap-2.5 px-3 py-2 text-left transition-colors", activeIndex === idx ? "bg-muted" : "hover:bg-muted/50")}
+                    >
+                      <Building2 size={14} className="text-muted-foreground shrink-0" />
+                      <div className="flex min-w-0 flex-col">
+                        <span className="text-sm truncate">{organization.name}</span>
+                        {organization.description && <span className="text-xs text-muted-foreground truncate">{organization.description}</span>}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             )}
 
             {!loading && results.boards.length > 0 && (

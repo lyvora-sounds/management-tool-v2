@@ -486,7 +486,7 @@
     "adminCommand": "Admin",
     "adminCommandGroup": "Admin",
     "searchPlaceholder": "Buscar tableros, tickets o épicas...",
-    "searchBoardsAndTasks": "Buscar tableros y tickets...",
+    "searchBoardsAndTasks": "Buscar organizaciones, tableros y tickets...",
     "noResults": "Sin resultados para",
     "searchBoards": "Tableros",
     "searchTasks": "Tickets",
@@ -517,7 +517,9 @@
     "recentActivity": "Actividad reciente",
     "noActivity": "Sin actividad reciente",
     "searchActions": "Este ticket",
-    "searchPlaceholderTicket": "Busca tickets o ejecuta una acción..."
+    "searchPlaceholderTicket": "Busca tickets o ejecuta una acción...",
+    "flipCard": "Girar tarjeta",
+    "searchOrganizations": "Organizaciones"
   },
   "organizations": {
     "title": "Organizaciones",
