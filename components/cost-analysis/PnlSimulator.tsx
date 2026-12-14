@@ -298,6 +298,9 @@ export function PnlSimulator() {
       { name: t("rows.productPayroll"), value: inputs.productPayroll },
       { name: t("rows.csPayroll"), value: inputs.csPayroll },
       { name: t("rows.marketingSpend"), value: inputs.marketingSpend },
+      { name: t("rows.hrSpend"), value: inputs.hrSpend },
+      { name: t("rows.legalSpend"), value: inputs.legalSpend },
+      { name: t("rows.complianceSpend"), value: inputs.complianceSpend },
     ];
     return rows.map((row, index) => ({
       ...row,
@@ -467,6 +470,21 @@ export function PnlSimulator() {
       monthly: -inputs.marketingSpend,
     },
     {
+      key: "hr",
+      label: t("rows.hrSpend"),
+      monthly: -inputs.hrSpend,
+    },
+    {
+      key: "legal",
+      label: t("rows.legalSpend"),
+      monthly: -inputs.legalSpend,
+    },
+    {
+      key: "compliance",
+      label: t("rows.complianceSpend"),
+      monthly: -inputs.complianceSpend,
+    },
+    {
       key: "totalOpEx",
       label: t("rows.totalOpEx"),
       monthly: -metrics.totalOpEx,
@@ -477,6 +495,17 @@ export function PnlSimulator() {
       label: t("rows.totalCosts"),
       monthly: -metrics.totalCosts,
       tone: "subtotal",
+    },
+    {
+      key: "pretaxProfit",
+      label: metrics.pretaxProfit >= 0 ? t("rows.pretaxProfit") : t("rows.pretaxLoss"),
+      monthly: metrics.pretaxProfit,
+      tone: "subtotal",
+    },
+    {
+      key: "incomeTax",
+      label: t("rows.incomeTax"),
+      monthly: -metrics.incomeTax,
     },
     {
       key: "netProfit",
@@ -1014,6 +1043,140 @@ export function PnlSimulator() {
               onChange={(val) => handleCostFieldChange("marketingSpend", val)}
             />
           </InputGroup>
+          <InputGroup
+            title={t("groups.ops")}
+            note={t("groupNotes.ops")}
+            total={t("inputs.opsTotal", {
+              amount: formatUsd(metrics.byCategory.other),
+            })}
+          >
+            <SliderNumericControl
+              id="pnl-hr"
+              label={t("inputs.hrSpend")}
+              value={inputs.hrSpend}
+              min={PNL_INPUT_SPECS.hrSpend.min}
+              step={PNL_INPUT_SPECS.hrSpend.step}
+              prefix="$"
+              defaultCeiling={10_000}
+              detail={t("inputs.opsDetail", {
+                amount: formatUsd(inputs.hrSpend),
+              })}
+              isPinned={Boolean(pinnedFields.hrSpend)}
+              pinnedTitle={t("pinnedField")}
+              onResetPin={() => {
+                setPinnedFields((prev) => ({ ...prev, hrSpend: false }));
+                if (smartAutoAdjust) {
+                  setInputs((prev) =>
+                    autoAdjustForScale(
+                      prev.customers,
+                      prev.arpu,
+                      { ...pinnedFields, hrSpend: false },
+                      prev,
+                    ),
+                  );
+                }
+              }}
+              onChange={(val) => handleCostFieldChange("hrSpend", val)}
+            />
+            <SliderNumericControl
+              id="pnl-legal"
+              label={t("inputs.legalSpend")}
+              value={inputs.legalSpend}
+              min={PNL_INPUT_SPECS.legalSpend.min}
+              step={PNL_INPUT_SPECS.legalSpend.step}
+              prefix="$"
+              defaultCeiling={5_000}
+              detail={t("inputs.opsDetail", {
+                amount: formatUsd(inputs.legalSpend),
+              })}
+              isPinned={Boolean(pinnedFields.legalSpend)}
+              pinnedTitle={t("pinnedField")}
+              onResetPin={() => {
+                setPinnedFields((prev) => ({ ...prev, legalSpend: false }));
+                if (smartAutoAdjust) {
+                  setInputs((prev) =>
+                    autoAdjustForScale(
+                      prev.customers,
+                      prev.arpu,
+                      { ...pinnedFields, legalSpend: false },
+                      prev,
+                    ),
+                  );
+                }
+              }}
+              onChange={(val) => handleCostFieldChange("legalSpend", val)}
+            />
+            <SliderNumericControl
+              id="pnl-compliance"
+              label={t("inputs.complianceSpend")}
+              value={inputs.complianceSpend}
+              min={PNL_INPUT_SPECS.complianceSpend.min}
+              step={PNL_INPUT_SPECS.complianceSpend.step}
+              prefix="$"
+              defaultCeiling={5_000}
+              detail={t("inputs.opsDetail", {
+                amount: formatUsd(inputs.complianceSpend),
+              })}
+              isPinned={Boolean(pinnedFields.complianceSpend)}
+              pinnedTitle={t("pinnedField")}
+              onResetPin={() => {
+                setPinnedFields((prev) => ({
+                  ...prev,
+                  complianceSpend: false,
+                }));
+                if (smartAutoAdjust) {
+                  setInputs((prev) =>
+                    autoAdjustForScale(
+                      prev.customers,
+                      prev.arpu,
+                      { ...pinnedFields, complianceSpend: false },
+                      prev,
+                    ),
+                  );
+                }
+              }}
+              onChange={(val) => handleCostFieldChange("complianceSpend", val)}
+            />
+          </InputGroup>
+          <InputGroup
+            title={t("groups.tax")}
+            note={t("groupNotes.tax")}
+            total={t("inputs.taxTotal", {
+              amount: formatUsd(metrics.incomeTax),
+            })}
+          >
+            <SliderNumericControl
+              id="pnl-incomeTaxPct"
+              label={t("inputs.incomeTaxPct")}
+              value={inputs.incomeTaxPct}
+              min={PNL_INPUT_SPECS.incomeTaxPct.min}
+              max={PNL_INPUT_SPECS.incomeTaxPct.max}
+              step={PNL_INPUT_SPECS.incomeTaxPct.step}
+              suffix="%"
+              defaultCeiling={30}
+              detail={t("inputs.incomeTaxPctDetail", {
+                amount: formatUsd(metrics.incomeTax),
+                pretax: formatUsd(metrics.pretaxProfit),
+              })}
+              onChange={(val) =>
+                setInputs((prev) => ({ ...prev, incomeTaxPct: val }))
+              }
+            />
+            <SliderNumericControl
+              id="pnl-incomeTaxFreeAnnual"
+              label={t("inputs.incomeTaxFreeAnnual")}
+              value={inputs.incomeTaxFreeAnnual}
+              min={PNL_INPUT_SPECS.incomeTaxFreeAnnual.min}
+              step={PNL_INPUT_SPECS.incomeTaxFreeAnnual.step}
+              prefix="$"
+              suffix="/yr"
+              defaultCeiling={250_000}
+              detail={t("inputs.incomeTaxFreeDetail")}
+              onChange={(val) =>
+                setInputs((prev) => ({ ...prev, incomeTaxFreeAnnual: val }))
+              }
+            />
+          </InputGroup>
         </div>
       </section>
 
@@ -1096,7 +1259,9 @@ export function PnlSimulator() {
                       className={`py-2.5 pl-4 text-right font-mono tabular-nums ${valueClass}`}
                     >
                       {pctOfRev(
-                        row.key === "netProfit" || row.key === "grossProfit"
+                        row.key === "netProfit" ||
+                          row.key === "grossProfit" ||
+                          row.key === "pretaxProfit"
                           ? row.monthly
                           : Math.abs(row.monthly),
                       )}

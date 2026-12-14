@@ -169,6 +169,27 @@ export const DEFAULT_COST_LINES: CostLine[] = [
     amount: 20_000,
   },
   {
+    id: "hr",
+    name: "HR",
+    category: "other",
+    driver: "fixed",
+    amount: 3_000,
+  },
+  {
+    id: "legal",
+    name: "Legal",
+    category: "other",
+    driver: "fixed",
+    amount: 1_500,
+  },
+  {
+    id: "compliance",
+    name: "Compliance",
+    category: "other",
+    driver: "fixed",
+    amount: 1_200,
+  },
+  {
     id: "clerk",
     name: "Clerk (authentication)",
     category: "cogs",

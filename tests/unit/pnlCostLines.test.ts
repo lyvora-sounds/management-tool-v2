@@ -34,7 +34,10 @@ describe("cost lines", () => {
         DEFAULT_PNL_INPUTS.engineersPayroll +
         DEFAULT_PNL_INPUTS.productPayroll +
         DEFAULT_PNL_INPUTS.csPayroll +
-        DEFAULT_PNL_INPUTS.marketingSpend,
+        DEFAULT_PNL_INPUTS.marketingSpend +
+        DEFAULT_PNL_INPUTS.hrSpend +
+        DEFAULT_PNL_INPUTS.legalSpend +
+        DEFAULT_PNL_INPUTS.complianceSpend,
     );
     const hosting = costLineById(DEFAULT_COST_LINES, "hosting")!;
     expect(hosting.percent).toBe(DEFAULT_PNL_INPUTS.infraPct);
