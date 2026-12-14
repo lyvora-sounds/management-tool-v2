@@ -24,19 +24,19 @@ export async function AppSidebar() {
   const t = await getTranslations("sidebar");
 
   return (
-    <Sidebar>
-      <SidebarHeader className="p-3 border-b">
+    <Sidebar collapsible="icon">
+      <SidebarHeader className="h-14 justify-center border-b px-3 py-0">
         <SidebarLogo />
       </SidebarHeader>
       <SidebarContent>
         {/* Un único grupo con padding propio: los grupos vacíos que había
             antes solo añadían 16px muertos sobre "Dashboard", y dejaban la
             navegación desalineada respecto al pie. */}
-        <SidebarGroup>
+        <SidebarGroup className="p-3">
           <SidebarRoutes />
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-2 border-t gap-1">
+      <SidebarFooter className="gap-1 border-t p-3">
         <SidebarItem
           item={{
             label: t("help"),

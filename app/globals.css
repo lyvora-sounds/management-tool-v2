@@ -81,7 +81,7 @@
   --popover-foreground: oklch(0.145 0 0);
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --brand: oklch(0.52 0.19 258);
+  --brand: oklch(0.5 0.22 293);
   --brand-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -118,7 +118,7 @@
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.205 0 0);
-  --brand: oklch(0.72 0.14 258);
+  --brand: oklch(0.75 0.13 295);
   --brand-foreground: oklch(0.18 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
@@ -192,18 +192,18 @@
 .workspace-theme {
   --primary: oklch(0.21 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --brand: oklch(0.52 0.19 258);
+  --brand: oklch(0.5 0.22 293);
   --brand-foreground: oklch(0.99 0 0);
   --ring: var(--brand);
-  --background: oklch(0.97 0.005 258);
+  --background: oklch(0.97 0.005 295);
   --foreground: oklch(0.2 0 0);
-  --muted: oklch(0.94 0.005 258);
+  --muted: oklch(0.94 0.005 295);
   --muted-foreground: oklch(0.46 0 0);
-  --accent: oklch(0.93 0.005 258);
+  --accent: oklch(0.93 0.005 295);
   --accent-foreground: oklch(0.2 0 0);
-  --border: oklch(0.89 0.005 258);
-  --input: oklch(0.62 0.005 258);
-  --sidebar: oklch(0.985 0.004 258);
+  --border: oklch(0.89 0.005 295);
+  --input: oklch(0.62 0.005 295);
+  --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-accent: var(--accent);
@@ -237,18 +237,18 @@
 .dark .workspace-theme {
   --primary: oklch(0.96 0 0);
   --primary-foreground: oklch(0.18 0 0);
-  --brand: oklch(0.72 0.14 258);
+  --brand: oklch(0.75 0.13 295);
   --brand-foreground: oklch(0.18 0 0);
   --ring: var(--brand);
-  --background: oklch(0.16 0.005 258);
+  --background: oklch(0.145 0 0);
   --foreground: oklch(0.96 0 0);
-  --muted: oklch(0.26 0.005 258);
+  --muted: oklch(0.26 0 0);
   --muted-foreground: oklch(0.72 0 0);
-  --accent: oklch(0.3 0.005 258);
+  --accent: oklch(0.3 0 0);
   --accent-foreground: oklch(0.96 0 0);
-  --border: oklch(0.32 0.005 258);
-  --input: oklch(0.58 0.005 258);
-  --sidebar: oklch(0.2 0.005 258);
+  --border: oklch(0.32 0 0);
+  --input: oklch(0.58 0 0);
+  --sidebar: oklch(0.2 0 0);
 }
 .workspace-nav-active {
   box-shadow: inset 3px 0 0 var(--brand);
@@ -270,9 +270,12 @@
 :root[data-style="soft"] .shadow-md { --tw-shadow: 0 8px 28px -8px rgb(0 0 0 / 0.14); }
 :root[data-style="soft"] .shadow-lg { --tw-shadow: 0 16px 44px -12px rgb(0 0 0 / 0.18); }
 :root[data-style="soft"] .shadow-xl { --tw-shadow: 0 24px 56px -16px rgb(0 0 0 / 0.22); }
-:root[data-style="soft"] .workspace-theme,
-:root.dark[data-style="soft"] .workspace-theme {
+:root[data-style="soft"] .workspace-theme {
   --border: color-mix(in oklab, var(--foreground) 8%, var(--background));
+}
+/* En oscuro un 8% de blanco sobre casi negro no se ve: el sidebar y la barra superior perdían su borde. */
+:root.dark[data-style="soft"] .workspace-theme {
+  --border: color-mix(in oklab, var(--foreground) 16%, var(--background));
 }
 
 /* Nítido: esquinas casi rectas, sin sombras, bordes y texto con más contraste. */

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { CSSProperties, FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, ArrowRightLeft, Building2, Check, ChevronDown, ChevronRight, ChevronsUpDown, Clock, FolderKanban, Loader2, Mail, Plus, Search, Trash2, Users, X } from "lucide-react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { AlertTriangle, ArrowRightLeft, Building2, Check, ChevronDown, ChevronsUpDown, Clock, FolderKanban, Github, UserPlus, Loader2, Mail, Plus, Search, Trash2, Users, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -15,7 +15,9 @@ import { CreateBoardModal } from "../components/boards/CreateBoardModal/CreateBo
 import { useBoardPolling } from "@/hooks/use-board-polling";
 import { apiFetch } from "@/lib/apiClient";
 import { GithubConnection } from "./GithubConnection";
-import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
+import { PageHeader } from "../components/PageHeader";
+import { OrgAvatar, OrgTabs, RolePill } from "./orgUi";
+import { cn } from "@/lib/utils";
 import { ChoiceSelect } from "@/components/ui/choice-select";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 
@@ -80,6 +82,7 @@ export function OrganizationsClient({
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [orgTab, setOrgTab] = useState<"members" | "teams" | "github">(githubNotice && githubNotice !== "error" ? "github" : "members");
   const [expanded, setExpanded] = useState<string | null>(
     githubNotice && githubNotice !== "error" ? githubOrganizationId : null,
   );
@@ -211,6 +214,7 @@ export function OrganizationsClient({
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       const next = expanded === organizationId ? null : organizationId;
       setExpanded(next);
+      if (next !== expanded) setOrgTab("members");
       resetMemberForm();
       if (next) await loadDetails(next);
     });
@@ -491,12 +495,8 @@ export function OrganizationsClient({
   };
 
   return (
-    <div className="p-3 sm:p-6 space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-1.5">
-          <h1 className="text-2xl font-bold">{t("title")}</h1>
-          <InfoBubble text={t("subtitle")} align="start" />
-        </div>
+    <div className="mx-auto w-full max-w-6xl space-y-8 p-4 sm:p-8">
+      <PageHeader title={t("title")} subtitle={t("subtitle")} action={
         <Dialog open={createOpen} onOpenChange={setCreateOpen}>
           <DialogTrigger render={<Button />}><Plus className="mr-2" size={16} />{t("create")}</DialogTrigger>
           <DialogContent>
@@ -508,44 +508,48 @@ export function OrganizationsClient({
             <DialogFooter><Button type="submit" form="create-organization" disabled={creating || !name.trim()}>{creating ? <Loader2 className="mr-2 animate-spin" size={16} /> : <Plus className="mr-2" size={16} />}{t("create")}</Button></DialogFooter>
           </DialogContent>
         </Dialog>
-      </div>
+      } />
 
       {loading ? (
         <div className="flex justify-center py-12"><Loader2 className="animate-spin text-muted-foreground" /></div>
       ) : organizations.length === 0 ? (
-        <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{t("empty")}</div>
+        <div className="rounded-2xl border border-dashed border-foreground/15 p-12 text-center text-sm text-muted-foreground">{t("empty")}</div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {organizations.map((organization) => {
             const canManage = organization.role === "owner" || organization.role === "admin";
             const open = expanded === organization.id;
             return (
-              <section key={organization.id} className="workspace-organization overflow-hidden rounded-xl border-l-4 border-y border-r bg-card shadow-sm" style={{ "--organization-color": organization.boards[0]?.color ?? "var(--primary)", borderLeftColor: "var(--organization-color)" } as CSSProperties}>
-                <button type="button" onClick={() => void toggle(organization.id)} className="workspace-organization-header flex w-full items-center gap-3 p-4 text-left hover:bg-muted/40">
-                  {open ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
-                  <Building2 size={20} className="text-primary" />
+              <section key={organization.id} className="workspace-organization overflow-hidden rounded-2xl border border-foreground/10 bg-card shadow-sm">
+                <button type="button" onClick={() => void toggle(organization.id)} className="workspace-organization-header flex w-full items-center gap-4 p-5 text-left transition-colors hover:bg-muted/40">
+                  <OrgAvatar name={organization.name} />
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">{organization.name}</span><Badge variant="secondary">{organization.role}</Badge></div>
-                    {organization.description && <p className="truncate text-xs text-muted-foreground">{organization.description}</p>}
+                    <div className="flex flex-wrap items-center gap-2.5"><span className="truncate text-xl font-bold tracking-tight">{organization.name}</span><RolePill role={organization.role} /></div>
+                    {organization.description && <p className="mt-0.5 truncate text-sm text-muted-foreground">{organization.description}</p>}
                   </div>
-                  <div className="hidden items-center gap-2 sm:flex"><Badge variant="outline">{t("boardCount", { count: organization._count.boards })}</Badge><Badge variant="outline">{t("memberCount", { count: organization._count.members })}</Badge><Badge variant="outline">{t("teamCount", { count: organization._count.teams })}</Badge></div>
+                  <div className="hidden items-center gap-4 text-sm text-muted-foreground md:flex">
+                    <span className="flex items-center gap-1.5"><FolderKanban size={14} aria-hidden />{t("boardCount", { count: organization._count.boards })}</span>
+                    <span className="flex items-center gap-1.5"><Users size={14} aria-hidden />{t("memberCount", { count: organization._count.members })}</span>
+                    <span className="flex items-center gap-1.5"><Building2 size={14} aria-hidden />{t("teamCount", { count: organization._count.teams })}</span>
+                  </div>
+                  <ChevronDown size={18} aria-hidden className={`shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
                 </button>
 
-                <div className="border-t px-4 py-3">
-                  <div className="mb-2 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground"><FolderKanban size={14} />{t("boards")}</div>
+                <div className="border-t px-5 py-4">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 text-sm font-semibold"><FolderKanban size={15} className="text-violet-600 dark:text-violet-400" />{t("boards")}</div>
                     <CreateBoardModal organizationId={organization.id} onCreated={loadOrganizations} />
                   </div>
                   {organization.boards.length ? (
                     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                       {organization.boards.map((board) => (
-                        <div key={board.id} className="group flex items-center gap-2 rounded-lg border bg-background p-2 text-sm hover:border-primary/40 hover:shadow-sm">
-                          <Link href={`/board/${board.id}`} className="flex min-w-0 flex-1 items-center gap-2 px-1 py-1">
-                            <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: board.color ?? "#64748b" }} />
-                            <span className="truncate font-medium">{board.title}</span>
+                        <div key={board.id} className="group flex items-center gap-3 rounded-xl border border-foreground/10 bg-background p-2.5 text-sm transition-colors hover:border-violet-400/40 hover:shadow-sm">
+                          <Link href={`/board/${board.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                            <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg text-sm font-bold text-white" style={{ backgroundColor: board.color ?? "#64748b" }}>{board.title.charAt(0).toUpperCase()}</span>
+                            <span className="truncate font-semibold">{board.title}</span>
                           </Link>
                           {board.canMove && organizations.some((candidate) => candidate.id !== organization.id && (candidate.role === "owner" || candidate.role === "admin")) && (
-                            <Button type="button" size="icon-sm" variant="ghost" onClick={() => beginMove(board, organization)} aria-label={t("moveBoard")} title={t("moveBoard")}><ArrowRightLeft size={14} /></Button>
+                            <Button type="button" size="icon-sm" variant="ghost" className="opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100" onClick={() => beginMove(board, organization)} aria-label={t("moveBoard")} title={t("moveBoard")}><ArrowRightLeft size={14} /></Button>
                           )}
                         </div>
                       ))}
@@ -555,19 +559,28 @@ export function OrganizationsClient({
 
                 {open && (
                   <>
-                  <div className="grid gap-5 border-t p-4 lg:grid-cols-2">
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2 text-sm font-semibold"><Users size={16} />{t("members")}</div>
+                  <OrgTabs
+                    value={orgTab}
+                    onChange={setOrgTab}
+                    tabs={[
+                      { id: "members", label: t("members"), icon: <Users size={15} aria-hidden />, count: organization._count.members },
+                      { id: "teams", label: t("teams"), icon: <Building2 size={15} aria-hidden />, count: organization._count.teams },
+                      { id: "github", label: "GitHub", icon: <Github size={15} aria-hidden /> },
+                    ]}
+                  />
+                  <div className="border-t bg-muted/20 p-4 sm:p-5">
+                    <div role="tabpanel" className={cn("space-y-4", orgTab !== "members" && "hidden")}>
+                      <div className="divide-y divide-foreground/10 rounded-2xl border border-foreground/10 bg-card px-4">
                       {(members[organization.id] ?? []).map((member) => {
                         const canEditMember = canManage && member.role !== "owner" && (organization.role === "owner" || member.role !== "admin");
                         const isUpdating = updatingMember === member.user.id;
                         return (
-                          <div key={member.user.id} className="flex items-center justify-between gap-3 text-sm">
-                            <div className="min-w-0 flex-1"><p className="truncate font-medium">{member.user.name || t("unnamedMember")}</p><p className="truncate text-xs text-muted-foreground">{member.user.email}</p></div>
+                          <div key={member.user.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                            <div className="flex min-w-0 flex-1 items-center gap-3"><OrgAvatar name={member.user.name || member.user.email} size="sm" /><div className="min-w-0"><p className="truncate font-semibold">{member.user.name || t("unnamedMember")}</p><p className="truncate text-xs text-muted-foreground">{member.user.email}</p></div></div>
                             {canEditMember ? (
                               <div className="flex shrink-0 items-center gap-2">
                                 <ChoiceSelect
-                                  className="h-8 rounded-md border bg-background px-2 text-xs"
+                                  className="h-8 px-2.5 text-xs"
                                   value={member.role}
                                   disabled={isUpdating}
                                   aria-label={t("memberRole", { name: member.user.name || member.user.email })}
@@ -588,19 +601,20 @@ export function OrganizationsClient({
                                   {isUpdating ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
                                 </Button>
                               </div>
-                            ) : <Badge variant="outline">{member.role}</Badge>}
+                            ) : <RolePill role={member.role} />}
                           </div>
                         );
                       })}
+                      </div>
                       {canManage && (
-                        <div className="space-y-3 rounded-xl border bg-muted/20 p-3">
-                          <div className="space-y-2">
-                            <div className="text-xs font-medium">{t("addOrInvitePeople")}</div>
+                        <div className="space-y-3 rounded-2xl border border-violet-400/25 bg-violet-500/[0.05] p-4">
+                          <div className="space-y-3">
+                            <div className="flex items-center gap-2 text-sm font-semibold"><UserPlus size={15} className="text-violet-600 dark:text-violet-400" aria-hidden />{t("addOrInvitePeople")}</div>
                             <div className="flex flex-col gap-2 sm:flex-row">
                               <Popover open={memberPickerOpen} onOpenChange={openMemberPicker}>
                                 <PopoverTrigger
                                   render={
-                                    <Button type="button" variant="outline" className="min-w-0 flex-1 justify-between bg-background font-normal" />
+                                    <Button type="button" variant="outline" className="h-9 min-w-0 flex-1 justify-between rounded-xl bg-background px-3 font-normal" />
                                   }
                                 >
                                   <span className="truncate">
@@ -611,7 +625,7 @@ export function OrganizationsClient({
                                   <ChevronsUpDown className="ml-2 shrink-0 text-muted-foreground" size={15} />
                                 </PopoverTrigger>
                                 <PopoverContent align="start" className="w-[min(34rem,calc(100vw-2rem))] gap-2 rounded-xl p-2">
-                                  <div className="flex items-center gap-2 rounded-lg border bg-background px-3 focus-within:ring-2 focus-within:ring-ring/40">
+                                  <div className="flex items-center gap-2 rounded-xl border border-foreground/10 bg-background px-3 focus-within:border-violet-400/50 focus-within:ring-2 focus-within:ring-violet-500/20">
                                     <Search size={15} className="shrink-0 text-muted-foreground" />
                                     <input
                                       ref={memberSearchRef}
@@ -636,15 +650,13 @@ export function OrganizationsClient({
                                           key={person.id}
                                           type="button"
                                           onClick={() => toggleSelectedEmail(person.email)}
-                                          className="flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:outline-none"
+                                          className={cn("flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:outline-none", selected && "bg-violet-500/10")}
                                         >
-                                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
-                                            {(person.name || person.email).slice(0, 2).toUpperCase()}
-                                          </span>
+                                          <OrgAvatar name={person.name || person.email} size="sm" />
                                           <span className="min-w-0 flex-1">
                                             <span className="flex items-center gap-2 font-medium">
                                               <span className="truncate">{person.name || t("unnamedMember")}</span>
-                                              {selected && <Check size={14} className="text-primary" />}
+                                              {selected && <Check size={14} className="text-violet-600 dark:text-violet-400" />}
                                             </span>
                                             <span className="block truncate text-xs text-muted-foreground">{person.email}</span>
                                             <span className="mt-1 flex flex-wrap gap-1">{person.organizations.map((item) => <Badge key={item.id} variant="secondary" className="text-xs">{item.name}</Badge>)}</span>
@@ -675,7 +687,7 @@ export function OrganizationsClient({
                                   <p className="px-2 text-xs text-muted-foreground">{t("searchOrInviteHint")}</p>
                                 </PopoverContent>
                               </Popover>
-                              <ChoiceSelect className="h-9 rounded-md border bg-background px-2 text-sm" value={memberRole} onChange={(event) => setMemberRole(event.target.value)}><option value="member">{tCommon("member")}</option><option value="admin">{tCommon("admin")}</option></ChoiceSelect>
+                              <ChoiceSelect className="h-9 px-3 text-sm" value={memberRole} onChange={(event) => setMemberRole(event.target.value)}><option value="member">{tCommon("member")}</option><option value="admin">{tCommon("admin")}</option></ChoiceSelect>
                               <Button
                                 type="button"
                                 size="sm"
@@ -710,8 +722,8 @@ export function OrganizationsClient({
                               </div>
                             )}
                           </div>
-                          <div className="space-y-2 border-t pt-3">
-                            <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{t("pendingInvitations")}</div>
+                          <div className="space-y-2 border-t border-violet-400/20 pt-3">
+                            <div className="flex items-center gap-2 text-sm font-semibold"><Clock size={15} className="text-muted-foreground" aria-hidden />{t("pendingInvitations")}<span className="rounded-full bg-foreground/5 px-1.5 text-xs font-normal tabular-nums text-muted-foreground">{(pendingInvitations[organization.id] ?? []).length}</span></div>
                             {(pendingInvitations[organization.id] ?? []).length === 0 ? (
                               <p className="text-xs text-muted-foreground">{t("noPendingInvitations")}</p>
                             ) : (
@@ -746,22 +758,30 @@ export function OrganizationsClient({
                         </div>
                       )}
                     </div>
-                    <div className="space-y-3">
-                      <div className="text-sm font-semibold">{t("teams")}</div>
+                    <div role="tabpanel" className={cn("space-y-3", orgTab !== "teams" && "hidden")}>
                       {(teams[organization.id] ?? []).map((team) => {
                         const available = (members[organization.id] ?? []).filter((member) => !team.members.some((teamMember) => teamMember.user.id === member.user.id));
-                        return <div key={team.id} className="space-y-2 rounded-lg border px-3 py-2 text-sm">
-                          <div><span className="font-medium">{team.name}</span><span className="ml-2 text-xs text-muted-foreground">{t("teamMembers", { count: team.members.length })}</span></div>
-                          {team.members.length > 0 && <p className="text-xs text-muted-foreground">{team.members.map((member) => member.user.name || member.user.email).join(", ")}</p>}
-                          {team.boardAccess.length > 0 && <div className="flex flex-wrap gap-1">{team.boardAccess.map((grant) => <Badge key={grant.board.id} variant="secondary">{grant.board.title} · {grant.role}</Badge>)}</div>}
-                          {canManage && available.length > 0 && <div className="flex gap-2"><ChoiceSelect className="min-w-0 flex-1 rounded-md border bg-background px-2 text-xs" value={teamMemberSelection[team.id] ?? ""} onChange={(event) => setTeamMemberSelection((value) => ({ ...value, [team.id]: event.target.value }))}><option value="">{t("selectMember")}</option>{available.map((member) => <option key={member.user.id} value={member.user.id}>{member.user.name || member.user.email}</option>)}</ChoiceSelect><Button type="button" size="sm" variant="outline" onClick={() => void addTeamMember(organization.id, team.id)} disabled={!teamMemberSelection[team.id]}>{tCommon("add")}</Button></div>}
-                          {canManage && organization.boards.some((board) => !team.boardAccess.some((grant) => grant.board.id === board.id)) && <div className="flex gap-2"><ChoiceSelect className="min-w-0 flex-1 rounded-md border bg-background px-2 text-xs" value={teamBoardSelection[team.id] ?? ""} onChange={(event) => setTeamBoardSelection((value) => ({ ...value, [team.id]: event.target.value }))}><option value="">{t("selectBoard")}</option>{organization.boards.filter((board) => !team.boardAccess.some((grant) => grant.board.id === board.id)).map((board) => <option key={board.id} value={board.id}>{board.title}</option>)}</ChoiceSelect><ChoiceSelect className="rounded-md border bg-background px-2 text-xs" value={teamBoardRole[team.id] ?? "member"} onChange={(event) => setTeamBoardRole((value) => ({ ...value, [team.id]: event.target.value }))}><option value="viewer">{t("viewer")}</option><option value="member">{tCommon("member")}</option><option value="admin">{tCommon("admin")}</option></ChoiceSelect><Button type="button" size="sm" variant="outline" onClick={() => void assignTeamToBoard(organization.id, team.id)} disabled={!teamBoardSelection[team.id]}>{t("assign")}</Button></div>}
+                        const assignable = organization.boards.filter((board) => !team.boardAccess.some((grant) => grant.board.id === board.id));
+                        return <div key={team.id} className="space-y-3 rounded-2xl border border-foreground/10 bg-card p-4 text-sm">
+                          <div className="flex items-center justify-between gap-2"><span className="text-base font-bold tracking-tight">{team.name}</span><span className="rounded-full bg-foreground/5 px-2 py-0.5 text-xs text-muted-foreground">{t("teamMembers", { count: team.members.length })}</span></div>
+                          {team.members.length > 0 && <div className="flex flex-wrap gap-1.5">{team.members.map((member) => <span key={member.user.id} className="inline-flex items-center gap-1.5 rounded-full border border-foreground/10 bg-background py-0.5 pl-0.5 pr-2.5 text-xs"><OrgAvatar name={member.user.name || member.user.email} size="sm" tiny />{member.user.name || member.user.email}</span>)}</div>}
+                          {team.boardAccess.length > 0 && <div className="flex flex-wrap gap-1.5">{team.boardAccess.map((grant) => <span key={grant.board.id} className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/25 bg-violet-500/10 px-2.5 py-0.5 text-xs text-violet-700 dark:text-violet-300"><FolderKanban size={12} aria-hidden />{grant.board.title}<span className="opacity-70">· {grant.role}</span></span>)}</div>}
+                          {canManage && (available.length > 0 || assignable.length > 0) && <div className="space-y-3 rounded-xl border border-foreground/10 bg-muted/40 p-3">
+                            {available.length > 0 && <div className="space-y-1.5">
+                              <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><UserPlus size={13} aria-hidden />{t("members")}</p>
+                              <div className="flex gap-2"><ChoiceSelect className="h-9 min-w-0 flex-1 px-3 text-sm" value={teamMemberSelection[team.id] ?? ""} onChange={(event) => setTeamMemberSelection((value) => ({ ...value, [team.id]: event.target.value }))}><option value="">{t("selectMember")}</option>{available.map((member) => <option key={member.user.id} value={member.user.id}>{member.user.name || member.user.email}</option>)}</ChoiceSelect><Button type="button" size="sm" className="h-9" onClick={() => void addTeamMember(organization.id, team.id)} disabled={!teamMemberSelection[team.id]}>{tCommon("add")}</Button></div>
+                            </div>}
+                            {assignable.length > 0 && <div className="space-y-1.5">
+                              <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><FolderKanban size={13} aria-hidden />{t("boards")}</p>
+                              <div className="flex flex-wrap gap-2 sm:flex-nowrap"><ChoiceSelect className="h-9 min-w-0 flex-1 basis-40 px-3 text-sm" value={teamBoardSelection[team.id] ?? ""} onChange={(event) => setTeamBoardSelection((value) => ({ ...value, [team.id]: event.target.value }))}><option value="">{t("selectBoard")}</option>{assignable.map((board) => <option key={board.id} value={board.id}>{board.title}</option>)}</ChoiceSelect><ChoiceSelect className="h-9 w-32 px-3 text-sm" value={teamBoardRole[team.id] ?? "member"} onChange={(event) => setTeamBoardRole((value) => ({ ...value, [team.id]: event.target.value }))}><option value="viewer">{t("viewer")}</option><option value="member">{tCommon("member")}</option><option value="admin">{tCommon("admin")}</option></ChoiceSelect><Button type="button" size="sm" className="h-9" onClick={() => void assignTeamToBoard(organization.id, team.id)} disabled={!teamBoardSelection[team.id]}>{t("assign")}</Button></div>
+                            </div>}
+                          </div>}
                         </div>;
                       })}
-                      <div className="flex gap-2"><Input value={teamName} onChange={(event) => setTeamName(event.target.value)} placeholder={t("teamName")} /><Button type="button" size="sm" onClick={() => void addTeam(organization.id)} disabled={!teamName.trim()}>{tCommon("create")}</Button></div>
+                      <div className="flex gap-2 rounded-2xl border border-dashed border-foreground/15 p-3"><Input className="h-9" value={teamName} onChange={(event) => setTeamName(event.target.value)} placeholder={t("teamName")} /><Button type="button" size="sm" className="h-9" onClick={() => void addTeam(organization.id)} disabled={!teamName.trim()}>{tCommon("create")}</Button></div>
                     </div>
                   </div>
-                  <GithubConnection organizationId={organization.id} canManage={canManage} />
+                  <div role="tabpanel" className={cn(orgTab !== "github" && "hidden")}><GithubConnection organizationId={organization.id} canManage={canManage} /></div>
                   </>
                 )}
               </section>

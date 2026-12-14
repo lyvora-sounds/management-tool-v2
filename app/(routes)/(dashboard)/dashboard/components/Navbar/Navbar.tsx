@@ -5,16 +5,15 @@ import { LanguageSwitcher } from "@/components/Shared/LanguageSwitcher";
 
 export function Navbar() {
   return (
-    <header className="workspace-navbar flex items-center h-14 px-3 sm:px-4 border-b shrink-0 gap-2">
-      <SidebarTrigger className="shrink-0" />
-      <div className="flex-1 flex justify-center">
+    <header className="workspace-navbar sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b px-3 backdrop-blur sm:px-4">
+      <SidebarTrigger className="shrink-0 rounded-xl" />
+      <div className="flex flex-1 justify-center">
         <GlobalSearch />
       </div>
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex shrink-0 items-center gap-2">
         <LanguageSwitcher />
         <NotificationBell />
       </div>
     </header>
   );
 }
-

@@ -1,20 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { BarChart2 } from "lucide-react";
+import { PANEL, SectionLabel } from "../SectionLabel";
 import { WeeklyActivityProps } from "./WeeklyActivity.types";
 
 const WEEKDAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
-
-function intensityClass(count: number, max: number): string {
-  if (count === 0) return "bg-muted";
-  if (max === 0) return "bg-muted";
-  const ratio = count / max;
-  if (ratio <= 0.25) return "bg-emerald-200 dark:bg-emerald-900";
-  if (ratio <= 0.5) return "bg-emerald-400 dark:bg-emerald-700";
-  if (ratio <= 0.75) return "bg-emerald-500 dark:bg-emerald-500";
-  return "bg-emerald-600 dark:bg-emerald-400";
-}
 
 export function WeeklyActivity({ days }: WeeklyActivityProps) {
   const t = useTranslations("dashboard");
@@ -23,16 +13,8 @@ export function WeeklyActivity({ days }: WeeklyActivityProps) {
   const total = days.reduce((acc, d) => acc + d.count, 0);
 
   return (
-    <div className="rounded-xl border bg-card p-4 flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <BarChart2 size={16} className="text-muted-foreground" />
-          <span className="text-sm font-medium">{t("weeklyActivity")}</span>
-        </div>
-        <span className="text-xs text-muted-foreground tabular-nums">
-          {t("completedCount", { count: total })}
-        </span>
-      </div>
+    <section className={PANEL}>
+      <SectionLabel aside={t("completedCount", { count: total })}>{t("weeklyActivity")}</SectionLabel>
 
       <div className="flex items-end gap-2">
         {days.map((day, i) => {
@@ -52,7 +34,7 @@ export function WeeklyActivity({ days }: WeeklyActivityProps) {
               >
                 <div
                   title={t("completedShort", { count: day.count })}
-                  className={`w-full rounded-md transition-all ${intensityClass(day.count, max)} ${day.count === 0 ? "h-1.5" : ""}`}
+                  className={`w-full rounded-sm transition-all ${day.count === 0 ? "h-1 bg-muted" : isToday ? "bg-brand" : "bg-brand/45"}`}
                   style={
                     day.count > 0
                       ? {
@@ -72,7 +54,7 @@ export function WeeklyActivity({ days }: WeeklyActivityProps) {
 
               {/* Día */}
               <span
-                className={`text-xs ${isToday ? "text-primary font-semibold" : "text-muted-foreground"}`}
+                className={`text-xs ${isToday ? "text-brand font-semibold" : "text-muted-foreground"}`}
               >
                 {dayName}
               </span>
@@ -80,6 +62,6 @@ export function WeeklyActivity({ days }: WeeklyActivityProps) {
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }
