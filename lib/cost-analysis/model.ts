@@ -215,6 +215,28 @@ export function scalePoints(
   );
 }
 
+/** Cloud Run compute + poll egress, with proxied file egress moved to the R2 bucket. */
+export function cloudRunExcludingAttachment(point: CostPoint) {
+  return round2(Math.max(0, point.cloudRun - point.attachmentEgress));
+}
+
+/** R2 storage + proxied attachment egress + email/other. */
+export function r2OwnedBucket(point: CostPoint) {
+  return round2(point.r2 + point.attachmentEgress + point.other);
+}
+
+/** Owned slices that must sum to `kikiboard` (file egress is not double-counted). */
+export function ownedBreakdown(point: CostPoint) {
+  return {
+    cloudRun: cloudRunExcludingAttachment(point),
+    vercel: point.vercel,
+    neonCompute: point.neonCompute,
+    neonStore: point.neonStore,
+    clerk: point.clerk,
+    r2: r2OwnedBucket(point),
+  };
+}
+
 export function connectionSteps(): { connections: number; usd: number }[] {
   const axis = [0, 20, 40, 79, 80, 81, 160, 161, 240, 241, 400];
   return axis.map((c) => ({

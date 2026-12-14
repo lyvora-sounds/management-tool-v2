@@ -11,8 +11,10 @@ import {
   R2_MB_PRESETS,
   R2_STORAGE,
   R2_STORAGE_2027,
+  cloudRunExcludingAttachment,
   connectionSteps,
   defaultR2MbPerUser,
+  ownedBreakdown,
   r2PerUserBreakdown,
   round2,
   scalePoints,
@@ -20,6 +22,15 @@ import {
   type Mix,
   type R2Delivery,
 } from "@/lib/cost-analysis/model";
+import {
+  HorizontalBars,
+  LineChart,
+  PieChart,
+  SERVICE_COLORS,
+  StackedBarChart,
+  formatUsd,
+} from "./charts";
+import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
 
 function Pill({
   active,
@@ -45,81 +56,60 @@ function Pill({
   );
 }
 
-function Sparkline({
-  values,
-  labels,
-  caption,
+function stackedSeries(points: ReturnType<typeof scalePoints>) {
+  return [
+    {
+      name: "Cloud Run API ($/mo)",
+      color: SERVICE_COLORS.cloudRun,
+      data: points.map((p) => ownedBreakdown(p).cloudRun),
+    },
+    { name: "Vercel ($/mo)", color: SERVICE_COLORS.vercel, data: points.map((p) => p.vercel) },
+    { name: "Neon compute ($/mo)", color: SERVICE_COLORS.neonCompute, data: points.map((p) => p.neonCompute) },
+    { name: "Neon storage ($/mo)", color: SERVICE_COLORS.neonStore, data: points.map((p) => p.neonStore) },
+    { name: "Clerk ($/mo)", color: SERVICE_COLORS.clerk, data: points.map((p) => p.clerk) },
+    {
+      name: "R2 + email + other ($/mo)",
+      color: SERVICE_COLORS.r2,
+      data: points.map((p) => ownedBreakdown(p).r2),
+    },
+  ];
+}
+
+function pieSlices(point: ReturnType<typeof scalePoints>[number]) {
+  const parts = ownedBreakdown(point);
+  return [
+    { name: "Cloud Run API", value: parts.cloudRun, color: SERVICE_COLORS.cloudRun },
+    { name: "Vercel", value: parts.vercel, color: SERVICE_COLORS.vercel },
+    { name: "Neon compute", value: parts.neonCompute, color: SERVICE_COLORS.neonCompute },
+    { name: "Neon storage", value: parts.neonStore, color: SERVICE_COLORS.neonStore },
+    { name: "Clerk", value: parts.clerk, color: SERVICE_COLORS.clerk },
+    { name: "R2 + email + other", value: parts.r2, color: SERVICE_COLORS.r2 },
+  ];
+}
+
+function SectionHeading({
+  title,
+  info,
+  as = "h2",
 }: {
-  values: number[];
-  labels: string[];
-  caption: string;
+  title: string;
+  info: React.ReactNode;
+  as?: "h1" | "h2";
 }) {
-  const max = Math.max(...values, 1);
-  const min = Math.min(...values, 0);
-  const span = Math.max(max - min, 1);
-  const w = 640;
-  const h = 160;
-  const pts = values
-    .map((v, i) => {
-      const x = (i / Math.max(values.length - 1, 1)) * (w - 16) + 8;
-      const y = h - 12 - ((v - min) / span) * (h - 28);
-      return `${x},${y}`;
-    })
-    .join(" ");
+  const Heading = as;
+  const headingClass =
+    as === "h1" ? "text-2xl font-semibold tracking-tight" : "text-lg font-semibold";
   return (
-    <figure className="w-full">
-      <svg viewBox={`0 0 ${w} ${h}`} className="h-44 w-full text-foreground" role="img" aria-label={caption}>
-        <polyline
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          points={pts}
-        />
-      </svg>
-      <div className="flex justify-between text-xs text-muted-foreground">
-        <span>{labels[0]}</span>
-        <span>{labels[Math.floor(labels.length / 2)]}</span>
-        <span>{labels[labels.length - 1]}</span>
-      </div>
-      <figcaption className="mt-1 text-xs text-muted-foreground">{caption}</figcaption>
-    </figure>
+    <div className="flex items-center gap-1.5">
+      <Heading className={headingClass}>{title}</Heading>
+      <InfoBubble label={title} align="start" contentClassName="w-80 space-y-2">
+        {info}
+      </InfoBubble>
+    </div>
   );
 }
 
-function Bars({
-  rows,
-  caption,
-  suffix = "",
-  prefix = "$",
-}: {
-  rows: { label: string; value: number }[];
-  caption: string;
-  suffix?: string;
-  prefix?: string;
-}) {
-  const max = Math.max(...rows.map((r) => r.value), 1);
-  return (
-    <figure className="space-y-2">
-      {rows.map((row) => (
-        <div key={row.label} className="grid grid-cols-[9rem_1fr_5rem] items-center gap-2 text-xs">
-          <span className="truncate text-muted-foreground">{row.label}</span>
-          <div className="h-2 rounded-full bg-muted">
-            <div
-              className="h-2 rounded-full bg-foreground"
-              style={{ width: `${Math.max(2, (row.value / max) * 100)}%` }}
-            />
-          </div>
-          <span className="text-right tabular-nums">
-            {prefix}
-            {round2(row.value)}
-            {suffix}
-          </span>
-        </div>
-      ))}
-      <figcaption className="text-xs text-muted-foreground">{caption}</figcaption>
-    </figure>
-  );
-}
+const PIE_MAU = [50, 1_000, 10_000, 50_000, 100_000] as const;
 
 export function CostAnalysis() {
   const t = useTranslations("costAnalysis");
@@ -128,11 +118,16 @@ export function CostAnalysis() {
   const [compounding, setCompounding] = useState(false);
   const [r2MbPerUser, setR2MbPerUser] = useState<number | null>(null);
   const [r2Delivery, setR2Delivery] = useState<R2Delivery>("proxied");
+  const [pieMau, setPieMau] = useState<number>(10_000);
 
   const effectiveMbPerUser = r2MbPerUser ?? defaultR2MbPerUser(mix);
   const points = useMemo(
-    () => scalePoints(mix, compounding, { r2MbPerUser, r2Delivery }),
-    [mix, compounding, r2MbPerUser, r2Delivery],
+    () =>
+      scalePoints(mix, compounding, {
+        r2MbPerUser: effectiveMbPerUser,
+        r2Delivery,
+      }),
+    [mix, compounding, effectiveMbPerUser, r2Delivery],
   );
   const r2Rows = useMemo(
     () => r2PerUserBreakdown(effectiveMbPerUser, r2Delivery),
@@ -141,9 +136,12 @@ export function CostAnalysis() {
   const at50 = points.find((p) => p.mau === 50)!;
   const at1k = points.find((p) => p.mau === 1_000)!;
   const at10k = points.find((p) => p.mau === 10_000)!;
+  const piePoint = points.find((p) => p.mau === pieMau) ?? at10k;
+  const piePresetHasCurrent = (PIE_MAU as readonly number[]).includes(pieMau);
+  const selectedBarIndex = points.findIndex((p) => p.mau === pieMau);
   const labels = points.map((p) => (p.mau >= 1000 ? `${p.mau / 1000}k` : String(p.mau)));
   const conn = connectionSteps();
-  const fmtGb = (gb: number) => (gb >= 1_000 ? `${round2(gb / 1_000)} TB` : `${round2(gb)} GB`);
+  const capUsd = round2(MAX_INSTANCES * API_INSTANCE_USD);
 
   const mixes: [Mix, string][] = [
     ["balanced", t("mixBalanced")],
@@ -160,11 +158,10 @@ export function CostAnalysis() {
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6">
-      <header className="space-y-2">
+    <div className="flex w-full flex-col gap-10">
+      <header className="space-y-1.5">
         <p className="text-xs uppercase tracking-wide text-muted-foreground">{t("kicker")}</p>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="max-w-3xl text-sm text-muted-foreground">{t("intro")}</p>
+        <SectionHeading as="h2" title={t("title")} info={<p>{t("intro")}</p>} />
       </header>
 
       <div className="flex flex-wrap gap-2">
@@ -236,7 +233,7 @@ export function CostAnalysis() {
           [t("stat10k"), `$${round2(at10k.kikiboard / 10_000)}`],
           [t("statLlm"), `$${round2(at10k.llm / 10_000)}`],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-lg border border-border p-3">
+          <div key={label} className="rounded-lg border border-border p-4">
             <dt className="text-xs text-muted-foreground">{label}</dt>
             <dd className="mt-1 text-lg font-semibold tabular-nums">{value}</dd>
           </div>
@@ -244,142 +241,269 @@ export function CostAnalysis() {
       </dl>
 
       {setId === "users" ? (
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">{t("usersTitle")}</h2>
-          <p className="text-sm text-muted-foreground">{t("usersBody")}</p>
-          <Sparkline
-            labels={labels}
-            values={points.map((p) => p.kikiboard)}
-            caption={t("usersCaptionOwned")}
-          />
-          <Sparkline
-            labels={labels}
-            values={points.map((p) => p.llm)}
-            caption={t("usersCaptionLlm")}
-          />
+        <section className="space-y-6">
+          <div className="space-y-3 rounded-xl border border-border bg-card p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <SectionHeading
+                title={t("stackedTitle")}
+                info={
+                  <>
+                    <p>{t("usersBody")}</p>
+                    <p>{t("usersCallout")}</p>
+                  </>
+                }
+              />
+              <span className="text-xs text-muted-foreground">{t("distributionHint")}</span>
+            </div>
+            <StackedBarChart
+              categories={labels}
+              series={stackedSeries(points)}
+              caption={t("usersCaptionOwned")}
+              yLabel={t("axisUsd")}
+              totalLabel={t("tooltipTotal")}
+              selectedIndex={selectedBarIndex}
+              onSelectIndex={(i) => {
+                const pt = points[i];
+                if (pt) setPieMau(pt.mau);
+              }}
+            />
+          </div>
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-start">
+            <div className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">
+              <SectionHeading title={t("pieTitle")} info={<p>{t("pieBody")}</p>} />
+              <div className="flex flex-wrap gap-2">
+                {PIE_MAU.map((mau) => (
+                  <Pill key={mau} active={pieMau === mau} onClick={() => setPieMau(mau)}>
+                    {mau >= 1000 ? `${mau / 1000}k MAU` : `${mau} MAU`}
+                  </Pill>
+                ))}
+                {!piePresetHasCurrent ? (
+                  <Pill active onClick={() => setPieMau(pieMau)}>
+                    {pieMau >= 1000 ? `${pieMau / 1000}k MAU` : `${pieMau} MAU`}
+                  </Pill>
+                ) : null}
+              </div>
+              <PieChart
+                slices={pieSlices(piePoint)}
+                center={formatUsd(piePoint.kikiboard)}
+                centerHint={t("pieCenterHint")}
+                totalLabel={t("tooltipTotal")}
+                caption={t("pieCaption", { mau: pieMau >= 1000 ? `${pieMau / 1000}k` : String(pieMau) })}
+              />
+            </div>
+            <div className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">
+              <SectionHeading title={t("lineTitle")} info={<p>{t("lineBody")}</p>} />
+              <LineChart
+                fill
+                width={560}
+                categories={labels}
+                yLabel={t("axisUsd")}
+                caption={t("usersCaptionLlm")}
+                totalLabel={t("tooltipTotal")}
+                referenceLines={[{ value: capUsd, label: t("cloudRunCap") }]}
+                series={[
+                  {
+                    name: t("legendOwned"),
+                    color: SERVICE_COLORS.owned,
+                    data: points.map((p) => p.kikiboard),
+                  },
+                  {
+                    name: t("legendLlm"),
+                    color: SERVICE_COLORS.llm,
+                    data: points.map((p) => p.llm),
+                  },
+                ]}
+              />
+            </div>
+          </div>
         </section>
       ) : null}
 
       {setId === "perUser" ? (
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">{t("perUserTitle")}</h2>
-          <p className="text-sm text-muted-foreground">{t("perUserBody")}</p>
-          <Sparkline
-            labels={labels}
-            values={points.map((p) => p.kikiboard / p.mau)}
+        <section className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">
+          <SectionHeading title={t("perUserTitle")} info={<p>{t("perUserBody")}</p>} />
+          <LineChart
+            categories={labels}
+            yLabel={t("axisUsdMau")}
             caption={t("perUserCaptionOwned")}
-          />
-          <Sparkline
-            labels={labels}
-            values={points.map((p) => p.llm / p.mau)}
-            caption={t("perUserCaptionLlm")}
+            totalLabel={t("tooltipTotal")}
+            series={[
+              {
+                name: "Cloud Run $ / MAU",
+                color: SERVICE_COLORS.cloudRun,
+                data: points.map((p) => cloudRunExcludingAttachment(p) / p.mau),
+              },
+              {
+                name: "Vercel $ / MAU",
+                color: SERVICE_COLORS.vercel,
+                data: points.map((p) => p.vercel / p.mau),
+              },
+              {
+                name: "Neon $ / MAU",
+                color: SERVICE_COLORS.neonCompute,
+                data: points.map((p) => (p.neonCompute + p.neonStore) / p.mau),
+              },
+              {
+                name: "Clerk $ / MAU",
+                color: SERVICE_COLORS.clerk,
+                data: points.map((p) => p.clerk / p.mau),
+              },
+              {
+                name: "R2 $ / MAU",
+                color: SERVICE_COLORS.r2,
+                data: points.map((p) => (p.r2 + p.attachmentEgress) / p.mau),
+              },
+              {
+                name: t("legendLlmPerUser"),
+                color: SERVICE_COLORS.llm,
+                data: points.map((p) => p.llm / p.mau),
+              },
+            ]}
           />
         </section>
       ) : null}
 
       {setId === "r2" ? (
-        <section className="space-y-6">
-          <h2 className="text-lg font-semibold">{t("r2Title")}</h2>
-          <p className="text-sm text-muted-foreground">{t("r2Body", { mb: effectiveMbPerUser })}</p>
-          <Bars
-            rows={r2Rows.map((r) => ({
-              label: `${r.mau >= 1000 ? `${r.mau / 1000}k` : r.mau} (${fmtGb(r.totalGb)})`,
-              value: r.r2Usd,
-            }))}
+        <section className="space-y-6 rounded-xl border border-border bg-card p-4 sm:p-5">
+          <SectionHeading
+            title={t("r2Title")}
+            info={
+              <>
+                <p>{t("r2Body", { mb: effectiveMbPerUser })}</p>
+                <p>
+                  {t("r2RateNote", {
+                    rate2026: R2_STORAGE.toFixed(3),
+                    rate2027: R2_STORAGE_2027.toFixed(4),
+                  })}
+                </p>
+              </>
+            }
+          />
+          <LineChart
+            fill
+            categories={r2Rows.map((r) => (r.mau >= 1000 ? `${r.mau / 1000}k` : String(r.mau)))}
+            yLabel={t("axisUsd")}
             caption={t("r2StorageCaption", { mb: effectiveMbPerUser })}
+            totalLabel={t("tooltipTotal")}
+            showTotal
+            series={[
+              {
+                name: t("legendR2Storage"),
+                color: SERVICE_COLORS.r2,
+                data: r2Rows.map((r) => r.r2Usd),
+              },
+              {
+                name: t("legendR2Egress"),
+                color: SERVICE_COLORS.clerk,
+                data: r2Rows.map((r) => r.egressUsd),
+              },
+            ]}
           />
-          <Bars
-            rows={r2Rows.map((r) => ({
-              label: `${r.mau >= 1000 ? `${r.mau / 1000}k` : r.mau} (${fmtGb(r.totalGb)})`,
-              value: r.egressUsd,
-            }))}
-            caption={t("r2EgressCaption")}
-          />
-          <Sparkline
-            labels={labels}
-            values={points.map((p) => round2(p.r2 + p.attachmentEgress))}
+          <LineChart
+            categories={labels}
+            yLabel={t("axisUsd")}
             caption={t("r2TotalCaption", { mb: effectiveMbPerUser })}
+            totalLabel={t("tooltipTotal")}
+            series={[
+              {
+                name: t("legendR2Total"),
+                color: SERVICE_COLORS.r2,
+                data: points.map((p) => round2(p.r2 + p.attachmentEgress)),
+              },
+            ]}
           />
-          <p className="text-xs text-muted-foreground">
-            {t("r2RateNote", {
-              rate2026: R2_STORAGE.toFixed(3),
-              rate2027: R2_STORAGE_2027.toFixed(4),
-            })}
-          </p>
         </section>
       ) : null}
 
       {setId === "volume" ? (
-        <section className="space-y-6">
-          <h2 className="text-lg font-semibold">{t("volumeTitle")}</h2>
-          <p className="text-sm text-muted-foreground">{t("volumeBody")}</p>
-          <Bars
+        <section className="space-y-8 rounded-xl border border-border bg-card p-4 sm:p-5">
+          <SectionHeading
+            title={t("volumeTitle")}
+            info={
+              <>
+                <p>{t("volumeBody")}</p>
+                <p>{t("volumeAiNote", { perCall: LLM_PER_CALL.toFixed(3) })}</p>
+              </>
+            }
+          />
+          <HorizontalBars
             rows={conn.map((c) => ({
-              label: `${c.connections}`,
+              label: `${c.connections} conn.`,
               value: c.usd,
+              color: SERVICE_COLORS.cloudRun,
             }))}
             caption={t("volumeConnCaption")}
           />
-          <Bars
+          <HorizontalBars
             rows={[1, 10, 50, 100, 500, 1000].map((gb) => ({
-              label: `${gb} GB`,
+              label: `${gb} GB Neon`,
               value: gb * NEON_STORAGE,
+              color: SERVICE_COLORS.neonStore,
             }))}
             caption={t("volumeNeonCaption")}
           />
-          <Bars
+          <HorizontalBars
             rows={[1, 10, 50, 100, 500, 1000].map((gb) => ({
-              label: `${gb} GB`,
+              label: `${gb} GB R2`,
               value: gb * R2_STORAGE,
+              color: SERVICE_COLORS.r2,
             }))}
             caption={t("volumeR2Caption")}
           />
-          <Bars
+          <HorizontalBars
             rows={[0.25, 0.5, 1, 2, 4, 8].map((cu) => ({
               label: `${cu} CU`,
               value: cu * 730 * NEON_CU_HOUR,
+              color: SERVICE_COLORS.neonCompute,
             }))}
             caption={t("volumeCuCaption")}
           />
-          <p className="text-xs text-muted-foreground">
-            {t("volumeAiNote", { perCall: LLM_PER_CALL.toFixed(3) })}
-          </p>
         </section>
       ) : null}
 
       {setId === "shape" ? (
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">{t("shapeTitle")}</h2>
-          <p className="text-sm text-muted-foreground">{t("shapeBody")}</p>
-          <Bars
+        <section className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">
+          <SectionHeading title={t("shapeTitle")} info={<p>{t("shapeBody")}</p>} />
+          <HorizontalBars
             prefix=""
             suffix="×"
             rows={[
-              { label: "Cloud Run", value: at10k.cloudRun / at50.cloudRun },
-              { label: "Vercel", value: at10k.vercel / at50.vercel },
+              { label: "Cloud Run", value: at10k.cloudRun / at50.cloudRun, color: SERVICE_COLORS.cloudRun },
+              { label: "Vercel", value: at10k.vercel / at50.vercel, color: SERVICE_COLORS.vercel },
               {
                 label: "Neon",
                 value: at10k.neonCompute / Math.max(at50.neonCompute, 0.01),
+                color: SERVICE_COLORS.neonCompute,
               },
-              { label: "R2", value: at10k.r2Gb / Math.max(at50.r2Gb, 0.001) },
-              { label: "LLM", value: at10k.llm / Math.max(at50.llm, 0.01) },
+              { label: "R2", value: at10k.r2Gb / Math.max(at50.r2Gb, 0.001), color: SERVICE_COLORS.r2 },
+              { label: "LLM", value: at10k.llm / Math.max(at50.llm, 0.01), color: SERVICE_COLORS.llm },
             ]}
             caption={t("shapeCaption")}
           />
         </section>
       ) : null}
 
-      <section className="space-y-2 border-t border-border pt-6 text-sm text-muted-foreground">
-        <h2 className="text-base font-semibold text-foreground">{t("actionsTitle")}</h2>
-        <p>{t("actionsExpensive")}</p>
-        <p>{t("actionsCheap")}</p>
-        <p>
-          {t("capNote", {
-            instance: round2(API_INSTANCE_USD),
-            cap: round2(MAX_INSTANCES * API_INSTANCE_USD),
-          })}
-        </p>
-        <p className="text-xs">{t("disclaimer")}</p>
+      <section className="space-y-3 border-t border-border pt-6 text-sm text-muted-foreground">
+        <div className="flex items-center gap-1.5">
+          <h2 className="text-base font-semibold text-foreground">{t("actionsTitle")}</h2>
+          <InfoBubble label={t("actionsTitle")} align="start" contentClassName="w-80 space-y-2">
+            <p>
+              {t("capNote", {
+                instance: round2(API_INSTANCE_USD),
+                cap: capUsd,
+              })}
+            </p>
+            <p>{t("disclaimer")}</p>
+          </InfoBubble>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <p className="rounded-lg border border-border bg-muted/30 p-3 text-xs leading-relaxed">
+            {t("actionsExpensive")}
+          </p>
+          <p className="rounded-lg border border-border bg-muted/30 p-3 text-xs leading-relaxed">
+            {t("actionsCheap")}
+          </p>
+        </div>
       </section>
     </div>
   );
