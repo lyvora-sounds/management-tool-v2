@@ -10,7 +10,7 @@ import { apiFetch } from "@/lib/apiClient";
 
 type Connection = { configured: boolean; connected: boolean; needsReconnect: boolean; email: string | null };
 
-const OUTCOMES = ["connected", "denied", "invalid", "failed"] as const;
+const OUTCOMES = ["connected", "denied", "permission", "invalid", "failed"] as const;
 type Outcome = (typeof OUTCOMES)[number];
 
 export function isGoogleCalendarOutcome(value: string | null): value is Outcome {
@@ -59,7 +59,7 @@ export function GoogleCalendarSettings({
     if (shown.current || !isGoogleCalendarOutcome(outcome)) return;
     shown.current = true;
     if (outcome === "connected") toast.success(t("outcomeConnected"));
-    else toast.error(t(`outcome${outcome === "denied" ? "Denied" : outcome === "invalid" ? "Invalid" : "Failed"}`));
+    else toast.error(t(`outcome${outcome === "denied" ? "Denied" : outcome === "permission" ? "Permission" : outcome === "invalid" ? "Invalid" : "Failed"}`));
     onOutcomeShown?.();
   }, [outcome, onOutcomeShown, t]);
 

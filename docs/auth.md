@@ -18,7 +18,7 @@ Identity has two stores: **Clerk** (session, OAuth, password) and **Neon `User`*
 
 `/sign-in` and `/sign-up` live under `app/(auth)/` and use Clerk's catch-all components.
 
-The investors portal (infrastructure cost analysis and SaaS P&L simulator) is a Clerk-protected page at `/investors` (`noindex`, optionally gated by verified email via `INVESTORS_ALLOWED_EMAILS`). Production also serves it on `investors.kikiboard.xyz` (same Vercel project): because both hosts share the root domain `kikiboard.xyz`, Clerk shares sessions natively via root-domain cookies (`authorizedParties` includes both origins — no satellite mode required), and unauthenticated visitors are redirected to `https://kikiboard.xyz/sign-in?redirect_url=https://investors.kikiboard.xyz/...`. Add `investors.kikiboard.xyz` as a domain on Vercel and under Clerk Dashboard → Allowed subdomains (not a satellite domain). Locally, open `/investors` while signed in.
+The investors portal (architecture diagrams, infrastructure cost analysis, and SaaS P&L simulator) is a Clerk-protected page at `/investors` (`noindex`, optionally gated by verified email via `INVESTORS_ALLOWED_EMAILS`). Production also serves it on `investors.kikiboard.xyz` (same Vercel project): because both hosts share the root domain `kikiboard.xyz`, Clerk shares sessions natively via root-domain cookies (`authorizedParties` includes both origins — no satellite mode required), and unauthenticated visitors are redirected to `https://kikiboard.xyz/sign-in?redirect_url=https://investors.kikiboard.xyz/...`. Add `investors.kikiboard.xyz` as a domain on Vercel and under Clerk Dashboard → Allowed subdomains (not a satellite domain). Locally, open `/investors` while signed in.
 
 ## Public vs protected
 

@@ -77,7 +77,7 @@ Deletes cascade. Six links use `SetNull`: `Organization.createdById`, `ExternalA
 - **My tasks** — `/dashboard/tasks`.
 - **Settings** — per-user AI credentials, security (MFA) and custom fields.
 - **Cmd+K search** — `GET /v1/search` over boards and tasks the user can see.
-- **Investors portal** — signed-in only (with optional `INVESTORS_ALLOWED_EMAILS` verified-email allowlist), at `/investors` and on `https://investors.kikiboard.xyz` (same-root Clerk subdomain sharing sessions under `kikiboard.xyz`). Includes the infrastructure cost list-price model (Cloud Run, Neon, Clerk, R2, Vercel, and user-paid AI; not a live invoice) and the client-side SaaS P&L simulator.
+- **Investors portal** — signed-in only (with optional `INVESTORS_ALLOWED_EMAILS` verified-email allowlist), at `/investors` and on `https://investors.kikiboard.xyz` (same-root Clerk subdomain sharing sessions under `kikiboard.xyz`). Tabs: architecture overview (SVG system / cost / performance / security diagrams), infrastructure cost list-price model (Cloud Run, Neon, Clerk, R2, Vercel, and user-paid AI; not a live invoice), and the client-side SaaS P&L simulator. All three panels stay mounted so edits survive tab switches.
 
 ## Container image
 

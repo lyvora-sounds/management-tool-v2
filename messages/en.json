@@ -3064,9 +3064,10 @@
   "investorsPortal": {
     "eyebrow": "Kikiboard · Investors",
     "title": "Investors Portal",
-    "subtitle": "Unit economics, cloud infrastructure scaling, and interactive SaaS P&L modeling.",
+    "subtitle": "Architecture overview, unit economics, cloud scaling, and interactive SaaS P&L modeling.",
     "tabsAriaLabel": "Investors portal sections",
     "tabs": {
+      "architecture": "Architecture",
       "cost": "Infrastructure Cost",
       "pnl": "SaaS P&L Simulator"
     }
@@ -3216,6 +3217,60 @@
     "outcomeConnected": "Google Calendar connected. Your tickets are being added.",
     "outcomeDenied": "You did not allow access, so nothing was connected.",
     "outcomeInvalid": "That link is no longer valid. Try connecting again.",
-    "outcomeFailed": "Google could not finish connecting. Try again in a moment."
+    "outcomeFailed": "Google could not finish connecting. Try again in a moment.",
+    "outcomePermission": "Google did not give Kikiboard access to your calendars. Connect again and keep the calendar permission ticked."
+  },
+  "infrastructureDesign": {
+    "hero": {
+      "eyebrow": "How we build",
+      "title": "Infrastructure designed to stay lean, fast, and boringly secure.",
+      "body": "Kikiboard splits the product into a Vercel UI and a Cloud Run API, with Neon, Clerk, R2, and Resend as managed services. The diagrams below are the real production shape — not a sales deck abstraction.",
+      "chips": {
+        "lean": "Scale to zero",
+        "fast": "Edge + pooled data",
+        "secure": "OIDC · private objects"
+      }
+    },
+    "system": {
+      "eyebrow": "01 · System map",
+      "title": "How the pieces connect",
+      "body": "Browsers talk to the Next.js app on Vercel. Authenticated work goes to kiki-api on Cloud Run, which owns the database, files, email, and webhooks.",
+      "bullets": {
+        "edge": "Clerk holds identity; the UI never sees database credentials.",
+        "api": "One API service applies migrations, enforces board access, and talks to providers.",
+        "data": "Neon for Postgres, Cloudflare R2 for private files, Resend for mail."
+      }
+    },
+    "cost": {
+      "eyebrow": "02 · Cost discipline",
+      "title": "Built to stay cheap when you are quiet",
+      "body": "We pay for demand, not for empty containers. The API can scale to zero, the UI lives on Vercel (we removed a redundant Cloud Run frontend), and file downloads can skip proxy egress.",
+      "bullets": {
+        "scaleZero": "Cloud Run min instances = 0 so idle periods do not burn a warm box all day.",
+        "cap": "Max three API instances caps surprise bills from spikes or loops.",
+        "r2": "Optional R2 presigned URLs avoid pulling attachment bytes through Cloud Run."
+      }
+    },
+    "performance": {
+      "eyebrow": "03 · Performance",
+      "title": "Latency where users feel it",
+      "body": "The UI rides a global CDN. The API keeps CPU allocated while an instance is alive so background work does not stall, and Neon’s pooler keeps request connections light.",
+      "bullets": {
+        "cdn": "Static and server-rendered UI land close to the user on Vercel’s edge.",
+        "cpu": "Warm API CPU stays available for SSE, triage, and MCP-style work.",
+        "pool": "Pooled Neon connections for requests; direct URL only for migrations."
+      }
+    },
+    "security": {
+      "eyebrow": "04 · Cybersecurity",
+      "title": "Least privilege by default",
+      "body": "Deploys use GitHub OIDC into GCP — no service-account keys. Secrets live in Secret Manager, never in Terraform state. Objects stay private; webhooks are signed; CORS is an allowlist.",
+      "bullets": {
+        "identity": "Clerk sessions and optional MFA; API verifies the bearer token on every call.",
+        "secrets": "Secret Manager mounts; staging and production are separate GCP projects.",
+        "isolation": "Private R2, Svix-signed Clerk webhooks, locked CORS and authorized parties."
+      }
+    },
+    "footnote": "Diagrams describe the production topology in kiki-infra and kiki-api. List prices in the Cost tab are models, not live invoices."
   }
 }
