@@ -43,7 +43,8 @@ export const AUTO_ADJUSTABLE_FIELDS: readonly AutoAdjustableField[] = [
 export interface InputFieldSpec {
   key: Exclude<keyof PnlInputs, "paymentFeesEnabled" | "costLines">;
   min: number;
-  max: number;
+  /** Only set where a higher value has no meaning, such as a percentage. */
+  max?: number;
   step: number;
 }
 
@@ -51,19 +52,18 @@ export const PNL_INPUT_SPECS: Record<
   Exclude<keyof PnlInputs, "paymentFeesEnabled" | "costLines">,
   InputFieldSpec
 > = {
-  customers: { key: "customers", min: 0, max: 100_000, step: 500 },
-  arpu: { key: "arpu", min: 1, max: 50, step: 0.5 },
-  infraPct: { key: "infraPct", min: 0, max: 50, step: 1 },
-  foundersPayroll: { key: "foundersPayroll", min: 0, max: 50_000, step: 1_000 },
+  customers: { key: "customers", min: 0, step: 500 },
+  arpu: { key: "arpu", min: 0, step: 0.5 },
+  infraPct: { key: "infraPct", min: 0, max: 100, step: 1 },
+  foundersPayroll: { key: "foundersPayroll", min: 0, step: 1_000 },
   engineersPayroll: {
     key: "engineersPayroll",
     min: 0,
-    max: 50_000,
     step: 1_000,
   },
-  productPayroll: { key: "productPayroll", min: 0, max: 15_000, step: 500 },
-  csPayroll: { key: "csPayroll", min: 0, max: 25_000, step: 500 },
-  marketingSpend: { key: "marketingSpend", min: 0, max: 50_000, step: 1_000 },
+  productPayroll: { key: "productPayroll", min: 0, step: 500 },
+  csPayroll: { key: "csPayroll", min: 0, step: 500 },
+  marketingSpend: { key: "marketingSpend", min: 0, step: 1_000 },
 };
 
 export const DEFAULT_PNL_INPUTS: PnlInputs = {
@@ -235,17 +235,22 @@ function snapToSpec(
   value: number,
 ): number {
   const spec = PNL_INPUT_SPECS[key];
-  const clamped = clamp(value, spec.min, spec.max);
+  const clamped = spec.max === undefined ? Math.max(spec.min, value) : clamp(value, spec.min, spec.max);
   const steps = Math.round((clamped - spec.min) / spec.step);
   const snapped = spec.min + steps * spec.step;
-  return Number(clamp(snapped, spec.min, spec.max).toFixed(2));
+  return Number(
+    (spec.max === undefined ? Math.max(spec.min, snapped) : clamp(snapped, spec.min, spec.max)).toFixed(2),
+  );
 }
+
+/** Highest customer count the scaling curve is calibrated to. */
+const SCALE_CURVE_TOP = B2C_SCALE_ANCHORS[B2C_SCALE_ANCHORS.length - 1]!.customers;
 
 function interpolateAnchor(
   customers: number,
   field: AutoAdjustableField,
 ): number {
-  const clamped = clamp(customers, 0, 100_000);
+  const clamped = Math.max(0, customers);
   for (let i = 0; i < B2C_SCALE_ANCHORS.length - 1; i++) {
     const low = B2C_SCALE_ANCHORS[i]!;
     const high = B2C_SCALE_ANCHORS[i + 1]!;
@@ -255,7 +260,13 @@ function interpolateAnchor(
       return low[field] + (high[field] - low[field]) * t;
     }
   }
-  return B2C_SCALE_ANCHORS[B2C_SCALE_ANCHORS.length - 1]![field];
+  // Past the last anchor, keep growing on the same slope instead of flattening,
+  // so a very large customer count is not modelled as free to run.
+  const secondLast = B2C_SCALE_ANCHORS[B2C_SCALE_ANCHORS.length - 2]!;
+  const last = B2C_SCALE_ANCHORS[B2C_SCALE_ANCHORS.length - 1]!;
+  const lastSpan = last.customers - secondLast.customers || 1;
+  const slope = (last[field] - secondLast[field]) / lastSpan;
+  return last[field] + (clamped - SCALE_CURVE_TOP) * slope;
 }
 
 export function autoAdjustForScale(
@@ -266,8 +277,8 @@ export function autoAdjustForScale(
 ): PnlInputs {
   const custSpec = PNL_INPUT_SPECS.customers;
   const arpuSpec = PNL_INPUT_SPECS.arpu;
-  const safeCustomers = Math.round(clamp(customers, custSpec.min, custSpec.max));
-  const safeArpu = Number(clamp(arpu, arpuSpec.min, arpuSpec.max).toFixed(2));
+  const safeCustomers = Math.round(Math.max(custSpec.min, customers));
+  const safeArpu = Number(Math.max(arpuSpec.min, arpu).toFixed(2));
   const arpuFactor = safeArpu / 5;
   const teamIncomeMultiplier =
     safeCustomers === 0 ? 1 : clamp(Math.pow(arpuFactor, 0.25), 0.8, 1.25);
@@ -409,6 +420,12 @@ export function computePnl(inputs: PnlInputs): PnlMetrics {
       inputs.productPayroll +
       inputs.csPayroll;
     totalOpEx = totalPayroll + inputs.marketingSpend;
+    byCategory = {
+      cogs: infrastructure,
+      payroll: totalPayroll,
+      marketing: inputs.marketingSpend,
+      other: 0,
+    };
   }
 
   const grossProfit = revenue - infrastructure - paymentFees;

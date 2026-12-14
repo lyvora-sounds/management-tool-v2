@@ -49,7 +49,7 @@ function TooltipLine({
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-zinc-300">{label}</span>
-          <span className="font-mono text-[11px] tabular-nums text-zinc-400">
+          <span className="font-mono text-xs tabular-nums text-zinc-400">
             {share.toFixed(1)}%
           </span>
         </div>
@@ -441,7 +441,7 @@ export function TierComparisonChart({
               </div>
 
               <div className="space-y-1 border-t border-white/10 pt-1.5">
-                <div className="text-[11px] font-medium uppercase tracking-wide text-zinc-400">
+                <div className="text-xs font-medium uppercase tracking-wide text-zinc-400">
                   {costOfRevenueLabel}
                 </div>
                 <TooltipLine
@@ -466,7 +466,7 @@ export function TierComparisonChart({
               </div>
 
               <div className="space-y-1 border-t border-white/10 pt-1.5">
-                <div className="text-[11px] font-medium uppercase tracking-wide text-zinc-400">
+                <div className="text-xs font-medium uppercase tracking-wide text-zinc-400">
                   {opExLabel}
                 </div>
                 <TooltipLine

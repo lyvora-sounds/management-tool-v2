@@ -232,3 +232,49 @@ describe("pnlSimulator model", () => {
     expect(csv).toContain('"Net Profit / (Loss)",136000.00,1632000.00,54.4%');
   });
 });
+
+describe("category totals without editable cost lines", () => {
+  it("fills byCategory from the classic payroll and hosting fields", () => {
+    const m = computePnl(DEFAULT_PNL_INPUTS);
+    expect(m.byCategory.cogs).toBe(m.infrastructure);
+    expect(m.byCategory.payroll).toBe(m.totalPayroll);
+    expect(m.byCategory.marketing).toBe(DEFAULT_PNL_INPUTS.marketingSpend);
+    expect(m.byCategory.other).toBe(0);
+  });
+});
+
+describe("pnl inputs have no upper limit", () => {
+  it("keeps any customer count and price when auto-adjusting", () => {
+    const adjusted = autoAdjustForScale(5_000_000, 250, {}, DEFAULT_PNL_INPUTS);
+    expect(adjusted.customers).toBe(5_000_000);
+    expect(adjusted.arpu).toBe(250);
+  });
+
+  it("keeps a manually set cost above the old slider maximum", () => {
+    const adjusted = autoAdjustForScale(
+      50_000,
+      5,
+      { engineersPayroll: true },
+      { ...DEFAULT_PNL_INPUTS, engineersPayroll: 900_000 },
+    );
+    expect(adjusted.engineersPayroll).toBe(900_000);
+  });
+
+  it("computes a P&L for values above every old slider maximum", () => {
+    const m = computePnl({
+      ...DEFAULT_PNL_INPUTS,
+      customers: 2_000_000,
+      arpu: 200,
+      engineersPayroll: 950_000,
+      marketingSpend: 480_000,
+    });
+    expect(m.revenue).toBe(400_000_000);
+    expect(m.totalCosts).toBeGreaterThan(1_400_000);
+  });
+
+  it("still limits the hosting percentage to 0-100", () => {
+    const adjusted = autoAdjustForScale(50_000, 5, {}, DEFAULT_PNL_INPUTS);
+    expect(adjusted.infraPct).toBeGreaterThanOrEqual(0);
+    expect(adjusted.infraPct).toBeLessThanOrEqual(100);
+  });
+});
