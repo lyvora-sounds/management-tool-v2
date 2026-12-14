@@ -47,7 +47,7 @@ test("without an open ticket the palette is the plain search", async ({ mount, p
   await mount(<TicketPaletteStory onRun={() => {}} withTicket={false} />);
   // The button is the accessible way in; Ctrl/Cmd+K is the same toggle.
   await page.getByRole("button", { name: /Search/ }).click();
-  await expect(page.getByPlaceholder("Search boards and tickets...")).toBeVisible();
+  await expect(page.getByPlaceholder("Search organizations, boards and tickets...")).toBeVisible();
   await expect(page.getByText(/This ticket/)).toHaveCount(0);
 });
 
