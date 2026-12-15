@@ -21,8 +21,48 @@ export type HelpSlug = (typeof HELP_GUIDES)[number]["slug"];
 
 export const isHelpSlug = (value: string): value is HelpSlug => HELP_GUIDES.some((guide) => guide.slug === value);
 
-/** Screenshots, by `slug:step`. A step without one is text only; the text is always enough to follow it. */
-const shot = (name: string) => ({ src: `/help/${name}.jpg`, width: 800, height: 500 });
+/** Screenshots, by `slug:step`. A step without one is text only; the text is always enough to follow it. They are taken
+ *  at twice the pixel density (see docs/help-center.md), so they stay sharp on a retina screen; a few are taller or
+ *  older and keep their own size. */
+const SIZES: Readonly<Record<string, readonly [number, number]>> = {
+  "availability-book": [800, 500],
+  "availability-notify": [2048, 1536],
+  "availability-settings": [2048, 1800],
+  "availability-slots": [2048, 1800],
+  "board-brain-dump": [1648, 718],
+  "board-impersonation-audit": [2048, 1536],
+  "board-impersonation-banner": [1120, 700],
+  "board-impersonation-exit": [1120, 700],
+  "board-integrations": [2048, 1800],
+  "board-members": [1272, 708],
+  "board-permissions": [2048, 1640],
+  "calendar": [2048, 1536],
+  "calendar-month": [2048, 1536],
+  "calendar-week": [2048, 1536],
+  "dashboard": [2048, 1536],
+  "my-tickets": [2048, 1536],
+  "org-create": [1294, 672],
+  "org-form": [1008, 672],
+  "settings-ai": [2048, 1800],
+  "settings-appearance": [2048, 1800],
+  "settings-mcp": [2048, 1800],
+  "ticket-add-property": [2048, 1536],
+  "ticket-deadline-eoq": [2048, 1536],
+  "ticket-kiki-comment": [2048, 1536],
+  "ticket-overview": [2048, 1536],
+  "ticket-relations": [2048, 1536],
+  "ticket-share": [1406, 578],
+  "ticket-slash": [2048, 1536],
+  "ticket-subtasks": [2048, 1536],
+  "ticket-timeline": [2048, 1536],
+  "wizard-color": [1008, 856],
+  "wizard-info": [1268, 940],
+  "wizard-lists": [1108, 992]
+};
+const shot = (name: string) => {
+  const [width, height] = SIZES[name] ?? [2048, 1280];
+  return { src: `/help/${name}.jpg`, width, height };
+};
 
 export const HELP_IMAGES: Readonly<Record<string, { src: string; width: number; height: number }>> = {
   "organizations:1": shot("org-list"),
