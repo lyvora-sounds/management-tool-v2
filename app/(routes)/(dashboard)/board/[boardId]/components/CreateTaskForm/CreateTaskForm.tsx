@@ -27,7 +27,7 @@ function viewerTimeZone(): string {
   }
 }
 
-export function CreateTaskForm({ listId, boardQuarters = [] }: CreateTaskFormProps) {
+export function CreateTaskForm({ listId, boardQuarters = [], defaultEpic = null }: CreateTaskFormProps) {
   const t = useTranslations("task");
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
@@ -75,6 +75,7 @@ export function CreateTaskForm({ listId, boardQuarters = [] }: CreateTaskFormPro
       listId,
       deadlineKind,
     };
+    if (defaultEpic) body.epicId = defaultEpic.id;
 
     if (deadlineKind === "eoq") {
       const range = quarterRanges.find((entry) => entry.key === eoqQuarter);
@@ -119,6 +120,7 @@ export function CreateTaskForm({ listId, boardQuarters = [] }: CreateTaskFormPro
         assignee: null,
         qa: null,
         reporter: null,
+        ...(defaultEpic ? { epic: defaultEpic } : {}),
       });
       handleClose();
     } catch {
