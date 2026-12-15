@@ -31,7 +31,7 @@ The December 2026 retake was done with scripts kept out of the repository (they 
 ## Known limits
 
 - The screenshots are retaken by a script that is not in the repository: after a visible change to a screen they have to be taken again. A committed command that retakes them from a seeded demo board is still to do.
-- `availability-book`, `board-impersonation-banner` and `board-impersonation-exit` need a side effect to be retaken (an enabled public booking link with an open slot; an active impersonation session, which emails the member). They were taken from the local demo data and the state was put back afterwards. `scripts/capture-*-help.mjs` draw old mock-ups and would overwrite the real screenshots of the same name: do not run them.
+- `availability-book`, `board-impersonation-banner` and `board-impersonation-exit` need a side effect to be retaken (an enabled public booking link with an open slot; an active impersonation session, which emails the member). They were taken from the local demo data and the state was put back afterwards. The old scripts that drew mock-ups of these screens were removed.
 - **Videos are suspended** (decision 2026-12-04, to think of a better method). A first attempt turned each guide's screenshots into a captioned slideshow with ffmpeg (`scripts/help-videos.mjs`, `pnpm help:videos`); it is not run and nothing is served, so the guides are text and screenshots only. The script is kept as a starting point; it expects a `help.watch`/`help.videoHint` string and a `<video>` in the guide page, which were removed.
 - No "was this helpful" control: it would need somewhere to store the answers.
 - GitHub (connecting an organization to its repositories) has text but no screenshot: it needs the GitHub App configured on the server.
