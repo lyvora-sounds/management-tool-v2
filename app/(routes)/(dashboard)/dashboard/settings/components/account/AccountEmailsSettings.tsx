@@ -37,7 +37,7 @@ export function AccountEmailsSettings({ locked = false }: { locked?: boolean }) 
 
   if (!isLoaded || !user) {
     return (
-      <div className="rounded-xl border bg-card p-4 sm:p-5" aria-busy="true">
+      <div className="rounded-xl border bg-card p-4" aria-busy="true">
         <Loader2 className="animate-spin text-muted-foreground" size={20} />
       </div>
     );
@@ -103,7 +103,7 @@ export function AccountEmailsSettings({ locked = false }: { locked?: boolean }) 
   const hasPrimary = emails.some((item) => item.id === user.primaryEmailAddressId);
 
   return (
-    <section aria-labelledby="account-emails-title" className="rounded-xl border bg-card p-4 sm:p-5 space-y-3">
+    <section aria-labelledby="account-emails-title" className="rounded-xl border bg-card p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="account-emails-title" className="text-sm font-semibold">
           {t("emailsTitle")}
@@ -127,7 +127,7 @@ export function AccountEmailsSettings({ locked = false }: { locked?: boolean }) 
           const isPrimary = item.id === user.primaryEmailAddressId;
           const verified = item.verification?.status === "verified";
           return (
-            <li key={item.id} className="px-3 py-2.5 space-y-2" data-testid="account-email">
+            <li key={item.id} className="px-3 py-2 space-y-2" data-testid="account-email">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                 <div className="min-w-0 flex flex-wrap items-center gap-2">
                   <Mail size={14} className="shrink-0 text-muted-foreground" aria-hidden />

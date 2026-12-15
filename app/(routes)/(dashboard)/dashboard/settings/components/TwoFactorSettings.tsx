@@ -90,7 +90,7 @@ export function TwoFactorSettings({ locked = false }: { locked?: boolean } = {})
 
   if (!status) {
     return (
-      <div className="rounded-xl border bg-card p-6 flex justify-center">
+      <div className="rounded-xl border bg-card p-4 flex justify-center">
         {failed ? (
           <p className="text-sm text-destructive">{t("loadError")}</p>
         ) : (
@@ -101,26 +101,26 @@ export function TwoFactorSettings({ locked = false }: { locked?: boolean } = {})
   }
 
   return (
-    <section className="rounded-xl border bg-card shadow-sm overflow-hidden">
-      <div className="p-6 border-b">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-primary/10 text-primary">
-            <ShieldCheck size={18} />
+    <section className="rounded-xl border bg-card overflow-hidden">
+      <div className="px-4 py-3 border-b">
+        <div className="flex items-center gap-2">
+          <div className="p-1.5 rounded-md bg-primary/10 text-primary">
+            <ShieldCheck size={15} />
           </div>
           <div className="flex items-center gap-1.5">
-            <h2 className="text-lg font-semibold">{t("mfaTitle")}</h2>
+            <h2 className="text-sm font-semibold">{t("mfaTitle")}</h2>
             <InfoBubble text={t("mfaDesc")} align="start" />
           </div>
         </div>
         {locked ? (
-          <p className="mt-3 text-sm text-muted-foreground" data-testid="settings-mfa-impersonation-locked">
+          <p className="mt-2 text-xs text-muted-foreground" data-testid="settings-mfa-impersonation-locked">
             {t("accountSecurityLocked")}
           </p>
         ) : null}
       </div>
 
       <FactorRow
-        icon={<Mail size={16} />}
+        icon={<Mail size={15} />}
         title={t("mfaEmail")}
         info={t("mfaEmailDesc", { email: status.email })}
         statusText={status.emailEnabled ? t("mfaEmailOn") : undefined}
@@ -158,7 +158,7 @@ export function TwoFactorSettings({ locked = false }: { locked?: boolean } = {})
       </FactorRow>
 
       <FactorRow
-        icon={<Smartphone size={16} />}
+        icon={<Smartphone size={15} />}
         title={t("mfaPhone")}
         info={t("mfaPhoneDesc")}
         statusText={
@@ -181,16 +181,19 @@ export function TwoFactorSettings({ locked = false }: { locked?: boolean } = {})
         }}
       >
         {setup.kind === "phone" && !locked && (
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <div className="mt-2.5 flex flex-col gap-2 sm:flex-row">
             <Input
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
               placeholder={t("mfaPhonePlaceholder")}
               autoComplete="tel"
+              className="h-8 rounded-lg px-2.5 text-sm"
             />
-            <div className="flex gap-2">
+            <div className="flex gap-1.5">
               <Button
                 type="button"
+                size="xs"
+                className="rounded-lg"
                 disabled={busy || !phone.trim()}
                 onClick={() =>
                   void run({ action: "phone-send", phone }, (data) =>
@@ -200,7 +203,7 @@ export function TwoFactorSettings({ locked = false }: { locked?: boolean } = {})
               >
                 {t("mfaSendCode")}
               </Button>
-              <Button type="button" variant="outline" onClick={() => setSetup({ kind: "idle" })}>
+              <Button type="button" variant="outline" size="xs" className="rounded-lg" onClick={() => setSetup({ kind: "idle" })}>
                 {t("mfaCancel")}
               </Button>
             </div>
@@ -227,7 +230,7 @@ export function TwoFactorSettings({ locked = false }: { locked?: boolean } = {})
       </FactorRow>
 
       <FactorRow
-        icon={<QrCode size={16} />}
+        icon={<QrCode size={15} />}
         title={t("mfaTotp")}
         info={t("mfaTotpDesc")}
         statusText={status.totpEnabled ? t("mfaTotpOn") : undefined}
@@ -251,7 +254,7 @@ export function TwoFactorSettings({ locked = false }: { locked?: boolean } = {})
         }}
       >
         {setup.kind === "totp" && !status.totpEnabled && !locked && (
-          <div className="mt-3 space-y-3">
+          <div className="mt-2.5 space-y-2.5">
             {setup.qr && (
               // The QR is a local data URL, so the image optimizer cannot fetch it.
               // eslint-disable-next-line @next/next/no-img-element
@@ -285,7 +288,7 @@ export function TwoFactorSettings({ locked = false }: { locked?: boolean } = {})
         )}
       </FactorRow>
 
-      {error && <p className="px-6 py-3 text-xs text-destructive">{error}</p>}
+      {error && <p className="px-4 py-2.5 text-xs text-destructive">{error}</p>}
     </section>
   );
 }
@@ -312,9 +315,9 @@ function FactorRow({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="px-6 py-4 border-b last:border-b-0">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
+    <div className="px-4 py-2.5 border-b last:border-b-0">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
           <div className="text-muted-foreground">{icon}</div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
@@ -328,7 +331,8 @@ function FactorRow({
         </div>
         <Button
           type="button"
-          size="sm"
+          size="xs"
+          className="rounded-lg shrink-0"
           variant={enabled ? "outline" : "default"}
           disabled={disabled}
           onClick={onAction}
@@ -364,7 +368,7 @@ function CodeForm({
 }) {
   return (
     <form
-      className="mt-3 space-y-2"
+      className="mt-2.5 space-y-2"
       onSubmit={(event) => {
         event.preventDefault();
         onConfirm();
@@ -378,12 +382,13 @@ function CodeForm({
           inputMode="numeric"
           autoComplete="one-time-code"
           placeholder={placeholder}
+          className="h-8 max-w-48 rounded-lg px-2.5 text-sm"
         />
-        <div className="flex gap-2">
-          <Button type="submit" disabled={busy || code.trim().length < 6}>
+        <div className="flex gap-1.5">
+          <Button type="submit" size="xs" className="rounded-lg" disabled={busy || code.trim().length < 6}>
             {busy ? <Loader2 className="animate-spin" size={14} /> : confirmLabel}
           </Button>
-          <Button type="button" variant="outline" onClick={onCancel}>
+          <Button type="button" variant="outline" size="xs" className="rounded-lg" onClick={onCancel}>
             {cancelLabel}
           </Button>
         </div>

@@ -22,7 +22,7 @@ export function AccountProfileSettings({ locked = false }: { locked?: boolean })
 
   if (!isLoaded || !user) {
     return (
-      <div className="rounded-xl border bg-card p-4 sm:p-5" aria-busy="true">
+      <div className="rounded-xl border bg-card p-4" aria-busy="true">
         <Loader2 className="animate-spin text-muted-foreground" size={20} />
       </div>
     );
@@ -67,14 +67,11 @@ export function AccountProfileSettings({ locked = false }: { locked?: boolean })
   }
 
   return (
-    <section aria-labelledby="account-profile-title" className="rounded-xl border bg-card p-4 sm:p-5 space-y-4">
-      <h2 id="account-profile-title" className="text-sm font-semibold">
-        {t("profileTitle")}
-      </h2>
-
-      <div className="flex flex-wrap items-center gap-3">
-        {/* eslint-disable-next-line @next/next/no-img-element -- Clerk serves the photo from its own address */}
-        <img src={user.imageUrl} alt="" className="size-11 shrink-0 rounded-full border object-cover" />
+    <section aria-labelledby="account-profile-title" className="rounded-xl border bg-card p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="account-profile-title" className="text-sm font-semibold">
+          {t("profileTitle")}
+        </h2>
         <div className="flex flex-wrap items-center gap-1.5">
           <input
             ref={fileInput}
@@ -98,25 +95,29 @@ export function AccountProfileSettings({ locked = false }: { locked?: boolean })
         </div>
       </div>
 
-      <form onSubmit={save} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
-        <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
-          {t("firstName")}
-          <Input value={first} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" disabled={locked} className="h-8 rounded-lg px-2.5 text-sm text-foreground" />
-        </label>
-        <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
-          {t("lastName")}
-          <Input value={last} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" disabled={locked} className="h-8 rounded-lg px-2.5 text-sm text-foreground" />
-        </label>
-        <Button
-          type="submit"
-          size="sm"
-          className="w-fit rounded-lg px-3.5 text-xs"
-          disabled={locked || !changed || busy !== null}
-        >
-          {busy === "save" ? <Loader2 className="animate-spin" size={14} /> : null}
-          <span>{t("save")}</span>
-        </Button>
-      </form>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        {/* eslint-disable-next-line @next/next/no-img-element -- Clerk serves the photo from its own address */}
+        <img src={user.imageUrl} alt="" className="size-11 shrink-0 rounded-full border object-cover" />
+        <form onSubmit={save} className="grid min-w-0 flex-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+          <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+            {t("firstName")}
+            <Input value={first} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" disabled={locked} className="h-8 rounded-lg px-2.5 text-sm text-foreground" />
+          </label>
+          <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+            {t("lastName")}
+            <Input value={last} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" disabled={locked} className="h-8 rounded-lg px-2.5 text-sm text-foreground" />
+          </label>
+          <Button
+            type="submit"
+            size="sm"
+            className="w-fit rounded-lg px-3.5 text-xs"
+            disabled={locked || !changed || busy !== null}
+          >
+            {busy === "save" ? <Loader2 className="animate-spin" size={14} /> : null}
+            <span>{t("save")}</span>
+          </Button>
+        </form>
+      </div>
     </section>
   );
 }
