@@ -9,6 +9,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { CookieBanner } from "@/components/CookieBanner";
 import { ConsentFlush } from "@/components/ConsentFlush";
+import { RouteProgress } from "@/components/Shared/RouteProgress/RouteProgress";
 import { APPEARANCE_COOKIE } from "@/lib/appearance";
 import { investorsOrigins } from "@/lib/investorsHost";
 
@@ -93,6 +94,7 @@ export default async function RootLayout({
           allowedRedirectOrigins={investorsOrigins()}
         >
           <NextIntlClientProvider key={locale} locale={locale} messages={messages}>
+            <RouteProgress />
             {children}
             <Toaster richColors closeButton position="bottom-right" />
             <ConsentFlush />
