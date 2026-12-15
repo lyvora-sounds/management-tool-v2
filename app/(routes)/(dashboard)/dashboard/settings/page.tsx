@@ -87,7 +87,7 @@ export default function SettingsPage() {
       {/* Cuenta: todo es nuestro (perfil, correos, cuentas conectadas, dos factores, exportación). While
           impersonating, only account-security controls are locked (API parity); AI/MCP/export stay open. */}
       {activeTab === "account" && (
-        <div className="space-y-6">
+        <div className="max-w-2xl space-y-4">
           {accountSecurityLocked ? (
             <p
               role="status"
