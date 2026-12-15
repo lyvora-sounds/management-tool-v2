@@ -10,7 +10,7 @@ import { ArrowDownToLine } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useBoardAccess } from "../BoardAccess";
 
-export function ListItem({ list, boardId, canManage, boardUsers, memberCanAssign, boardQuarters = [] }: ListItemProps) {
+export function ListItem({ list, boardId, canManage, boardUsers, memberCanAssign, boardQuarters = [], defaultEpic = null }: ListItemProps) {
   const t = useTranslations("board");
   const { canEdit } = useBoardAccess();
   const {
@@ -62,7 +62,7 @@ export function ListItem({ list, boardId, canManage, boardUsers, memberCanAssign
           )}
         </div>
       </SortableContext>
-      {canEdit && <CreateTaskForm listId={list.id} boardQuarters={boardQuarters} />}
+      {canEdit && <CreateTaskForm listId={list.id} boardQuarters={boardQuarters} defaultEpic={defaultEpic} />}
     </div>
   );
 }
