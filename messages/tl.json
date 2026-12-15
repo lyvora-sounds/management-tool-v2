@@ -486,7 +486,7 @@
     "adminCommand": "Admin",
     "adminCommandGroup": "Admin",
     "searchPlaceholder": "Maghanap ng boards, tickets, o epics...",
-    "searchBoardsAndTasks": "Maghanap ng boards at tickets...",
+    "searchBoardsAndTasks": "Maghanap ng mga organisasyon, boards at tickets...",
     "noResults": "Walang resulta para sa",
     "searchBoards": "Boards",
     "searchTasks": "Tickets",
@@ -517,7 +517,9 @@
     "recentActivity": "Kamakailang aktibidad",
     "noActivity": "Walang kamakailang aktibidad",
     "searchActions": "Ang ticket na ito",
-    "searchPlaceholderTicket": "Maghanap ng mga tickets o magpatakbo ng aksyon..."
+    "searchPlaceholderTicket": "Maghanap ng mga tickets o magpatakbo ng aksyon...",
+    "flipCard": "I-flip ang card",
+    "searchOrganizations": "Mga organisasyon"
   },
   "organizations": {
     "title": "Mga organization",

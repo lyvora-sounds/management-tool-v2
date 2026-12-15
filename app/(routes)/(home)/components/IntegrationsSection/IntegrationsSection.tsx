@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { KikiLogo } from "@/components/Shared/KikiLogo/KikiLogo";
 import { SectionHeading } from "@/components/Shared/Marketing/SectionHeading";
 import { Reveal } from "@/components/Shared/Reveal/Reveal";
-import { BRAND_LOGOS, type Brand } from "@/lib/brandLogos";
+import { BRAND_COLORS, BRAND_LOGOS, type Brand } from "@/lib/brandLogos";
 import { cn } from "@/lib/utils";
 
 type Node = { name: string; Icon: React.ElementType; tint: string; email?: boolean; brand?: Brand };
@@ -33,8 +33,22 @@ function NodePill({ node, side, label }: { node: Node; side: "left" | "right"; l
       <div className="z-10 flex items-center gap-2.5 rounded-2xl border border-foreground/10 bg-card/90 p-2 shadow-lg backdrop-blur sm:pr-4">
         <span className={cn("flex size-9 items-center justify-center rounded-xl border", node.tint, logo && "border-foreground/10 bg-background")}>
           {logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logo} alt="" width={20} height={20} className="size-5 object-contain" />
+            // The file is drawn as a mask so one unaltered SVG takes the owner's colour, or the text colour in dark mode.
+            <span
+              aria-hidden
+              className="size-5 bg-foreground"
+              style={{
+                backgroundColor: node.brand ? BRAND_COLORS[node.brand] : undefined,
+                maskImage: `url(${logo})`,
+                WebkitMaskImage: `url(${logo})`,
+                maskSize: "contain",
+                WebkitMaskSize: "contain",
+                maskRepeat: "no-repeat",
+                WebkitMaskRepeat: "no-repeat",
+                maskPosition: "center",
+                WebkitMaskPosition: "center",
+              }}
+            />
           ) : (
             <node.Icon size={17} aria-hidden />
           )}

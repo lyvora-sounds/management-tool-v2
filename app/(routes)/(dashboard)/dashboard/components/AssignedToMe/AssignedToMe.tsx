@@ -3,8 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { UserCheck } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { PANEL, SectionLabel } from "../SectionLabel";
 import { toast } from "sonner";
 import { isDoneList } from "@/lib/statusTheme";
 import { useTranslations } from "next-intl";
@@ -79,33 +78,25 @@ export function AssignedToMe({ tasks: initialTasks, total, userId }: AssignedToM
 
   if (tasks.length === 0) {
     return (
-      <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">{t("assignedToMe")}</h2>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground rounded-xl border p-4 bg-card">
-          <UserCheck size={16} className="shrink-0" />
-          <span>{t("noAssigned")}</span>
-        </div>
-      </div>
+      <section className={PANEL}>
+        <SectionLabel>{t("assignedToMe")}</SectionLabel>
+        <p className="py-6 text-sm text-muted-foreground">{t("noAssigned")}</p>
+      </section>
     );
   }
 
   const groups = groupByBoard(tasks);
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">{t("assignedToMe")}</h2>
-        <Badge variant="secondary">
-          {t("taskCount", { count: Math.max(total, tasks.length) })}
-        </Badge>
-      </div>
+    <section className={PANEL}>
+      <SectionLabel aside={t("taskCount", { count: Math.max(total, tasks.length) })}>{t("assignedToMe")}</SectionLabel>
 
       <div className="flex flex-col gap-4">
         {groups.map((group) => (
           <div key={group.boardId} className="flex flex-col gap-1.5">
             <Link
               href={`/board/${group.boardId}`}
-              className="text-xs font-semibold text-muted-foreground uppercase tracking-wide hover:text-primary transition-colors w-fit"
+              className="w-fit text-sm font-medium hover:text-brand transition-colors"
             >
               {group.boardTitle}
             </Link>
@@ -134,11 +125,11 @@ export function AssignedToMe({ tasks: initialTasks, total, userId }: AssignedToM
       {total > tasks.length && (
         <Link
           href="/dashboard/tasks"
-          className="inline-flex min-h-8 w-fit items-center rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="inline-flex min-h-8 w-fit items-center rounded-sm text-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {t("viewAll", { count: total })}
         </Link>
       )}
-    </div>
+    </section>
   );
 }

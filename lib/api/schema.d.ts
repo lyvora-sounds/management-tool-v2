@@ -7454,6 +7454,8 @@ export interface paths {
                         title: string;
                         listId: string;
                         calendarColor?: string | null;
+                        /** @description Put the ticket in this epic; it must belong to the board of the list */
+                        epicId?: string | null;
                         /** @description Required when deadlineKind is date */
                         dueDate?: string | null;
                         startDate?: string | null;
@@ -10183,6 +10185,7 @@ export interface paths {
                     code?: string;
                     state?: string;
                     error?: string;
+                    scope?: string;
                 };
                 header?: never;
                 path?: never;

@@ -336,6 +336,7 @@ export function BoardContent({
     }
   };
 
+  const defaultEpic = filters.epicId === "all" ? null : (epics.find((epic) => epic.id === filters.epicId) ?? null);
   const filteredLists = useMemo(() => {
     return lists.map((list) => ({
       ...list,
@@ -466,6 +467,7 @@ export function BoardContent({
                   boardUsers={boardUsers}
                   memberCanAssign={memberCanAssign}
                   boardQuarters={boardQuarters}
+                  defaultEpic={defaultEpic}
                 />
               ))}
               {canEdit && <CreateListForm boardId={boardId} />}

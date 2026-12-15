@@ -11,6 +11,7 @@ export type CalendarCreateTaskBody = {
   startDate?: string | null;
   dueDate?: string | null;
   quarter?: string | null;
+  epicId?: string | null;
   deadlineKind?: DeadlineKind;
   /** Required when deadlineKind is eoq (IANA). */
   timeZone?: string;

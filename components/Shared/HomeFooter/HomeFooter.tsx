@@ -69,12 +69,9 @@ export function HomeFooter() {
         </Column>
       </div>
 
-      <div className="mx-auto max-w-6xl px-4 pb-4 text-xs text-muted-foreground sm:px-8">
+      <div className="mx-auto max-w-6xl px-4 pb-8 text-xs text-muted-foreground sm:px-8">
         © {new Date().getFullYear()} {LEGAL_CONFIG.platformName}. {tHome("footerRights")}
       </div>
-
-      {/* The name, large and faint, as the last thing on the page. */}
-      <KikiWordmark className="pointer-events-none mx-auto mb-10 mt-6 w-[70%] max-w-3xl mk-tone select-none opacity-[0.16]" />
     </footer>
   );
 }

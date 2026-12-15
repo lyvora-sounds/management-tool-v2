@@ -33,7 +33,7 @@ test("Cmd/Ctrl+K shows Admin only for an admin who is not impersonating", async 
   await mount(<GlobalSearchStory />);
   await page.getByRole("button", { name: /Search/ }).click();
   await expect(page.getByTestId("command-admin")).toHaveText("Admin");
-  await page.getByPlaceholder("Search boards and tickets...").press("Enter");
+  await page.getByPlaceholder("Search organizations, boards and tickets...").press("Enter");
   await expect
     .poll(() => page.getByRole("button", { name: /Search/ }).evaluate(() => (window as Window & { __nav?: string }).__nav))
     .toBe("/dashboard/settings?tab=admin");

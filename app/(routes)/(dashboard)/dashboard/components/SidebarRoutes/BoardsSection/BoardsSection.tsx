@@ -30,8 +30,8 @@ export function BoardsSection() {
         key={board.id}
         href={`/board/${board.id}`}
         className={cn(
-          "flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition truncate",
-          isActive ? "bg-muted font-medium" : "text-muted-foreground hover:bg-muted"
+          "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm transition-colors truncate",
+          isActive ? "bg-violet-500/10 font-medium text-violet-700 dark:text-violet-300" : "text-muted-foreground hover:bg-muted hover:text-foreground"
         )}
       >
         <span
@@ -47,29 +47,31 @@ export function BoardsSection() {
     <div className="flex flex-col gap-1">
       <div
         className={cn(
-          "flex items-center rounded-md text-sm transition",
+          "flex items-center rounded-xl text-sm font-medium transition-colors",
           pathname === "/dashboard/boards"
-            ? "bg-muted font-medium"
-            : "text-muted-foreground hover:bg-muted"
+            ? "bg-violet-500/10 text-violet-700 dark:text-violet-300"
+            : "text-muted-foreground hover:bg-muted hover:text-foreground"
         )}
       >
         <Link
           href="/dashboard/boards"
-          className="flex items-center gap-2 flex-1 px-3 py-2"
+          title={t("boards")}
+          aria-label={t("boards")}
+          className="flex h-10 flex-1 items-center gap-3 overflow-hidden whitespace-nowrap px-[9px]"
         >
-          <Kanban size={18} />
-          {t("boards")}
+          <Kanban size={18} className="shrink-0" />
+          <span className="transition-opacity duration-150 group-data-[collapsible=icon]:opacity-0">{t("boards")}</span>
         </Link>
         <button
           onClick={() => setOpen((o) => !o)}
-          className="pr-3 py-2 text-muted-foreground cursor-pointer"
+          aria-label={t("boards")} className="cursor-pointer py-2 pr-3 text-muted-foreground group-data-[collapsible=icon]:hidden"
         >
           {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
         </button>
       </div>
 
       {open && (
-        <div className="flex flex-col gap-0.5 pl-4">
+        <div className="flex flex-col gap-0.5 pl-4 group-data-[collapsible=icon]:hidden">
           {boards.length === 0 && (
             <p className="text-xs text-muted-foreground px-3 py-1">
               {t("noBoardsYet")}

@@ -9,7 +9,7 @@ import { UpcomingTasks } from "./components/UpcomingTasks/UpcomingTasks";
 import { RecentActivity } from "./components/RecentActivity/RecentActivity";
 import { AssignedToMe } from "./components/AssignedToMe/AssignedToMe";
 import { RecentBoards } from "./components/RecentBoards/RecentBoards";
-import { GlobalProgress } from "./components/GlobalProgress/GlobalProgress";
+import { PANEL, SectionLabel } from "./components/SectionLabel";
 import { WeeklyActivity } from "./components/WeeklyActivity/WeeklyActivity";
 import { PriorityBreakdownChart } from "./components/PriorityBreakdownChart/PriorityBreakdownChart";
 import { Greeting } from "./components/Greeting/Greeting";
@@ -82,7 +82,7 @@ export default async function DashboardPage({
   const showOnboarding = !onboarding.dismissed && !onboarding.isComplete;
 
   return (
-    <div className="p-3 sm:p-6 flex flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 sm:p-8">
       {isAccessDeniedAccess(access) && <AccessDeniedNotice />}
       <Greeting name={user.name} />
 
@@ -95,31 +95,25 @@ export default async function DashboardPage({
         overdue={overdue}
         completedThisWeek={completedThisWeek}
         totalBoards={boards.length}
-      />
-
-      <GlobalProgress
         totalTasks={totalTasks}
         completedTasks={totalTasks - totalPending}
-        completedThisWeek={completedThisWeek}
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <PriorityBreakdownChart counts={priorityCounts} />
-        <WeeklyActivity days={weeklyDays} />
-      </div>
-
-      <UpcomingTasks tasks={upcomingTasks} />
-
-      <RecentActivity logs={recentActivity} />
-
-      <AssignedToMe tasks={assignedTasks} total={assignedTotal} userId={user.id} />
-
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 className="text-lg font-semibold">{tBoards("myBoards")}</h2>
-          <CreateBoardModal />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <UpcomingTasks tasks={upcomingTasks} />
+          <AssignedToMe tasks={assignedTasks} total={assignedTotal} userId={user.id} />
+          <section className={PANEL}>
+            <SectionLabel aside={<CreateBoardModal />}>{tBoards("myBoards")}</SectionLabel>
+            <RecentBoards boards={boards} />
+          </section>
         </div>
-        <RecentBoards boards={boards} />
+
+        <aside className="flex min-w-0 flex-col gap-6">
+          <WeeklyActivity days={weeklyDays} />
+          <PriorityBreakdownChart counts={priorityCounts} />
+          <RecentActivity logs={recentActivity} />
+        </aside>
       </div>
     </div>
   );
