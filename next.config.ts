@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
     return { beforeFiles: mcpApiRewrites(process.env), afterFiles: [], fallback: [] };
   },
   images: {
+    qualities: [75, 90],
     remotePatterns: [
       { hostname: "img.clerk.com" },
       { hostname: "images.clerk.dev" },
