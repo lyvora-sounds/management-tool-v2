@@ -1821,7 +1821,7 @@
     "optionsHint": "Enter comma-separated values that will appear in the list.",
     "enableOnTickets": "Enable on tickets",
     "mcpTitle": "MCP connections",
-    "mcpIntro": "Connect ChatGPT, Claude, Cursor or another MCP app. By default it reads every board you can open; one organization, one board or write access are under Advanced.",
+    "mcpIntro": "Connect ChatGPT, Claude, Grok Build or another MCP app. By default it reads every board you can open; one organization, one board or write access are under Advanced.",
     "mcpOneOrgRule": "Board and organization tokens stay inside that scope. For another board or organization, create another token and use that connection’s URL.",
     "mcpFullAccessRule": "Personal access is the third, broadest option: one token for every board you can currently open in Kikiboard, across organizations. Rights match your role on each board. If you lose access to a board, the token loses it too.",
     "mcpScopeTitle": "Connection scope",
@@ -2382,10 +2382,10 @@
         "3": "Paste the ID and secret",
         "4": "Connect and approve"
       },
-      "cursor": {
+      "grok-build": {
         "1": "Create a token",
         "2": "Add the server",
-        "3": "Save and turn it on",
+        "3": "Verify the connection",
         "4": "Try it"
       },
       "other": {
@@ -2446,12 +2446,12 @@
     "otherClients": "Grok CLI and Gemini CLI",
     "otherGrok": "Grok CLI (set KIKIBOARD_TOKEN first, or the command uses the token created here):",
     "otherGemini": "Gemini CLI and Antigravity (add to ~/.gemini/config/mcp_config.json):",
-    "cursor": {
-      "intro": "Cursor uses a bearer token in its MCP configuration. Create the token here and paste the configuration.",
-      "step1": "Press Create token below. It is shown once: the configuration on the right already has it.",
-      "step2": "Open Cursor Settings → MCP (or edit ~/.cursor/mcp.json) and add the configuration shown, keeping your other servers.",
-      "step3": "Save the file. Cursor lists Kikiboard under MCP servers; turn it on if it asks.",
-      "step4": "Ask Cursor: “Use Kikiboard to list my pending tickets.” The status below changes to Connected on the first call."
+    "grok-build": {
+      "intro": "Grok Build uses a bearer token in its MCP configuration. Create the token here and run the command (or add it to ~/.grok/config.toml).",
+      "step1": "Press Create token below. It is shown once: the command on the right already has it.",
+      "step2": "Run the grok mcp add command shown on the right in your terminal (or add the server under [mcp_servers] in ~/.grok/config.toml).",
+      "step3": "Run grok mcp list (or grok mcp doctor) to confirm Kikiboard is active.",
+      "step4": "Ask Grok Build: “Use Kikiboard to list my pending tickets.” The status below changes to Connected on the first call."
     },
     "other": {
       "intro": "Any MCP app that can send an Authorization header works. Create the token here and use the URL and header shown.",
@@ -3032,7 +3032,7 @@
     "kikiP3T": "@Kiki in comments",
     "kikiP3D": "Ask it to split, prioritize or reply, and undo what it changed.",
     "kikiP4T": "Your AI, your key",
-    "kikiP4D": "Claude, OpenAI, Gemini and more, and connect ChatGPT, Claude or Cursor through MCP.",
+    "kikiP4D": "Claude, OpenAI, Gemini and more, and connect ChatGPT, Claude or Grok Build through MCP.",
     "kikiMockAsk": "@Kiki split this ticket into subtasks and set the priority.",
     "kikiMockReply": "Done: 3 subtasks added and the priority set to high.",
     "kikiMockUndo": "Undo",
@@ -3059,7 +3059,7 @@
     "legalToc": "On this page",
     "legalEyebrow": "Legal",
     "backToHome": "Back to home",
-    "integrationsLegal": "Slack, Discord, Google Calendar, GitHub, ChatGPT, Claude and Cursor are trademarks of their respective owners. Kikiboard is not affiliated with, sponsored by or endorsed by them."
+    "integrationsLegal": "Slack, Discord, Google Calendar, GitHub, ChatGPT, Claude and Grok Build are trademarks of their respective owners. Kikiboard is not affiliated with, sponsored by or endorsed by them."
   },
   "investorsPortal": {
     "eyebrow": "Kikiboard · Investors",

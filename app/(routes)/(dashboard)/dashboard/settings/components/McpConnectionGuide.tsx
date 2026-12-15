@@ -12,14 +12,14 @@ import { apiFetch } from "@/lib/apiClient";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
 import { ChoiceCheckbox } from "@/components/ui/choice-checkbox";
 
-export type McpProvider = "chatgpt" | "claude" | "cursor" | "other";
+export type McpProvider = "chatgpt" | "claude" | "grok-build" | "other";
 type OAuthClient = { id: string; redirectUris: string[]; allowWrite: boolean };
-export const MCP_PROVIDERS: McpProvider[] = ["chatgpt", "claude", "cursor", "other"];
-export const MCP_PROVIDER_NAMES: Record<McpProvider, string> = { chatgpt: "ChatGPT", claude: "Claude", cursor: "Cursor", other: "Other" };
+export const MCP_PROVIDERS: McpProvider[] = ["chatgpt", "claude", "grok-build", "other"];
+export const MCP_PROVIDER_NAMES: Record<McpProvider, string> = { chatgpt: "ChatGPT", claude: "Claude", "grok-build": "Grok Build", other: "Other" };
 const docs = {
   chatgpt: "https://developers.openai.com/api/docs/guides/custom-mcp-server",
   claude: "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
-  cursor: "https://cursor.com/docs/context/mcp",
+  "grok-build": "https://grok.com/product/build",
   other: "https://modelcontextprotocol.io/docs/getting-started/intro",
 };
 
@@ -38,7 +38,7 @@ export function McpConnectionGuide({
   onProviderChange: (provider: McpProvider) => void;
   /** The token just created, to put in the snippet in place of the placeholder. */
   token: string;
-  /** Where a person makes the token that header-based apps need (Cursor, other). */
+  /** Where a person makes the token that header-based apps need (Grok Build, other). */
   tokenSlot: React.ReactNode;
   /** Scope and write access, folded away. */
   advancedSlot: React.ReactNode;
@@ -100,7 +100,7 @@ export function McpConnectionGuide({
     finally { setBusy(false); }
   }
 
-  const snippet = mcpConnectionSnippet(provider === "cursor" ? "cursor" : "header", endpoint, connectionName, token);
+  const snippet = mcpConnectionSnippet(provider === "grok-build" ? "grok-build" : "header", endpoint, connectionName, token);
 
   return <section className="overflow-hidden rounded-xl border bg-card" aria-label={t("title")}>
     <div className="flex flex-col gap-2.5 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between">

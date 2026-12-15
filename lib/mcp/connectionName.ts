@@ -22,7 +22,7 @@ export function mcpScopeEndpoint(
   return `${origin}/api/mcp`;
 }
 
-export type McpSnippetKind = "grok" | "gemini" | "cursor" | "header";
+export type McpSnippetKind = "grok" | "grok-build" | "gemini" | "header";
 
 /**
  * What a client that sends a bearer header is configured with. `token` is the one just created (shown once in the
@@ -33,7 +33,10 @@ export function mcpConnectionSnippet(kind: McpSnippetKind, endpoint: string, con
   if (kind === "grok") {
     return `grok mcp add --transport http ${connectionName} ${endpoint} --header "Authorization: Bearer ${token ? bearer : "\${KIKIBOARD_TOKEN}"}"`;
   }
-  if (kind === "gemini" || kind === "cursor") {
+  if (kind === "grok-build") {
+    return `grok mcp add --transport http ${connectionName} ${endpoint} --header "Authorization: Bearer ${bearer}"`;
+  }
+  if (kind === "gemini") {
     return JSON.stringify({ mcpServers: { [connectionName]: { url: endpoint, headers: { Authorization: `Bearer ${bearer}` } } } }, null, 2);
   }
   return `Authorization: Bearer ${bearer}`;

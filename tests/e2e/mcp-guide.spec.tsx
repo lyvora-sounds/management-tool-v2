@@ -19,10 +19,10 @@ async function api(page: Page): Promise<Mock> {
     if (path === "/v1/settings/mcp/tokens") {
       if (request.method() === "POST") {
         mock.created.push(request.postDataJSON());
-        return route.fulfill({ json: { id: "t1", name: "Cursor", tokenPrefix: "kiki_secr", token: "kiki_secret123", scopes: ["tickets:read"], fullAccess: true, organization: null, board: null, lastUsedAt: null, createdAt: "2026-12-13T10:00:00Z" }, headers: cors });
+        return route.fulfill({ json: { id: "t1", name: "Grok Build", tokenPrefix: "kiki_secr", token: "kiki_secret123", scopes: ["tickets:read"], fullAccess: true, organization: null, board: null, lastUsedAt: null, createdAt: "2026-12-13T10:00:00Z" }, headers: cors });
       }
       return route.fulfill({
-        json: mock.created.length ? [{ id: "t1", name: "Cursor", tokenPrefix: "kiki_secr", scopes: ["tickets:read"], fullAccess: true, organization: null, board: null, lastUsedAt: mock.usedAt, createdAt: "2026-12-13T10:00:00Z" }] : [],
+        json: mock.created.length ? [{ id: "t1", name: "Grok Build", tokenPrefix: "kiki_secr", scopes: ["tickets:read"], fullAccess: true, organization: null, board: null, lastUsedAt: mock.usedAt, createdAt: "2026-12-13T10:00:00Z" }] : [],
         headers: cors,
       });
     }
@@ -31,26 +31,27 @@ async function api(page: Page): Promise<Mock> {
   return mock;
 }
 
-test("offers ChatGPT, Claude, Cursor and Other, with the scopes and write access folded under Advanced", async ({ mount, page }) => {
+test("offers ChatGPT, Claude, Grok Build and Other, with the scopes and write access folded under Advanced", async ({ mount, page }) => {
   await api(page);
   await mount(<McpSettingsStory />);
-  for (const name of ["ChatGPT", "Claude", "Cursor", "Other"]) {
+  for (const name of ["ChatGPT", "Claude", "Grok Build", "Other"]) {
     await expect(page.getByRole("button", { name, exact: true })).toBeVisible(FIRST_CALL);
   }
   await expect(page.getByTestId("mcp-advanced")).not.toHaveAttribute("open", "");
-  // Grok and Gemini are no longer choices of their own: they are examples under Other.
+  // Cursor is no longer offered separately, and Grok / Gemini CLI remain examples under Other.
+  await expect(page.getByRole("button", { name: "Cursor", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Grok", exact: true })).toHaveCount(0);
 });
 
-test("Cursor: a personal read-only token named after the app goes into the configuration, and the first call shows as connected", async ({ mount, page }) => {
+test("Grok Build: a personal read-only token named after the app goes into the configuration, and the first call shows as connected", async ({ mount, page }) => {
   const mock = await api(page);
   await mount(<McpSettingsStory />);
-  await page.getByRole("button", { name: "Cursor", exact: true }).dispatchEvent("click");
+  await page.getByRole("button", { name: "Grok Build", exact: true }).dispatchEvent("click");
   // Before the token, the snippet keeps its placeholder.
   await expect(page.getByTestId("mcp-snippet")).toContainText("kiki_YOUR_TOKEN", FIRST_CALL);
   await page.getByRole("button", { name: "Create token" }).dispatchEvent("click");
   await expect(page.getByTestId("mcp-snippet")).toContainText("Bearer kiki_secret123", FIRST_CALL);
-  expect(mock.created).toEqual([{ name: "Cursor", access: "read" }]);
+  expect(mock.created).toEqual([{ name: "Grok Build", access: "read" }]);
   await expect(page.getByTestId("mcp-connection-status")).toHaveText("Waiting for your app’s first call…");
   mock.usedAt = "2026-12-13T10:05:00Z";
   await expect(page.getByTestId("mcp-connection-status")).toContainText("Connected. Last used", { timeout: 12_000 });

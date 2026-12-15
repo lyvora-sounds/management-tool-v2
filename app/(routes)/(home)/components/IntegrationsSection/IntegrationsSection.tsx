@@ -18,7 +18,7 @@ const LEFT: Node[] = [
 const RIGHT: Node[] = [
   { name: "ChatGPT", brand: "chatgpt", Icon: Bot, tint: "text-emerald-600 dark:text-emerald-300 bg-emerald-500/10 border-emerald-400/30" },
   { name: "Claude", brand: "claude", Icon: Sparkles, tint: "text-orange-600 dark:text-orange-300 bg-orange-500/10 border-orange-400/30" },
-  { name: "Cursor", brand: "cursor", Icon: Terminal, tint: "text-violet-600 dark:text-violet-300 bg-violet-500/10 border-violet-400/30" },
+  { name: "Grok Build", brand: "grokBuild", Icon: Terminal, tint: "text-violet-600 dark:text-violet-300 bg-violet-500/10 border-violet-400/30" },
   { name: "", Icon: Mail, tint: "text-pink-600 dark:text-pink-300 bg-pink-500/10 border-pink-400/30", email: true },
 ];
 
