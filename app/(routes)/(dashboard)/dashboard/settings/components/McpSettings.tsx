@@ -282,8 +282,8 @@ export function McpSettings() {
   // Scope, the connection name and write access are the "Advanced" part; personal, read-only is the default.
   const advancedSlot = noOrganizations ? null : (
     <details data-testid="mcp-advanced" className="overflow-hidden rounded-xl border bg-card" open={scope !== "full"}>
-      <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">{t("mcpAdvanced")}</summary>
-      <div className="space-y-4 border-t">
+      <summary className="cursor-pointer px-3.5 py-2.5 text-xs font-semibold">{t("mcpAdvanced")}</summary>
+      <div className="space-y-3 border-t">
           <fieldset aria-label={t("mcpScopeTitle")} className="m-0 min-w-0 divide-y border-0 p-0">
         {SCOPES.map((item) => {
           const selected = scope === item.id;
@@ -291,12 +291,12 @@ export function McpSettings() {
           if (needsOrg && !organization) return null;
           return (
             <div key={item.id} className={selected ? "bg-primary/5" : undefined}>
-              <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
+              <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
                 <button
                   type="button"
                   aria-pressed={selected}
                   onClick={() => selectScope(item.id)}
-                  className="flex flex-1 items-center gap-3 text-left"
+                  className="flex flex-1 items-center gap-2.5 text-left"
                 >
                   <span
                     aria-hidden="true"
@@ -306,23 +306,23 @@ export function McpSettings() {
                   >
                     {selected && <span className="size-2 rounded-full bg-primary" />}
                   </span>
-                  <span className={`text-sm font-semibold ${selected ? "text-primary" : "text-foreground"}`}>
+                  <span className={`text-xs font-semibold ${selected ? "text-primary" : "text-foreground"}`}>
                     {t(item.labelKey)}
                   </span>
                 </button>
                 <InfoBubble text={itemHint(item.id)} align="end" />
               </div>
               {selected && item.id !== "full" && organization && (
-                <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2 sm:px-6">
-                  <div className="space-y-2">
-                    <Label>{t("mcpChooseOrganization")}</Label>
+                <div className="grid gap-3 px-3.5 pb-3.5 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <Label className="text-xs text-muted-foreground">{t("mcpChooseOrganization")}</Label>
                     <Select
                       value={organization.id}
                       onValueChange={(value) => {
                         if (typeof value === "string") selectOrganization(value);
                       }}
                     >
-                      <SelectTrigger className="w-full bg-background">
+                      <SelectTrigger className="h-8 w-full rounded-lg bg-background px-2.5 text-sm">
                         <SelectValue>{organization.name}</SelectValue>
                       </SelectTrigger>
                       <SelectContent>
@@ -335,15 +335,15 @@ export function McpSettings() {
                     </Select>
                   </div>
                   {item.id === "board" && board && (
-                    <div className="space-y-2">
-                      <Label>{t("mcpChooseBoard")}</Label>
+                    <div className="space-y-1">
+                      <Label className="text-xs text-muted-foreground">{t("mcpChooseBoard")}</Label>
                       <Select
                         value={board.id}
                         onValueChange={(value) => {
                           if (typeof value === "string") selectBoard(value);
                         }}
                       >
-                        <SelectTrigger className="w-full bg-background">
+                        <SelectTrigger className="h-8 w-full rounded-lg bg-background px-2.5 text-sm">
                           <SelectValue>{board.title}</SelectValue>
                         </SelectTrigger>
                         <SelectContent>
@@ -365,18 +365,19 @@ export function McpSettings() {
           );
         })}
       </fieldset>
-        <div className="grid items-start gap-3 px-4 pb-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="mcp-token-name">{t("mcpTokenName")}</Label>
+        <div className="grid items-start gap-3 px-3.5 pb-3.5 sm:grid-cols-2">
+          <div className="space-y-1">
+            <Label htmlFor="mcp-token-name" className="text-xs text-muted-foreground">{t("mcpTokenName")}</Label>
             <Input
               id="mcp-token-name"
               value={tokenName}
               onChange={(event) => setTokenName(event.target.value)}
               placeholder={connectionLabel}
               maxLength={80}
+              className="h-8 rounded-lg px-2.5 text-sm"
             />
           </div>
-          <label className="flex min-w-0 items-start gap-2 pt-7 text-sm leading-snug">
+          <label className="flex min-w-0 items-start gap-2 pt-5 text-xs leading-snug">
             <ChoiceCheckbox className="mt-0.5 shrink-0"
               checked={access === "write"}
               onChange={(event) => setAccess(event.target.checked ? "write" : "read")}
@@ -389,24 +390,25 @@ export function McpSettings() {
   );
 
   const tokenSlot = noOrganizations ? null : (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       {createdToken && (
               <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:bg-amber-950/20">
-                <Label htmlFor="mcp-token">{t("mcpTokenLabel")}</Label>
+                <Label htmlFor="mcp-token" className="text-xs">{t("mcpTokenLabel")}</Label>
                 <p className="text-xs text-amber-800 dark:text-amber-200">{t("mcpCopyTokenNow")}</p>
-                <div className="flex gap-2">
+                <div className="flex gap-1.5">
                   <Input
                     id="mcp-token"
                     readOnly
                     value={createdToken}
                     spellCheck={false}
                     onFocus={(event) => event.currentTarget.select()}
-                    className="font-mono text-xs select-text"
+                    className="h-8 rounded-lg px-2.5 font-mono text-xs select-text"
                   />
                   <Button
                     type="button"
+                    size="sm"
                     variant="outline"
-                    className="shrink-0 gap-1.5"
+                    className="shrink-0 gap-1.5 rounded-lg text-xs"
                     onClick={() => void copyToken()}
                   >
                     {tokenCopied ? <Check size={14} /> : <Copy size={14} />}
@@ -422,14 +424,14 @@ export function McpSettings() {
           void createToken();
         }}
       >
-        <Button type="submit" disabled={!canCreate || creating}>
+        <Button type="submit" size="sm" className="rounded-lg text-xs" disabled={!canCreate || creating}>
           {creating && <Loader2 size={14} className="animate-spin" />}
           {t("mcpCreateToken")}
         </Button>
         <InfoBubble text={t(scope === "full" ? "mcpPersonalHint" : "mcpAdminHint")} align="start" />
       </form>
       {createdTokenId && (
-        <p role="status" aria-live="polite" data-testid="mcp-connection-status" className={`text-sm ${connected ? "font-medium text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}>
+        <p role="status" aria-live="polite" data-testid="mcp-connection-status" className={`text-xs ${connected ? "font-medium text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}>
           {connected && watched?.lastUsedAt
             ? t("mcpConnected", { time: new Date(watched.lastUsedAt).toLocaleString() })
             : t("mcpWaitingFirstCall")}
@@ -439,51 +441,41 @@ export function McpSettings() {
   );
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-xl border bg-card p-5 sm:p-6 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-primary/10 text-primary">
-            <Bot size={20} />
+    <div className="space-y-4">
+      <section className="rounded-xl border bg-card p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+          <div className="flex items-center gap-2">
+            <div className="rounded-md bg-primary/10 p-1.5 text-primary">
+              <Bot size={15} />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <h2 className="text-sm font-semibold">{t("mcpTitle")}</h2>
+              <InfoBubble
+                text={`${t("mcpIntro")} ${scope === "full" ? t("mcpFullAccessRule") : t("mcpOneOrgRule")}`}
+                align="start"
+                contentClassName="w-76"
+              />
+            </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <h2 className="text-lg font-semibold">{t("mcpTitle")}</h2>
-            <InfoBubble
-              text={`${t("mcpIntro")} ${scope === "full" ? t("mcpFullAccessRule") : t("mcpOneOrgRule")}`}
-              align="start"
-              contentClassName="w-76"
-            />
+            <h3 className="text-xs font-semibold text-muted-foreground">{t("mcpYourTokens")}</h3>
+            <InfoBubble text={t("mcpYourTokensHint")} align="start" />
           </div>
         </div>
-      </div>
 
-      {noOrganizations && (
-        <div className="rounded-xl border bg-card p-6 shadow-sm space-y-3">
-          <p className="text-sm font-medium">{t("mcpNoOrganizations")}</p>
-          <p className="text-sm text-muted-foreground">{t("mcpNoOrganizationsHint")}</p>
-          <Button render={<Link href="/dashboard/organizations" />} nativeButton={false} variant="outline">
-            {t("mcpOpenOrganizations")}
-          </Button>
-        </div>
-      )}
-
-      <div className="rounded-xl border bg-card p-5 sm:p-6 shadow-sm space-y-3">
-        <div className="flex items-center gap-1.5">
-          <h3 className="text-sm font-semibold">{t("mcpYourTokens")}</h3>
-          <InfoBubble text={t("mcpYourTokensHint")} align="start" />
-        </div>
         {tokensLoading ? (
-          <div className="flex justify-center py-6">
-            <Loader2 className="animate-spin text-muted-foreground" size={20} />
+          <div className="flex justify-center py-4">
+            <Loader2 className="animate-spin text-muted-foreground" size={18} />
           </div>
         ) : tokens.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("mcpNoTokens")}</p>
+          <p className="text-xs text-muted-foreground">{t("mcpNoTokens")}</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {tokens.map((token) => (
-              <li key={token.id} className="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm">
+              <li key={token.id} className="flex items-center justify-between gap-2 rounded-lg border border-border/80 px-3 py-2 text-sm">
                 <div className="min-w-0">
-                  <p className="truncate font-medium">{token.name}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="truncate text-xs font-medium">{token.name}</p>
+                  <p className="truncate text-xs text-muted-foreground">
                     {token.fullAccess
                       ? t("mcpTokenFullScope")
                       : token.board && token.organization
@@ -494,7 +486,7 @@ export function McpSettings() {
                     {" · "}
                     {t(token.scopes.includes("tickets:write") ? "mcpReadWrite" : "mcpReadOnly")}
                   </p>
-                  <p className="font-mono text-xs text-muted-foreground">
+                  <p className="truncate font-mono text-xs text-muted-foreground">
                     {token.tokenPrefix}…
                     {" · "}
                     {token.lastUsedAt
@@ -504,18 +496,29 @@ export function McpSettings() {
                 </div>
                 <Button
                   type="button"
-                  size="icon"
+                  size="icon-xs"
                   variant="ghost"
+                  className="shrink-0 rounded-lg text-muted-foreground hover:text-destructive"
                   onClick={() => void revokeToken(token)}
                   aria-label={t("mcpRevoke")}
                 >
-                  <Trash2 size={14} />
+                  <Trash2 size={13} />
                 </Button>
               </li>
             ))}
           </ul>
         )}
-      </div>
+      </section>
+
+      {noOrganizations && (
+        <div className="rounded-xl border bg-card p-4 space-y-2">
+          <p className="text-sm font-medium">{t("mcpNoOrganizations")}</p>
+          <p className="text-xs text-muted-foreground">{t("mcpNoOrganizationsHint")}</p>
+          <Button render={<Link href="/dashboard/organizations" />} nativeButton={false} variant="outline" size="sm" className="rounded-lg text-xs">
+            {t("mcpOpenOrganizations")}
+          </Button>
+        </div>
+      )}
 
       <McpConnectionGuide
         endpoint={endpoint}

@@ -11,20 +11,20 @@ export function KikiSummarySetting() {
   const t = useTranslations("settings");
   const enabled = useSyncExternalStore(subscribeSummary, readSummaryEnabled, () => true);
   return (
-    <div className="rounded-xl border bg-card p-6 space-y-4 shadow-sm">
-      <div className="flex items-center gap-2.5">
-        <div className="p-2 rounded-lg bg-primary/10 text-primary">
-          <Sparkles size={20} />
+    <section className="rounded-xl border bg-card p-4 space-y-2.5">
+      <div className="flex items-center gap-2">
+        <div className="rounded-md bg-primary/10 p-1.5 text-primary">
+          <Sparkles size={15} />
         </div>
-        <h2 className="text-lg font-semibold">{t("summaryTitle")}</h2>
+        <h2 className="text-sm font-semibold">{t("summaryTitle")}</h2>
       </div>
-      <p className="text-sm text-muted-foreground">{t("summaryDesc")}</p>
-      <div className="flex items-center justify-between gap-3 rounded-lg border px-4 py-3">
-        <label htmlFor="kiki-summary" className="cursor-pointer text-sm">
+      <p className="text-xs text-muted-foreground">{t("summaryDesc")}</p>
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-border/80 px-3 py-2">
+        <label htmlFor="kiki-summary" className="cursor-pointer text-xs font-medium">
           {t("summaryToggle")}
         </label>
         <Switch id="kiki-summary" checked={enabled} onCheckedChange={(checked) => writeSummaryEnabled(checked)} />
       </div>
-    </div>
+    </section>
   );
 }

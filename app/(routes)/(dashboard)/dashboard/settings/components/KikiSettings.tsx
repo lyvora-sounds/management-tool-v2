@@ -204,193 +204,199 @@ export function KikiSettings() {
   }
 
   return (
-    <div className="space-y-6">
-      <section aria-label={t("kikiStatusLabel")} data-testid="kiki-status" className="rounded-xl border bg-card p-5 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className={`p-2 rounded-lg ${hasApiKey ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-amber-500/10 text-amber-600 dark:text-amber-400"}`}>
-              {hasApiKey ? <CheckCircle2 size={20} aria-hidden /> : <AlertCircle size={20} aria-hidden />}
-            </div>
-            <div className="min-w-0">
-              <p className="text-base font-semibold" data-testid="kiki-status-title">
-                {hasApiKey ? t("kikiReady") : t("kikiNotOn")}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                {hasApiKey
-                  ? [providerName, usageTokens !== null ? t("kikiTokensThisMonth", { tokens: formatTokens(usageTokens) }) : null].filter(Boolean).join(" · ")
-                  : t("kikiNotOnHint")}
-              </p>
-            </div>
-          </div>
-          {!hasApiKey && (
-            <Button type="button" onClick={() => setActivating(true)} className="gap-2">
-              <Sparkles size={16} aria-hidden />
-              <span>{t("kikiTurnOn")}</span>
-            </Button>
-          )}
-        </div>
-        <ActivateKikiDialog open={activating} onOpenChange={setActivating} onActivated={() => void refresh()} />
-      </section>
-
-      <form onSubmit={handleSave} className="space-y-6">
-        {/* AI Configuration Card */}
-        <div className="rounded-xl border bg-card p-6 space-y-6 shadow-sm">
-          <div className="flex items-center justify-between pb-4 border-b">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                <Sparkles size={20} />
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start">
+        <form onSubmit={handleSave} className="min-w-0 overflow-hidden rounded-xl border bg-card">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
+            <div className="flex items-center gap-2">
+              <div className="rounded-md bg-primary/10 p-1.5 text-primary">
+                <Sparkles size={15} />
               </div>
               <div className="flex items-center gap-1.5">
-                <h2 className="text-lg font-semibold">{t("aiProviderTitle")}</h2>
+                <h2 className="text-sm font-semibold">{t("aiProviderTitle")}</h2>
                 <InfoBubble text={t("aiProviderDesc")} align="start" />
               </div>
             </div>
-            <div className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-              <ShieldCheck size={16} />
+            <div className="flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+              <ShieldCheck size={14} />
               <span>{t("personalEncryption")}</span>
             </div>
           </div>
 
-          <div className="grid gap-4">
-            {/* Provider Selector */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-1.5">
-                <Label className="text-sm font-medium">{t("aiProvider")}</Label>
-                {selectedProviderMeta && (
-                  <InfoBubble text={t(selectedProviderMeta.descriptionKey)} align="start" />
-                )}
-              </div>
-              <Select
-                value={provider}
-                onValueChange={(v) => handleProviderChange(v as AiProvider)}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PROVIDERS.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="font-medium">
-                          {p.id === "custom" ? t("providerCustom") : p.name}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          {p.badge}
-                        </span>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            {/* API Key Input */}
-            <div className="space-y-2 sm:col-span-2">
-              <div className="flex items-center gap-1.5">
-                <Label className="text-sm font-medium flex items-center gap-1.5">
-                  <Key size={14} />
-                  <span>{t("apiKey", { name: providerName ?? "" })}</span>
-                </Label>
-                {hasApiKey ? (
-                  <CheckCircle2 size={14} className="text-emerald-600 shrink-0" aria-hidden />
-                ) : (
-                  <AlertCircle size={14} className="text-amber-600 dark:text-amber-400 shrink-0" aria-hidden />
-                )}
-                <InfoBubble
-                  text={
-                    hasApiKey
-                      ? t("keyActive", { masked: maskedApiKey })
-                      : t("keyNeeded")
-                  }
-                  align="start"
-                />
-              </div>
-              <Input
-                data-guide="ai-key"
-                type="password"
-                value={apiKey}
-                onChange={(e) => setApiKey(e.target.value)}
-                placeholder={
-                  hasApiKey
-                    ? t("keyPlaceholderChange", { masked: maskedApiKey })
-                    : selectedProviderMeta?.keyPlaceholder || t("keyPlaceholder")
-                }
-              />
-            </div>
-          </div>
-        </div>
-
-        <details className="rounded-xl border bg-card shadow-sm" open={provider === "custom"} data-testid="kiki-advanced">
-          <summary className="cursor-pointer select-none px-6 py-4 text-sm font-semibold">{t("kikiAdvanced")}</summary>
-          <div className="grid gap-4 border-t p-6 sm:grid-cols-2">
-            {/* Model Name */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-1.5">
-                <Label className="text-sm font-medium">{t("model")}</Label>
-                <InfoBubble
-                  text={`${t("modelDefault")} ${PROVIDER_DEFAULT_MODELS[provider]}`}
-                  align="start"
-                />
-              </div>
-              <Input
-                value={model}
-                onChange={(e) => setModel(e.target.value)}
-                placeholder={PROVIDER_DEFAULT_MODELS[provider]}
-              />
-            </div>
-            {/* Custom Base URL (if custom or needed) */}
-            {(provider === "custom" || baseUrl) && (
-              <div className="space-y-2">
+          <div className="space-y-3 p-4">
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+              {/* Provider Selector */}
+              <div className="space-y-1">
                 <div className="flex items-center gap-1.5">
-                  <Label className="text-sm font-medium flex items-center gap-1.5">
-                    <Server size={14} />
-                    <span>{t("customEndpoint")}</span>
+                  <Label className="text-xs font-medium text-muted-foreground">{t("aiProvider")}</Label>
+                  {selectedProviderMeta && (
+                    <InfoBubble text={t(selectedProviderMeta.descriptionKey)} align="start" />
+                  )}
+                </div>
+                <Select
+                  value={provider}
+                  onValueChange={(v) => handleProviderChange(v as AiProvider)}
+                >
+                  <SelectTrigger className="h-8 w-full rounded-lg px-2.5 text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PROVIDERS.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="font-medium">
+                            {p.id === "custom" ? t("providerCustom") : p.name}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {p.badge}
+                          </span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* API Key Input */}
+              <div className="space-y-1">
+                <div className="flex items-center gap-1.5">
+                  <Label className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                    <Key size={12} />
+                    <span>{t("apiKey", { name: providerName ?? "" })}</span>
                   </Label>
-                  <InfoBubble text={t("customEndpointHint")} align="start" />
+                  {hasApiKey ? (
+                    <CheckCircle2 size={13} className="text-emerald-600 shrink-0" aria-hidden />
+                  ) : (
+                    <AlertCircle size={13} className="text-amber-600 dark:text-amber-400 shrink-0" aria-hidden />
+                  )}
+                  <InfoBubble
+                    text={
+                      hasApiKey
+                        ? t("keyActive", { masked: maskedApiKey })
+                        : t("keyNeeded")
+                    }
+                    align="start"
+                  />
                 </div>
                 <Input
-                  value={baseUrl}
-                  onChange={(e) => setBaseUrl(e.target.value)}
-                  placeholder={t("customEndpointPlaceholder")}
+                  data-guide="ai-key"
+                  type="password"
+                  value={apiKey}
+                  onChange={(e) => setApiKey(e.target.value)}
+                  placeholder={
+                    hasApiKey
+                      ? t("keyPlaceholderChange", { masked: maskedApiKey })
+                      : selectedProviderMeta?.keyPlaceholder || t("keyPlaceholder")
+                  }
+                  className="h-8 rounded-lg px-2.5 text-sm"
                 />
               </div>
-            )}
-            <div className="space-y-2">
-              <div className="flex items-center gap-1.5">
-                <Label className="text-sm font-medium">{t("voiceLanguage")}</Label>
-                <InfoBubble text={t("voiceDesc")} align="start" />
-              </div>
-              <Select value={voiceLanguage} onValueChange={(v) => setVoiceLanguage(v ?? "es-ES")}>
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="es-ES">🇪🇸 {tCommon("spanish")} (es-ES)</SelectItem>
-                  <SelectItem value="en-US">🇺🇸 {tCommon("english")} (en-US)</SelectItem>
-                </SelectContent>
-              </Select>
             </div>
-          </div>
-        </details>
 
-        <div className="flex justify-end">
-          <Button type="submit" disabled={saving} className="gap-2 px-6">
-            {saving ? (
-              <Loader2 size={16} className="animate-spin" />
-            ) : (
-              <Save size={16} />
-            )}
-            <span>{t("saveChanges")}</span>
-          </Button>
+            <details className="rounded-lg border border-border/80 bg-muted/20" open={provider === "custom"} data-testid="kiki-advanced">
+              <summary className="cursor-pointer select-none px-3 py-2 text-xs font-medium text-muted-foreground hover:text-foreground">{t("kikiAdvanced")}</summary>
+              <div className="grid gap-3 border-t p-3 sm:grid-cols-2">
+                {/* Model Name */}
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5">
+                    <Label className="text-xs font-medium text-muted-foreground">{t("model")}</Label>
+                    <InfoBubble
+                      text={`${t("modelDefault")} ${PROVIDER_DEFAULT_MODELS[provider]}`}
+                      align="start"
+                    />
+                  </div>
+                  <Input
+                    value={model}
+                    onChange={(e) => setModel(e.target.value)}
+                    placeholder={PROVIDER_DEFAULT_MODELS[provider]}
+                    className="h-8 rounded-lg px-2.5 text-sm"
+                  />
+                </div>
+                {/* Custom Base URL (if custom or needed) */}
+                {(provider === "custom" || baseUrl) && (
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1.5">
+                      <Label className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                        <Server size={12} />
+                        <span>{t("customEndpoint")}</span>
+                      </Label>
+                      <InfoBubble text={t("customEndpointHint")} align="start" />
+                    </div>
+                    <Input
+                      value={baseUrl}
+                      onChange={(e) => setBaseUrl(e.target.value)}
+                      placeholder={t("customEndpointPlaceholder")}
+                      className="h-8 rounded-lg px-2.5 text-sm"
+                    />
+                  </div>
+                )}
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5">
+                    <Label className="text-xs font-medium text-muted-foreground">{t("voiceLanguage")}</Label>
+                    <InfoBubble text={t("voiceDesc")} align="start" />
+                  </div>
+                  <Select value={voiceLanguage} onValueChange={(v) => setVoiceLanguage(v ?? "es-ES")}>
+                    <SelectTrigger className="h-8 w-full rounded-lg px-2.5 text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="es-ES">🇪🇸 {tCommon("spanish")} (es-ES)</SelectItem>
+                      <SelectItem value="en-US">🇺🇸 {tCommon("english")} (en-US)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div className="flex items-center justify-end border-t bg-muted/15 px-4 py-2.5">
+            <Button type="submit" size="sm" disabled={saving} className="gap-1.5 rounded-lg px-3.5 text-xs">
+              {saving ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <Save size={14} />
+              )}
+              <span>{t("saveChanges")}</span>
+            </Button>
+          </div>
+        </form>
+
+        <div className="min-w-0 space-y-4">
+          <section aria-label={t("kikiStatusLabel")} data-testid="kiki-status" className="rounded-xl border bg-card p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className={`p-1.5 rounded-lg ${hasApiKey ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-amber-500/10 text-amber-600 dark:text-amber-400"}`}>
+                  {hasApiKey ? <CheckCircle2 size={16} aria-hidden /> : <AlertCircle size={16} aria-hidden />}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold" data-testid="kiki-status-title">
+                    {hasApiKey ? t("kikiReady") : t("kikiNotOn")}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {hasApiKey
+                      ? [providerName, usageTokens !== null ? t("kikiTokensThisMonth", { tokens: formatTokens(usageTokens) }) : null].filter(Boolean).join(" · ")
+                      : t("kikiNotOnHint")}
+                  </p>
+                </div>
+              </div>
+              {!hasApiKey && (
+                <Button type="button" size="sm" onClick={() => setActivating(true)} className="gap-1.5 rounded-lg text-xs">
+                  <Sparkles size={14} aria-hidden />
+                  <span>{t("kikiTurnOn")}</span>
+                </Button>
+              )}
+            </div>
+            <ActivateKikiDialog open={activating} onOpenChange={setActivating} onActivated={() => void refresh()} />
+          </section>
+
+          <KikiSummarySetting />
         </div>
-      </form>
-      <KikiSummarySetting />
-      <section aria-labelledby="kiki-other-apps" className="space-y-4">
-        <div className="space-y-1">
-          <h2 id="kiki-other-apps" className="text-lg font-semibold">{t("kikiOtherApps")}</h2>
-          <p className="text-sm text-muted-foreground">{t("kikiOtherAppsDesc")}</p>
+      </div>
+
+      <section aria-labelledby="kiki-other-apps" className="space-y-3 border-t pt-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 id="kiki-other-apps" className="text-sm font-semibold">{t("kikiOtherApps")}</h2>
+          <p className="text-xs text-muted-foreground">{t("kikiOtherAppsDesc")}</p>
         </div>
         <McpSettings />
       </section>

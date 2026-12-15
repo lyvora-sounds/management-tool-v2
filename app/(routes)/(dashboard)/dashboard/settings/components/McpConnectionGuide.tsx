@@ -103,80 +103,80 @@ export function McpConnectionGuide({
   const snippet = mcpConnectionSnippet(provider === "cursor" ? "cursor" : "header", endpoint, connectionName, token);
 
   return <section className="overflow-hidden rounded-xl border bg-card" aria-label={t("title")}>
-    <div className="space-y-4 border-b p-5 sm:p-6">
-      <h3 className="font-semibold">{t("title")}</h3>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label={t("provider")}>
-        {MCP_PROVIDERS.map((item) => <Button key={item} type="button" variant={provider === item ? "default" : "outline"} aria-pressed={provider === item} onClick={() => { onProviderChange(item); setActiveStep(1); setCreated(null); }}>{item === "other" ? t("otherName") : MCP_PROVIDER_NAMES[item]}</Button>)}
+    <div className="flex flex-col gap-2.5 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <h3 className="text-sm font-semibold">{t("title")}</h3>
+      <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap" role="group" aria-label={t("provider")}>
+        {MCP_PROVIDERS.map((item) => <Button key={item} type="button" size="xs" className="rounded-lg px-3" variant={provider === item ? "default" : "outline"} aria-pressed={provider === item} onClick={() => { onProviderChange(item); setActiveStep(1); setCreated(null); }}>{item === "other" ? t("otherName") : MCP_PROVIDER_NAMES[item]}</Button>)}
       </div>
     </div>
     <div className="grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-      <div className="space-y-5 p-5 sm:p-6 lg:border-r">
-        <p className="text-sm leading-relaxed text-muted-foreground">{t(`${provider}.intro`)}</p>
-        <ol className="space-y-2">
+      <div className="space-y-3 p-4 lg:border-r">
+        <p className="text-xs leading-relaxed text-muted-foreground">{t(`${provider}.intro`)}</p>
+        <ol className="space-y-1.5">
           {([1, 2, 3, 4] as const).map((step) => <li key={step} className={`rounded-lg border transition-colors ${activeStep === step ? "border-primary/25 bg-primary/5" : ""}`}>
-            <button type="button" className="flex w-full items-center gap-3 p-3 text-left text-sm font-medium" aria-expanded={activeStep === step} aria-controls={`mcp-step-${step}`} onClick={() => setActiveStep(activeStep === step ? null : step)}>
-              <span className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs ${activeStep === step ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{step}</span>
+            <button type="button" className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs font-medium" aria-expanded={activeStep === step} aria-controls={`mcp-step-${step}`} onClick={() => setActiveStep(activeStep === step ? null : step)}>
+              <span className={`flex size-5 shrink-0 items-center justify-center rounded-full text-xs ${activeStep === step ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{step}</span>
               <span className="flex-1">{t(`stepTitles.${provider}.${step}`)}</span>
               <span aria-hidden="true" className="text-muted-foreground">{activeStep === step ? "−" : "+"}</span>
             </button>
-            <div id={`mcp-step-${step}`} hidden={activeStep !== step} className="px-3 pb-4 pl-12 text-sm leading-relaxed text-muted-foreground">{t(`${provider}.step${step}`)}</div>
+            <div id={`mcp-step-${step}`} hidden={activeStep !== step} className="px-3 pb-3 pl-11 text-xs leading-relaxed text-muted-foreground">{t(`${provider}.step${step}`)}</div>
           </li>)}
         </ol>
         <details className="text-xs leading-relaxed text-muted-foreground"><summary className="cursor-pointer font-medium">{t("accessTitle")}</summary><p className="mt-2">{t("intro")}</p><p className="mt-2">{t("tools")}</p></details>
       </div>
-      <div className="min-w-0 space-y-5 bg-muted/20 p-5 sm:p-6">
-        <div className="space-y-2">
+      <div className="min-w-0 space-y-3.5 bg-muted/20 p-4">
+        <div className="space-y-1">
           <div className="flex items-center gap-1.5">
-            <Label htmlFor="mcp-endpoint">{t("endpoint")}</Label>
+            <Label htmlFor="mcp-endpoint" className="text-xs font-medium text-muted-foreground">{t("endpoint")}</Label>
             <InfoBubble text={t("multipleHint")} align="start" />
           </div>
-          <div className="flex gap-2"><Input id="mcp-endpoint" readOnly value={endpoint} className="min-w-0 bg-background font-mono text-xs" /><Button type="button" size="sm" variant="outline" onClick={() => copy(endpoint)}>{t("copy")}</Button></div>
+          <div className="flex gap-1.5"><Input id="mcp-endpoint" readOnly value={endpoint} className="h-8 min-w-0 rounded-lg bg-background px-2.5 font-mono text-xs" /><Button type="button" size="sm" variant="outline" className="rounded-lg text-xs" onClick={() => copy(endpoint)}>{t("copy")}</Button></div>
         </div>
-    {oauth ? <div className="space-y-4">
-      <form onSubmit={createClient} className="space-y-3">
-        {provider === "chatgpt" && <>
+    {oauth ? <div className="space-y-3">
+      <form onSubmit={createClient} className="space-y-2.5">
+        {provider === "chatgpt" && <div className="space-y-1">
           <div className="flex items-center gap-1.5">
-            <Label htmlFor="mcp-oauth-callback">{t("callback")}</Label>
+            <Label htmlFor="mcp-oauth-callback" className="text-xs font-medium text-muted-foreground">{t("callback")}</Label>
             <InfoBubble text={t("callbackHint")} align="start" />
           </div>
-          <Input id="mcp-oauth-callback" type="url" value={callback} onChange={(event) => setCallback(event.target.value)} placeholder="https://chatgpt.com/connector_platform_oauth_redirect" required />
-        </>}
-        <label className="flex gap-2 text-sm"><ChoiceCheckbox checked={allowWrite} onChange={(event) => setAllowWrite(event.target.checked)} />{t("allowWrite")}</label>
-        <Button type="submit" disabled={busy || (provider === "chatgpt" && !callback.trim())}>{t("generate")}</Button>
+          <Input id="mcp-oauth-callback" type="url" value={callback} onChange={(event) => setCallback(event.target.value)} placeholder="https://chatgpt.com/connector_platform_oauth_redirect" required className="h-8 rounded-lg px-2.5 text-sm" />
+        </div>}
+        <label className="flex items-center gap-2 text-xs"><ChoiceCheckbox checked={allowWrite} onChange={(event) => setAllowWrite(event.target.checked)} />{t("allowWrite")}</label>
+        <Button type="submit" size="sm" className="rounded-lg text-xs" disabled={busy || (provider === "chatgpt" && !callback.trim())}>{t("generate")}</Button>
       </form>
-      {created && <div className="rounded-lg border border-amber-300 p-3 space-y-3">
-        <p className="text-sm font-medium">{t("secretOnce")}</p>
-        <Label htmlFor="mcp-oauth-client-id">{t("clientId")}</Label>
-        <div className="flex gap-2"><Input id="mcp-oauth-client-id" readOnly value={created.id} className="font-mono text-xs" /><Button type="button" variant="outline" onClick={() => copy(created.id)}>{t("copy")}</Button></div>
-        <Label htmlFor="mcp-oauth-client-secret">{t("clientSecret")}</Label>
-        <div className="flex gap-2"><Input id="mcp-oauth-client-secret" type="password" readOnly value={created.secret} autoComplete="off" /><Button type="button" variant="outline" onClick={() => copy(created.secret)}>{t("copy")}</Button></div>
+      {created && <div className="rounded-lg border border-amber-300 p-3 space-y-2">
+        <p className="text-xs font-medium">{t("secretOnce")}</p>
+        <Label htmlFor="mcp-oauth-client-id" className="text-xs text-muted-foreground">{t("clientId")}</Label>
+        <div className="flex gap-1.5"><Input id="mcp-oauth-client-id" readOnly value={created.id} className="h-8 rounded-lg px-2.5 font-mono text-xs" /><Button type="button" size="sm" variant="outline" className="rounded-lg text-xs" onClick={() => copy(created.id)}>{t("copy")}</Button></div>
+        <Label htmlFor="mcp-oauth-client-secret" className="text-xs text-muted-foreground">{t("clientSecret")}</Label>
+        <div className="flex gap-1.5"><Input id="mcp-oauth-client-secret" type="password" readOnly value={created.secret} autoComplete="off" className="h-8 rounded-lg px-2.5 text-sm" /><Button type="button" size="sm" variant="outline" className="rounded-lg text-xs" onClick={() => copy(created.secret)}>{t("copy")}</Button></div>
         <p className="text-xs text-muted-foreground">{t(provider === "claude" ? "credentialsHintClaude" : "credentialsHint")}</p>
       </div>}
-      {loading && <p className="text-sm">{t("loading")}</p>}
-      {providerClients.length > 0 && <details className="space-y-2"><summary className="cursor-pointer text-sm font-semibold">{t(provider === "claude" ? "clientsClaude" : "clients")} ({providerClients.length})</summary><p className="text-xs text-muted-foreground">{t("revokeHint")}</p>
-        {providerClients.map((client) => <div key={client.id} className="flex items-start justify-between gap-2 rounded-md border p-2"><div className="min-w-0"><code className="block truncate text-xs">{client.id}</code><p className="break-all text-xs text-muted-foreground">{client.redirectUris[0]}</p></div><Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => revoke(client.id)}>{t("revoke")}</Button></div>)}
+      {loading && <p className="text-xs text-muted-foreground">{t("loading")}</p>}
+      {providerClients.length > 0 && <details className="space-y-2"><summary className="cursor-pointer text-xs font-semibold">{t(provider === "claude" ? "clientsClaude" : "clients")} ({providerClients.length})</summary><p className="text-xs text-muted-foreground">{t("revokeHint")}</p>
+        {providerClients.map((client) => <div key={client.id} className="flex items-start justify-between gap-2 rounded-md border px-2.5 py-2"><div className="min-w-0"><code className="block truncate text-xs">{client.id}</code><p className="break-all text-xs text-muted-foreground">{client.redirectUris[0]}</p></div><Button type="button" size="xs" variant="outline" className="rounded-lg" disabled={busy} onClick={() => revoke(client.id)}>{t("revoke")}</Button></div>)}
       </details>}
-    </div> : <div className="space-y-4">
+    </div> : <div className="space-y-3">
       {tokenSlot}
-      <div className="space-y-2">
-        <pre className="overflow-x-auto rounded-lg border bg-muted p-3 text-xs" data-testid="mcp-snippet">{snippet}</pre>
+      <div className="space-y-1.5">
+        <pre className="overflow-x-auto rounded-lg border bg-muted p-2.5 text-xs" data-testid="mcp-snippet">{snippet}</pre>
         <div className="flex items-center gap-2">
-          <Button type="button" size="sm" variant="outline" onClick={() => copy(snippet)}>{t("copy")}</Button>
+          <Button type="button" size="xs" variant="outline" className="rounded-lg" onClick={() => copy(snippet)}>{t("copy")}</Button>
           <InfoBubble text={t("tokenHint")} align="start" />
         </div>
       </div>
       {provider === "other" && <details className="text-xs">
         <summary className="cursor-pointer font-medium text-muted-foreground">{t("otherClients")}</summary>
         <p className="mt-2 text-muted-foreground">{t("otherGrok")}</p>
-        <pre className="mt-1 overflow-x-auto rounded-lg border bg-muted p-3">{mcpConnectionSnippet("grok", endpoint, connectionName, token)}</pre>
+        <pre className="mt-1 overflow-x-auto rounded-lg border bg-muted p-2.5">{mcpConnectionSnippet("grok", endpoint, connectionName, token)}</pre>
         <p className="mt-2 text-muted-foreground">{t("otherGemini")}</p>
-        <pre className="mt-1 overflow-x-auto rounded-lg border bg-muted p-3">{mcpConnectionSnippet("gemini", endpoint, connectionName, token)}</pre>
+        <pre className="mt-1 overflow-x-auto rounded-lg border bg-muted p-2.5">{mcpConnectionSnippet("gemini", endpoint, connectionName, token)}</pre>
       </details>}
     </div>}
         {advancedSlot}
       </div>
     </div>
-    <div className="flex flex-col gap-3 border-t px-5 py-4 sm:px-6">
+    <div className="flex flex-col gap-2 border-t px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">{t("test")}</p>
         <a className="text-xs font-medium text-primary hover:underline" href={docs[provider]} target="_blank" rel="noreferrer">{t("officialDocs", { provider: provider === "other" ? t("otherName") : MCP_PROVIDER_NAMES[provider] })} ↗</a>
