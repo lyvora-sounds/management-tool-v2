@@ -25,14 +25,12 @@ export const isHelpSlug = (value: string): value is HelpSlug => HELP_GUIDES.some
  *  at twice the pixel density (see docs/help-center.md), so they stay sharp on a retina screen; a few are taller or
  *  older and keep their own size. */
 const SIZES: Readonly<Record<string, readonly [number, number]>> = {
-  "availability-book": [800, 500],
+  "availability-book": [2048, 960],
   "availability-notify": [2048, 1536],
   "availability-settings": [2048, 1800],
   "availability-slots": [2048, 1800],
   "board-brain-dump": [1648, 718],
   "board-impersonation-audit": [2048, 1536],
-  "board-impersonation-banner": [1120, 700],
-  "board-impersonation-exit": [1120, 700],
   "board-integrations": [2048, 1800],
   "board-members": [1272, 708],
   "board-permissions": [2048, 1640],
