@@ -11,7 +11,7 @@ Eleven guides, each a task a person wants to do (not one page per screen), in En
 - `lib/help.ts` lists the guides (slug, number of steps), which screenshot each step uses (`slug:step`) and the order for previous/next.
 - The words live in `messages/{en,es,tl}.json` under `help`: `help.guides.<slug>.title`, `.summary` and `.steps.<n>.title` / `.body`.
 - `app/(routes)/(help)/help/`: the layout (header with the language switcher and a link back to the app, the list of guides), the index with search (`components/Help/HelpSearch.tsx`, filters over the whole text of each guide as you type) and `[slug]` (a table of the steps, the steps with their screenshot, previous and next).
-- Screenshots are `public/help/*.jpg` (800 × 500, English interface, light theme).
+- Screenshots are `public/help/*.jpg`, English interface, light theme, taken from the real app at twice the pixel density (a 1024-pixel-wide window gives 2048-pixel images, so they stay sharp on retina screens and when zoomed). Dialogs are cropped to the dialog. Each image's real size is in `SIZES` in `lib/help.ts`; the guide page serves them through `next/image` at quality 90 (`images.qualities` in `next.config.ts`).
 
 ## The demo workspace behind the screenshots
 
@@ -19,7 +19,9 @@ They were taken from a workspace created from scratch for this: an organization 
 
 ## Taking a screenshot with a pointer
 
-The pointer is drawn on the real page, not edited onto the image. A small helper is injected into the page (it lives in the browser's local storage while capturing, not in the repository) and exposes `mark([{ el | q, label, dir, n }])`, which draws a numbered orange ring around an element, a cursor arrow and a short label, and `anon()`, which masks the name and email and freezes animations. Then the page is captured at 1120 × 700 and the image saved in `public/help/` and added to `HELP_IMAGES`. Keep labels short, mark one to three things per image and use the order of the steps as the numbers.
+The pointer is drawn on the real page, not edited onto the image. The capture (Playwright, headless, a window of 1024 × 640 to 1800 pixels at device scale factor 2, English, light theme) opens the page signed in as the demo person, hides the Next.js dev badge and freezes animations, masks the real name, email and initials in the page text (Maya Rivera, `maya@acme.test`, "MR"), and calls a small `mark()` that draws a numbered orange ring around an element with a short dark label. Keep labels short, mark one to three things per image and use the order of the steps as the numbers. Nothing is submitted while capturing: forms are filled and left open, and dialogs are closed without saving.
+
+The December 2026 retake was done with scripts kept out of the repository (they depend on a signed-in browser profile and on the local demo data). If you retake an image, keep the same window size, density and style so the guide stays uniform, then update `SIZES` if the size changed.
 
 ## Adding or changing a guide
 
@@ -28,7 +30,8 @@ The pointer is drawn on the real page, not edited onto the image. A small helper
 
 ## Known limits
 
-- The screenshots are taken by hand: after a visible change to a screen they have to be taken again (the helper makes that quick), and then `pnpm help:videos`. A command that retakes them from a seeded demo board (Playwright) is still to do.
+- The screenshots are retaken by a script that is not in the repository: after a visible change to a screen they have to be taken again. A committed command that retakes them from a seeded demo board is still to do.
+- `availability-book`, `board-impersonation-banner` and `board-impersonation-exit` need a side effect to be retaken (an enabled public booking link with an open slot; an active impersonation session, which emails the member). They were taken from the local demo data and the state was put back afterwards. The old scripts that drew mock-ups of these screens were removed.
 - **Videos are suspended** (decision 2026-12-04, to think of a better method). A first attempt turned each guide's screenshots into a captioned slideshow with ffmpeg (`scripts/help-videos.mjs`, `pnpm help:videos`); it is not run and nothing is served, so the guides are text and screenshots only. The script is kept as a starting point; it expects a `help.watch`/`help.videoHint` string and a `<video>` in the guide page, which were removed.
 - No "was this helpful" control: it would need somewhere to store the answers.
 - GitHub (connecting an organization to its repositories) has text but no screenshot: it needs the GitHub App configured on the server.

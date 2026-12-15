@@ -70,6 +70,7 @@ export default async function HelpGuide({ params }: Props) {
                     alt={t("imageAlt", { n, title })}
                     className="rounded-xl border"
                     sizes="(min-width: 768px) 48rem, 100vw"
+                    quality={90}
                   />
                 )}
               </div>
