@@ -48,8 +48,13 @@ test("Cursor: a personal read-only token named after the app goes into the confi
   await page.getByRole("button", { name: "Cursor", exact: true }).dispatchEvent("click");
   // Before the token, the snippet keeps its placeholder.
   await expect(page.getByTestId("mcp-snippet")).toContainText("kiki_YOUR_TOKEN", FIRST_CALL);
+  // ...and it cannot be copied: an agent that got the placeholder would be refused with a 401.
+  await expect(page.getByTestId("mcp-needs-token")).toBeVisible();
+  await expect(page.getByTestId("mcp-snippet").locator("xpath=..").getByRole("button", { name: "Copy" })).toBeDisabled();
   await page.getByRole("button", { name: "Create token" }).dispatchEvent("click");
   await expect(page.getByTestId("mcp-snippet")).toContainText("Bearer kiki_secret123", FIRST_CALL);
+  await expect(page.getByTestId("mcp-needs-token")).toHaveCount(0);
+  await expect(page.getByTestId("mcp-snippet").locator("xpath=..").getByRole("button", { name: "Copy" })).toBeEnabled();
   expect(mock.created).toEqual([{ name: "Cursor", access: "read" }]);
   await expect(page.getByTestId("mcp-connection-status")).toHaveText("Waiting for your app’s first call…");
   mock.usedAt = "2026-12-13T10:05:00Z";

@@ -2424,6 +2424,7 @@
     "revokeError": "Hindi mabawi ang setup.",
     "loading": "Nilo-load ang mga ChatGPT setup…",
     "tokenHint": "Gumawa ng token gamit ang button sa itaas; mapupunan ito rito. Itago ang mga kredensyal sa pribadong configuration, hindi sa chat.",
+    "needToken": "Gumawa muna ng token: hanggang doon, may placeholder (kiki_YOUR_TOKEN) ang teksto at ire-reject ito ng 401.",
     "test": "Subukan: “Gamitin ang Kikiboard upang ilista ang aking mga pending tickets.”",
     "officialDocs": "Opisyal na mga tagubilin ng {provider}",
     "chatgpt": {
@@ -2442,8 +2443,7 @@
     },
     "allowWrite": "Humiling ng read/write access (kailangan mo ring aprubahan ito sa sign-in)",
     "troubleshootingTitle": "Nabigo ang koneksyon o nagbalik ng 401?",
-    "troubleshooting": "Gamitin ang pampublikong MCP URL na ipinapakita rito. Ang Vercel sign-in o deployment-protection response ay nangyayari bago suriin ng Kikiboard ang token. Para sa protected preview, maaaring i-configure ng admin ang Vercel automation bypass header sa mga client na sumusuporta rito. Kung invalid-token response ng Kikiboard, suriin ang token, expiry, revocation at napiling saklaw.",
-    "vercelDocs": "Mga tagubilin sa Vercel deployment protection",
+    "troubleshooting": "Gamitin ang pampublikong MCP URL na ipinapakita rito, eksakto ito; huwag manghula ng ibang address. Kung invalid-token response ng Kikiboard, suriin ang token, expiry, revocation at napiling saklaw.",
     "otherName": "Iba pa",
     "otherClients": "Grok CLI at Gemini CLI",
     "otherGrok": "Grok CLI (itakda muna ang KIKIBOARD_TOKEN, o gagamitin ng command ang token na ginawa rito):",
