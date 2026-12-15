@@ -8,4 +8,5 @@ export type ListItemProps = {
   boardUsers: BoardUser[];
   memberCanAssign: boolean;
   boardQuarters?: BoardQuarterDto[];
+  defaultEpic?: { id: string; title: string; color: string } | null;
 }
