@@ -2424,6 +2424,7 @@
     "revokeError": "No se pudo revocar la configuración.",
     "loading": "Cargando configuraciones de ChatGPT…",
     "tokenHint": "Crea un token con el botón de arriba; se rellena aquí. Guarda las credenciales en una configuración privada, nunca en el chat.",
+    "needToken": "Crea primero un token: hasta entonces el texto lleva un valor de relleno (kiki_YOUR_TOKEN) y se rechazaría con un 401.",
     "test": "Prueba con: «Usa Kikiboard para listar mis tickets pendientes».",
     "officialDocs": "Instrucciones oficiales de {provider}",
     "chatgpt": {
@@ -2442,8 +2443,7 @@
     },
     "allowWrite": "Solicitar lectura/escritura (también debes aprobarla al iniciar sesión)",
     "troubleshootingTitle": "¿Falló la conexión o devolvió 401?",
-    "troubleshooting": "Utiliza la URL MCP pública que aparece aquí. Una respuesta de inicio de sesión o protección de Vercel ocurre antes de comprobar el token en Kikiboard. En un preview protegido, un administrador puede configurar la cabecera de bypass de automatización de Vercel en clientes compatibles. Si Kikiboard indica que el token no es válido, revisa el token copiado, su caducidad, revocación y ámbito.",
-    "vercelDocs": "Instrucciones de protección de Vercel",
+    "troubleshooting": "Utiliza la URL MCP pública que aparece aquí, tal cual; no adivines otra dirección. Si Kikiboard indica que el token no es válido, revisa el token copiado, su caducidad, revocación y ámbito.",
     "otherName": "Otra",
     "otherClients": "Grok CLI y Gemini CLI",
     "otherGrok": "Grok CLI (configura antes KIKIBOARD_TOKEN, o el comando usa el token creado aquí):",

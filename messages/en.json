@@ -2424,6 +2424,7 @@
     "revokeError": "Could not revoke the setup.",
     "loading": "Loading ChatGPT setups…",
     "tokenHint": "Create a token with the button above; it fills in here. Keep credentials in private configuration, never in chat prompts.",
+    "needToken": "Create a token first: until then the snippet has a placeholder (kiki_YOUR_TOKEN) and would be rejected with a 401.",
     "test": "Test with: “Use Kikiboard to list my pending tickets.”",
     "officialDocs": "Official {provider} instructions",
     "chatgpt": {
@@ -2442,8 +2443,7 @@
     },
     "allowWrite": "Request read/write access (you must also approve it during sign-in)",
     "troubleshootingTitle": "Connection failed or returned 401?",
-    "troubleshooting": "Use the public MCP URL shown here. A Vercel sign-in or deployment-protection response happens before Kikiboard checks your token. For a protected preview, an administrator can configure Vercel’s automation bypass header in clients that support it. A Kikiboard invalid-token response means you should check the copied token, expiry, revocation and selected scope.",
-    "vercelDocs": "Vercel deployment protection instructions",
+    "troubleshooting": "Use the public MCP URL shown here, exactly as it is; do not guess another address. A Kikiboard invalid-token response means you should check the copied token, expiry, revocation and selected scope.",
     "otherName": "Other",
     "otherClients": "Grok CLI and Gemini CLI",
     "otherGrok": "Grok CLI (set KIKIBOARD_TOKEN first, or the command uses the token created here):",

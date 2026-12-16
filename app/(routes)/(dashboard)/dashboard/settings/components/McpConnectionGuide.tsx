@@ -161,9 +161,10 @@ export function McpConnectionGuide({
       <div className="space-y-1.5">
         <pre className="overflow-x-auto rounded-lg border bg-muted p-2.5 text-xs" data-testid="mcp-snippet">{snippet}</pre>
         <div className="flex items-center gap-2">
-          <Button type="button" size="xs" variant="outline" className="rounded-lg" onClick={() => copy(snippet)}>{t("copy")}</Button>
+          <Button type="button" size="xs" variant="outline" className="rounded-lg" disabled={!token} onClick={() => copy(snippet)}>{t("copy")}</Button>
           <InfoBubble text={t("tokenHint")} align="start" />
         </div>
+        {!token && <p className="text-xs text-amber-700 dark:text-amber-400" data-testid="mcp-needs-token">{t("needToken")}</p>}
       </div>
       {provider === "other" && <details className="text-xs">
         <summary className="cursor-pointer font-medium text-muted-foreground">{t("otherClients")}</summary>
@@ -181,7 +182,7 @@ export function McpConnectionGuide({
         <p className="text-xs text-muted-foreground">{t("test")}</p>
         <a className="text-xs font-medium text-primary hover:underline" href={docs[provider]} target="_blank" rel="noreferrer">{t("officialDocs", { provider: provider === "other" ? t("otherName") : MCP_PROVIDER_NAMES[provider] })} ↗</a>
       </div>
-      <details className="text-xs leading-relaxed"><summary className="cursor-pointer text-muted-foreground">{t("troubleshootingTitle")}</summary><p className="mt-2 text-muted-foreground">{t("troubleshooting")}</p><a className="mt-2 inline-block text-primary hover:underline" href="https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation" target="_blank" rel="noreferrer">{t("vercelDocs")}</a></details>
+      <details className="text-xs leading-relaxed"><summary className="cursor-pointer text-muted-foreground">{t("troubleshootingTitle")}</summary><p className="mt-2 text-muted-foreground">{t("troubleshooting")}</p></details>
     </div>
   </section>;
 }
