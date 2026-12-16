@@ -2,6 +2,10 @@ import { expect, test } from "@playwright/experimental-ct-react";
 import { FeedbackStory } from "./stories";
 
 test("a failed page says what happened, that the data is safe, the reference, and offers to try again", async ({ mount, page }) => {
+  const errors: string[] = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
   let retries = 0;
   await mount(<FeedbackStory onRetry={() => retries++} />);
   const failed = page.getByTestId("error-state").first();
@@ -11,6 +15,7 @@ test("a failed page says what happened, that the data is safe, the reference, an
   await failed.getByRole("button", { name: "Try again" }).click();
   expect(retries).toBe(1);
   await expect(failed.getByRole("link", { name: "Go to the dashboard" })).toHaveAttribute("href", "/dashboard");
+  expect(errors).toEqual([]);
 });
 
 test("a missing page has its own words and no retry", async ({ mount, page }) => {

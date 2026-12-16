@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 /**
  * What a person sees when a page fails or is not there: what happened in one sentence, that their data is safe, and
@@ -26,9 +26,9 @@ export function ErrorState({ kind = "error", reference, onRetry }: { kind?: "err
             {t("retry")}
           </Button>
         )}
-        <Button type="button" variant="outline" render={<Link href="/dashboard" />}>
+        <Link href="/dashboard" className={buttonVariants({ variant: "outline" })}>
           {t("goDashboard")}
-        </Button>
+        </Link>
       </div>
     </div>
   );

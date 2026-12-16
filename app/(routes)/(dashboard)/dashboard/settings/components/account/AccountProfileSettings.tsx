@@ -22,7 +22,7 @@ export function AccountProfileSettings({ locked = false }: { locked?: boolean })
 
   if (!isLoaded || !user) {
     return (
-      <div className="rounded-xl border bg-card p-6 shadow-sm" aria-busy="true">
+      <div className="rounded-xl border bg-card p-4" aria-busy="true">
         <Loader2 className="animate-spin text-muted-foreground" size={20} />
       </div>
     );
@@ -67,15 +67,12 @@ export function AccountProfileSettings({ locked = false }: { locked?: boolean })
   }
 
   return (
-    <section aria-labelledby="account-profile-title" className="rounded-xl border bg-card p-6 space-y-5 shadow-sm">
-      <h2 id="account-profile-title" className="text-lg font-semibold">
-        {t("profileTitle")}
-      </h2>
-
-      <div className="flex flex-wrap items-center gap-4">
-        {/* eslint-disable-next-line @next/next/no-img-element -- Clerk serves the photo from its own address */}
-        <img src={user.imageUrl} alt="" className="size-16 rounded-full border object-cover" />
-        <div className="flex flex-wrap items-center gap-2">
+    <section aria-labelledby="account-profile-title" className="rounded-xl border bg-card p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="account-profile-title" className="text-sm font-semibold">
+          {t("profileTitle")}
+        </h2>
+        <div className="flex flex-wrap items-center gap-1.5">
           <input
             ref={fileInput}
             type="file"
@@ -86,34 +83,41 @@ export function AccountProfileSettings({ locked = false }: { locked?: boolean })
             disabled={locked || busy !== null}
             onChange={(event) => void changePhoto(event.target.files?.[0] ?? null)}
           />
-          <Button type="button" variant="outline" size="sm" disabled={locked || busy !== null} onClick={() => fileInput.current?.click()}>
-            {busy === "photo" ? <Loader2 className="animate-spin" size={14} /> : null}
+          <Button type="button" variant="outline" size="xs" className="rounded-lg" disabled={locked || busy !== null} onClick={() => fileInput.current?.click()}>
+            {busy === "photo" ? <Loader2 className="animate-spin" size={12} /> : null}
             <span>{t("photoChange")}</span>
           </Button>
           {user.hasImage ? (
-            <Button type="button" variant="ghost" size="sm" disabled={locked || busy !== null} onClick={() => void changePhoto(null)}>
+            <Button type="button" variant="ghost" size="xs" className="rounded-lg text-muted-foreground hover:text-foreground" disabled={locked || busy !== null} onClick={() => void changePhoto(null)}>
               {t("photoRemove")}
             </Button>
           ) : null}
         </div>
       </div>
 
-      <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
-          {t("firstName")}
-          <Input value={first} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" disabled={locked} />
-        </label>
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
-          {t("lastName")}
-          <Input value={last} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" disabled={locked} />
-        </label>
-        <div className="sm:col-span-2">
-          <Button type="submit" disabled={locked || !changed || busy !== null}>
-            {busy === "save" ? <Loader2 className="animate-spin" size={16} /> : null}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        {/* eslint-disable-next-line @next/next/no-img-element -- Clerk serves the photo from its own address */}
+        <img src={user.imageUrl} alt="" className="size-11 shrink-0 rounded-full border object-cover" />
+        <form onSubmit={save} className="grid min-w-0 flex-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+          <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+            {t("firstName")}
+            <Input value={first} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" disabled={locked} className="h-8 rounded-lg px-2.5 text-sm text-foreground" />
+          </label>
+          <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+            {t("lastName")}
+            <Input value={last} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" disabled={locked} className="h-8 rounded-lg px-2.5 text-sm text-foreground" />
+          </label>
+          <Button
+            type="submit"
+            size="sm"
+            className="w-fit rounded-lg px-3.5 text-xs"
+            disabled={locked || !changed || busy !== null}
+          >
+            {busy === "save" ? <Loader2 className="animate-spin" size={14} /> : null}
             <span>{t("save")}</span>
           </Button>
-        </div>
-      </form>
+        </form>
+      </div>
     </section>
   );
 }

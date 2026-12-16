@@ -112,7 +112,7 @@ export function GoogleCalendarSettings({
 
   if (!connection && !loadFailed) {
     return (
-      <div className="rounded-xl border bg-card p-6 shadow-sm" aria-busy="true">
+      <div className="rounded-xl border bg-card p-4" aria-busy="true">
         <Loader2 className="animate-spin text-muted-foreground" size={20} />
       </div>
     );
@@ -121,53 +121,57 @@ export function GoogleCalendarSettings({
   if (connection && !connection.configured) return null;
 
   return (
-    <section aria-labelledby="google-calendar-title" data-testid="google-calendar" className="rounded-xl border bg-card p-6 space-y-4 shadow-sm">
-      <div className="flex items-center gap-2">
-        <CalendarSync size={18} className="text-muted-foreground" aria-hidden />
-        <h2 id="google-calendar-title" className="text-lg font-semibold">
-          {t("title")}
-        </h2>
+    <section aria-labelledby="google-calendar-title" data-testid="google-calendar" className="rounded-xl border bg-card p-4 space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <CalendarSync size={15} className="text-muted-foreground" aria-hidden />
+          <h2 id="google-calendar-title" className="text-sm font-semibold">
+            {t("title")}
+          </h2>
+        </div>
+        {connection && !connection.connected ? (
+          <div className="flex flex-wrap gap-1.5">
+            <Button type="button" variant="outline" size="xs" className="rounded-lg" disabled={locked || busy} onClick={() => void connect()}>
+              {connection.needsReconnect ? t("connectAgain") : t("connect")}
+            </Button>
+            {connection.needsReconnect ? (
+              <Button type="button" variant="ghost" size="xs" className="rounded-lg text-muted-foreground hover:text-destructive" disabled={locked || busy} onClick={() => void disconnect()}>
+                {t("disconnect")}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
       </div>
-      <p className="text-sm text-muted-foreground">{t("intro")}</p>
+
+      <p className="text-xs text-muted-foreground">{t("intro")}</p>
       <p className="text-xs text-muted-foreground">{t("shared")}</p>
 
       {loadFailed && !connection ? (
-        <p role="alert" className="text-sm text-destructive" data-testid="google-calendar-error">
+        <p role="alert" className="text-xs text-destructive" data-testid="google-calendar-error">
           {t("loadFailed")}
         </p>
       ) : null}
 
       {connection?.needsReconnect ? (
-        <p role="alert" className="rounded-md border border-amber-700/40 bg-amber-500/10 px-3 py-2 text-sm" data-testid="google-calendar-reconnect">
+        <p role="alert" className="rounded-md border border-amber-700/40 bg-amber-500/10 px-3 py-2 text-xs" data-testid="google-calendar-reconnect">
           {t("needsReconnect")}
         </p>
       ) : null}
 
       {connection?.connected ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3" data-testid="google-calendar-connected">
-          <div className="flex flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/80 px-3 py-2" data-testid="google-calendar-connected">
+          <div className="min-w-0 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="text-sm font-medium">{t("connectedStatus")}</span>
             {connection.email ? <span className="text-xs text-muted-foreground break-all">{connection.email}</span> : null}
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void syncNow()}>
+          <div className="flex flex-wrap gap-1.5 shrink-0">
+            <Button type="button" variant="outline" size="xs" className="rounded-lg" disabled={busy} onClick={() => void syncNow()}>
               {t("syncNow")}
             </Button>
-            <Button type="button" variant="ghost" size="sm" disabled={locked || busy} onClick={() => void disconnect()}>
+            <Button type="button" variant="ghost" size="xs" className="rounded-lg text-muted-foreground hover:text-destructive" disabled={locked || busy} onClick={() => void disconnect()}>
               {t("disconnect")}
             </Button>
           </div>
-        </div>
-      ) : connection ? (
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" disabled={locked || busy} onClick={() => void connect()}>
-            {connection.needsReconnect ? t("connectAgain") : t("connect")}
-          </Button>
-          {connection.needsReconnect ? (
-            <Button type="button" variant="ghost" size="sm" disabled={locked || busy} onClick={() => void disconnect()}>
-              {t("disconnect")}
-            </Button>
-          ) : null}
         </div>
       ) : null}
     </section>
