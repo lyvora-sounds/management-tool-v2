@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/apiClient";
-import { Sparkles, Key, CheckCircle2, AlertCircle, Save, Loader2, Server, ShieldCheck } from "lucide-react";
+import { Sparkles, Key, CheckCircle2, AlertCircle, Save, Loader2, Server } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -87,9 +87,15 @@ function formatTokens(tokens: number): string {
   return String(tokens);
 }
 
+/** True only when the URL overrides the provider's built-in endpoint. */
+function isCustomBaseUrl(provider: AiProvider, url: string): boolean {
+  const trimmed = url.trim();
+  return Boolean(trimmed) && trimmed !== (PROVIDER_BASE_URLS[provider] ?? "");
+}
+
 /**
- * Everything about Kiki in one place: whether it is on (and what it has used this month), the key it runs on, the
- * rarely touched options folded away, the ticket summary switch, and how to use Kiki from other apps (MCP).
+ * Everything about Kiki in one place: whether it is on (and what it has used this month), the key it runs on,
+ * optional custom endpoint/model only when custom is used, the ticket summary switch, and MCP setup.
  */
 export function KikiSettings() {
   const t = useTranslations("settings");
@@ -100,7 +106,7 @@ export function KikiSettings() {
   const [hasApiKey, setHasApiKey] = useState(false);
   const [model, setModel] = useState("");
   const [baseUrl, setBaseUrl] = useState("");
-  const [voiceLanguage, setVoiceLanguage] = useState("es-ES");
+  const savedVoiceLanguageRef = useRef("es-ES");
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -133,12 +139,18 @@ export function KikiSettings() {
       const res = await apiFetch("/api/settings/ai");
       if (res.ok) {
         const data = await res.json();
-        setProvider(data.provider || "openai");
+        const loadedProvider = (data.provider || "openai") as AiProvider;
+        const loadedBaseUrl = typeof data.baseUrl === "string" ? data.baseUrl.trim() : "";
+        setProvider(loadedProvider);
         setHasApiKey(data.hasApiKey);
         setMaskedApiKey(data.maskedApiKey || "");
         setModel(data.model || "");
-        setBaseUrl(data.baseUrl || "");
-        setVoiceLanguage(data.voiceLanguage || "es-ES");
+        setBaseUrl(
+          loadedProvider === "custom" || isCustomBaseUrl(loadedProvider, loadedBaseUrl)
+            ? loadedBaseUrl
+            : "",
+        );
+        savedVoiceLanguageRef.current = data.voiceLanguage || "es-ES";
       }
     } catch {
       toast.error(t("loadError"));
@@ -151,9 +163,12 @@ export function KikiSettings() {
     setProvider(newProvider);
     setModel("");
     if (newProvider !== "custom") {
-      setBaseUrl(PROVIDER_BASE_URLS[newProvider] || "");
+      setBaseUrl("");
     }
   };
+
+  const showCustomEndpoint = provider === "custom" || isCustomBaseUrl(provider, baseUrl);
+  const showCustomModel = provider === "custom";
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -165,10 +180,10 @@ export function KikiSettings() {
         body: JSON.stringify({
           provider,
           apiKey: apiKey || (hasApiKey ? maskedApiKey : ""),
-          // Vacío = modelo por defecto de la app; no se guarda el valor por defecto como si fuera una elección.
-          model: model.trim() || null,
-          baseUrl: baseUrl.trim() || null,
-          voiceLanguage,
+          // Empty = app default model; only custom endpoints accept a free-text model.
+          model: showCustomModel ? model.trim() || null : null,
+          baseUrl: showCustomEndpoint ? baseUrl.trim() || null : null,
+          voiceLanguage: savedVoiceLanguageRef.current,
         }),
       });
 
@@ -189,11 +204,6 @@ export function KikiSettings() {
   };
 
   const selectedProviderMeta = PROVIDERS.find((p) => p.id === provider);
-  const providerName =
-    selectedProviderMeta?.id === "custom"
-      ? t("providerCustom")
-      : selectedProviderMeta?.name;
-
 
   if (loading) {
     return (
@@ -203,11 +213,14 @@ export function KikiSettings() {
     );
   }
 
+  const providerLabel =
+    selectedProviderMeta?.id === "custom" ? t("providerCustom") : selectedProviderMeta?.name;
+
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
         <form onSubmit={handleSave} className="min-w-0 overflow-hidden rounded-xl border bg-card">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5">
             <div className="flex items-center gap-2">
               <div className="rounded-md bg-primary/10 p-1.5 text-primary">
                 <Sparkles size={15} />
@@ -217,17 +230,50 @@ export function KikiSettings() {
                 <InfoBubble text={t("aiProviderDesc")} align="start" />
               </div>
             </div>
-            <div className="flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-              <ShieldCheck size={14} />
-              <span>{t("personalEncryption")}</span>
+
+            <div
+              aria-label={t("kikiStatusLabel")}
+              data-testid="kiki-status"
+              className="flex flex-wrap items-center gap-2"
+            >
+              <div className="flex items-center gap-1.5 text-xs">
+                {hasApiKey ? (
+                  <CheckCircle2 size={14} className="shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+                ) : (
+                  <AlertCircle size={14} className="shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
+                )}
+                <span className="font-medium" data-testid="kiki-status-title">
+                  {hasApiKey ? t("kikiReady") : t("kikiNotOn")}
+                </span>
+                {hasApiKey && usageTokens !== null && (
+                  <span className="text-muted-foreground">
+                    · {t("kikiTokensThisMonth", { tokens: formatTokens(usageTokens) })}
+                  </span>
+                )}
+              </div>
+              {!hasApiKey && (
+                <>
+                  <InfoBubble text={t("kikiNotOnHint")} align="end" />
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => setActivating(true)}
+                    className="h-7 gap-1 rounded-lg px-2.5 text-xs"
+                  >
+                    <Sparkles size={13} aria-hidden />
+                    <span>{t("kikiTurnOn")}</span>
+                  </Button>
+                </>
+              )}
             </div>
+            <ActivateKikiDialog open={activating} onOpenChange={setActivating} onActivated={() => void refresh()} />
           </div>
 
           <div className="space-y-3 p-4">
-            <div className="grid gap-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)_auto] sm:items-end">
               {/* Provider Selector */}
               <div className="space-y-1">
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1">
                   <Label className="text-xs font-medium text-muted-foreground">{t("aiProvider")}</Label>
                   {selectedProviderMeta && (
                     <InfoBubble text={t(selectedProviderMeta.descriptionKey)} align="start" />
@@ -259,15 +305,15 @@ export function KikiSettings() {
 
               {/* API Key Input */}
               <div className="space-y-1">
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1">
                   <Label className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
                     <Key size={12} />
-                    <span>{t("apiKey", { name: providerName ?? "" })}</span>
+                    <span>{t("apiKey")}</span>
                   </Label>
                   {hasApiKey ? (
-                    <CheckCircle2 size={13} className="text-emerald-600 shrink-0" aria-hidden />
+                    <CheckCircle2 size={13} className="shrink-0 text-emerald-600" aria-hidden />
                   ) : (
-                    <AlertCircle size={13} className="text-amber-600 dark:text-amber-400 shrink-0" aria-hidden />
+                    <AlertCircle size={13} className="shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
                   )}
                   <InfoBubble
                     text={
@@ -283,39 +329,31 @@ export function KikiSettings() {
                   type="password"
                   value={apiKey}
                   onChange={(e) => setApiKey(e.target.value)}
+                  aria-label={`${t("apiKey")} (${providerLabel ?? ""})`}
                   placeholder={
                     hasApiKey
-                      ? t("keyPlaceholderChange", { masked: maskedApiKey })
+                      ? maskedApiKey
                       : selectedProviderMeta?.keyPlaceholder || t("keyPlaceholder")
                   }
                   className="h-8 rounded-lg px-2.5 text-sm"
                 />
               </div>
+
+              <Button type="submit" size="sm" disabled={saving} className="h-8 gap-1.5 rounded-lg px-3.5 text-xs">
+                {saving ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Save size={14} />
+                )}
+                <span>{t("saveChanges")}</span>
+              </Button>
             </div>
 
-            <details className="rounded-lg border border-border/80 bg-muted/20" open={provider === "custom"} data-testid="kiki-advanced">
-              <summary className="cursor-pointer select-none px-3 py-2 text-xs font-medium text-muted-foreground hover:text-foreground">{t("kikiAdvanced")}</summary>
-              <div className="grid gap-3 border-t p-3 sm:grid-cols-2">
-                {/* Model Name */}
-                <div className="space-y-1">
-                  <div className="flex items-center gap-1.5">
-                    <Label className="text-xs font-medium text-muted-foreground">{t("model")}</Label>
-                    <InfoBubble
-                      text={`${t("modelDefault")} ${PROVIDER_DEFAULT_MODELS[provider]}`}
-                      align="start"
-                    />
-                  </div>
-                  <Input
-                    value={model}
-                    onChange={(e) => setModel(e.target.value)}
-                    placeholder={PROVIDER_DEFAULT_MODELS[provider]}
-                    className="h-8 rounded-lg px-2.5 text-sm"
-                  />
-                </div>
-                {/* Custom Base URL (if custom or needed) */}
-                {(provider === "custom" || baseUrl) && (
+            {(showCustomEndpoint || showCustomModel) && (
+              <div className="grid gap-3 border-t pt-3 sm:grid-cols-2" data-testid="kiki-custom-fields">
+                {showCustomEndpoint && (
                   <div className="space-y-1">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1">
                       <Label className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
                         <Server size={12} />
                         <span>{t("customEndpoint")}</span>
@@ -330,73 +368,36 @@ export function KikiSettings() {
                     />
                   </div>
                 )}
-                <div className="space-y-1">
-                  <div className="flex items-center gap-1.5">
-                    <Label className="text-xs font-medium text-muted-foreground">{t("voiceLanguage")}</Label>
-                    <InfoBubble text={t("voiceDesc")} align="start" />
-                  </div>
-                  <Select value={voiceLanguage} onValueChange={(v) => setVoiceLanguage(v ?? "es-ES")}>
-                    <SelectTrigger className="h-8 w-full rounded-lg px-2.5 text-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="es-ES">🇪🇸 {tCommon("spanish")} (es-ES)</SelectItem>
-                      <SelectItem value="en-US">🇺🇸 {tCommon("english")} (en-US)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </details>
-          </div>
 
-          <div className="flex items-center justify-end border-t bg-muted/15 px-4 py-2.5">
-            <Button type="submit" size="sm" disabled={saving} className="gap-1.5 rounded-lg px-3.5 text-xs">
-              {saving ? (
-                <Loader2 size={14} className="animate-spin" />
-              ) : (
-                <Save size={14} />
-              )}
-              <span>{t("saveChanges")}</span>
-            </Button>
+                {showCustomModel && (
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1">
+                      <Label className="text-xs font-medium text-muted-foreground">{t("model")}</Label>
+                      <InfoBubble
+                        text={`${t("modelDefault")} ${PROVIDER_DEFAULT_MODELS[provider]}`}
+                        align="start"
+                      />
+                    </div>
+                    <Input
+                      value={model}
+                      onChange={(e) => setModel(e.target.value)}
+                      placeholder={PROVIDER_DEFAULT_MODELS[provider]}
+                      className="h-8 rounded-lg px-2.5 text-sm"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </form>
 
-        <div className="min-w-0 space-y-4">
-          <section aria-label={t("kikiStatusLabel")} data-testid="kiki-status" className="rounded-xl border bg-card p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className={`p-1.5 rounded-lg ${hasApiKey ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-amber-500/10 text-amber-600 dark:text-amber-400"}`}>
-                  {hasApiKey ? <CheckCircle2 size={16} aria-hidden /> : <AlertCircle size={16} aria-hidden />}
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold" data-testid="kiki-status-title">
-                    {hasApiKey ? t("kikiReady") : t("kikiNotOn")}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {hasApiKey
-                      ? [providerName, usageTokens !== null ? t("kikiTokensThisMonth", { tokens: formatTokens(usageTokens) }) : null].filter(Boolean).join(" · ")
-                      : t("kikiNotOnHint")}
-                  </p>
-                </div>
-              </div>
-              {!hasApiKey && (
-                <Button type="button" size="sm" onClick={() => setActivating(true)} className="gap-1.5 rounded-lg text-xs">
-                  <Sparkles size={14} aria-hidden />
-                  <span>{t("kikiTurnOn")}</span>
-                </Button>
-              )}
-            </div>
-            <ActivateKikiDialog open={activating} onOpenChange={setActivating} onActivated={() => void refresh()} />
-          </section>
-
-          <KikiSummarySetting />
-        </div>
+        <KikiSummarySetting />
       </div>
 
       <section aria-labelledby="kiki-other-apps" className="space-y-3 border-t pt-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <div className="flex items-center gap-1.5">
           <h2 id="kiki-other-apps" className="text-sm font-semibold">{t("kikiOtherApps")}</h2>
-          <p className="text-xs text-muted-foreground">{t("kikiOtherAppsDesc")}</p>
+          <InfoBubble text={t("kikiOtherAppsDesc")} align="start" />
         </div>
         <McpSettings />
       </section>
