@@ -32,7 +32,7 @@ export function AccountConnectedSettings({ locked = false }: { locked?: boolean 
 
   if (!isLoaded || !user) {
     return (
-      <div className="rounded-xl border bg-card p-6 shadow-sm" aria-busy="true">
+      <div className="rounded-xl border bg-card p-4" aria-busy="true">
         <Loader2 className="animate-spin text-muted-foreground" size={20} />
       </div>
     );
@@ -73,22 +73,33 @@ export function AccountConnectedSettings({ locked = false }: { locked?: boolean 
   }
 
   return (
-    <section aria-labelledby="account-connected-title" className="rounded-xl border bg-card p-6 space-y-4 shadow-sm">
-      <h2 id="account-connected-title" className="text-lg font-semibold">
-        {t("connectedTitle")}
-      </h2>
+    <section aria-labelledby="account-connected-title" className="rounded-xl border bg-card p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="account-connected-title" className="text-sm font-semibold">
+          {t("connectedTitle")}
+        </h2>
+        {missing.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5">
+            {missing.map((item) => (
+              <Button key={item.strategy} type="button" variant="outline" size="xs" className="rounded-lg" disabled={locked || busy} onClick={() => void add(item.strategy)}>
+                {t("connectProvider", { provider: item.label })}
+              </Button>
+            ))}
+          </div>
+        ) : null}
+      </div>
 
-      {accounts.length === 0 ? <p className="text-sm text-muted-foreground">{t("connectedNone")}</p> : null}
-      <ul role="list" className="divide-y rounded-lg border empty:hidden">
+      {accounts.length === 0 ? <p className="text-xs text-muted-foreground">{t("connectedNone")}</p> : null}
+      <ul role="list" className="divide-y rounded-lg border border-border/80 empty:hidden">
         {accounts.map((account) => {
           const label = PROVIDERS.find((item) => item.provider === account.provider)?.label ?? account.provider;
           return (
-            <li key={account.id} className="flex flex-wrap items-center justify-between gap-2 p-3" data-testid="account-connected">
-              <div className="flex flex-col">
+            <li key={account.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2" data-testid="account-connected">
+              <div className="min-w-0 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                 <span className="text-sm font-medium">{label}</span>
                 <span className="text-xs text-muted-foreground break-all">{account.emailAddress || account.username}</span>
               </div>
-              <Button type="button" variant="ghost" size="sm" disabled={locked || busy} onClick={() => void remove(account.id, label)}>
+              <Button type="button" variant="ghost" size="xs" className="shrink-0 rounded-lg text-muted-foreground hover:text-destructive" disabled={locked || busy} onClick={() => void remove(account.id, label)}>
                 {t("disconnect")}
               </Button>
             </li>
@@ -96,18 +107,8 @@ export function AccountConnectedSettings({ locked = false }: { locked?: boolean 
         })}
       </ul>
 
-      {missing.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {missing.map((item) => (
-            <Button key={item.strategy} type="button" variant="outline" size="sm" disabled={locked || busy} onClick={() => void add(item.strategy)}>
-              {t("connectProvider", { provider: item.label })}
-            </Button>
-          ))}
-        </div>
-      ) : null}
-
       {error ? (
-        <p role="alert" className="text-sm text-destructive" data-testid="account-error">
+        <p role="alert" className="text-xs text-destructive" data-testid="account-error">
           {error}
         </p>
       ) : null}

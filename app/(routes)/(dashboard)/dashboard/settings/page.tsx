@@ -59,7 +59,7 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-7xl p-4 sm:p-8 space-y-6">
+    <div className="mx-auto w-full min-w-0 max-w-7xl p-4 sm:p-6 space-y-5">
       <div className="flex items-center gap-2">
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{t("title")}</h1>
         <InfoBubble text={t("subtitle")} align="start" />
@@ -87,7 +87,7 @@ export default function SettingsPage() {
       {/* Cuenta: todo es nuestro (perfil, correos, cuentas conectadas, dos factores, exportación). While
           impersonating, only account-security controls are locked (API parity); AI/MCP/export stay open. */}
       {activeTab === "account" && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {accountSecurityLocked ? (
             <p
               role="status"
@@ -97,16 +97,22 @@ export default function SettingsPage() {
               {t("accountSecurityLocked")}
             </p>
           ) : null}
-          <AccountProfileSettings locked={accountSecurityLocked} />
-          <AccountEmailsSettings locked={accountSecurityLocked} />
-          <AccountConnectedSettings locked={accountSecurityLocked} />
-          <GoogleCalendarSettings
-            locked={isImpersonating}
-            outcome={searchParams.get("google_calendar")}
-            onOutcomeShown={() => router.replace("/dashboard/settings", { scroll: false })}
-          />
-          <TwoFactorSettings locked={accountSecurityLocked} />
-          <DataExportSettings />
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
+            <div className="min-w-0 space-y-4">
+              <AccountProfileSettings locked={accountSecurityLocked} />
+              <AccountEmailsSettings locked={accountSecurityLocked} />
+              <AccountConnectedSettings locked={accountSecurityLocked} />
+            </div>
+            <div className="min-w-0 space-y-4">
+              <TwoFactorSettings locked={accountSecurityLocked} />
+              <GoogleCalendarSettings
+                locked={isImpersonating}
+                outcome={searchParams.get("google_calendar")}
+                onOutcomeShown={() => router.replace("/dashboard/settings", { scroll: false })}
+              />
+              <DataExportSettings />
+            </div>
+          </div>
         </div>
       )}
 

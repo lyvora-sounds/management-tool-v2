@@ -11,11 +11,11 @@ https://YOUR_KIKIBOARD_HOST/api/mcp/board/BOARD_ID
 Bearer-header clients can use it directly. ChatGPT requires the OAuth setup
 below; it cannot import the bearer-header JSON configuration. Groq is a model provider rather than an
 MCP host; use it through an agent framework or client that can call MCP tools. DeepSeek is also a model
-provider, not an MCP host. When a model runs inside Cursor or another MCP host, that host's server list
+provider, not an MCP host. When a model runs inside Grok Build or another MCP host, that host's server list
 holds the Kikiboard connections.
 
 The same instructions are shown in the app at **Settings → Kiki**
-(`/dashboard/settings?tab=kiki`, under *Use Kiki from other apps*; `?tab=mcp` still opens it). That screen picks the app first (ChatGPT, Claude, Cursor or Other), connects every board you can open, read-only, by default, and creates a connection for one
+(`/dashboard/settings?tab=kiki`, under *Use Kiki from other apps*; `?tab=mcp` still opens it). That screen picks the app first (ChatGPT, Claude, Grok Build or Other), connects every board you can open, read-only, by default, and creates a connection for one
 organization, or for one board inside that organization.
 
 ## Security boundary
@@ -229,7 +229,7 @@ and [OAuth requirements](https://developers.openai.com/plugins/build/auth).
 
 ## Other AI assistants
 
-Settings → Kiki → *Use Kiki from other apps* includes separate guides for ChatGPT, Claude, Cursor and Other. One organization, one board, write access and the connection name are folded under **Advanced**; the default is a personal, read-only token named after the app. After a token is created the page watches its first use and shows *Connected* with the last-used time (it checks the token list every 4 seconds for up to 10 minutes). Grok CLI and Gemini CLI are examples under **Other**. The guides cover:
+Settings → Kiki → *Use Kiki from other apps* includes separate guides for ChatGPT, Claude, Grok Build and Other. One organization, one board, write access and the connection name are folded under **Advanced**; the default is a personal, read-only token named after the app. After a token is created the page watches its first use and shows *Connected* with the last-used time (it checks the token list every 4 seconds for up to 10 minutes). Grok CLI and Gemini CLI are examples under **Other**. The guides cover:
 
 - **Claude custom connectors:** use the OAuth guide above. Claude keeps one connector per URL, so each organization or board uses its own MCP URL. See [Claude instructions](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
 - **Grok CLI / xAI API:** use a scoped bearer token. Run `grok mcp add` once per organization or board, with a distinct server name, that scope's URL, and that scope's token. See [Grok MCP instructions](https://docs.x.ai/build/features/mcp-servers).

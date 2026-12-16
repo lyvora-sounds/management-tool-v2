@@ -1740,13 +1740,13 @@
     "appearancePreviewPriority": "Mataas",
     "appearanceAutoSaved": "Awtomatikong nase-save ang mga pagbabago.",
     "appearanceReset": "I-reset",
-    "aiProviderTitle": "AI provider (BYOK)",
+    "aiProviderTitle": "AI",
     "aiProviderDesc": "Naka-encrypt (AES-256) ang API key at ginagamit lang para sa iyong requests.",
     "personalEncryption": "Personal na encryption",
-    "aiProvider": "AI provider",
+    "aiProvider": "Provider",
     "model": "Model",
     "modelDefault": "Default:",
-    "apiKey": "API key ({name})",
+    "apiKey": "API key",
     "keyActive": "May naka-configure na aktibong key ({masked})",
     "keyPlaceholderChange": "Naka-save ({masked}). Mag-type dito para palitan",
     "keyPlaceholder": "I-paste ang API key...",
@@ -1822,7 +1822,7 @@
     "optionsHint": "Maglagay ng values na hiwalay ng kuwit na lalabas sa list.",
     "enableOnTickets": "I-enable sa tickets",
     "mcpTitle": "Mga MCP connection",
-    "mcpIntro": "Ikonekta ang ChatGPT, Claude, Cursor o ibang MCP app. Bilang default, binabasa nito ang lahat ng board na mabubuksan mo; ang isang organisasyon, isang board o ang pagsulat ay nasa Advanced.",
+    "mcpIntro": "Ikonekta ang ChatGPT, Claude, Grok Build o ibang MCP app. Bilang default, binabasa nito ang lahat ng board na mabubuksan mo; ang isang organisasyon, isang board o ang pagsulat ay nasa Advanced.",
     "mcpOneOrgRule": "Ang board at organization token ay nananatili sa saklaw na iyon. Para sa ibang board o organization, gumawa ng panibagong token at gamitin ang URL ng connection na iyon.",
     "mcpFullAccessRule": "Ang personal access ang ikatlo at pinakamalawak na opsyon: isang token para sa bawat board na mabubuksan mo ngayon sa Kikiboard, sa lahat ng organization. Pareho ang karapatan sa role mo sa bawat board. Kung mawala ang access mo sa isang board, mawawala rin ito sa token.",
     "mcpScopeTitle": "Saklaw ng koneksyon",
@@ -2384,11 +2384,11 @@
         "3": "I-paste ang ID at secret",
         "4": "Kumonekta at aprubahan"
       },
-      "cursor": {
+      "grok-build": {
         "1": "Gumawa ng token",
         "2": "Idagdag ang server",
-        "3": "I-save at i-on",
-        "4": "Subukan"
+        "3": "Suriin ang koneksyon",
+        "4": "Subukan ito"
       },
       "other": {
         "1": "Gumawa ng token",
@@ -2448,12 +2448,12 @@
     "otherClients": "Grok CLI at Gemini CLI",
     "otherGrok": "Grok CLI (itakda muna ang KIKIBOARD_TOKEN, o gagamitin ng command ang token na ginawa rito):",
     "otherGemini": "Gemini CLI at Antigravity (idagdag sa ~/.gemini/config/mcp_config.json):",
-    "cursor": {
-      "intro": "Gumagamit ang Cursor ng bearer token sa MCP configuration nito. Gawin ang token dito at i-paste ang configuration.",
-      "step1": "Pindutin ang Gumawa ng token sa ibaba. Isang beses lang ito ipinapakita: nasa configuration sa kanan na ito.",
-      "step2": "Buksan ang Cursor Settings → MCP (o i-edit ang ~/.cursor/mcp.json) at idagdag ang ipinapakitang configuration, nang hindi inaalis ang ibang server.",
-      "step3": "I-save ang file. Lalabas ang Kikiboard sa mga MCP server ng Cursor; i-on ito kung hihingin.",
-      "step4": "Itanong sa Cursor: “Gamitin ang Kikiboard para ilista ang mga nakabinbin kong tickets.” Magiging Nakakonekta ang status sa ibaba sa unang tawag."
+    "grok-build": {
+      "intro": "Gumagamit ang Grok Build ng bearer token sa MCP configuration nito. Gawin ang token dito at patakbuhin ang command (o idagdag sa ~/.grok/config.toml).",
+      "step1": "Pindutin ang Gumawa ng token sa ibaba. Isang beses lang ito ipinapakita: nakalagay na ito sa command sa kanan.",
+      "step2": "Patakbuhin ang grok mcp add command sa kanan sa iyong terminal (o idagdag ang server sa ilalim ng [mcp_servers] sa ~/.grok/config.toml).",
+      "step3": "Patakbuhin ang grok mcp list (o grok mcp doctor) para makumpirmang aktibo ang Kikiboard.",
+      "step4": "Itanong sa Grok Build: “Gamitin ang Kikiboard para ilista ang mga nakabinbin kong tickets.” Magiging Nakakonekta ang status sa ibaba sa unang tawag."
     },
     "other": {
       "intro": "Gagana ang anumang MCP app na kayang magpadala ng Authorization header. Gawin ang token dito at gamitin ang URL at header na ipinapakita.",
@@ -3034,7 +3034,7 @@
     "kikiP3T": "@Kiki sa mga komento",
     "kikiP3D": "Utusan itong maghati, mag-prioritize o sumagot, at i-undo ang binago nito.",
     "kikiP4T": "Ang AI mo, ang key mo",
-    "kikiP4D": "Claude, OpenAI, Gemini at iba pa, at ikonekta ang ChatGPT, Claude o Cursor sa pamamagitan ng MCP.",
+    "kikiP4D": "Claude, OpenAI, Gemini at iba pa, at ikonekta ang ChatGPT, Claude o Grok Build sa pamamagitan ng MCP.",
     "kikiMockAsk": "@Kiki hatiin ang ticket na ito sa mga subtask at itakda ang priyoridad.",
     "kikiMockReply": "Tapos na: 3 subtask ang idinagdag at mataas na ang priyoridad.",
     "kikiMockUndo": "I-undo",
@@ -3061,7 +3061,7 @@
     "legalToc": "Sa pahinang ito",
     "legalEyebrow": "Legal",
     "backToHome": "Bumalik sa home",
-    "integrationsLegal": "Ang Slack, Discord, Google Calendar, GitHub, ChatGPT, Claude at Cursor ay mga trademark ng kani-kanilang may-ari. Ang Kikiboard ay hindi kaakibat, itinataguyod o inendorso ng mga ito."
+    "integrationsLegal": "Ang Slack, Discord, Google Calendar, GitHub, ChatGPT, Claude at Grok Build ay mga trademark ng kani-kanilang may-ari. Ang Kikiboard ay hindi kaakibat, itinataguyod o inendorso ng mga ito."
   },
   "investorsPortal": {
     "eyebrow": "Kikiboard · Investors",

@@ -1740,13 +1740,13 @@
     "appearancePreviewPriority": "Alta",
     "appearanceAutoSaved": "Los cambios se guardan automáticamente.",
     "appearanceReset": "Restablecer",
-    "aiProviderTitle": "Proveedor de IA (BYOK)",
+    "aiProviderTitle": "IA",
     "aiProviderDesc": "Tu API Key se almacena cifrada individualmente (AES-256) y se usa exclusivamente para tus peticiones.",
     "personalEncryption": "Cifrado personal",
-    "aiProvider": "Proveedor de IA",
+    "aiProvider": "Proveedor",
     "model": "Modelo",
     "modelDefault": "Por defecto:",
-    "apiKey": "Clave API ({name})",
+    "apiKey": "Clave API",
     "keyActive": "Clave activa configurada ({masked})",
     "keyPlaceholderChange": "Guardada ({masked}). Escribe aquí para cambiarla",
     "keyPlaceholder": "Pega tu clave de API...",
@@ -1822,7 +1822,7 @@
     "optionsHint": "Escribe los valores separados por comas que aparecerán en la lista.",
     "enableOnTickets": "Habilitar en tickets",
     "mcpTitle": "Conexiones MCP",
-    "mcpIntro": "Conecta ChatGPT, Claude, Cursor u otra app MCP. Por defecto lee todos los tableros que puedes abrir; una organización, un tablero o la escritura están en Avanzado.",
+    "mcpIntro": "Conecta ChatGPT, Claude, Grok Build u otra app MCP. Por defecto lee todos los tableros que puedes abrir; una organización, un tablero o la escritura están en Avanzado.",
     "mcpOneOrgRule": "Los tokens de tablero y de organización se quedan en ese ámbito. Para otro tablero u organización, crea otro token y usa la URL de esa conexión.",
     "mcpFullAccessRule": "El acceso personal es la tercera opción, la más amplia: un token para cada tablero que puedes abrir actualmente en Kikiboard, en todas las organizaciones. Los derechos coinciden con tu rol en cada tablero. Si pierdes el acceso a un tablero, el token también lo pierde.",
     "mcpScopeTitle": "Ámbito de la conexión",
@@ -2384,10 +2384,10 @@
         "3": "Pega el ID y el secreto",
         "4": "Conecta y aprueba"
       },
-      "cursor": {
+      "grok-build": {
         "1": "Crea un token",
         "2": "Añade el servidor",
-        "3": "Guarda y actívalo",
+        "3": "Comprueba la conexión",
         "4": "Pruébalo"
       },
       "other": {
@@ -2448,12 +2448,12 @@
     "otherClients": "Grok CLI y Gemini CLI",
     "otherGrok": "Grok CLI (configura antes KIKIBOARD_TOKEN, o el comando usa el token creado aquí):",
     "otherGemini": "Gemini CLI y Antigravity (añádelo a ~/.gemini/config/mcp_config.json):",
-    "cursor": {
-      "intro": "Cursor usa un token bearer en su configuración MCP. Crea el token aquí y pega la configuración.",
-      "step1": "Pulsa Crear token abajo. Se muestra una sola vez: la configuración de la derecha ya lo lleva.",
-      "step2": "Abre Ajustes de Cursor → MCP (o edita ~/.cursor/mcp.json) y añade la configuración mostrada, conservando tus otros servidores.",
-      "step3": "Guarda el archivo. Cursor muestra Kikiboard entre los servidores MCP; actívalo si te lo pide.",
-      "step4": "Pregúntale a Cursor: “Usa Kikiboard para listar mis tickets pendientes.” El estado de abajo pasa a Conectado con la primera llamada."
+    "grok-build": {
+      "intro": "Grok Build usa un token bearer en su configuración MCP. Crea el token aquí y ejecuta el comando (o añádelo en ~/.grok/config.toml).",
+      "step1": "Pulsa Crear token abajo. Se muestra una sola vez: el comando de la derecha ya lo incluye.",
+      "step2": "Ejecuta en tu terminal el comando grok mcp add que aparece a la derecha (o añade el servidor en [mcp_servers] dentro de ~/.grok/config.toml).",
+      "step3": "Ejecuta grok mcp list (o grok mcp doctor) para confirmar que Kikiboard está activo.",
+      "step4": "Pregúntale a Grok Build: “Usa Kikiboard para listar mis tickets pendientes.” El estado de abajo pasa a Conectado con la primera llamada."
     },
     "other": {
       "intro": "Sirve cualquier app MCP que pueda enviar una cabecera Authorization. Crea el token aquí y usa la URL y la cabecera mostradas.",
@@ -3034,7 +3034,7 @@
     "kikiP3T": "@Kiki en los comentarios",
     "kikiP3D": "Pídele que divida, priorice o responda, y deshaz lo que haya cambiado.",
     "kikiP4T": "Tu IA, tu clave",
-    "kikiP4D": "Claude, OpenAI, Gemini y más, y conecta ChatGPT, Claude o Cursor por MCP.",
+    "kikiP4D": "Claude, OpenAI, Gemini y más, y conecta ChatGPT, Claude o Grok Build por MCP.",
     "kikiMockAsk": "@Kiki divide este ticket en subtareas y ponle prioridad.",
     "kikiMockReply": "Hecho: 3 subtareas añadidas y prioridad alta.",
     "kikiMockUndo": "Deshacer",
@@ -3061,7 +3061,7 @@
     "legalToc": "En esta página",
     "legalEyebrow": "Legal",
     "backToHome": "Volver al inicio",
-    "integrationsLegal": "Slack, Discord, Google Calendar, GitHub, ChatGPT, Claude y Cursor son marcas de sus respectivos propietarios. Kikiboard no está afiliado, patrocinado ni respaldado por ellos."
+    "integrationsLegal": "Slack, Discord, Google Calendar, GitHub, ChatGPT, Claude y Grok Build son marcas de sus respectivos propietarios. Kikiboard no está afiliado, patrocinado ni respaldado por ellos."
   },
   "investorsPortal": {
     "eyebrow": "Kikiboard · Inversores",

@@ -37,7 +37,7 @@ export function AccountEmailsSettings({ locked = false }: { locked?: boolean }) 
 
   if (!isLoaded || !user) {
     return (
-      <div className="rounded-xl border bg-card p-6 shadow-sm" aria-busy="true">
+      <div className="rounded-xl border bg-card p-4" aria-busy="true">
         <Loader2 className="animate-spin text-muted-foreground" size={20} />
       </div>
     );
@@ -100,48 +100,65 @@ export function AccountEmailsSettings({ locked = false }: { locked?: boolean }) 
   }
 
   const emails = user.emailAddresses;
+  const hasPrimary = emails.some((item) => item.id === user.primaryEmailAddressId);
 
   return (
-    <section aria-labelledby="account-emails-title" className="rounded-xl border bg-card p-6 space-y-4 shadow-sm">
-      <h2 id="account-emails-title" className="text-lg font-semibold">
-        {t("emailsTitle")}
-      </h2>
+    <section aria-labelledby="account-emails-title" className="rounded-xl border bg-card p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="account-emails-title" className="text-sm font-semibold">
+          {t("emailsTitle")}
+        </h2>
+        {!adding ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            className="rounded-lg"
+            disabled={locked}
+            onClick={() => setAdding(true)}
+          >
+            {t("emailAdd")}
+          </Button>
+        ) : null}
+      </div>
 
-      <ul role="list" className="divide-y rounded-lg border">
+      <ul role="list" className="divide-y rounded-lg border border-border/80">
         {emails.map((item) => {
           const isPrimary = item.id === user.primaryEmailAddressId;
           const verified = item.verification?.status === "verified";
           return (
-            <li key={item.id} className="flex flex-col gap-2 p-3" data-testid="account-email">
-              <div className="flex flex-wrap items-center gap-2">
-                <Mail size={15} className="text-muted-foreground" aria-hidden />
-                <span className="text-sm font-medium break-all">{item.emailAddress}</span>
-                {isPrimary ? <span className="rounded-full bg-muted px-2 py-0.5 text-xs">{t("primary")}</span> : null}
-                {!verified ? <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{t("unverified")}</span> : null}
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {!verified ? (
-                  <Button type="button" variant="outline" size="sm" disabled={locked || busy} onClick={() => void sendCode(item)}>
-                    {t("verify")}
-                  </Button>
+            <li key={item.id} className="px-3 py-2 space-y-2" data-testid="account-email">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                <div className="min-w-0 flex flex-wrap items-center gap-2">
+                  <Mail size={14} className="shrink-0 text-muted-foreground" aria-hidden />
+                  <span className="text-sm font-medium break-all">{item.emailAddress}</span>
+                  {isPrimary ? <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{t("primary")}</span> : null}
+                  {!verified ? <span className="rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">{t("unverified")}</span> : null}
+                </div>
+                {!verified || !isPrimary ? (
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    {!verified ? (
+                      <Button type="button" variant="outline" size="xs" className="rounded-lg" disabled={locked || busy} onClick={() => void sendCode(item)}>
+                        {t("verify")}
+                      </Button>
+                    ) : null}
+                    {verified && !isPrimary ? (
+                      <Button type="button" variant="outline" size="xs" className="rounded-lg" disabled={locked || busy} onClick={() => void run(() => makePrimary(item.id), t("emailPrimaryChanged"))}>
+                        {t("makePrimary")}
+                      </Button>
+                    ) : null}
+                    {!isPrimary ? (
+                      <Button type="button" variant="ghost" size="xs" className="rounded-lg text-muted-foreground hover:text-destructive" disabled={locked || busy} onClick={() => void remove(item.id, item.emailAddress)}>
+                        {t("remove")}
+                      </Button>
+                    ) : null}
+                  </div>
                 ) : null}
-                {verified && !isPrimary ? (
-                  <Button type="button" variant="outline" size="sm" disabled={locked || busy} onClick={() => void run(() => makePrimary(item.id), t("emailPrimaryChanged"))}>
-                    {t("makePrimary")}
-                  </Button>
-                ) : null}
-                {!isPrimary ? (
-                  <Button type="button" variant="ghost" size="sm" disabled={locked || busy} onClick={() => void remove(item.id, item.emailAddress)}>
-                    {t("remove")}
-                  </Button>
-                ) : (
-                  <span className="text-xs text-muted-foreground">{t("primaryCannotBeRemoved")}</span>
-                )}
               </div>
 
               {verifying?.emailId === item.id ? (
-                <form onSubmit={verify} className="flex flex-col gap-2 rounded-md bg-muted/40 p-3">
-                  <label className="flex flex-col gap-1.5 text-sm font-medium">
+                <form onSubmit={verify} className="flex flex-col gap-2 rounded-lg bg-muted/40 p-2.5">
+                  <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
                     {t("codeLabel", { email: item.emailAddress })}
                     <Input
                       value={code}
@@ -151,16 +168,17 @@ export function AccountEmailsSettings({ locked = false }: { locked?: boolean }) 
                       autoFocus
                       disabled={locked}
                       data-testid="account-email-code"
+                      className="h-8 max-w-48 rounded-lg px-2.5 text-sm text-foreground"
                     />
                   </label>
-                  <div className="flex flex-wrap gap-2">
-                    <Button type="submit" size="sm" disabled={locked || busy || !code.trim()}>
+                  <div className="flex flex-wrap gap-1.5">
+                    <Button type="submit" size="xs" className="rounded-lg" disabled={locked || busy || !code.trim()}>
                       {t("verifyConfirm")}
                     </Button>
-                    <Button type="button" variant="ghost" size="sm" disabled={locked || busy} onClick={() => void sendCode(item)}>
+                    <Button type="button" variant="ghost" size="xs" className="rounded-lg" disabled={locked || busy} onClick={() => void sendCode(item)}>
                       {t("resendCode")}
                     </Button>
-                    <Button type="button" variant="ghost" size="sm" onClick={() => setVerifying(null)}>
+                    <Button type="button" variant="ghost" size="xs" className="rounded-lg" onClick={() => setVerifying(null)}>
                       {t("cancel")}
                     </Button>
                   </div>
@@ -171,30 +189,38 @@ export function AccountEmailsSettings({ locked = false }: { locked?: boolean }) 
         })}
       </ul>
 
+      {hasPrimary ? (
+        <p className="text-xs text-muted-foreground">{t("primaryCannotBeRemoved")}</p>
+      ) : null}
+
       {adding ? (
-        <form onSubmit={add} className="flex flex-col gap-2 sm:flex-row sm:items-end">
-          <label className="flex flex-1 flex-col gap-1.5 text-sm font-medium">
+        <form onSubmit={add} className="flex flex-col gap-2 rounded-lg bg-muted/30 p-2.5 sm:flex-row sm:items-end">
+          <label className="flex flex-1 flex-col gap-1 text-xs font-medium text-muted-foreground">
             {t("emailNew")}
-            <Input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" autoFocus disabled={locked} />
+            <Input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              autoComplete="email"
+              autoFocus
+              disabled={locked}
+              className="h-8 rounded-lg px-2.5 text-sm text-foreground"
+            />
           </label>
-          <div className="flex gap-2">
-            <Button type="submit" disabled={locked || busy || !email.trim()}>
-              {busy ? <Loader2 className="animate-spin" size={16} /> : null}
+          <div className="flex gap-1.5">
+            <Button type="submit" size="sm" className="rounded-lg text-xs" disabled={locked || busy || !email.trim()}>
+              {busy ? <Loader2 className="animate-spin" size={14} /> : null}
               <span>{t("emailAddSend")}</span>
             </Button>
-            <Button type="button" variant="ghost" onClick={() => setAdding(false)}>
+            <Button type="button" variant="ghost" size="sm" className="rounded-lg text-xs" onClick={() => setAdding(false)}>
               {t("cancel")}
             </Button>
           </div>
         </form>
-      ) : (
-        <Button type="button" variant="outline" size="sm" disabled={locked} onClick={() => setAdding(true)}>
-          {t("emailAdd")}
-        </Button>
-      )}
+      ) : null}
 
       {error ? (
-        <p role="alert" className="text-sm text-destructive" data-testid="account-error">
+        <p role="alert" className="text-xs text-destructive" data-testid="account-error">
           {error}
         </p>
       ) : null}

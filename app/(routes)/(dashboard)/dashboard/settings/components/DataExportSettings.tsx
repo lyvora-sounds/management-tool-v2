@@ -47,22 +47,24 @@ export function DataExportSettings() {
   }
 
   return (
-    <div className="rounded-xl border bg-card p-6 space-y-4 shadow-sm">
-      <div className="flex items-center gap-1.5">
-        <h2 className="text-lg font-semibold">{t("dataExportTitle")}</h2>
-        <InfoBubble text={t("dataExportDesc")} align="start" />
-      </div>
-      <p className="text-sm text-muted-foreground">{t("dataExportDesc")}</p>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" onClick={handleExport} disabled={busy}>
-          {busy ? <Loader2 className="animate-spin" size={16} /> : <Download size={16} />}
-          <span className="ml-2">{busy ? t("dataExportBusy") : t("dataExportButton")}</span>
+    <section className="rounded-xl border bg-card p-4 space-y-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 space-y-0.5">
+          <div className="flex items-center gap-1.5">
+            <h2 className="text-sm font-semibold">{t("dataExportTitle")}</h2>
+            <InfoBubble text={t("dataExportDesc")} align="start" />
+          </div>
+          <p className="text-xs text-muted-foreground">{t("dataExportDesc")}</p>
+        </div>
+        <Button type="button" variant="outline" size="sm" className="w-fit shrink-0 rounded-lg text-xs" onClick={handleExport} disabled={busy}>
+          {busy ? <Loader2 className="animate-spin" size={14} /> : <Download size={14} />}
+          <span>{busy ? t("dataExportBusy") : t("dataExportButton")}</span>
         </Button>
-        {done && !error ? (
-          <span className="text-sm text-emerald-600 dark:text-emerald-400">{t("dataExportSuccess")}</span>
-        ) : null}
-        {error ? <span className="text-sm text-destructive">{error}</span> : null}
       </div>
-    </div>
+      {done && !error ? (
+        <p className="text-xs text-emerald-600 dark:text-emerald-400">{t("dataExportSuccess")}</p>
+      ) : null}
+      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+    </section>
   );
 }
