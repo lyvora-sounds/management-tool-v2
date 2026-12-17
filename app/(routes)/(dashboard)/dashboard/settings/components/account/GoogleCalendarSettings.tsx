@@ -5,10 +5,13 @@ import { CalendarSync, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { apiFetch } from "@/lib/apiClient";
 
-type Connection = { configured: boolean; connected: boolean; needsReconnect: boolean; email: string | null };
+type Connection = { configured: boolean; connected: boolean; needsReconnect: boolean; email: string | null; readEvents?: boolean };
+type CalendarChoice = { id: string; name: string; primary: boolean; selected: boolean };
 
 const OUTCOMES = ["connected", "denied", "permission", "invalid", "failed"] as const;
 type Outcome = (typeof OUTCOMES)[number];
@@ -37,6 +40,7 @@ export function GoogleCalendarSettings({
   const [connection, setConnection] = useState<Connection | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [calendars, setCalendars] = useState<CalendarChoice[] | null>(null);
   const shown = useRef(false);
 
   const load = useCallback(async () => {
@@ -63,11 +67,69 @@ export function GoogleCalendarSettings({
     onOutcomeShown?.();
   }, [outcome, onOutcomeShown, t]);
 
-  async function connect() {
+  const readEvents = connection?.connected === true && connection.readEvents === true;
+
+  // Which Google calendars they chose to see. A Google failure only leaves the list empty; the switch still works.
+  useEffect(() => {
+    if (!readEvents) {
+      setCalendars(null);
+      return;
+    }
+    let active = true;
+    apiFetch("/api/integrations/google-calendar/calendars")
+      .then(async (res) => {
+        if (res.ok && active) setCalendars((await res.json()) as CalendarChoice[]);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [readEvents]);
+
+  /** Turning it on goes to Google for the read permission; turning it off only stops Kikiboard from reading. */
+  async function toggleReadEvents(on: boolean) {
+    if (locked) return;
+    if (on) {
+      await connect(true);
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await apiFetch("/api/integrations/google-calendar/read-events", { method: "DELETE" });
+      if (!res.ok) throw new Error("read-events");
+      toast.success(t("readEventsOff"));
+      await load();
+    } catch {
+      toast.error(t("readEventsFailed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function chooseCalendar(id: string, selected: boolean) {
+    if (!calendars) return;
+    const next = calendars.map((calendar) => (calendar.id === id ? { ...calendar, selected } : calendar));
+    const ids = next.filter((calendar) => calendar.selected).map((calendar) => calendar.id);
+    setCalendars(next);
+    try {
+      const res = await apiFetch("/api/integrations/google-calendar/calendars", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ calendarIds: ids }),
+      });
+      if (!res.ok) throw new Error("calendars");
+      setCalendars((await res.json()) as CalendarChoice[]);
+    } catch {
+      setCalendars(calendars);
+      toast.error(t("calendarsFailed"));
+    }
+  }
+
+  async function connect(withEvents = false) {
     if (locked) return;
     setBusy(true);
     try {
-      const res = await apiFetch("/api/integrations/google-calendar/connect", { method: "POST" });
+      const res = await apiFetch(`/api/integrations/google-calendar/connect${withEvents ? "?readEvents=true" : ""}`, { method: "POST" });
       if (!res.ok) throw new Error("connect");
       const { url } = (await res.json()) as { url: string };
       window.location.assign(url);
@@ -172,6 +234,32 @@ export function GoogleCalendarSettings({
               {t("disconnect")}
             </Button>
           </div>
+        </div>
+      ) : null}
+
+      {connection?.connected ? (
+        <div className="space-y-2 rounded-lg border border-border/80 px-3 py-2" data-testid="google-calendar-read-events">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 space-y-0.5">
+              <label htmlFor="google-calendar-read-events" className="text-sm font-medium">
+                {t("readEventsTitle")}
+              </label>
+              <p className="text-xs text-muted-foreground">{t("readEventsHint")}</p>
+            </div>
+            <Switch id="google-calendar-read-events" checked={readEvents} disabled={locked || busy} onCheckedChange={(on) => void toggleReadEvents(on)} />
+          </div>
+          {readEvents && calendars && calendars.length > 0 ? (
+            <fieldset className="space-y-1.5" data-testid="google-calendar-choices">
+              <legend className="text-xs font-medium text-muted-foreground">{t("calendarsTitle")}</legend>
+              {calendars.map((calendar) => (
+                <label key={calendar.id} className="flex items-center gap-2 text-sm cursor-pointer">
+                  <Checkbox checked={calendar.selected} disabled={locked} onCheckedChange={(checked) => void chooseCalendar(calendar.id, checked === true)} />
+                  <span className="truncate">{calendar.name}</span>
+                </label>
+              ))}
+            </fieldset>
+          ) : null}
+          {readEvents ? <p className="text-xs text-muted-foreground">{t("readEventsOffNote")}</p> : null}
         </div>
       ) : null}
     </section>

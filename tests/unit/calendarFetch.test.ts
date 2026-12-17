@@ -9,6 +9,7 @@ import {
   fetchCalendarEvents,
   fetchCalendarFilterOptions,
   fetchCalendarItems,
+  fetchGoogleCalendarEvents,
   ticketHasExistingDates,
   updateCalendarEvent,
 } from "@/lib/calendar/fetch";
@@ -329,5 +330,45 @@ describe("board ticket picker helpers", () => {
   it("returns empty array when board tickets fetch fails", async () => {
     apiFetch.mockResolvedValueOnce({ ok: false, status: 403 });
     expect(await fetchBoardTicketsForCalendar("b1")).toEqual([]);
+  });
+});
+
+describe("fetchGoogleCalendarEvents", () => {
+  const range = { from: new Date("2026-12-01T00:00:00Z"), to: new Date("2026-12-31T00:00:00Z") };
+
+  it("asks for the range and turns each Google event into a read-only calendar item", async () => {
+    apiFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => [
+        { id: "e1", calendarId: "me@gmail.com", title: "Standup", start: "2026-12-10T09:00:00Z", end: "2026-12-10T09:30:00Z", allDay: false, url: "https://www.google.com/calendar/event?eid=x" },
+        { id: "e2", calendarId: "me@gmail.com", title: "Holiday", start: "2026-12-24", end: "2026-12-26", allDay: true, url: null },
+        { id: "bad", calendarId: "me@gmail.com", title: "No times" },
+      ],
+    });
+    const items = await fetchGoogleCalendarEvents(range);
+    expect(apiFetch.mock.calls[0]?.[0]).toBe(
+      `/api/integrations/google-calendar/events?from=${encodeURIComponent("2026-12-01T00:00:00.000Z")}&to=${encodeURIComponent("2026-12-31T00:00:00.000Z")}`,
+    );
+    expect(items).toHaveLength(2);
+    expect(items[0]).toMatchObject({ id: "google:me@gmail.com:e1", kind: "events", source: "google", title: "Standup", allDay: false, guests: [], externalUrl: "https://www.google.com/calendar/event?eid=x" });
+    // Google's end day is exclusive: a holiday on the 24th and 25th ends on the 25th at 23:59 (local).
+    const holiday = items[1]!;
+    expect(holiday).toMatchObject({ allDay: true, externalUrl: null });
+    expect(new Date(holiday.startDate).getDate()).toBe(24);
+    expect(new Date(holiday.dueDate).getDate()).toBe(25);
+    expect(new Date(holiday.dueDate).getHours()).toBe(23);
+  });
+
+  it.each([
+    ["Google refuses (not opted in, needs reconnect, down)", { ok: false, status: 403 }],
+    ["the answer is not a list", { ok: true, json: async () => ({}) }],
+  ])("adds nothing when %s", async (_name, response) => {
+    apiFetch.mockResolvedValueOnce(response);
+    expect(await fetchGoogleCalendarEvents(range)).toEqual([]);
+  });
+
+  it("adds nothing when the request fails", async () => {
+    apiFetch.mockRejectedValueOnce(new Error("offline"));
+    expect(await fetchGoogleCalendarEvents(range)).toEqual([]);
   });
 });
