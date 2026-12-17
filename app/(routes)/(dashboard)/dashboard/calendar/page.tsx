@@ -61,6 +61,7 @@ import {
 } from "@/lib/calendar/colors";
 import {
   fetchCalendarEvents,
+  fetchGoogleCalendarEvents,
   fetchCalendarFilterOptions,
   fetchCalendarItems,
   updateCalendarEvent,
@@ -70,6 +71,7 @@ import {
   displayTitle,
   isBusyOnly,
   isEventItem,
+  isGoogleItem,
   type CalendarEventItem,
   type CalendarItem,
   type CalendarKind,
@@ -89,10 +91,12 @@ import {
 } from "@/lib/calendar/filters";
 import {
   daysInRange,
+  endOfWeekMonday,
   isDateInViewPeriod,
   rangeForView,
   shiftAnchor,
   startOfLocalDay,
+  startOfWeekMonday,
   type CalendarView,
 } from "@/lib/calendar/range";
 import { buildWeekSpanLayout } from "@/lib/calendar/spans";
@@ -222,6 +226,9 @@ export default function CalendarPage() {
   // GET /v1/calendar only ever returns tickets, while GET /v1/calendar/events serves calendar events & tasks.
   const [filters, setFilters] = useState<CalendarFilters>(EMPTY_CALENDAR_FILTERS);
   const [items, setItems] = useState<CalendarItem[]>([]);
+  // The person's own Google events: read-only, only when they opted in (Settings → Account → Google Calendar).
+  const [googleOn, setGoogleOn] = useState(false);
+  const [googleItems, setGoogleItems] = useState<CalendarItem[]>([]);
   const [apiOptions, setApiOptions] = useState<CalendarFilterApiOptions | null>(null);
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState<Date | null>(null);
@@ -259,6 +266,35 @@ export default function CalendarPage() {
 
   useEffect(() => {
     let active = true;
+    apiFetch("/api/integrations/google-calendar")
+      .then(async (res) => {
+        if (!res.ok) return;
+        const body = (await res.json()) as { configured?: boolean; connected?: boolean; readEvents?: boolean };
+        if (active) setGoogleOn(body.configured === true && body.connected === true && body.readEvents === true);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Asked on its own so a slow Google never holds back the tickets. The month grid shows the days around the month.
+  useEffect(() => {
+    if (!googleOn) return;
+    let active = true;
+    const visible = rangeForView(view, anchor);
+    fetchGoogleCalendarEvents({ from: startOfWeekMonday(visible.from), to: endOfWeekMonday(visible.to) }).then((events) => {
+      if (active) setGoogleItems(events);
+    });
+    return () => {
+      active = false;
+    };
+  }, [googleOn, view, anchor]);
+
+  const allItems = useMemo<CalendarItem[]>(() => [...items, ...(googleOn ? googleItems : [])], [items, googleItems, googleOn]);
+
+  useEffect(() => {
+    let active = true;
     fetchCalendarFilterOptions().then((opts) => {
       if (active && opts) setApiOptions(opts);
     });
@@ -274,14 +310,14 @@ export default function CalendarPage() {
   }, []);
 
   const filterOptions = useMemo(
-    () => mergeCalendarFilterOptions(items, storeBoards, apiOptions),
-    [items, storeBoards, apiOptions],
+    () => mergeCalendarFilterOptions(allItems, storeBoards, apiOptions),
+    [allItems, storeBoards, apiOptions],
   );
 
   // Rows without a calendar kind count as work (see applyCalendarFilters).
   const visibleItems = useMemo<CalendarItem[]>(
-    () => applyCalendarFilters(items, filters, filterOptions),
-    [items, filters, filterOptions],
+    () => applyCalendarFilters(allItems, filters, filterOptions),
+    [allItems, filters, filterOptions],
   );
 
   const personTimeZoneMap = useMemo(() => {
@@ -701,6 +737,51 @@ export default function CalendarPage() {
     const title = displayTitle(item, t("busyBlock"));
     const resolvedColor = resolveCalendarItemColor(item, colorPrefs);
     const isHighlighted = highlightedItemId === `${item.kind}-${item.id}`;
+
+    if (isGoogleItem(item)) {
+      const timeRange = formatEventTimeRangeInZone(item, timeZone, loc, t("composerAllDay"));
+      return (
+        <div
+          key={`${item.kind}-${item.id}`}
+          style={{
+            backgroundColor: resolvedColor.surfaceBg,
+            borderTopColor: resolvedColor.borderColor,
+            borderRightColor: resolvedColor.borderColor,
+            borderBottomColor: resolvedColor.borderColor,
+            borderLeftColor: resolvedColor.accentColor,
+          }}
+          className={cn("flex items-start gap-2 rounded-lg border border-l-[3px] p-2.5", isHighlighted && "ring-2 ring-primary/50")}
+          data-testid="google-calendar-item"
+        >
+          <CalendarClock size={15} className="shrink-0 mt-0.5" style={{ color: resolvedColor.accentColor }} />
+          <div className="flex flex-col min-w-0 flex-1 gap-1">
+            <span className="text-sm leading-snug font-medium">{title}</span>
+            <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+              {timeRange.label && (
+                <span>
+                  {timeRange.label}
+                  {timeRange.abbr ? ` ${timeRange.abbr}` : ""}
+                </span>
+              )}
+              <Badge variant="secondary" className="text-xs h-5 px-1.5 font-normal">
+                {t("googleBadge")}
+              </Badge>
+            </div>
+            {item.externalUrl && (
+              <a
+                href={item.externalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline w-fit"
+              >
+                <ExternalLink size={12} className="shrink-0" />
+                <span>{t("openInGoogle")}</span>
+              </a>
+            )}
+          </div>
+        </div>
+      );
+    }
 
     if (!busy && isEventItem(item)) {
       const isOwner = ownUserId != null && item.owner.id === ownUserId;

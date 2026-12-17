@@ -80,6 +80,10 @@ export type CalendarEventItem = {
   location: string | null;
   owner: { id: string; name: string | null; email: string; timeZone?: string | null };
   guests: CalendarEventGuest[];
+  /** "google": read-only copy of an event in the person's own Google Calendar (never edited here). */
+  source?: "google";
+  /** Where the event lives in Google, when the API gave a link. */
+  externalUrl?: string | null;
 };
 
 export type CalendarItem = CalendarTaskItem | CalendarEventItem | CalendarBusyItem;
@@ -90,6 +94,66 @@ export function isBusyOnly(item: CalendarItem): item is CalendarBusyItem {
 
 export function isEventItem(item: CalendarItem): item is CalendarEventItem {
   return item.kind === "events" && !isBusyOnly(item) && "itemType" in item;
+}
+
+/** An event that comes from the person's Google Calendar: shown, never edited or counted as a Kikiboard event. */
+export function isGoogleItem(item: CalendarItem): item is CalendarEventItem & { source: "google" } {
+  return item.kind === "events" && "source" in item && item.source === "google";
+}
+
+const GOOGLE_EVENT_COLOR = "#4285f4";
+
+/** A plain `YYYY-MM-DD` day as the local date at the given time. */
+function localDay(day: string, hours: number, minutes: number): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  if (!match) return null;
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), hours, minutes, 0, 0);
+}
+
+/**
+ * One row of GET /v1/integrations/google-calendar/events as a calendar item. It is an event with no guests and no
+ * owner of its own, so the views draw it like any other; `source` keeps it read-only. All-day events follow the
+ * convention of the rest of the calendar (local midnight to 23:59 of the last day); Google's end day is exclusive.
+ */
+export function normalizeGoogleEvent(raw: Record<string, unknown>): CalendarEventItem | null {
+  if (typeof raw.id !== "string" || typeof raw.calendarId !== "string" || typeof raw.title !== "string") return null;
+  if (typeof raw.start !== "string" || typeof raw.end !== "string") return null;
+  const allDay = raw.allDay === true;
+  let start: Date | null;
+  let end: Date | null;
+  if (allDay) {
+    start = localDay(raw.start, 0, 0);
+    const endDay = localDay(raw.end, 0, 0);
+    if (endDay) endDay.setDate(endDay.getDate() - 1);
+    end = endDay ? new Date(endDay.getFullYear(), endDay.getMonth(), endDay.getDate(), 23, 59, 0, 0) : null;
+    if (start && end && end.getTime() < start.getTime()) end = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 23, 59, 0, 0);
+  } else {
+    start = new Date(raw.start);
+    end = new Date(raw.end);
+  }
+  if (!start || !end || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
+  const url = typeof raw.url === "string" && raw.url.startsWith("https://") ? raw.url : null;
+  return {
+    id: `google:${raw.calendarId}:${raw.id}`,
+    kind: "events",
+    itemType: "event",
+    calendarKind: "work",
+    color: GOOGLE_EVENT_COLOR,
+    title: raw.title,
+    description: null,
+    startDate: start.toISOString(),
+    dueDate: end.toISOString(),
+    allDay,
+    completed: false,
+    completedAt: null,
+    meetingUrl: null,
+    meetingProvider: null,
+    location: null,
+    owner: { id: "google", name: null, email: "" },
+    guests: [],
+    source: "google",
+    externalUrl: url,
+  };
 }
 
 export function normalizeCalendarEvent(raw: Record<string, unknown>): CalendarEventItem | null {

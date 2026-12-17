@@ -2033,7 +2033,9 @@
     "multiTimeZoneHeading": "Zonas horarias",
     "timeZoneYou": "Tú",
     "composerColor": "Color (opcional)",
-    "composerTimeZonePreview": "Horarios por zona horaria"
+    "composerTimeZonePreview": "Horarios por zona horaria",
+    "googleBadge": "Google Calendar",
+    "openInGoogle": "Abrir en Google Calendar"
   },
   "myTasks": {
     "title": "Mis tickets",
@@ -3240,7 +3242,14 @@
     "outcomeDenied": "No diste acceso, así que no se conectó nada.",
     "outcomeInvalid": "Ese enlace ya no es válido. Intenta conectar de nuevo.",
     "outcomeFailed": "Google no pudo terminar la conexión. Inténtalo de nuevo en un momento.",
-    "outcomePermission": "Google no dio a Kikiboard acceso a tus calendarios. Conecta de nuevo y deja marcado el permiso de calendario."
+    "outcomePermission": "Google no dio a Kikiboard acceso a tus calendarios. Conecta de nuevo y deja marcado el permiso de calendario.",
+    "readEventsTitle": "Ver mi Google Calendar en Kikiboard",
+    "readEventsHint": "Tus eventos de Google aparecen en el calendario de Kikiboard junto a tus tickets. Kikiboard lee solo el título, la hora y el enlace, y no guarda nada. Google pide un permiso más, de solo lectura.",
+    "readEventsOffNote": "Al desactivarlo, Kikiboard deja de leer tus eventos. Google mantiene el permiso hasta que te desconectes.",
+    "readEventsOff": "Ya no se muestran tus eventos de Google.",
+    "readEventsFailed": "No se pudo cambiar. Inténtalo de nuevo.",
+    "calendarsTitle": "Calendarios que mostrar",
+    "calendarsFailed": "No se pudo guardar tu elección. Inténtalo de nuevo."
   },
   "infrastructureDesign": {
     "hero": {

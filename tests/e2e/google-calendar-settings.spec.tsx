@@ -6,7 +6,11 @@ const FIRST_CALL = { timeout: 10_000 };
 
 const cors = { "access-control-allow-origin": "*", "access-control-allow-methods": "*", "access-control-allow-headers": "*" };
 
-type State = { configured: boolean; connected: boolean; needsReconnect: boolean; email: string | null };
+type State = { configured: boolean; connected: boolean; needsReconnect: boolean; email: string | null; readEvents?: boolean };
+const CHOICES = [
+  { id: "me@gmail.com", name: "Ana", primary: true, selected: true },
+  { id: "work", name: "Work", primary: false, selected: false },
+];
 
 /** The API behind the card. `calls` records what the person's clicks sent. */
 async function api(page: Page, state: State, calls: string[] = [], extra: { connectUrl?: string; syncStatus?: number } = {}) {
@@ -14,13 +18,25 @@ async function api(page: Page, state: State, calls: string[] = [], extra: { conn
     const request = route.request();
     const path = new URL(request.url()).pathname;
     if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
-    calls.push(`${request.method()} ${path}`);
+    calls.push(`${request.method()} ${path}${new URL(request.url()).search}`);
     if (path === "/v1/integrations/google-calendar" && request.method() === "GET") return route.fulfill({ json: state, headers: cors });
     if (path === "/v1/integrations/google-calendar" && request.method() === "DELETE") {
       state.connected = false;
       state.needsReconnect = false;
       state.email = null;
       return route.fulfill({ json: { connected: false }, headers: cors });
+    }
+    if (path === "/v1/integrations/google-calendar/read-events") {
+      state.readEvents = false;
+      return route.fulfill({ json: { readEvents: false }, headers: cors });
+    }
+    if (path === "/v1/integrations/google-calendar/calendars") {
+      if (request.method() === "PUT") {
+        const ids = (request.postDataJSON() as { calendarIds: string[] }).calendarIds;
+        calls.push(`ids ${ids.join(",")}`);
+        return route.fulfill({ json: CHOICES.map((c) => ({ ...c, selected: ids.includes(c.id) })), headers: cors });
+      }
+      return route.fulfill({ json: CHOICES, headers: cors });
     }
     if (path === "/v1/integrations/google-calendar/connect") return route.fulfill({ json: { url: extra.connectUrl ?? "https://accounts.example.test/auth" }, headers: cors });
     if (path === "/v1/integrations/google-calendar/sync") return route.fulfill({ status: extra.syncStatus ?? 202, json: extra.syncStatus === 409 ? { error: "conflict", message: "x" } : { started: true }, headers: cors });
@@ -134,3 +150,38 @@ for (const [outcome, text] of [
     await expect(page.getByText(text)).toBeVisible(FIRST_CALL);
   });
 }
+
+test("showing my Google events is off by default and turning it on asks Google for the read permission", async ({ mount, page }) => {
+  const calls: string[] = [];
+  await api(page, { configured: true, connected: true, needsReconnect: false, email: "ana@gmail.com", readEvents: false }, calls, { connectUrl: "https://example.test/google-consent" });
+  await mount(<GoogleCalendarSettingsStory />);
+  const toggle = page.getByRole("switch", { name: "Show my Google Calendar in Kikiboard" });
+  await expect(toggle).toHaveAttribute("aria-checked", "false", FIRST_CALL);
+  await expect(page.getByTestId("google-calendar-choices")).toHaveCount(0);
+  const navigation = page.waitForURL("https://example.test/google-consent", { timeout: 10_000 }).catch(() => null);
+  await page.route("https://example.test/**", (route) => route.fulfill({ body: "ok", contentType: "text/html" }));
+  await toggle.click();
+  await navigation;
+  expect(calls).toContain("POST /v1/integrations/google-calendar/connect?readEvents=true");
+});
+
+test("with it on: the calendars to show are listed, a choice is saved, and turning it off says Google keeps the permission", async ({ mount, page }) => {
+  const calls: string[] = [];
+  await api(page, { configured: true, connected: true, needsReconnect: false, email: "ana@gmail.com", readEvents: true }, calls);
+  await mount(<GoogleCalendarSettingsStory />);
+  const choices = page.getByTestId("google-calendar-choices");
+  await expect(choices).toContainText("Ana", FIRST_CALL);
+  await expect(page.getByTestId("google-calendar-read-events")).toContainText("Google keeps the permission until you disconnect");
+  await choices.getByText("Work").click();
+  await expect.poll(() => calls.includes("ids me@gmail.com,work")).toBe(true);
+  await page.getByRole("switch", { name: "Show my Google Calendar in Kikiboard" }).click();
+  await expect(page.getByText("Your Google events are no longer shown.")).toBeVisible();
+  expect(calls).toContain("DELETE /v1/integrations/google-calendar/read-events");
+  await expect(page.getByTestId("google-calendar-choices")).toHaveCount(0);
+});
+
+test("impersonating: the switch for Google events is off", async ({ mount, page }) => {
+  await api(page, { configured: true, connected: true, needsReconnect: false, email: "ana@gmail.com", readEvents: false });
+  await mount(<GoogleCalendarSettingsStory locked />);
+  await expect(page.getByRole("switch", { name: "Show my Google Calendar in Kikiboard" })).toBeDisabled(FIRST_CALL);
+});

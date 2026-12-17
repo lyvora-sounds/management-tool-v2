@@ -2033,7 +2033,9 @@
     "multiTimeZoneHeading": "Mga time zone",
     "timeZoneYou": "Ikaw",
     "composerColor": "Kulay (opsyonal)",
-    "composerTimeZonePreview": "Mga oras sa iba't ibang time zone"
+    "composerTimeZonePreview": "Mga oras sa iba't ibang time zone",
+    "googleBadge": "Google Calendar",
+    "openInGoogle": "Buksan sa Google Calendar"
   },
   "myTasks": {
     "title": "Mga tickets ko",
@@ -3240,7 +3242,14 @@
     "outcomeDenied": "Hindi ka nagbigay ng access, kaya walang nakonekta.",
     "outcomeInvalid": "Hindi na wasto ang link na iyon. Subukang kumonekta muli.",
     "outcomeFailed": "Hindi natapos ng Google ang pagkonekta. Subukan muli sa ilang sandali.",
-    "outcomePermission": "Hindi nagbigay ang Google ng access sa Kikiboard sa iyong mga calendar. Kumonekta muli at panatilihing may tsek ang permiso sa calendar."
+    "outcomePermission": "Hindi nagbigay ang Google ng access sa Kikiboard sa iyong mga calendar. Kumonekta muli at panatilihing may tsek ang permiso sa calendar.",
+    "readEventsTitle": "Ipakita ang aking Google Calendar sa Kikiboard",
+    "readEventsHint": "Lalabas ang iyong mga event sa Google sa calendar ng Kikiboard katabi ng iyong mga tickets. Ang pamagat, oras at link lang ang binabasa ng Kikiboard, at wala itong itinatago. Hihingi ang Google ng isa pang pahintulot, read-only.",
+    "readEventsOffNote": "Kapag in-off ito, titigil ang Kikiboard sa pagbasa ng iyong mga event. Nananatili ang pahintulot sa Google hanggang mag-disconnect ka.",
+    "readEventsOff": "Hindi na ipinapakita ang iyong mga event sa Google.",
+    "readEventsFailed": "Hindi ito mabago. Subukan ulit.",
+    "calendarsTitle": "Mga calendar na ipapakita",
+    "calendarsFailed": "Hindi na-save ang iyong pinili. Subukan ulit."
   },
   "infrastructureDesign": {
     "hero": {
