@@ -67,15 +67,18 @@ export function RouteProgress() {
       if (go) start();
     };
 
+    // Next calls history.pushState while React is committing (inside an insertion effect), where state must not
+    // be set: the line is closed right after, not during the call.
+    const finishSoon = () => queueMicrotask(finish);
     const { pushState, replaceState } = history;
     history.pushState = function (...args) {
       const result = pushState.apply(this, args);
-      finish();
+      finishSoon();
       return result;
     };
     history.replaceState = function (...args) {
       const result = replaceState.apply(this, args);
-      finish();
+      finishSoon();
       return result;
     };
 
