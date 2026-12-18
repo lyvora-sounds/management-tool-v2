@@ -34,7 +34,12 @@ The side column of the ticket shows the comments and the history of that ticket 
 `GET /v1/tasks/:taskId/activity` (kiki-api), the board activity entries that refer to the ticket, read 50 at a time
 with `nextCursor`; "Show earlier history" asks for the next page. The filters All, Comments and History only choose
 what is drawn, they do not change what is fetched. The order and the filters live in `lib/ticketActivityStream.ts`. A
-ticket with no history shows no filters. Entries older than the ticket references (plain-text messages) are not in
+ticket with no history shows no filters.
+
+The fourth view, **Transitions** (KI-00169), lists only the moves between lists, oldest first: from and to, who moved
+it, when, and how long it had been in the list it left (`durationMs`), with a line at the end for how long it has been
+in its current list. It reads `GET /v1/tasks/:taskId/state-history`, and only when the person opens the view. All does
+not repeat the moves, because the history already says "moved from A to B". `formatTimeInState` writes the durations. Entries older than the ticket references (plain-text messages) are not in
 this stream; they remain in the board activity.
 
 ## Kiki (AI agent in comments)

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AtSign, Check, MessageSquare, Send, Sparkles, Trash2, Undo2 } from "lucide-react";
+import { ArrowRight, AtSign, Check, MessageSquare, Send, Sparkles, Trash2, Undo2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es, enUS } from "date-fns/locale";
 import { toast } from "sonner";
@@ -9,7 +9,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { FormattedLogMessage } from "@/components/Shared/FormattedLogMessage";
 import type { ApiActivityLog } from "@/lib/api/types";
-import { buildStream, mergeHistoryPage, STREAM_FILTERS, type StreamFilter } from "@/lib/ticketActivityStream";
+import { buildStream, formatTimeInState, mergeHistoryPage, STREAM_FILTERS, type StreamFilter } from "@/lib/ticketActivityStream";
 import { TYPE_ICON } from "../BoardActivity/BoardActivity.constants";
 import { mentionHandle } from "@/lib/mentions";
 import { CommentItem, TaskCommentsProps } from "./TaskComments.types";
@@ -27,6 +27,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 type Candidate = { key: string; handle: string; agent?: boolean };
+
+/** One move of the ticket between lists, as `GET /v1/tasks/:id/state-history` gives it. */
+type Transition = {
+  id: string;
+  fromListTitle: string | null;
+  toListTitle: string;
+  movedByName: string | null;
+  durationMs: number | null;
+  transitionedAt: string;
+};
 
 // Kiki lleva su propio color (violeta) para que se distinga de las personas aunque el acento del usuario
 // sea gris. Es independiente del acento y del estilo de la interfaz.
@@ -108,6 +118,8 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loadingEarlier, setLoadingEarlier] = useState(false);
   const [filter, setFilter] = useState<StreamFilter>("all");
+  // Only fetched when the person opens the Transitions view.
+  const [transitions, setTransitions] = useState<Transition[] | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -176,7 +188,34 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
     }
   };
 
-  const stream = useMemo(() => buildStream(comments, history, filter), [comments, history, filter]);
+  useEffect(() => {
+    if (filter !== "transitions" || transitions !== null) return;
+    let cancelled = false;
+    apiFetch(`/api/tasks/${taskId}/state-history`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { transitions?: Transition[] } | null) => {
+        if (!cancelled) setTransitions(data && Array.isArray(data.transitions) ? data.transitions : []);
+      })
+      .catch(() => {
+        if (!cancelled) setTransitions([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [filter, transitions, taskId]);
+
+  const stream = useMemo(() => buildStream(comments, history, filter, transitions ?? []), [comments, history, filter, transitions]);
+
+  const durationLabels = useMemo(
+    () => ({ day: t("durationDay"), hour: t("durationHour"), minute: t("durationMinute"), underMinute: t("durationUnderMinute") }),
+    [t],
+  );
+  // How long it has been in its current list: since the last move (unknown for a ticket that never moved).
+  const latestTransition = useMemo(
+    () => (transitions ?? []).reduce<Transition | null>((latest, move) => (!latest || Date.parse(move.transitionedAt) > Date.parse(latest.transitionedAt) ? move : latest), null),
+    [transitions],
+  );
+
 
   useEffect(() => {
     const list = listRef.current;
@@ -357,7 +396,7 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
               onClick={() => setFilter(id)}
               className="inline-flex h-7 cursor-pointer items-center rounded-full px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-checked:bg-muted aria-checked:text-foreground pointer-coarse:h-11 pointer-coarse:px-4"
             >
-              {t(id === "all" ? "streamAll" : id === "comments" ? "streamComments" : "streamHistory")}
+              {t(id === "all" ? "streamAll" : id === "comments" ? "streamComments" : id === "history" ? "streamHistory" : "streamTransitions")}
             </button>
           ))}
         </div>
@@ -380,7 +419,15 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
           <p className="m-auto py-8 text-center text-sm text-muted-foreground">{t("streamHistoryEmpty")}</p>
         )}
 
-        {!fetching && stream.length === 0 && filter !== "history" && (
+        {!fetching && filter === "transitions" && transitions === null && <CommentsSkeleton count={2} />}
+
+        {!fetching && stream.length === 0 && filter === "transitions" && transitions !== null && (
+          <p className="m-auto py-8 text-center text-sm text-muted-foreground" data-testid="transitions-empty">
+            {t("streamTransitionsEmpty")}
+          </p>
+        )}
+
+        {!fetching && stream.length === 0 && filter !== "history" && filter !== "transitions" && (
           <div className="m-auto flex max-w-60 flex-col items-center gap-2 py-8 text-center">
             <span className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground">
               <MessageSquare size={22} />
@@ -392,6 +439,35 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
 
         {!fetching &&
           stream.map((item, index) => {
+            if (item.kind === "transition") {
+              const move = item.transition as Transition;
+              const left = move.durationMs != null && move.fromListTitle ? formatTimeInState(move.durationMs, durationLabels) : null;
+              return (
+                <div key={item.key} className="mt-3 flex items-start gap-2.5 text-xs first:mt-0" data-testid="transition-item">
+                  <span aria-hidden className="grid w-7 shrink-0 place-items-center pt-0.5">
+                    <span className="grid size-5 place-items-center rounded-full bg-muted text-muted-foreground">
+                      <ArrowRight size={11} />
+                    </span>
+                  </span>
+                  <div className="min-w-0 flex-1 space-y-0.5 pt-0.5 leading-snug">
+                    <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                      {move.fromListTitle ? (
+                        <>
+                          <span className="rounded bg-muted px-1.5 py-0.5 font-medium">{move.fromListTitle}</span>
+                          <ArrowRight size={11} aria-hidden className="text-muted-foreground" />
+                        </>
+                      ) : null}
+                      <span className="rounded bg-muted px-1.5 py-0.5 font-medium">{move.toListTitle}</span>
+                    </p>
+                    <p className="text-muted-foreground">
+                      {move.movedByName ? `${move.movedByName} · ` : ""}
+                      {formatDistanceToNow(new Date(move.transitionedAt), { addSuffix: true, locale: dateFnsLocale })}
+                      {left ? ` · ${t("timeInState", { duration: left, state: move.fromListTitle ?? "" })}` : ""}
+                    </p>
+                  </div>
+                </div>
+              );
+            }
             if (item.kind === "history") {
               return (
                 <div key={item.key} className="mt-3 flex items-start gap-2.5 text-xs text-muted-foreground first:mt-0">
@@ -471,6 +547,15 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
               </div>
             );
           })}
+
+        {!fetching && filter === "transitions" && latestTransition && (
+          <p className="mt-3 rounded-md bg-muted/50 px-2.5 py-1.5 text-xs text-muted-foreground" data-testid="transitions-current">
+            {t("timeInCurrentState", {
+              state: latestTransition.toListTitle,
+              duration: formatTimeInState(Date.now() - Date.parse(latestTransition.transitionedAt), durationLabels),
+            })}
+          </p>
+        )}
 
         {waiting && (
           <div className="mt-3 flex items-center gap-2.5">
