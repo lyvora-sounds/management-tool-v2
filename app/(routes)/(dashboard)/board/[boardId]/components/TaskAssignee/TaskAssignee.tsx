@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { User, Check, X } from "lucide-react";
+import { User, Check, X, Bot } from "lucide-react";
 import {
   Popover,
   PopoverContent,
@@ -13,6 +13,8 @@ import type { BoardUser } from "../TaskCard/TaskCard.types";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { apiFetch } from "@/lib/apiClient";
+import { agentAsPerson } from "@/lib/agents";
+import { useBoardAgents } from "../BoardAgents/BoardAgentsProvider";
 
 function getInitials(name: string | null, email: string) {
   if (name)
@@ -35,7 +37,21 @@ export function TaskAssignee({
 }: Props) {
   const t = useTranslations("task");
   const tCommon = useTranslations("common");
+  const tAgents = useTranslations("agents");
+  const { agents, agentUserIds } = useBoardAgents();
   const [open, setOpen] = useState(false);
+  const assigneeIsAgent = Boolean(assignee && agentUserIds.has(assignee.id));
+  /** An agent looks like a person in the list, with a robot instead of initials. */
+  const mark = (user: BoardUser | null | undefined, className: string) =>
+    user && agentUserIds.has(user.id) ? (
+      <span aria-hidden className={className}>
+        <Bot size={12} />
+      </span>
+    ) : user ? (
+      <span aria-hidden className={className}>
+        {getInitials(user.name, user.email)}
+      </span>
+    ) : null;
 
   const selectUser = async (user: BoardUser | null) => {
     // If clicked the already assigned user, unassign
@@ -54,15 +70,11 @@ export function TaskAssignee({
     if (!assignee) return null;
     return (
       <div className="flex items-center gap-1.5 border rounded-md px-2 py-1 h-8 bg-muted/40 text-xs">
-        <div
-          title={assignee.name ?? assignee.email}
-          className="w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-medium flex items-center justify-center"
-        >
-          {getInitials(assignee.name, assignee.email)}
-        </div>
+        {mark(assignee, "w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-medium flex items-center justify-center")}
         <span className="truncate max-w-28 font-medium">
           {assignee.name ?? assignee.email}
         </span>
+        {assigneeIsAgent && <span className="rounded bg-violet-500/15 px-1 text-xs font-semibold text-violet-700 dark:text-violet-300">{tAgents("badge")}</span>}
       </div>
     );
   }
@@ -80,12 +92,9 @@ export function TaskAssignee({
               <User size={14} className={assignee ? "text-primary" : "text-muted-foreground"} />
               <span>{assignee ? t("assigned") : t("assign")}</span>
               {assignee && (
-                <div
-                  title={assignee.name ?? assignee.email}
-                  className="w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold flex items-center justify-center -mr-1"
-                >
-                  {getInitials(assignee.name, assignee.email)}
-                </div>
+                <span title={assignee.name ?? assignee.email} className="-mr-1 inline-flex">
+                  {mark(assignee, "w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold flex items-center justify-center")}
+                </span>
               )}
             </Button>
           }
@@ -142,6 +151,36 @@ export function TaskAssignee({
                 </button>
               );
             })}
+            {agents.length > 0 && (
+              <>
+                <p className="px-2 pt-2 pb-0.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground" data-testid="assignee-agents-heading">
+                  {tAgents("groupTitle")}
+                </p>
+                {agents.map((agent) => {
+                  const person = agentAsPerson(agent);
+                  const isSelected = assignee?.id === person.id;
+                  return (
+                    <button
+                      key={agent.id}
+                      onClick={() => selectUser(person)}
+                      className={cn(
+                        "flex items-center justify-between rounded-md px-2 py-1.5 hover:bg-muted transition-colors w-full text-left cursor-pointer",
+                        isSelected && "bg-primary/10 text-primary font-medium"
+                      )}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span aria-hidden className="w-6 h-6 rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-300 flex items-center justify-center shrink-0">
+                          <Bot size={13} />
+                        </span>
+                        <p className="text-xs truncate">{agent.name}</p>
+                        <span className="rounded bg-violet-500/15 px-1 text-xs font-semibold text-violet-700 dark:text-violet-300">{tAgents("badge")}</span>
+                      </div>
+                      {isSelected && <Check size={14} className="shrink-0 text-primary" />}
+                    </button>
+                  );
+                })}
+              </>
+            )}
           </div>
         </PopoverContent>
       </Popover>
