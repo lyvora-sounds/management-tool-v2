@@ -174,6 +174,11 @@ const MIGRATED: Route[] = [
   { method: "GET", pattern: /^\/api\/integrations\/google-calendar$/, to: sameUnderV1 },
   { method: "DELETE", pattern: /^\/api\/integrations\/google-calendar$/, to: sameUnderV1 },
   ...["connect", "sync"].map((part) => ({ method: "POST", pattern: new RegExp(`^/api/integrations/google-calendar/${part}$`), to: sameUnderV1 })),
+  // Their own Google events, read-only, once they opted in: the events, the calendars to show, and turning it off.
+  { method: "GET", pattern: /^\/api\/integrations\/google-calendar\/events$/, to: sameUnderV1 },
+  { method: "GET", pattern: /^\/api\/integrations\/google-calendar\/calendars$/, to: sameUnderV1 },
+  { method: "PUT", pattern: /^\/api\/integrations\/google-calendar\/calendars$/, to: sameUnderV1 },
+  { method: "DELETE", pattern: /^\/api\/integrations\/google-calendar\/read-events$/, to: sameUnderV1 },
 
   // AI (the caller's own key) and personal settings
   ...["parse", "improve", "transcribe"].map((part) => ({ method: "POST", pattern: new RegExp(`^/api/ai/${part}$`), to: sameUnderV1 })),

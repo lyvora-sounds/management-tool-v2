@@ -3,6 +3,7 @@ import {
   filterByKinds,
   kindsQueryParam,
   normalizeCalendarEvent,
+  normalizeGoogleEvent,
   normalizeCalendarTask,
   type CalendarEventItem,
   type CalendarItem,
@@ -133,6 +134,29 @@ export async function fetchCalendarEvents(options: {
     for (const row of data) {
       if (!row || typeof row !== "object") continue;
       const item = normalizeCalendarEvent(row as Record<string, unknown>);
+      if (item) out.push(item);
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * The person's own Google events in [from, to], when they opted in (the caller checks `readEvents` first). Anything
+ * that goes wrong, Google down included, leaves the calendar as it was: it only adds items.
+ */
+export async function fetchGoogleCalendarEvents(range: { from: Date; to: Date }): Promise<CalendarEventItem[]> {
+  try {
+    const params = new URLSearchParams({ from: range.from.toISOString(), to: range.to.toISOString() });
+    const res = await apiFetch(`/api/integrations/google-calendar/events?${params.toString()}`, { cache: "no-store" });
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (!Array.isArray(data)) return [];
+    const out: CalendarEventItem[] = [];
+    for (const row of data) {
+      if (!row || typeof row !== "object") continue;
+      const item = normalizeGoogleEvent(row as Record<string, unknown>);
       if (item) out.push(item);
     }
     return out;

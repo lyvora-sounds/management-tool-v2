@@ -279,6 +279,8 @@ export function mergeCalendarFilterOptions(
 
   for (const item of items) {
     if (isEventItem(item)) {
+      // A Google event has no owner or guests of its own.
+      if (item.source === "google") continue;
       upsertPerson(
         item.owner.id,
         item.owner.name?.trim() || item.owner.email,
