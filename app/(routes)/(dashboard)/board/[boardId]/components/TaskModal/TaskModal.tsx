@@ -104,6 +104,7 @@ import type { BoardUser, TaskCollaborator } from "../TaskCard/TaskCard.types";
 import { TaskModalProps } from "./TaskModal.types";
 import { toast } from "sonner";
 import { TaskDevelopment } from "./TaskDevelopment";
+import { TaskFollow } from "./TaskFollow";
 import { TaskStateAge } from "./TaskStateAge";
 import { FieldGroupToggle, useFieldGroups } from "./fieldGroups";
 import { formatTicketDescriptionHtml } from "@/lib/ticketDescriptionHtml";
@@ -1074,6 +1075,7 @@ export function TaskModal({
 
             {/* Actions: Share + Task navigation */}
             <div className="flex items-center gap-2 shrink-0">
+              <TaskFollow taskId={currentTask.id} />
               <TaskDevelopment taskId={currentTask.id} />
               {/* Collapse or expand the comments panel (wide screens; on phones comments are a tab) */}
               <Tooltip>

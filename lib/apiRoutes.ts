@@ -168,6 +168,8 @@ const MIGRATED: Route[] = [
   ...["repositories", "branches"].map((part) => ({ method: "GET", pattern: new RegExp(`^/api/organizations/[^/]+/github/${part}$`), to: sameUnderV1 })),
   ...["install", "finish", "choose"].map((part) => ({ method: "POST", pattern: new RegExp(`^/api/organizations/[^/]+/github/${part}$`), to: sameUnderV1 })),
   { method: "GET", pattern: /^\/api\/tasks\/[^/]+\/development$/, to: sameUnderV1 },
+  // Following a ticket: anyone who can read its board.
+  ...["GET", "PUT", "DELETE"].map((method) => ({ method, pattern: /^\/api\/tasks\/[^/]+\/follow$/, to: sameUnderV1 })),
 
   // Google Calendar: the caller's own connection. The browser goes to Google and comes back to the API's callback,
   // which sends it to Settings, so that step is not called from here.
