@@ -21,6 +21,7 @@ import { TaskCustomFields, type EmptyCustomField } from "@/app/(routes)/(dashboa
 import { TaskStateAge } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskStateAge";
 import { FieldGroupToggle, useFieldGroups } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/fieldGroups";
 import { TaskFollow } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskFollow";
+import { TaskWorklogs } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskComments/TaskWorklogs";
 import { TaskDevelopment } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskDevelopment";
 import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAttachments/TaskAttachments";
 import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetBar";
@@ -1049,6 +1050,18 @@ export function TaskFollowStory() {
       <div style={{ padding: 24 }}>
         <TaskFollow taskId="task-1" />
       </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function TaskWorklogsStory({ canEdit = true, canManage = false }: { canEdit?: boolean; canManage?: boolean }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardAccessProvider canEdit={canEdit}>
+        <div style={{ padding: 24, width: 360 }}>
+          <TaskWorklogs taskId="task-1" ownUserId="u1" canManage={canManage} />
+        </div>
+      </BoardAccessProvider>
     </NextIntlClientProvider>
   );
 }

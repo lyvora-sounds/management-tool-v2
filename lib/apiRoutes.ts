@@ -168,6 +168,9 @@ const MIGRATED: Route[] = [
   ...["repositories", "branches"].map((part) => ({ method: "GET", pattern: new RegExp(`^/api/organizations/[^/]+/github/${part}$`), to: sameUnderV1 })),
   ...["install", "finish", "choose"].map((part) => ({ method: "POST", pattern: new RegExp(`^/api/organizations/[^/]+/github/${part}$`), to: sameUnderV1 })),
   { method: "GET", pattern: /^\/api\/tasks\/[^/]+\/development$/, to: sameUnderV1 },
+  // Time logged on a ticket.
+  ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/tasks\/[^/]+\/worklogs$/, to: sameUnderV1 })),
+  ...["PATCH", "DELETE"].map((method) => ({ method, pattern: /^\/api\/worklogs\/[^/]+$/, to: sameUnderV1 })),
   // Following a ticket: anyone who can read its board.
   ...["GET", "PUT", "DELETE"].map((method) => ({ method, pattern: /^\/api\/tasks\/[^/]+\/follow$/, to: sameUnderV1 })),
 
