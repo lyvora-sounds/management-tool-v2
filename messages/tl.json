@@ -1490,7 +1490,15 @@
     "peekHintClose": "isara",
     "summaryNoKey": "Maaaring ibuod ni Kiki ang ticket na ito kapag naka-on na siya.",
     "summaryTurnOn": "I-on si Kiki",
-    "kikiButton": "Kiki"
+    "kikiButton": "Kiki",
+    "streamTransitions": "Mga paglipat",
+    "streamTransitionsEmpty": "Wala pang paglipat ng listahan ang tickets na ito.",
+    "timeInState": "{duration} sa {state}",
+    "timeInCurrentState": "Nasa {state} sa loob ng {duration}",
+    "durationDay": "d",
+    "durationHour": "h",
+    "durationMinute": "m",
+    "durationUnderMinute": "wala pang isang minuto"
   },
   "members": {
     "title": "Mga member ng board",

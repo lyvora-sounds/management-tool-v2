@@ -99,3 +99,49 @@ test("a long history is paged: the button brings the older entries", async ({ mo
   await expect(page.getByText(/Ana moved/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Show earlier history" })).toHaveCount(0);
 });
+
+test("Transitions lists only the moves between lists, with how long it stayed in each, and what it is in now", async ({ mount, page }) => {
+  await mockComments(page, comments);
+  await mockActivity(page, [{ entries: [logEntry("h1", "2026-11-20T09:00:00.000Z", "Ana")], nextCursor: null }]);
+  const calls: string[] = [];
+  const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+  await page.route("https://api.test/v1/tasks/task-1/state-history", (route) => {
+    calls.push(route.request().url());
+    return route.fulfill({
+      headers: { "access-control-allow-origin": "*" },
+      json: {
+        // The API gives no promised order.
+        transitions: [
+          { id: "m2", fromListTitle: "In progress", toListTitle: "Done", movedByName: "Luis", durationMs: 50 * 3_600_000, transitionedAt: hoursAgo(2) },
+          { id: "m1", fromListTitle: "To do", toListTitle: "In progress", movedByName: "Ana", durationMs: 5 * 3_600_000 + 20 * 60_000, transitionedAt: hoursAgo(52) },
+        ],
+      },
+    });
+  });
+  await mount(<TaskCommentsStory />);
+
+  await expect(page.getByText("Second")).toBeVisible();
+  // Not fetched until the person asks for the view.
+  expect(calls).toHaveLength(0);
+  await page.getByRole("radio", { name: "Transitions" }).click();
+  const items = page.getByTestId("transition-item");
+  await expect(items).toHaveCount(2);
+  await expect(items.nth(0)).toContainText("To do");
+  await expect(items.nth(0)).toContainText("5h 20m in To do");
+  await expect(items.nth(1)).toContainText("Done");
+  await expect(items.nth(1)).toContainText("2d 2h in In progress");
+  await expect(page.getByTestId("transitions-current")).toContainText("In Done for 2h");
+  await expect(page.getByText("Second")).toHaveCount(0);
+  expect(calls).toHaveLength(1);
+});
+
+test("Transitions says so when the ticket never moved", async ({ mount, page }) => {
+  await mockComments(page, comments);
+  await mockActivity(page, [{ entries: [logEntry("h1", "2026-11-20T09:00:00.000Z", "Ana")], nextCursor: null }]);
+  await page.route("https://api.test/v1/tasks/task-1/state-history", (route) =>
+    route.fulfill({ json: { transitions: [] }, headers: { "access-control-allow-origin": "*" } }),
+  );
+  await mount(<TaskCommentsStory />);
+  await page.getByRole("radio", { name: "Transitions" }).click();
+  await expect(page.getByTestId("transitions-empty")).toContainText("has not moved between lists yet");
+});

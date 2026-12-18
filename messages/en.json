@@ -1490,7 +1490,15 @@
     "peekHintClose": "close",
     "summaryNoKey": "Kiki can summarize this ticket once it is turned on.",
     "summaryTurnOn": "Turn on Kiki",
-    "kikiButton": "Kiki"
+    "kikiButton": "Kiki",
+    "streamTransitions": "Transitions",
+    "streamTransitionsEmpty": "This ticket has not moved between lists yet.",
+    "timeInState": "{duration} in {state}",
+    "timeInCurrentState": "In {state} for {duration}",
+    "durationDay": "d",
+    "durationHour": "h",
+    "durationMinute": "m",
+    "durationUnderMinute": "under a minute"
   },
   "members": {
     "title": "Board members",

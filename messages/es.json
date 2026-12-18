@@ -1490,7 +1490,15 @@
     "peekHintClose": "cerrar",
     "summaryNoKey": "Kiki puede resumir este ticket cuando esté activado.",
     "summaryTurnOn": "Activar Kiki",
-    "kikiButton": "Kiki"
+    "kikiButton": "Kiki",
+    "streamTransitions": "Transiciones",
+    "streamTransitionsEmpty": "Este ticket aún no ha cambiado de lista.",
+    "timeInState": "{duration} en {state}",
+    "timeInCurrentState": "En {state} desde hace {duration}",
+    "durationDay": "d",
+    "durationHour": "h",
+    "durationMinute": "min",
+    "durationUnderMinute": "menos de un minuto"
   },
   "members": {
     "title": "Miembros del tablero",
