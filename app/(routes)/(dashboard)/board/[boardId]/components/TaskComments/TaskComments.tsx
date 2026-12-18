@@ -16,6 +16,7 @@ import { CommentItem, TaskCommentsProps } from "./TaskComments.types";
 import { AGENT_RUN_CHANGED_EVENT, ASK_KIKI_EVENT } from "./TaskComments.constants";
 import { CommentsSkeleton } from "@/components/skeletons";
 import { useBoardAccess } from "../BoardAccess";
+import { TaskWorklogs } from "./TaskWorklogs";
 import { FieldGroupInfoHint } from "../FieldGroupInfoHint/FieldGroupInfoHint";
 import { apiFetch } from "@/lib/apiClient";
 import {
@@ -99,7 +100,7 @@ function CommentText({ content, handles }: { content: string; handles: string[] 
   return <>{parts}</>;
 }
 
-export function TaskComments({ taskId, members = [], onCountChange }: TaskCommentsProps) {
+export function TaskComments({ taskId, members = [], onCountChange, ownUserId, canManage = false }: TaskCommentsProps) {
   const { canEdit } = useBoardAccess();
   const t = useTranslations("task");
   const locale = useLocale();
@@ -117,7 +118,10 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
   const [history, setHistory] = useState<ApiActivityLog[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loadingEarlier, setLoadingEarlier] = useState(false);
-  const [filter, setFilter] = useState<StreamFilter>("all");
+  const [view, setView] = useState<StreamFilter | "worklogs">("all");
+  // Worklogs are their own panel; the stream behind them reads as All.
+  const filter: StreamFilter = view === "worklogs" ? "all" : view;
+  const setFilter = setView;
   // Only fetched when the person opens the Transitions view.
   const [transitions, setTransitions] = useState<Transition[] | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -394,22 +398,27 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
   return (
     <div className="flex h-full min-h-0 flex-col">
       {history.length > 0 && (
-        <div role="radiogroup" aria-label={t("streamFilter")} className="flex shrink-0 gap-1 border-b px-3 py-2">
-          {STREAM_FILTERS.map((id) => (
+        <div role="radiogroup" aria-label={t("streamFilter")} className="flex shrink-0 gap-1 overflow-x-auto border-b px-3 py-2">
+          {[...STREAM_FILTERS, "worklogs" as const].map((id) => (
             <button
               key={id}
               type="button"
               role="radio"
-              aria-checked={filter === id}
+              aria-checked={view === id}
               onClick={() => setFilter(id)}
               className="inline-flex h-7 cursor-pointer items-center rounded-full px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-checked:bg-muted aria-checked:text-foreground pointer-coarse:h-11 pointer-coarse:px-4"
             >
-              {t(id === "all" ? "streamAll" : id === "comments" ? "streamComments" : id === "history" ? "streamHistory" : "streamTransitions")}
+              {t(id === "all" ? "streamAll" : id === "comments" ? "streamComments" : id === "history" ? "streamHistory" : id === "transitions" ? "streamTransitions" : "streamWorklogs")}
             </button>
           ))}
         </div>
       )}
-      <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4 py-4">
+      {view === "worklogs" && (
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4">
+          <TaskWorklogs taskId={taskId} ownUserId={ownUserId} canManage={canManage} />
+        </div>
+      )}
+      <div ref={listRef} className={cn("flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4 py-4", view === "worklogs" && "hidden")}>
         {fetching && <CommentsSkeleton count={3} />}
 
         {!fetching && nextCursor && filter !== "comments" && (
@@ -573,7 +582,7 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
         )}
       </div>
 
-      {canEdit && (
+      {canEdit && view !== "worklogs" && (
         <div className="relative border-t bg-background/60 p-2">
           {pickerOpen && (
             <ul

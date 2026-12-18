@@ -129,3 +129,7 @@ tool refresh after deployment.
 ## Following a ticket
 
 The header of the open ticket has a **Follow** button with the number of followers (`TaskFollow`, `GET/PUT/DELETE /api/tasks/:id/follow`). Anyone who can read the board may follow, a viewer included; the button answers at once and goes back if the API refuses. A follower gets the ticket's comment notifications while they can still open the board, and being @mentioned in a comment follows the ticket. The list of tickets a person follows is not built yet.
+
+## Worklogs
+
+The comments panel of the ticket has a **Worklogs** view next to All, Comments, History and Transitions (`TaskWorklogs`, `GET/POST /api/tasks/:id/worklogs`, `PATCH/DELETE /api/worklogs/:id`). It shows the total and the entries, and a form logs time: what the person types is read by `parseDuration` (`90`, `45m`, `1.5h`, `1h 30m`, `1:30`; 1 minute to 24 hours), the day starts as today on their own clock and the note is optional. Editors change their own entries and a board administrator anyone's (the API enforces it; the buttons only follow it); a viewer sees the entries and no form. Each write appears in the board's activity (`activity.worklog*`). Not built yet: the total among the ticket's properties, a timer, and totals per person in board metrics.

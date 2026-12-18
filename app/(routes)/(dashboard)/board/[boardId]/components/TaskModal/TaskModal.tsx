@@ -1819,6 +1819,8 @@ export function TaskModal({
                 taskId={currentTask.id}
                 members={[...boardUsers, ...agents.map(agentAsPerson)]}
                 onCountChange={handleCountChange}
+                ownUserId={ownUserId ?? undefined}
+                canManage={canManage}
               />
             </div>
           </div>
