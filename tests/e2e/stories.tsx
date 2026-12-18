@@ -20,6 +20,7 @@ import { AddPropertyMenu } from "@/app/(routes)/(dashboard)/board/[boardId]/comp
 import { TaskCustomFields, type EmptyCustomField } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCustomFields/TaskCustomFields";
 import { TaskStateAge } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskStateAge";
 import { FieldGroupToggle, useFieldGroups } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/fieldGroups";
+import { TaskFollow } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskFollow";
 import { TaskDevelopment } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskDevelopment";
 import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAttachments/TaskAttachments";
 import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetBar";
@@ -1039,5 +1040,15 @@ export function FieldGroupsStory() {
       </div>
       <button type="button" onClick={groups.openAll}>Reach a control</button>
     </div>
+  );
+}
+
+export function TaskFollowStory() {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div style={{ padding: 24 }}>
+        <TaskFollow taskId="task-1" />
+      </div>
+    </NextIntlClientProvider>
   );
 }

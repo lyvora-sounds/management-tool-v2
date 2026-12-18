@@ -125,3 +125,7 @@ journaled across all affected tickets; reverts check nested state for later
 edits. System IDs/timestamps and calendar integration IDs remain read-only.
 See `mcp/README.md` for request shapes, upload limits, retained blobs and client
 tool refresh after deployment.
+
+## Following a ticket
+
+The header of the open ticket has a **Follow** button with the number of followers (`TaskFollow`, `GET/PUT/DELETE /api/tasks/:id/follow`). Anyone who can read the board may follow, a viewer included; the button answers at once and goes back if the API refuses. A follower gets the ticket's comment notifications while they can still open the board, and being @mentioned in a comment follows the ticket. The list of tickets a person follows is not built yet.
