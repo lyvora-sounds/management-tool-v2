@@ -18,6 +18,8 @@ import { PRIORITIES } from "@/app/(routes)/(dashboard)/board/[boardId]/component
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AddPropertyMenu } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/AddPropertyMenu";
 import { TaskCustomFields, type EmptyCustomField } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCustomFields/TaskCustomFields";
+import { TaskStateAge } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskStateAge";
+import { FieldGroupToggle, useFieldGroups } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/fieldGroups";
 import { TaskDevelopment } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskDevelopment";
 import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAttachments/TaskAttachments";
 import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetBar";
@@ -1016,5 +1018,26 @@ export function McpSettingsStory() {
         <McpSettings />
       </div>
     </NextIntlClientProvider>
+  );
+}
+
+export function TaskStateAgeStory({ listId = "list-1" }: { listId?: string }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <TaskStateAge taskId="task-1" listId={listId} />
+    </NextIntlClientProvider>
+  );
+}
+
+export function FieldGroupsStory() {
+  const groups = useFieldGroups();
+  return (
+    <div style={{ padding: 24 }}>
+      <FieldGroupToggle id="g-details" label="Details" open={groups.isOpen("details")} onToggle={() => groups.toggle("details")} />
+      <div style={{ display: groups.isOpen("details") ? "block" : "none" }}>
+        <button type="button">Priority</button>
+      </div>
+      <button type="button" onClick={groups.openAll}>Reach a control</button>
+    </div>
   );
 }

@@ -33,3 +33,18 @@ test("nothing is drawn while the ticket has no development data", async ({ mount
   await mount(<TaskBranchStory />);
   await expect(page.getByRole("button", { name: "Branch" })).toHaveCount(0);
 });
+
+test("the menu copies the branch name on its own, taken from the command", async ({ mount, page }) => {
+  await mockDevelopment(page, {
+    connected: true,
+    ticketKey: "KI-7",
+    command: "git checkout -b KI-7-fix-it origin/main",
+    branches: [],
+  });
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await mount(<TaskBranchStory />);
+
+  await page.getByRole("button", { name: "Branch" }).click();
+  await page.getByRole("menuitem", { name: /Copy branch name/ }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("KI-7-fix-it");
+});

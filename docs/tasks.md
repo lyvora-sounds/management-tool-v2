@@ -81,6 +81,10 @@ Every origin of the linked tickets is a path origin (`ORIGEN`), including an arc
 
 ## Relations
 
+### Property groups, time in status and branch name
+
+The open ticket's properties sit in three groups (Placement, Details, People). Each heading is a button that closes and opens its group; the choice is remembered on that device (`localStorage` key `kiki:ticket-field-groups`), groups start open, and a one-letter shortcut or the "Add property" menu opens them all so the control it aims at can take focus. Next to the status, `TaskStateAge` shows how long the ticket has been in its current list (since its last move in `GET /v1/tasks/:id/state-history`; nothing for a ticket that never moved). The branch menu in the header (`TaskDevelopment`) copies the branch name on its own, taken from the command `GET /v1/tasks/:id/development` returns.
+
 A ticket can be linked to other tickets of its board (`kiki-api` `docs/relations.md`): **blocks**, **depends on** (the same link seen from the other end), **relates to** and **duplicates**. `TaskRelations` draws them in the open ticket as one more property, between the property groups and the "Add property" button.
 
 - **Add property:** Relations is offered while the ticket has none; once it has some, the group is always drawn. A viewer sees the chips and no controls, and an empty Relations is never drawn for them.
