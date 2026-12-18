@@ -180,6 +180,12 @@ const MIGRATED: Route[] = [
   { method: "PUT", pattern: /^\/api\/integrations\/google-calendar\/calendars$/, to: sameUnderV1 },
   { method: "DELETE", pattern: /^\/api\/integrations\/google-calendar\/read-events$/, to: sameUnderV1 },
 
+  // Agents: the AI a person connects to a board as a teammate, and the runs it was given (KI-00099).
+  ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/boards\/[^/]+\/agents$/, to: sameUnderV1 })),
+  ...["PATCH", "DELETE"].map((method) => ({ method, pattern: /^\/api\/agents\/[^/]+$/, to: sameUnderV1 })),
+  { method: "GET", pattern: /^\/api\/tasks\/[^/]+\/runs$/, to: sameUnderV1 },
+  ...["stop", "reply"].map((part) => ({ method: "POST", pattern: new RegExp(`^/api/runs/[^/]+/${part}$`), to: sameUnderV1 })),
+
   // AI (the caller's own key) and personal settings
   ...["parse", "improve", "transcribe"].map((part) => ({ method: "POST", pattern: new RegExp(`^/api/ai/${part}$`), to: sameUnderV1 })),
   { method: "POST", pattern: /^\/api\/settings\/ai\/test$/, to: sameUnderV1 },

@@ -13,7 +13,7 @@ import { buildStream, formatTimeInState, mergeHistoryPage, STREAM_FILTERS, type 
 import { TYPE_ICON } from "../BoardActivity/BoardActivity.constants";
 import { mentionHandle } from "@/lib/mentions";
 import { CommentItem, TaskCommentsProps } from "./TaskComments.types";
-import { ASK_KIKI_EVENT } from "./TaskComments.constants";
+import { AGENT_RUN_CHANGED_EVENT, ASK_KIKI_EVENT } from "./TaskComments.constants";
 import { CommentsSkeleton } from "@/components/skeletons";
 import { useBoardAccess } from "../BoardAccess";
 import { FieldGroupInfoHint } from "../FieldGroupInfoHint/FieldGroupInfoHint";
@@ -148,6 +148,14 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
   const pickerOpen = canEdit && suggestions.length > 0;
   const selected = Math.min(activeIndex, Math.max(suggestions.length - 1, 0));
 
+  // An agent working on this ticket writes comments and history of its own: read them again when its run moves.
+  const [refreshTick, setRefreshTick] = useState(0);
+  useEffect(() => {
+    const onChange = () => setRefreshTick((tick) => tick + 1);
+    window.addEventListener(AGENT_RUN_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(AGENT_RUN_CHANGED_EVENT, onChange);
+  }, []);
+
   useEffect(() => {
     apiFetch(`/api/tasks/${taskId}/comments`)
       .then((r) => r.json())
@@ -156,7 +164,7 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
         setFetching(false);
       })
       .catch(() => setFetching(false));
-  }, [taskId]);
+  }, [taskId, refreshTick]);
 
   useEffect(() => {
     let cancelled = false;
@@ -171,7 +179,7 @@ export function TaskComments({ taskId, members = [], onCountChange }: TaskCommen
     return () => {
       cancelled = true;
     };
-  }, [taskId]);
+  }, [taskId, refreshTick]);
 
   const loadEarlier = async () => {
     if (!nextCursor || loadingEarlier) return;

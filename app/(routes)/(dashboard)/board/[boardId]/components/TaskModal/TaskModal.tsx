@@ -79,6 +79,9 @@ import {
 } from "../TaskAttachments/TaskAttachments";
 import { TaskDescriptionEditor } from "../TaskDescriptionEditor/TaskDescriptionEditor";
 import { TaskAssignee } from "../TaskAssignee/TaskAssignee";
+import { TaskAgentRuns } from "../TaskAgentRuns/TaskAgentRuns";
+import { useBoardAgents } from "../BoardAgents/BoardAgentsProvider";
+import { agentAsPerson } from "@/lib/agents";
 import { TaskCollaborators } from "../TaskCollaborators/TaskCollaborators";
 import { TaskQa } from "../TaskQa/TaskQa";
 import { TaskCodeReviewer } from "../TaskCodeReviewer/TaskCodeReviewer";
@@ -165,6 +168,7 @@ export function TaskModal({
   boardQuarters = [],
 }: TaskModalProps) {
   const { canEdit, boardKey } = useBoardAccess();
+  const { agents } = useBoardAgents();
   const locale = useLocale();
   const t = useTranslations("task");
   const tBoard = useTranslations("board");
@@ -1800,6 +1804,8 @@ export function TaskModal({
                 )}
               </div>
 
+              <TaskAgentRuns taskId={currentTask.id} canEdit={canEdit} reloadKey={assignee?.id ?? null} />
+
               <TaskSubtasks taskId={currentTask.id} listId={currentListId} />
             </div>
 
@@ -1812,7 +1818,7 @@ export function TaskModal({
             >
               <TaskComments
                 taskId={currentTask.id}
-                members={boardUsers}
+                members={[...boardUsers, ...agents.map(agentAsPerson)]}
                 onCountChange={handleCountChange}
               />
             </div>
