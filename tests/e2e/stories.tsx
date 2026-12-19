@@ -22,6 +22,7 @@ import { TaskStateAge } from "@/app/(routes)/(dashboard)/board/[boardId]/compone
 import { FieldGroupToggle, useFieldGroups } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/fieldGroups";
 import { TaskFollow } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskFollow";
 import { TaskWorklogs } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskComments/TaskWorklogs";
+import { BoardLibrary } from "@/app/(routes)/(dashboard)/dashboard/components/boards/BoardLibrary/BoardLibrary";
 import { TaskDevelopment } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskDevelopment";
 import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAttachments/TaskAttachments";
 import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetBar";
@@ -1062,6 +1063,17 @@ export function TaskWorklogsStory({ canEdit = true, canManage = false }: { canEd
           <TaskWorklogs taskId="task-1" ownUserId="u1" canManage={canManage} />
         </div>
       </BoardAccessProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+export function BoardLibraryStory() {
+  const stats = ["b1", "b2"].map((id) => ({ id, title: id, color: null, updatedAt: new Date("2026-12-01T00:00:00Z"), isOwner: true, totalTasks: 4, completedTasks: 1, totalLists: 3 }));
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div style={{ padding: 24 }}>
+        <BoardLibrary stats={stats} />
+      </div>
     </NextIntlClientProvider>
   );
 }

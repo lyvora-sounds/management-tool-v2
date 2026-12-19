@@ -11,4 +11,9 @@ export interface BoardWithStats {
 
 export interface BoardCardProps {
   board: BoardWithStats;
+  /** The star of the Library; without a handler there is no star. */
+  favorite?: boolean;
+  isPrivate?: boolean;
+  onToggleFavorite?: (id: string, favorite: boolean) => void;
+  onDeleted?: (id: string) => void;
 }
