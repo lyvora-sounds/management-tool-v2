@@ -43,6 +43,10 @@ const MIGRATED: Route[] = [
   { method: "POST", pattern: /^\/api\/boards\/createBoard$/, to: () => "/v1/boards" },
   { method: "PATCH", pattern: /^\/api\/boards\/updateBoard\/[^/]+$/, to: (p) => `/v1/boards/${id(p)}` },
   { method: "DELETE", pattern: /^\/api\/boards\/deleteBoard\/[^/]+$/, to: (p) => `/v1/boards/${id(p)}` },
+  // The boards Library: a list per tab, stars and the last opened time.
+  { method: "GET", pattern: /^\/api\/boards\/library$/, to: sameUnderV1 },
+  ...["PUT", "DELETE"].map((method) => ({ method, pattern: /^\/api\/boards\/[^/]+\/favorite$/, to: sameUnderV1 })),
+  { method: "POST", pattern: /^\/api\/boards\/[^/]+\/visit$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/boards\/[^/]+\/activity$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/boards\/[^/]+\/links$/, to: sameUnderV1 },
   { method: "PUT", pattern: /^\/api\/boards\/[^/]+\/links$/, to: sameUnderV1 },

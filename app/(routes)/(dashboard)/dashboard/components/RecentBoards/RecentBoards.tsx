@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Clock, LayoutDashboard } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { apiFetch } from "@/lib/apiClient";
 import { Board, RecentBoardsProps } from "./RecentBoards.types";
 
 const STORAGE_KEY = "recent_boards";
+const SHOWN = 4;
 
 export function RecentBoards({ boards }: RecentBoardsProps) {
   const t = useTranslations("dashboard");
@@ -14,16 +16,27 @@ export function RecentBoards({ boards }: RecentBoardsProps) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const t = setTimeout(() => {
+    let cancelled = false;
+    const stored = (): string[] => {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        setRecentIds(raw ? JSON.parse(raw) : []);
+        return raw ? JSON.parse(raw) : [];
       } catch {
-        setRecentIds([]);
+        return [];
       }
-      setMounted(true);
-    }, 0);
-    return () => clearTimeout(t);
+    };
+    // What the account remembers; the browser's copy when the API cannot answer or has nothing yet.
+    apiFetch("/api/boards/library?tab=recent")
+      .then(async (response) => (response.ok ? ((await response.json()) as { id: string }[]) : []))
+      .catch(() => [] as { id: string }[])
+      .then((boards) => {
+        if (cancelled) return;
+        setRecentIds(boards.length > 0 ? boards.slice(0, SHOWN).map((board) => board.id) : stored());
+        setMounted(true);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   if (!mounted) return null;
