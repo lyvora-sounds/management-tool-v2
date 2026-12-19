@@ -53,6 +53,15 @@ function TaskDevelopmentBody({ taskId }: { taskId: string }) {
 
   if (!data) return null;
 
+  // The command is `git checkout -b <branch> origin/<base>`: the name is what people paste into their own commands.
+  const branchName = data.command?.match(/checkout -b (\S+)/)?.[1] ?? null;
+  const copyName = async () => {
+    if (!branchName) return;
+    const copied = await copyToClipboard(branchName);
+    if (copied) toast.success(t("developmentNameCopied"));
+    else toast.error(t("developmentCopyError"));
+  };
+
   const copy = async () => {
     if (!data.command) return;
     const copied = await copyToClipboard(data.command);
@@ -87,6 +96,15 @@ function TaskDevelopmentBody({ taskId }: { taskId: string }) {
             <span className="flex min-w-0 flex-col">
               <span>{t("developmentCopy")}</span>
               <code className="truncate font-mono text-xs text-muted-foreground">{data.command}</code>
+            </span>
+          </DropdownMenuItem>
+        )}
+        {branchName && (
+          <DropdownMenuItem onClick={copyName} className="cursor-pointer gap-2 pointer-coarse:min-h-11">
+            <GitBranch size={14} className="shrink-0 text-muted-foreground" aria-hidden />
+            <span className="flex min-w-0 flex-col">
+              <span>{t("developmentCopyName")}</span>
+              <code className="truncate font-mono text-xs text-muted-foreground">{branchName}</code>
             </span>
           </DropdownMenuItem>
         )}

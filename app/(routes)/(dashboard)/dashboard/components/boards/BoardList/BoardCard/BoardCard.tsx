@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MoreHorizontal, ExternalLink, Pencil, Trash2, Users } from "lucide-react";
+import { MoreHorizontal, ExternalLink, Lock, Pencil, Star, Trash2, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -21,7 +21,7 @@ import { BoardCardProps } from "./BoardCard.types";
 import { ConfirmModal } from "@/components/Shared/ModalDeleteConfirmation/ModalDeleteConfirmation";
 import { apiFetch } from "@/lib/apiClient";
 
-export function BoardCard({ board }: BoardCardProps) {
+export function BoardCard({ board, favorite, isPrivate, onToggleFavorite, onDeleted }: BoardCardProps) {
   const { id, title, color, updatedAt, isOwner, totalTasks, completedTasks, totalLists } = board;
   const t = useTranslations();
   const tBoards = useTranslations("boards");
@@ -73,6 +73,7 @@ export function BoardCard({ board }: BoardCardProps) {
     const res = await apiFetch(`/api/boards/deleteBoard/${id}`, { method: "DELETE" });
     if (res.ok) {
       removeBoard(id);
+      onDeleted?.(id);
       router.refresh();
       toast.success(tBoards("deleted"));
     } else {
@@ -97,6 +98,25 @@ export function BoardCard({ board }: BoardCardProps) {
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          {isPrivate && (
+            <span role="img" aria-label={tBoards("private")} title={tBoards("private")} className={`inline-flex ${mutedTextColor}`}>
+              <Lock size={14} aria-hidden />
+            </span>
+          )}
+          {onToggleFavorite && (
+            <button
+              type="button"
+              onClick={() => onToggleFavorite(id, !favorite)}
+              aria-pressed={favorite}
+              aria-label={favorite ? tBoards("unfavorite", { title: currentTitle }) : tBoards("favorite", { title: currentTitle })}
+              title={favorite ? tBoards("unfavoriteShort") : tBoards("favoriteShort")}
+              className={`inline-flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors pointer-coarse:size-11 ${
+                hasColor ? "text-white/80 hover:bg-white/10 hover:text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              }`}
+            >
+              <Star size={15} aria-hidden className={favorite ? (hasColor ? "fill-white" : "fill-amber-400 text-amber-500") : undefined} />
+            </button>
+          )}
           {!isOwner && (
             <Badge
               variant="secondary"

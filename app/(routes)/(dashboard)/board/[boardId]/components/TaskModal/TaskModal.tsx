@@ -79,6 +79,9 @@ import {
 } from "../TaskAttachments/TaskAttachments";
 import { TaskDescriptionEditor } from "../TaskDescriptionEditor/TaskDescriptionEditor";
 import { TaskAssignee } from "../TaskAssignee/TaskAssignee";
+import { TaskAgentRuns } from "../TaskAgentRuns/TaskAgentRuns";
+import { useBoardAgents } from "../BoardAgents/BoardAgentsProvider";
+import { agentAsPerson } from "@/lib/agents";
 import { TaskCollaborators } from "../TaskCollaborators/TaskCollaborators";
 import { TaskQa } from "../TaskQa/TaskQa";
 import { TaskCodeReviewer } from "../TaskCodeReviewer/TaskCodeReviewer";
@@ -101,6 +104,9 @@ import type { BoardUser, TaskCollaborator } from "../TaskCard/TaskCard.types";
 import { TaskModalProps } from "./TaskModal.types";
 import { toast } from "sonner";
 import { TaskDevelopment } from "./TaskDevelopment";
+import { TaskFollow } from "./TaskFollow";
+import { TaskStateAge } from "./TaskStateAge";
+import { FieldGroupToggle, useFieldGroups } from "./fieldGroups";
 import { formatTicketDescriptionHtml } from "@/lib/ticketDescriptionHtml";
 import { toggleTaskItem } from "@/lib/taskListHtml";
 import { formatTicketKey } from "@/lib/ticketLinks";
@@ -165,6 +171,7 @@ export function TaskModal({
   boardQuarters = [],
 }: TaskModalProps) {
   const { canEdit, boardKey } = useBoardAccess();
+  const { agents } = useBoardAgents();
   const locale = useLocale();
   const t = useTranslations("task");
   const tBoard = useTranslations("board");
@@ -261,6 +268,7 @@ export function TaskModal({
   const [editingDescription, setEditingDescription] = useState(false);
   const [loading, setLoading] = useState(false);
   const [mobileTab, setMobileTab] = useState<"details" | "comments">("details");
+  const fieldGroups = useFieldGroups();
   // Focus mode hides the properties and the comments column so only the title and the description are left.
   const [focusMode, setFocusMode] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -354,6 +362,8 @@ export function TaskModal({
   // Focuses a property's control once it is on screen, and opens its picker when it is a button or a select. The
   // control may only appear on the next render (a property just added, a tab just shown), hence the short wait.
   const focusProperty = (key: string) => {
+    // A control inside a closed group cannot take focus: open the groups first.
+    fieldGroups.openAll();
     window.setTimeout(() => {
       const root = key.startsWith("cf:")
         ? document.querySelector(`[data-custom-field="${key.slice(3)}"]`)
@@ -1065,6 +1075,7 @@ export function TaskModal({
 
             {/* Actions: Share + Task navigation */}
             <div className="flex items-center gap-2 shrink-0">
+              <TaskFollow taskId={currentTask.id} />
               <TaskDevelopment taskId={currentTask.id} />
               {/* Collapse or expand the comments panel (wide screens; on phones comments are a tab) */}
               <Tooltip>
@@ -1334,14 +1345,10 @@ export function TaskModal({
                   className="flex flex-col gap-1.5"
                 >
                   <div className="flex items-center gap-1.5">
-                    <h3
-                      id="task-meta-placement"
-                      className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-                    >
-                      {t("fieldGroupPlacement")}
-                    </h3>
+                    <FieldGroupToggle id="task-meta-placement" label={t("fieldGroupPlacement")} open={fieldGroups.isOpen("placement")} onToggle={() => fieldGroups.toggle("placement")} />
                     <FieldGroupInfoHint text={t("fieldGroupPlacementHint")} />
                   </div>
+<div className={cn("flex flex-col gap-1.5", !fieldGroups.isOpen("placement") && "hidden")}>
                   <div className="flex gap-2 flex-wrap items-center">
                     {/* Selector de Estado / Lista */}
                     <Prop k="state" hint={canEdit ? `${t("status")} (${TICKET_SHORTCUT_KEYS.state.toUpperCase()})` : undefined}>
@@ -1382,6 +1389,7 @@ export function TaskModal({
                       </SelectContent>
                     </Select>
                     </Prop>
+                    <TaskStateAge taskId={currentTask.id} listId={currentListId} />
 
                     {/* Epic Selector */}
                     {epics.length > 0 && (Boolean(currentEpicId) || isShown("epic")) && (
@@ -1504,6 +1512,7 @@ export function TaskModal({
                     />
                     </Prop>
                   )}
+</div>
                 </section>
 
                 <TaskTimeline
@@ -1521,14 +1530,10 @@ export function TaskModal({
                   className="flex flex-col gap-1.5"
                 >
                   <div className="flex items-center gap-1.5">
-                    <h3
-                      id="task-meta-details"
-                      className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-                    >
-                      {t("fieldGroupDetails")}
-                    </h3>
+                    <FieldGroupToggle id="task-meta-details" label={t("fieldGroupDetails")} open={fieldGroups.isOpen("details")} onToggle={() => fieldGroups.toggle("details")} />
                     <FieldGroupInfoHint text={t("fieldGroupDetailsHint")} />
                   </div>
+<div className={cn("flex flex-col gap-1.5", !fieldGroups.isOpen("details") && "hidden")}>
                   <div className="flex gap-2 flex-wrap items-center">
                     {(activeLabels.length > 0 || isShown("labels")) && (
                     <Prop k="labels" hint={canEdit ? `${tLabels("title")} (${TICKET_SHORTCUT_KEYS.label.toUpperCase()})` : undefined} onRemove={canEdit ? () => void removeProperty("labels") : undefined} removeLabel={t("removeProperty", { name: tLabels("title") })}>
@@ -1598,6 +1603,7 @@ export function TaskModal({
                     onCountChange={handleAttachmentCount}
                     onDismiss={() => removeProperty("attach")}
                   />
+</div>
                 </section>
 
                 {(canManage ||
@@ -1612,14 +1618,10 @@ export function TaskModal({
                     className="flex flex-col gap-1.5"
                   >
                     <div className="flex items-center gap-1.5">
-                      <h3
-                        id="task-meta-people"
-                        className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-                      >
-                        {t("fieldGroupPeople")}
-                      </h3>
+                      <FieldGroupToggle id="task-meta-people" label={t("fieldGroupPeople")} open={fieldGroups.isOpen("people")} onToggle={() => fieldGroups.toggle("people")} />
                       <FieldGroupInfoHint text={t("fieldGroupPeopleHint")} />
                     </div>
+<div className={cn("flex flex-col gap-1.5", !fieldGroups.isOpen("people") && "hidden")}>
                     <div className="flex gap-2 flex-wrap items-center">
                       {(reporter || isShown("reporter")) && (
                       <Prop k="reporter" onRemove={canEdit && canAssignPeople ? () => void removeProperty("reporter") : undefined} removeLabel={t("removeProperty", { name: t("reporterLabel") })}>
@@ -1709,6 +1711,7 @@ export function TaskModal({
                       </Prop>
                       )}
                     </div>
+</div>
                   </section>
                 )}
               </div>
@@ -1800,6 +1803,8 @@ export function TaskModal({
                 )}
               </div>
 
+              <TaskAgentRuns taskId={currentTask.id} canEdit={canEdit} reloadKey={assignee?.id ?? null} />
+
               <TaskSubtasks taskId={currentTask.id} listId={currentListId} />
             </div>
 
@@ -1812,8 +1817,10 @@ export function TaskModal({
             >
               <TaskComments
                 taskId={currentTask.id}
-                members={boardUsers}
+                members={[...boardUsers, ...agents.map(agentAsPerson)]}
                 onCountChange={handleCountChange}
+                ownUserId={ownUserId ?? undefined}
+                canManage={canManage}
               />
             </div>
           </div>

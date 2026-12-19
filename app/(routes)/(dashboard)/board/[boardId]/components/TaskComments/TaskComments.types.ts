@@ -15,4 +15,7 @@ export type TaskCommentsProps = {
   members?: { id: string; name: string | null; email: string }[];
   // Avisa del número de comentarios cuando termina la primera carga y cada vez que cambia.
   onCountChange?: (count: number) => void;
+  // For the Worklogs panel: who is looking, and whether they administer the board (they may change anyone's entry).
+  ownUserId?: string;
+  canManage?: boolean;
 };

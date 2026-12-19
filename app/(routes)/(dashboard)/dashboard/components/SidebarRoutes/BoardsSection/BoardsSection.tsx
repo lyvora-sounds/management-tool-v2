@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -8,6 +8,8 @@ import { Kanban, ChevronDown, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useBoardsStore } from "@/store/useBoardsStore";
 import { useBoardImpersonation } from "@/hooks/useBoardImpersonation";
+import { apiFetch } from "@/lib/apiClient";
+import { FAVORITES_CHANGED_EVENT } from "@/lib/boardLibrary";
 
 export function BoardsSection() {
   const t = useTranslations("sidebar");
@@ -16,6 +18,26 @@ export function BoardsSection() {
   const session = useBoardImpersonation();
   const stored = useBoardsStore((s) => s.boards);
   const boards = session ? stored.filter((board) => board.id === session.board.id) : stored;
+  // The starred boards sit on top; the list is read again when a star changes in the Library.
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    const read = () => {
+      apiFetch("/api/boards/library?tab=favorites")
+        .then(async (response) => (response.ok ? ((await response.json()) as { id: string }[]) : []))
+        .then((list) => {
+          if (!cancelled) setFavoriteIds(list.map((board) => board.id));
+        })
+        .catch(() => {});
+    };
+    read();
+    window.addEventListener(FAVORITES_CHANGED_EVENT, read);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(FAVORITES_CHANGED_EVENT, read);
+    };
+  }, []);
+  const favorites = favoriteIds.flatMap((id) => boards.filter((board) => board.id === id));
   const groupedBoards = boards.reduce<Record<string, { id: string; name: string; boards: typeof boards }>>((groups, board) => {
     const id = board.organization?.id ?? "unassigned";
     groups[id] ??= { id, name: board.organization?.name ?? t("unassignedOrganization"), boards: [] };
@@ -76,6 +98,13 @@ export function BoardsSection() {
             <p className="text-xs text-muted-foreground px-3 py-1">
               {t("noBoardsYet")}
             </p>
+          )}
+
+          {favorites.length > 0 && (
+            <div className="pt-1">
+              <p className="px-3 pb-0.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">{t("favorites")}</p>
+              {favorites.map(renderBoard)}
+            </div>
           )}
 
           {Object.values(groupedBoards).map((group) => (

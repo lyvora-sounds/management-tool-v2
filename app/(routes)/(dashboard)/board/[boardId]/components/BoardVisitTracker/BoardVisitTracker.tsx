@@ -1,12 +1,19 @@
 "use client";
 
 import { useEffect } from "react";
+import { apiFetch } from "@/lib/apiClient";
 import { isFunctionalStorageAllowed } from "@/lib/cookieConsent";
 
 const STORAGE_KEY = "recent_boards";
 const MAX = 4;
 
 export function BoardVisitTracker({ boardId }: { boardId: string }) {
+  useEffect(() => {
+    // The Library's Recent tab: the account remembers it, so it follows the person to another device. The browser copy
+    // below is the fallback while the API cannot be reached.
+    void apiFetch(`/api/boards/${boardId}/visit`, { method: "POST" }).catch(() => {});
+  }, [boardId]);
+
   useEffect(() => {
     if (!isFunctionalStorageAllowed()) return;
     try {
