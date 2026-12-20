@@ -20,7 +20,7 @@ kiki-api's AI engine routes:
 
 ## Turning Kiki on from where you are
 
-A feature that needs the person's AI key (Brain Dump, Improve with AI, Kiki's summary of a ticket, Suggest dependencies) no longer sends them to Settings. It shows one sentence and **Turn on Kiki**, which opens `ActivateKikiDialog` (`components/Kiki/`): provider (Claude, OpenAI and Gemini first, the others under "More providers"), a link to where that provider hands out keys, and the key. **Test and save** calls `POST /api/settings/ai/test` (kiki-api: a real tiny request, nothing saved), explains a refusal in the app's own words (invalid key, no access, model not found, quota, bad address, provider unavailable) and only then saves with `PUT /api/settings/ai`. Quota and "provider unavailable" offer **Save anyway**, since the key may be fine. The save keeps the voice language Settings already had (read at that moment) and sets no model or address, so the provider's defaults apply; the full form (model, address, voice) stays in Settings > AI. After saving, the feature carries on by itself (`onActivated`: the Brain Dump extracts, Improve runs, the summary loads, the dependencies are asked for).
+A feature that needs the person's AI key (Brain Dump, Improve with AI, Suggest dependencies) no longer sends them to Settings. It shows one sentence and **Turn on Kiki**, which opens `ActivateKikiDialog` (`components/Kiki/`): provider (Claude, OpenAI and Gemini first, the others under "More providers"), a link to where that provider hands out keys, and the key. **Test and save** calls `POST /api/settings/ai/test` (kiki-api: a real tiny request, nothing saved), explains a refusal in the app's own words (invalid key, no access, model not found, quota, bad address, provider unavailable) and only then saves with `PUT /api/settings/ai`. Quota and "provider unavailable" offer **Save anyway**, since the key may be fine. The save keeps the voice language Settings already had (read at that moment) and sets no model or address, so the provider's defaults apply; the full form (model, address, voice) stays in Settings > AI. After saving, the feature carries on by itself (`onActivated`: the Brain Dump extracts, Improve runs, the summary loads, the dependencies are asked for).
 
 ## The Kiki menus
 
@@ -66,16 +66,9 @@ description and suggested subtasks follow the original task language. Title beha
 
 `improveTask` rewrites copy; the client patches the task if the user accepts.
 
-## Kiki's summary of a ticket
+## Kiki's summary of a ticket (removed)
 
-`GET /api/tasks/:taskId/summary` (served by `kiki-api`, `GET /v1/tasks/:taskId/summary`) returns `{ text, suggestions, generatedAt, stale, reason? }`, written with the key of the person who asks. The model call, the cache, the per-person limit and the 20 s timeout live in the API (`kiki-api` `docs/ai.md`).
-
-`KikiSummaryCard` shows it under the property chips of an open ticket:
-
-- It loads after the ticket is drawn. No key (`reason: "no_key"`), an error or an empty text hides the card without a message; a stale text is dimmed and has a refresh button.
-- Each suggestion kind is a chip (`propose_subtasks`, `answer_comment`, `suggest_priority`) that fills the comment box with the matching Kiki prompt through `ASK_KIKI_EVENT` (the same texts as the Ask Kiki menu) and focuses it. Nothing changes the ticket from the card. Viewers who cannot comment see the sentence without chips.
-- The card is a labelled region. The close button hides it for that ticket; Settings > AI turns it off for every ticket.
-- Both choices are kept on the device (`kiki.summary.off`, `kiki.summary.dismissed`, only with functional storage consent, otherwise until the page is reloaded), not in the account.
+The one-sentence summary card under the properties of an open ticket was removed in December 2026: it took room and its suggestions repeated what the Kiki menu already offers. `GET /v1/tasks/:taskId/summary` still exists in `kiki-api`, unused by the app.
 
 ## Kiki's suggested dependencies
 

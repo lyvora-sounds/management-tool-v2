@@ -55,7 +55,6 @@ import { isTypingTarget, ticketShortcutFor, TICKET_SHORTCUT_KEYS, type TicketSho
 import { useShortcutsEnabled } from "@/lib/useShortcutsEnabled";
 import { readCommentsPanel, resolveCommentsOpen, writeCommentsPanel } from "@/lib/commentsPanel";
 import { AddPropertyMenu, type AddPropertyItem } from "./AddPropertyMenu";
-import { KikiSummaryCard } from "./KikiSummaryCard";
 import { TaskRelations } from "./TaskRelations";
 import { useBoardRelations } from "../BoardRelations";
 import { TaskDescriptionView } from "./TaskDescriptionView";
@@ -1737,8 +1736,6 @@ export function TaskModal({
               />
               <AddPropertyMenu items={addItems} onSelect={addProperty} />
               </div>
-
-              <KikiSummaryCard taskId={currentTask.id} canAsk={canEdit} onAsk={askKikiFor} />
 
               <TaskHierarchy
                 focusId={currentTask.id}

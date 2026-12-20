@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, AtSign, Check, MessageSquare, Send, Sparkles, Trash2, Undo2 } from "lucide-react";
+import { ArrowRight, AtSign, Check, MessageSquare, Send, Sparkles, Trash2, Undo2, Bot } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es, enUS } from "date-fns/locale";
 import { toast } from "sonner";
@@ -62,7 +62,10 @@ const initials = (name: string) =>
     .map((part) => part[0]?.toUpperCase())
     .join("") || "?";
 
-function Avatar({ name, agent }: { name: string; agent?: boolean }) {
+/** Kiki is the one agent that is always there; any other agent (someone's own Claude) is shown with its own name. */
+const isKikiUser = (user: { name: string | null; isAgent?: boolean }) => Boolean(user.isAgent) && (user.name ?? "Kiki") === "Kiki";
+
+function Avatar({ name, agent, kiki = true }: { name: string; agent?: boolean; kiki?: boolean }) {
   return (
     <span
       aria-hidden
@@ -71,7 +74,7 @@ function Avatar({ name, agent }: { name: string; agent?: boolean }) {
         agent ? KIKI_UI.avatar : "bg-muted text-muted-foreground",
       )}
     >
-      {agent ? <Sparkles size={13} /> : initials(name)}
+      {agent ? kiki ? <Sparkles size={13} /> : <Bot size={13} /> : initials(name)}
     </span>
   );
 }
@@ -240,7 +243,7 @@ export function TaskComments({ taskId, members = [], onCountChange, ownUserId, c
     if (!fetching) onCountChange?.(comments.length);
   }, [fetching, comments.length, onCountChange]);
 
-  const kikiCount = comments.filter((c) => c.user.isAgent).length;
+  const kikiCount = comments.filter((c) => isKikiUser(c.user)).length;
   const waiting = waitingFrom !== null && kikiCount <= waitingFrom;
 
   // Kiki responde en segundo plano: se consulta el hilo hasta que llega su comentario (máx. ~75 s).
@@ -505,14 +508,14 @@ export function TaskComments({ taskId, members = [], onCountChange, ownUserId, c
             const c = item.comment;
             const previousItem = stream[index - 1];
             const previous = previousItem?.kind === "comment" ? previousItem.comment : undefined;
-            const name = c.user.isAgent ? "Kiki" : c.user.name || c.user.email;
+            const name = c.user.name || (c.user.isAgent ? "Kiki" : c.user.email);
             const grouped =
               previous &&
               previous.user.email === c.user.email &&
               new Date(c.createdAt).getTime() - new Date(previous.createdAt).getTime() < 5 * 60_000;
             return (
               <div key={item.key} className={cn("group flex gap-2.5", grouped ? "mt-0" : "mt-3 first:mt-0")}>
-                <div className="w-7 shrink-0">{!grouped && <Avatar name={name} agent={c.user.isAgent} />}</div>
+                <div className="w-7 shrink-0">{!grouped && <Avatar name={name} agent={c.user.isAgent} kiki={isKikiUser(c.user)} />}</div>
                 <div className="min-w-0 flex-1">
                   {!grouped && (
                     <div className="mb-1 flex items-center gap-1.5">

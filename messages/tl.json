@@ -948,8 +948,8 @@
             "body": "Sa comment box ng ticket, i-mention si Kiki at humingi ng isang bagay: hatiin ang ticket sa subtasks, magmungkahi ng priority, magsulat ng sagot o magtakda ng petsa. Sumasagot si Kiki sa thread at, kapag may binago siya sa ticket, maaari mo itong i-undo. Ang sparkle button sa tabi ng kahon ay nagbubukas ng Ask Kiki na may handang mga hiling."
           },
           "3": {
-            "title": "Pagandahin ang ticket at basahin ang buod",
-            "body": "Isinusulat muli ng Improve with AI ang pamagat at paglalarawan at nagmumungkahi ng subtasks sa wikang pipiliin mo sa tabi nito; susuriin mo ang resulta at tatanggapin. Kapag may key, lalabas din sa ilalim ng mga property ang summary card na may isa o dalawang pangungusap tungkol sa tapos na, kulang pa at sino ang naghihintay. Pinupunan lang ng mga button nito ang comment box: walang nagbabago hangga't hindi mo ipinapadala."
+            "title": "Pagandahin ang ticket",
+            "body": "Isinusulat muli ng Improve with AI ang pamagat at paglalarawan at nagmumungkahi ng subtasks sa wikang pipiliin mo sa tabi nito; susuriin mo ang resulta at tatanggapin. Walang nagbabago hangga't hindi mo tinatanggap."
           },
           "4": {
             "title": "Gawing tickets ang mga tala",
@@ -1240,10 +1240,6 @@
     "kikiPromptPriority": "@Kiki anong priority ang ibibigay mo rito at bakit?",
     "kikiChipReply": "Sumagot sa isang tao",
     "kikiPromptReply": "@Kiki sumulat ng sagot sa huling komento.",
-    "summaryLabel": "Buod ni Kiki sa ticket na ito",
-    "summaryStale": "(naunang buod)",
-    "summaryRefresh": "I-refresh ang buod",
-    "summaryDismiss": "Itago ang buod para sa ticket na ito",
     "kikiApply": "Ilapat ang mga mungkahi",
     "kikiApplied": "Nailapat ang mga mungkahi",
     "kikiApplyError": "Hindi nailapat ang mga mungkahi",
@@ -1518,8 +1514,6 @@
     "peekLastComment": "Huling komento",
     "peekHintOpen": "buksan",
     "peekHintClose": "isara",
-    "summaryNoKey": "Maaaring ibuod ni Kiki ang ticket na ito kapag naka-on na siya.",
-    "summaryTurnOn": "I-on si Kiki",
     "kikiButton": "Kiki",
     "streamTransitions": "Mga paglipat",
     "streamWorklogs": "Oras",
@@ -1928,9 +1922,6 @@
     "appearanceShortcutsTitle": "Mga keyboard shortcut",
     "appearanceShortcutsDesc": "Mga single-letter shortcut sa bukas na ticket (A, P, S, L, D, C, Z at ?). Hindi gumagana habang nagta-type ka. Naka-save sa device na ito.",
     "appearanceShortcuts": "Mga single-letter shortcut",
-    "summaryTitle": "Buod ni Kiki",
-    "summaryDesc": "Isang maikling pangungusap sa ilalim ng mga property ng ticket tungkol sa kalagayan nito, may mga susunod na hakbang na maaari mong ipadala kay Kiki. Gumagamit ito ng iyong AI key at hindi kailanman nagbabago ng ticket nang mag-isa. Naka-save sa device na ito.",
-    "summaryToggle": "Ipakita ang buod ni Kiki sa mga tickets",
     "accountSecurityLocked": "Hindi pinapayagan habang naka-sign in bilang ibang user. Naka-lock ang password, email, two-factor authentication, connected accounts, passkeys, at account deletion sa support impersonation. Available pa rin ang ibang settings.",
     "tabAvailability": "Availability",
     "tabKiki": "Kiki",

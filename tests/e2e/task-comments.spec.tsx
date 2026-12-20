@@ -145,3 +145,15 @@ test("Transitions says so when the ticket never moved", async ({ mount, page }) 
   await page.getByRole("radio", { name: "Transitions" }).click();
   await expect(page.getByTestId("transitions-empty")).toContainText("has not moved between lists yet");
 });
+
+test("an agent's comment carries the agent's own name; only Kiki is called Kiki", async ({ mount, page }) => {
+  await mockActivity(page, [{ entries: [logEntry("h1", "2026-11-20T09:00:00.000Z", "Ana")], nextCursor: null }]);
+  await mockComments(page, [
+    { id: "c1", content: "Done, see the PR", createdAt: "2026-11-20T10:00:00.000Z", user: { name: "Claude", email: "x@agents.kikiboard.invalid", isAgent: true } },
+    { id: "c2", content: "Looks fine", createdAt: "2026-11-20T11:00:00.000Z", user: { name: "Kiki", email: "kiki@agent.kikiboard.local", isAgent: true } },
+  ]);
+  await mount(<TaskCommentsStory />);
+  await expect(page.getByText("Done, see the PR")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText("Claude", { exact: true })).toBeVisible();
+  await expect(page.getByText("Kiki", { exact: true })).toHaveCount(1);
+});

@@ -66,6 +66,15 @@ describe("reportedSteps", () => {
     ] }));
     expect(steps.map((s) => s.id)).toEqual(["2", "3", "4"]);
   });
+
+  it("does not repeat the final answer when it is already a comment", () => {
+    const steps = reportedSteps(run({ activities: [
+      { id: "1", type: "prompt", text: "Work", commentId: null, createdAt: "" },
+      { id: "2", type: "action", text: "Edited a file", commentId: null, createdAt: "" },
+      { id: "3", type: "response", text: "Done", commentId: "c9", createdAt: "" },
+    ] }));
+    expect(steps.map((s) => s.id)).toEqual(["2"]);
+  });
   it("keeps everything when the first activity is not a prompt", () => {
     expect(reportedSteps(run({ activities: [{ id: "1", type: "thought", text: "x", commentId: null, createdAt: "" }] }))).toHaveLength(1);
   });

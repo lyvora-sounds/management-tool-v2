@@ -12,7 +12,6 @@ import { toast } from "sonner";
 import { AiProvider, PROVIDER_BASE_URLS, PROVIDER_DEFAULT_MODELS } from "@/lib/ai/types";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
 import { ActivateKikiDialog } from "@/components/Kiki/ActivateKikiDialog";
-import { KikiSummarySetting } from "./KikiSummarySetting";
 import { McpSettings } from "./McpSettings";
 import { AgentTriggerSettings } from "./AgentTriggerSettings";
 
@@ -392,8 +391,6 @@ export function KikiSettings() {
             )}
           </div>
         </form>
-
-        <KikiSummarySetting />
       </div>
 
       <section aria-labelledby="kiki-other-apps" className="space-y-3 border-t pt-5">

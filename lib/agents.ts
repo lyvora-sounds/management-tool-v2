@@ -41,7 +41,9 @@ export const hasOpenRun = (runs: ApiAgentRun[]) => runs.some((run) => !isRunOver
 /** What the agent reported, without the prompt it started with (that is the ticket itself). Thoughts and actions are progress. */
 export function reportedSteps(run: ApiAgentRun) {
   const [first, ...rest] = run.activities;
-  return first?.type === "prompt" ? rest : run.activities;
+  const steps = first?.type === "prompt" ? rest : run.activities;
+  // The final answer is already a comment of the agent next to it: do not say it twice.
+  return steps.filter((step) => !(step.type === "response" && step.commentId));
 }
 
 /** An agent as someone who can be picked or mentioned, like a person. It has no email of its own. */
