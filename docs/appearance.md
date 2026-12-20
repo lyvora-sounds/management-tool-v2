@@ -27,4 +27,4 @@ Defined in `app/globals.css` (`.workspace-theme` and `.dark .workspace-theme`; p
 
 `tests/unit/palette.test.ts` reads the tokens from the stylesheet and fails if a pair drops below its minimum, a surface gets more than a trace of chroma, or the primary becomes the accent, so a color change cannot lower the contrast unnoticed.
 
-Kiki's own violet (comments, summary card, AI buttons) is an identity color for the agent and is not part of the theme; priority colors live in `TaskPriority.constants`.
+Kiki's own violet (comments, AI buttons) is an identity color for the agent and is not part of the theme; priority colors live in `TaskPriority.constants`.

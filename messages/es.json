@@ -948,8 +948,8 @@
             "body": "En el cuadro de comentarios de un ticket, menciona a Kiki y pídele algo: dividir el ticket en subtareas, sugerir una prioridad, redactar una respuesta o poner una fecha. Kiki responde en el hilo y, cuando cambia el ticket, puedes deshacerlo. El botón de destellos junto al cuadro abre Preguntar a Kiki con peticiones ya preparadas."
           },
           "3": {
-            "title": "Mejora un ticket y lee su resumen",
-            "body": "Mejorar con IA reescribe el título y la descripción y sugiere subtareas en el idioma que elijas a su lado; revisas el resultado y lo aceptas. Con una clave configurada, también aparece bajo las propiedades una tarjeta de resumen con una o dos frases sobre lo que está hecho, lo que falta y quién espera. Sus botones solo rellenan el cuadro de comentario: nada cambia hasta que lo envíes."
+            "title": "Mejora un ticket",
+            "body": "Mejorar con IA reescribe el título y la descripción y sugiere subtareas en el idioma que elijas a su lado; revisas el resultado y lo aceptas. Nada cambia hasta que lo aceptes."
           },
           "4": {
             "title": "Convierte notas en tickets",
@@ -1240,10 +1240,6 @@
     "kikiPromptPriority": "@Kiki ¿qué prioridad le pondrías y por qué?",
     "kikiChipReply": "Responder a alguien",
     "kikiPromptReply": "@Kiki redacta una respuesta al último comentario.",
-    "summaryLabel": "Resumen de Kiki de este ticket",
-    "summaryStale": "(un resumen anterior)",
-    "summaryRefresh": "Actualizar el resumen",
-    "summaryDismiss": "Ocultar el resumen de este ticket",
     "kikiApply": "Aplicar sugerencias",
     "kikiApplied": "Sugerencias aplicadas",
     "kikiApplyError": "No se pudieron aplicar las sugerencias",
@@ -1518,8 +1514,6 @@
     "peekLastComment": "Último comentario",
     "peekHintOpen": "abrir",
     "peekHintClose": "cerrar",
-    "summaryNoKey": "Kiki puede resumir este ticket cuando esté activado.",
-    "summaryTurnOn": "Activar Kiki",
     "kikiButton": "Kiki",
     "streamTransitions": "Transiciones",
     "streamWorklogs": "Horas",
@@ -1928,9 +1922,6 @@
     "appearanceShortcutsTitle": "Atajos de teclado",
     "appearanceShortcutsDesc": "Atajos de una letra en un ticket abierto (A, P, S, L, D, C, Z y ?). Nunca actúan mientras escribes. Se guardan en este dispositivo.",
     "appearanceShortcuts": "Atajos de una letra",
-    "summaryTitle": "Resumen de Kiki",
-    "summaryDesc": "Una frase breve bajo las propiedades del ticket sobre cómo va, con pasos que puedes enviar a Kiki. Usa tu clave de IA y nunca cambia el ticket por sí sola. Se guarda en este dispositivo.",
-    "summaryToggle": "Mostrar el resumen de Kiki en los tickets",
     "accountSecurityLocked": "No permitido mientras has iniciado sesión como otro usuario. Contraseña, email, autenticación en dos pasos, cuentas conectadas, passkeys y borrado de cuenta quedan bloqueados durante la suplantación de soporte. El resto de ajustes sigue disponible.",
     "tabAvailability": "Disponibilidad",
     "tabKiki": "Kiki",

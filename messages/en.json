@@ -948,8 +948,8 @@
             "body": "In a ticket's comment box, mention Kiki and ask for something: split the ticket into subtasks, suggest a priority, write a reply or set a date. Kiki answers in the thread and, when it changes the ticket, you can undo it. The sparkle button next to the box opens Ask Kiki with ready-made requests."
           },
           "3": {
-            "title": "Improve a ticket and read its summary",
-            "body": "Improve with AI rewrites the title and description and suggests subtasks in the language you choose next to it; you review the result and accept it. With a key set, a summary card also appears under the properties with one or two sentences on what is done, what is missing and who is waiting. Its buttons only fill the comment box: nothing changes until you send it."
+            "title": "Improve a ticket",
+            "body": "Improve with AI rewrites the title and description and suggests subtasks in the language you choose next to it; you review the result and accept it. Nothing changes until you accept it."
           },
           "4": {
             "title": "Turn notes into tickets",
@@ -1240,10 +1240,6 @@
     "kikiPromptPriority": "@Kiki what priority would you give this and why?",
     "kikiChipReply": "Reply to a person",
     "kikiPromptReply": "@Kiki draft a reply to the last comment.",
-    "summaryLabel": "Kiki's summary of this ticket",
-    "summaryStale": "(an earlier summary)",
-    "summaryRefresh": "Refresh the summary",
-    "summaryDismiss": "Hide the summary for this ticket",
     "kikiApply": "Apply suggestions",
     "kikiApplied": "Suggestions applied",
     "kikiApplyError": "Could not apply the suggestions",
@@ -1518,8 +1514,6 @@
     "peekLastComment": "Last comment",
     "peekHintOpen": "open",
     "peekHintClose": "close",
-    "summaryNoKey": "Kiki can summarize this ticket once it is turned on.",
-    "summaryTurnOn": "Turn on Kiki",
     "kikiButton": "Kiki",
     "streamTransitions": "Transitions",
     "streamWorklogs": "Worklogs",
@@ -1929,9 +1923,6 @@
     "appearanceShortcutsTitle": "Keyboard shortcuts",
     "appearanceShortcutsDesc": "One-letter shortcuts in an open ticket (A, P, S, L, D, C, Z and ?). They never act while you are typing. Saved on this device.",
     "appearanceShortcuts": "One-letter shortcuts",
-    "summaryTitle": "Kiki's summary",
-    "summaryDesc": "A short sentence under the ticket's properties about where it stands, with next steps you can send to Kiki. It uses your AI key and never changes the ticket by itself. Saved on this device.",
-    "summaryToggle": "Show Kiki's summary on tickets",
     "tabAvailability": "Availability",
     "tabKiki": "Kiki",
     "kikiStatusLabel": "Kiki status",
