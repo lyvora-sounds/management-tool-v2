@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Bot, Copy, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
@@ -13,6 +14,7 @@ import { apiFetch } from "@/lib/apiClient";
 import { copyToClipboard } from "@/lib/copyText";
 import { AGENT_KINDS, QUEUE_PROMPT, agentEndpoint, type AgentKind, type AgentRole, type ApiAgent } from "@/lib/agents";
 import { useBoardAgents } from "./BoardAgentsProvider";
+import { useBoardsStore } from "@/store/useBoardsStore";
 
 const KIND_KEYS = { claude: "kindClaude", cursor: "kindCursor", chatgpt: "kindChatgpt", codex: "kindCodex", other: "kindOther" } as const;
 
@@ -37,6 +39,9 @@ export function BoardAgentsModal({ boardId, canManage, open, onClose }: { boardI
   const [created, setCreated] = useState<Created | null>(null);
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const [origin, setOrigin] = useState("");
+  const [addingOwn, setAddingOwn] = useState(false);
+  const [ownName, setOwnName] = useState("Claude");
+  const ownUserId = useBoardsStore((state) => state.ownUserId);
 
   useEffect(() => {
     if (!open) return;
@@ -48,7 +53,7 @@ export function BoardAgentsModal({ boardId, canManage, open, onClose }: { boardI
   const reasonText = async (res: Response) => {
     const body = (await res.json().catch(() => null)) as { error?: string; message?: string } | null;
     if (res.status === 403) return t("onlyAdmins");
-    if (res.status === 409) return body?.message?.includes("most agents") ? t("tooMany") : t("nameTaken");
+    if (res.status === 409) return body?.message?.includes("most agents") ? t("tooMany") : body?.message?.includes("own AI") ? t("ownExists") : t("nameTaken");
     if (res.status === 400) return t("nameInvalid");
     return t("saveFailed");
   };
@@ -71,6 +76,30 @@ export function BoardAgentsModal({ boardId, canManage, open, onClose }: { boardI
       setAdding(false);
       setName("");
       setRole("member");
+      await refresh();
+    } catch {
+      toast.error(t("saveFailed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // The person's own AI: no credential to copy, their MCP connection is the agent's.
+  async function addOwn() {
+    if (!ownName.trim()) return;
+    setBusy(true);
+    try {
+      const res = await apiFetch(`/api/boards/${boardId}/agents/own`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: ownName.trim() }),
+      });
+      if (!res.ok) {
+        toast.error(await reasonText(res));
+        return;
+      }
+      toast.success(t("ownAdded"));
+      setAddingOwn(false);
       await refresh();
     } catch {
       toast.error(t("saveFailed"));
@@ -127,6 +156,8 @@ export function BoardAgentsModal({ boardId, canManage, open, onClose }: { boardI
   if (!open) return null;
 
   const endpoint = agentEndpoint(origin, boardId);
+  const isMine = (agent: ApiAgent) => agent.own && agent.ownerId === ownUserId;
+  const hasMine = agents.some(isMine);
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -194,6 +225,16 @@ export function BoardAgentsModal({ boardId, canManage, open, onClose }: { boardI
                   <p className="text-xs text-muted-foreground">
                     {t(KIND_KEYS[agent.kind as AgentKind] ?? "kindOther")} · {agent.activeRuns > 0 ? t("activeRuns", { count: agent.activeRuns }) : t("noRuns")}
                   </p>
+                  {agent.own ? (
+                    <p className="text-xs text-muted-foreground" data-testid="agent-own">
+                      {isMine(agent) ? t("ownMine") : t("ownOther")}{" "}
+                      {isMine(agent) ? (
+                        <Link href="/dashboard/settings?tab=kiki#start-my-claude" className="text-primary underline underline-offset-2">
+                          {t("ownSettings")}
+                        </Link>
+                      ) : null}
+                    </p>
+                  ) : null}
                 </div>
                 {canManage ? (
                   <div className="flex items-center gap-1.5">
@@ -220,7 +261,38 @@ export function BoardAgentsModal({ boardId, canManage, open, onClose }: { boardI
           )}
         </div>
 
-        {canManage ? (
+        {canManage && loaded && !hasMine && !adding ? (
+          addingOwn ? (
+            <form
+              className="space-y-2 rounded-lg border border-violet-500/40 p-3"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void addOwn();
+              }}
+            >
+              <p className="text-xs text-muted-foreground">{t("ownHint")}</p>
+              <label className="block text-xs font-medium">
+                {t("nameLabel")}
+                <Input value={ownName} onChange={(event) => setOwnName(event.target.value)} maxLength={60} className="mt-1 h-8 text-sm" autoFocus />
+              </label>
+              <div className="flex gap-2">
+                <Button type="submit" size="sm" disabled={busy || !ownName.trim()}>
+                  {busy ? t("creating") : t("addOwnConfirm")}
+                </Button>
+                <Button type="button" size="sm" variant="ghost" onClick={() => setAddingOwn(false)}>
+                  {tCommon("cancel")}
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <Button type="button" size="sm" className="w-fit gap-1.5" onClick={() => setAddingOwn(true)}>
+              <Bot size={14} />
+              {t("addOwn")}
+            </Button>
+          )
+        ) : null}
+
+        {canManage && !addingOwn ? (
           adding ? (
             <form
               className="space-y-2 rounded-lg border p-3"

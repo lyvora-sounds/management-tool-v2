@@ -23,6 +23,7 @@ import { FieldGroupToggle, useFieldGroups } from "@/app/(routes)/(dashboard)/boa
 import { TaskFollow } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskFollow";
 import { TaskWorklogs } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskComments/TaskWorklogs";
 import { BoardLibrary } from "@/app/(routes)/(dashboard)/dashboard/components/boards/BoardLibrary/BoardLibrary";
+import { AgentTriggerSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/AgentTriggerSettings";
 import { TaskDevelopment } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskDevelopment";
 import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAttachments/TaskAttachments";
 import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetBar";
@@ -1073,6 +1074,17 @@ export function BoardLibraryStory() {
     <NextIntlClientProvider locale="en" messages={en}>
       <div style={{ padding: 24 }}>
         <BoardLibrary stats={stats} />
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function AgentTriggerStory() {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <Toaster />
+      <div style={{ padding: 24, maxWidth: 640 }}>
+        <AgentTriggerSettings />
       </div>
     </NextIntlClientProvider>
   );

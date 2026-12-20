@@ -14,7 +14,7 @@ import {
 
 const run = (over: Partial<ApiAgentRun> = {}): ApiAgentRun => ({
   id: "r1", taskId: "t1", status: "created", agent: { id: "a1", name: "Claude", kind: "claude" }, startedById: "u1",
-  createdAt: "2026-12-18T10:00:00.000Z", lastActivityAt: "2026-12-18T10:00:00.000Z", endedAt: null,
+  createdAt: "2026-12-18T10:00:00.000Z", lastActivityAt: "2026-12-18T10:00:00.000Z", endedAt: null, sessionUrl: null, wakeError: null,
   activities: [{ id: "x1", type: "prompt", text: "Work on ticket KI-00001", commentId: null, createdAt: "2026-12-18T10:00:00.000Z" }],
   ...over,
 });

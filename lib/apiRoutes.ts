@@ -193,6 +193,9 @@ const MIGRATED: Route[] = [
   ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/boards\/[^/]+\/agents$/, to: sameUnderV1 })),
   ...["PATCH", "DELETE"].map((method) => ({ method, pattern: /^\/api\/agents\/[^/]+$/, to: sameUnderV1 })),
   { method: "GET", pattern: /^\/api\/tasks\/[^/]+\/runs$/, to: sameUnderV1 },
+  // A person's own Claude: added to a board with no new credential, and how Kikiboard starts it.
+  { method: "POST", pattern: /^\/api\/boards\/[^/]+\/agents\/own$/, to: sameUnderV1 },
+  ...["GET", "PUT", "DELETE"].map((method) => ({ method, pattern: /^\/api\/me\/agent-trigger$/, to: sameUnderV1 })),
   ...["stop", "reply"].map((part) => ({ method: "POST", pattern: new RegExp(`^/api/runs/[^/]+/${part}$`), to: sameUnderV1 })),
 
   // AI (the caller's own key) and personal settings

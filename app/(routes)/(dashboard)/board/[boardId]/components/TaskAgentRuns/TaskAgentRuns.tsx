@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bot, ChevronDown, ChevronRight, Copy, Loader2, Send, Square } from "lucide-react";
+import { Bot, ChevronDown, ChevronRight, Copy, Loader2, Send, Square, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -182,7 +182,19 @@ export function TaskAgentRuns({ taskId, canEdit, reloadKey = null }: { taskId: s
         {t(STATUS_KEYS[status as keyof typeof STATUS_KEYS] ?? "statusInProgress", { agent })}
       </p>
 
-      {status === "created" ? (
+      {run.wakeError ? (
+        <p role="alert" className="text-xs text-destructive" data-testid="agent-run-wake-error">
+          {t("wakeFailed", { error: run.wakeError })}
+        </p>
+      ) : null}
+      {run.sessionUrl ? (
+        <a href={run.sessionUrl} target="_blank" rel="noreferrer" className="inline-flex w-fit items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
+          {t("openSession")}
+          <ExternalLink size={12} aria-hidden />
+        </a>
+      ) : null}
+
+      {status === "created" && !run.sessionUrl ? (
         <div className="space-y-1 text-xs text-muted-foreground" data-testid="agent-run-start-hint">
           <p>{t("startHint")}</p>
           <div className="flex items-start gap-2">
