@@ -228,3 +228,13 @@ existing formats. See `mcp/README.md#svg-information-responses` for the contract
 Ticket-list SVGs present a table grouped by board, list and completion, with
 priority, people, dates and supported ticket links. Tables respect the filters
 and cursor pagination of the request; original fields remain in the text block.
+
+## Start my Claude
+
+A person can make their own Claude start from a ticket (`kiki-api` `docs/ai.md`, KI-00188):
+
+- **Settings → Kiki → Start my Claude** (`AgentTriggerSettings`, `/api/me/agent-trigger`): the instructions to paste in a Claude Code cloud task (`CLOUD_TASK_PROMPT` in `lib/agents.ts`), and the task's fire URL and token. The token is sent once; only its end is shown afterwards.
+- **Board → Agents → Add my Claude** (`/api/boards/:boardId/agents/own`): joins the board with the MCP connection the person already has; no credential is shown.
+- **In the ticket**, a run shows the link to its cloud session, or why it could not be started.
+
+Only the owner starts their Claude; other people's assignments leave the run queued.
