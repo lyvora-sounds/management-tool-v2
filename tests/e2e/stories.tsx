@@ -7,6 +7,10 @@ import { CookieBanner } from "@/components/CookieBanner";
 import { HomeFooter } from "@/components/Shared/HomeFooter/HomeFooter";
 import { AppearanceSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/AppearanceSettings";
 import { TwoFactorSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/TwoFactorSettings";
+import { TaskAgentRuns } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAgentRuns/TaskAgentRuns";
+import { BoardAgentsModal } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardAgents/BoardAgentsModal";
+import { BoardAgentsProvider } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardAgents/BoardAgentsProvider";
+import { TaskAssignee } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAssignee/TaskAssignee";
 import { TaskComments } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskComments/TaskComments";
 import { BoardAccessProvider } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardAccess";
 import { PriorityMark } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskPriority/PriorityMark";
@@ -14,6 +18,11 @@ import { PRIORITIES } from "@/app/(routes)/(dashboard)/board/[boardId]/component
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AddPropertyMenu } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/AddPropertyMenu";
 import { TaskCustomFields, type EmptyCustomField } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCustomFields/TaskCustomFields";
+import { TaskStateAge } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskStateAge";
+import { FieldGroupToggle, useFieldGroups } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/fieldGroups";
+import { TaskFollow } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskFollow";
+import { TaskWorklogs } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskComments/TaskWorklogs";
+import { BoardLibrary } from "@/app/(routes)/(dashboard)/dashboard/components/boards/BoardLibrary/BoardLibrary";
 import { TaskDevelopment } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskDevelopment";
 import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAttachments/TaskAttachments";
 import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetBar";
@@ -135,6 +144,44 @@ export function TaskCommentsStory({ onCount }: { onCount?: (count: number) => vo
           <TaskComments taskId="task-1" members={[]} onCountChange={onCount} />
         </div>
       </BoardAccessProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+export function TaskAgentRunsStory({ canEdit = true }: { canEdit?: boolean }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <Toaster />
+      <div style={{ width: 420, padding: 12 }}>
+        <TaskAgentRuns taskId="task-1" canEdit={canEdit} />
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function BoardAgentsStory({ canManage = true }: { canManage?: boolean }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <ConfirmProvider>
+        <Toaster />
+        <BoardAgentsProvider boardId="b1">
+          <BoardAgentsModal boardId="b1" canManage={canManage} open onClose={() => {}} />
+        </BoardAgentsProvider>
+      </ConfirmProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+export function AssigneeWithAgentsStory({ assigneeId = null }: { assigneeId?: string | null }) {
+  const people = [{ id: "u1", name: "Ana", email: "ana@example.com" }];
+  const assignee = assigneeId === "ua1" ? { id: "ua1", name: "Claude", email: "" } : assigneeId === "u1" ? people[0]! : null;
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardAgentsProvider boardId="b1">
+        <div style={{ padding: 24 }}>
+          <TaskAssignee taskId="task-1" boardUsers={people} assignee={assignee} canManage memberCanAssign onAssigneeChange={() => {}} />
+        </div>
+      </BoardAgentsProvider>
     </NextIntlClientProvider>
   );
 }
@@ -972,6 +1019,60 @@ export function McpSettingsStory() {
       <Toaster />
       <div style={{ padding: 24, maxWidth: 900 }}>
         <McpSettings />
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function TaskStateAgeStory({ listId = "list-1" }: { listId?: string }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <TaskStateAge taskId="task-1" listId={listId} />
+    </NextIntlClientProvider>
+  );
+}
+
+export function FieldGroupsStory() {
+  const groups = useFieldGroups();
+  return (
+    <div style={{ padding: 24 }}>
+      <FieldGroupToggle id="g-details" label="Details" open={groups.isOpen("details")} onToggle={() => groups.toggle("details")} />
+      <div style={{ display: groups.isOpen("details") ? "block" : "none" }}>
+        <button type="button">Priority</button>
+      </div>
+      <button type="button" onClick={groups.openAll}>Reach a control</button>
+    </div>
+  );
+}
+
+export function TaskFollowStory() {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div style={{ padding: 24 }}>
+        <TaskFollow taskId="task-1" />
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function TaskWorklogsStory({ canEdit = true, canManage = false }: { canEdit?: boolean; canManage?: boolean }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardAccessProvider canEdit={canEdit}>
+        <div style={{ padding: 24, width: 360 }}>
+          <TaskWorklogs taskId="task-1" ownUserId="u1" canManage={canManage} />
+        </div>
+      </BoardAccessProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+export function BoardLibraryStory() {
+  const stats = ["b1", "b2"].map((id) => ({ id, title: id, color: null, updatedAt: new Date("2026-12-01T00:00:00Z"), isOwner: true, totalTasks: 4, completedTasks: 1, totalLists: 3 }));
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div style={{ padding: 24 }}>
+        <BoardLibrary stats={stats} />
       </div>
     </NextIntlClientProvider>
   );

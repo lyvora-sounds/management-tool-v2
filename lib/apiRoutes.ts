@@ -43,6 +43,10 @@ const MIGRATED: Route[] = [
   { method: "POST", pattern: /^\/api\/boards\/createBoard$/, to: () => "/v1/boards" },
   { method: "PATCH", pattern: /^\/api\/boards\/updateBoard\/[^/]+$/, to: (p) => `/v1/boards/${id(p)}` },
   { method: "DELETE", pattern: /^\/api\/boards\/deleteBoard\/[^/]+$/, to: (p) => `/v1/boards/${id(p)}` },
+  // The boards Library: a list per tab, stars and the last opened time.
+  { method: "GET", pattern: /^\/api\/boards\/library$/, to: sameUnderV1 },
+  ...["PUT", "DELETE"].map((method) => ({ method, pattern: /^\/api\/boards\/[^/]+\/favorite$/, to: sameUnderV1 })),
+  { method: "POST", pattern: /^\/api\/boards\/[^/]+\/visit$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/boards\/[^/]+\/activity$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/boards\/[^/]+\/links$/, to: sameUnderV1 },
   { method: "PUT", pattern: /^\/api\/boards\/[^/]+\/links$/, to: sameUnderV1 },
@@ -168,6 +172,11 @@ const MIGRATED: Route[] = [
   ...["repositories", "branches"].map((part) => ({ method: "GET", pattern: new RegExp(`^/api/organizations/[^/]+/github/${part}$`), to: sameUnderV1 })),
   ...["install", "finish", "choose"].map((part) => ({ method: "POST", pattern: new RegExp(`^/api/organizations/[^/]+/github/${part}$`), to: sameUnderV1 })),
   { method: "GET", pattern: /^\/api\/tasks\/[^/]+\/development$/, to: sameUnderV1 },
+  // Time logged on a ticket.
+  ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/tasks\/[^/]+\/worklogs$/, to: sameUnderV1 })),
+  ...["PATCH", "DELETE"].map((method) => ({ method, pattern: /^\/api\/worklogs\/[^/]+$/, to: sameUnderV1 })),
+  // Following a ticket: anyone who can read its board.
+  ...["GET", "PUT", "DELETE"].map((method) => ({ method, pattern: /^\/api\/tasks\/[^/]+\/follow$/, to: sameUnderV1 })),
 
   // Google Calendar: the caller's own connection. The browser goes to Google and comes back to the API's callback,
   // which sends it to Settings, so that step is not called from here.
@@ -179,6 +188,12 @@ const MIGRATED: Route[] = [
   { method: "GET", pattern: /^\/api\/integrations\/google-calendar\/calendars$/, to: sameUnderV1 },
   { method: "PUT", pattern: /^\/api\/integrations\/google-calendar\/calendars$/, to: sameUnderV1 },
   { method: "DELETE", pattern: /^\/api\/integrations\/google-calendar\/read-events$/, to: sameUnderV1 },
+
+  // Agents: the AI a person connects to a board as a teammate, and the runs it was given (KI-00099).
+  ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/boards\/[^/]+\/agents$/, to: sameUnderV1 })),
+  ...["PATCH", "DELETE"].map((method) => ({ method, pattern: /^\/api\/agents\/[^/]+$/, to: sameUnderV1 })),
+  { method: "GET", pattern: /^\/api\/tasks\/[^/]+\/runs$/, to: sameUnderV1 },
+  ...["stop", "reply"].map((part) => ({ method: "POST", pattern: new RegExp(`^/api/runs/[^/]+/${part}$`), to: sameUnderV1 })),
 
   // AI (the caller's own key) and personal settings
   ...["parse", "improve", "transcribe"].map((part) => ({ method: "POST", pattern: new RegExp(`^/api/ai/${part}$`), to: sameUnderV1 })),

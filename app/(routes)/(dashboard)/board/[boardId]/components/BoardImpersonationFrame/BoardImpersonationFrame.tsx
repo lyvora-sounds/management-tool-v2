@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, type ComponentProps } from "react";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { apiFetch } from "@/lib/apiClient";
@@ -16,7 +16,18 @@ import { useBoardImpersonation } from "@/hooks/useBoardImpersonation";
 import { Button } from "@/components/ui/button";
 import { BoardHeader } from "../BoardHeader/BoardHeader";
 import { BoardContent } from "../BoardContent/BoardContent";
+import { BoardAgentsProvider, useBoardAgents } from "../BoardAgents/BoardAgentsProvider";
 import type { BoardUser, ListWithTasks } from "../TaskCard/TaskCard.types";
+
+/**
+ * The board's people include the bot users of its agents. They are not people: they have their own group in the
+ * assignee picker, so they are taken out of the list everyone else picks from.
+ */
+function BoardContentForPeople({ boardUsers, ...props }: ComponentProps<typeof BoardContent>) {
+  const { agentUserIds } = useBoardAgents();
+  const people = useMemo(() => boardUsers.filter((person) => !agentUserIds.has(person.id)), [boardUsers, agentUserIds]);
+  return <BoardContent {...props} boardUsers={people} />;
+}
 
 export type BoardFrameView = {
   title: string;
@@ -126,7 +137,7 @@ export function BoardImpersonationFrame({
 
   const shown = ready && view ? view : initial;
   return (
-    <>
+    <BoardAgentsProvider boardId={boardId}>
       <BoardHeader
         boardId={boardId}
         title={shown.title}
@@ -138,7 +149,7 @@ export function BoardImpersonationFrame({
         boardKey={shown.boardKey}
         keyLocked={shown.keyLocked}
       />
-      <BoardContent
+      <BoardContentForPeople
         lists={shown.lists}
         boardId={boardId}
         boardKey={shown.boardKey}
@@ -147,6 +158,6 @@ export function BoardImpersonationFrame({
         boardUsers={shown.people}
         memberCanAssign={shown.canEdit && shown.memberCanAssign}
       />
-    </>
+    </BoardAgentsProvider>
   );
 }
