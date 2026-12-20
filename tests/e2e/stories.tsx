@@ -7,9 +7,6 @@ import { CookieBanner } from "@/components/CookieBanner";
 import { HomeFooter } from "@/components/Shared/HomeFooter/HomeFooter";
 import { AppearanceSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/AppearanceSettings";
 import { TwoFactorSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/TwoFactorSettings";
-import { TaskAgentRuns } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAgentRuns/TaskAgentRuns";
-import { BoardAgentsModal } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardAgents/BoardAgentsModal";
-import { BoardAgentsProvider } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardAgents/BoardAgentsProvider";
 import { TaskAssignee } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAssignee/TaskAssignee";
 import { TaskComments } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskComments/TaskComments";
 import { BoardAccessProvider } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardAccess";
@@ -23,7 +20,6 @@ import { FieldGroupToggle, useFieldGroups } from "@/app/(routes)/(dashboard)/boa
 import { TaskFollow } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskFollow";
 import { TaskWorklogs } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskComments/TaskWorklogs";
 import { BoardLibrary } from "@/app/(routes)/(dashboard)/dashboard/components/boards/BoardLibrary/BoardLibrary";
-import { AgentTriggerSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/AgentTriggerSettings";
 import { TaskDevelopment } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskDevelopment";
 import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAttachments/TaskAttachments";
 import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetBar";
@@ -143,44 +139,6 @@ export function TaskCommentsStory({ onCount }: { onCount?: (count: number) => vo
           <TaskComments taskId="task-1" members={[]} onCountChange={onCount} />
         </div>
       </BoardAccessProvider>
-    </NextIntlClientProvider>
-  );
-}
-
-export function TaskAgentRunsStory({ canEdit = true }: { canEdit?: boolean }) {
-  return (
-    <NextIntlClientProvider locale="en" messages={en}>
-      <Toaster />
-      <div style={{ width: 420, padding: 12 }}>
-        <TaskAgentRuns taskId="task-1" canEdit={canEdit} />
-      </div>
-    </NextIntlClientProvider>
-  );
-}
-
-export function BoardAgentsStory({ canManage = true }: { canManage?: boolean }) {
-  return (
-    <NextIntlClientProvider locale="en" messages={en}>
-      <ConfirmProvider>
-        <Toaster />
-        <BoardAgentsProvider boardId="b1">
-          <BoardAgentsModal boardId="b1" canManage={canManage} open onClose={() => {}} />
-        </BoardAgentsProvider>
-      </ConfirmProvider>
-    </NextIntlClientProvider>
-  );
-}
-
-export function AssigneeWithAgentsStory({ assigneeId = null }: { assigneeId?: string | null }) {
-  const people = [{ id: "u1", name: "Ana", email: "ana@example.com" }];
-  const assignee = assigneeId === "ua1" ? { id: "ua1", name: "Claude", email: "" } : assigneeId === "u1" ? people[0]! : null;
-  return (
-    <NextIntlClientProvider locale="en" messages={en}>
-      <BoardAgentsProvider boardId="b1">
-        <div style={{ padding: 24 }}>
-          <TaskAssignee taskId="task-1" boardUsers={people} assignee={assignee} canManage memberCanAssign onAssigneeChange={() => {}} />
-        </div>
-      </BoardAgentsProvider>
     </NextIntlClientProvider>
   );
 }
@@ -1042,17 +1000,6 @@ export function BoardLibraryStory() {
     <NextIntlClientProvider locale="en" messages={en}>
       <div style={{ padding: 24 }}>
         <BoardLibrary stats={stats} />
-      </div>
-    </NextIntlClientProvider>
-  );
-}
-
-export function AgentTriggerStory() {
-  return (
-    <NextIntlClientProvider locale="en" messages={en}>
-      <Toaster />
-      <div style={{ padding: 24, maxWidth: 640 }}>
-        <AgentTriggerSettings />
       </div>
     </NextIntlClientProvider>
   );
