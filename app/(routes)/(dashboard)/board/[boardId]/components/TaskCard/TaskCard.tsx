@@ -34,7 +34,6 @@ import { boardTaskHref } from "@/lib/boardTaskUrl";
 import { useShortcutsEnabled } from "@/lib/useShortcutsEnabled";
 import { TaskPeek } from "./TaskPeek";
 import { useBoardRelations } from "../BoardRelations";
-import { useBoardAgents } from "../BoardAgents/BoardAgentsProvider";
 
 function getInitials(name: string | null | undefined, email: string | undefined) {
   if (name)
@@ -53,7 +52,6 @@ export function TaskCard({
   listId,
 }: TaskCardProps) {
   const t = useTranslations("task");
-  const { agentUserIds } = useBoardAgents();
   const tPriority = useTranslations("priority");
   const locale = useLocale();
   const { card: show } = useAppearance().appearance;
@@ -399,7 +397,7 @@ export function TaskCard({
                 title={t("assigneePrefix", { name: task.assignee.name ?? task.assignee.email })}
                 className="w-5 h-5 rounded-full bg-primary text-primary-foreground text-[9px] font-bold flex items-center justify-center ring-1 ring-background shadow-xs"
               >
-                {agentUserIds.has(task.assignee.id) ? <Bot size={11} aria-hidden /> : getInitials(task.assignee.name, task.assignee.email)}
+                {getInitials(task.assignee.name, task.assignee.email)}
               </div>
             )}
           </div>
