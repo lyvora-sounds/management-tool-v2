@@ -55,7 +55,6 @@ import { isTypingTarget, ticketShortcutFor, TICKET_SHORTCUT_KEYS, type TicketSho
 import { useShortcutsEnabled } from "@/lib/useShortcutsEnabled";
 import { readCommentsPanel, resolveCommentsOpen, writeCommentsPanel } from "@/lib/commentsPanel";
 import { AddPropertyMenu, type AddPropertyItem } from "./AddPropertyMenu";
-import { KikiSummaryCard } from "./KikiSummaryCard";
 import { TaskRelations } from "./TaskRelations";
 import { useBoardRelations } from "../BoardRelations";
 import { TaskDescriptionView } from "./TaskDescriptionView";
@@ -79,9 +78,6 @@ import {
 } from "../TaskAttachments/TaskAttachments";
 import { TaskDescriptionEditor } from "../TaskDescriptionEditor/TaskDescriptionEditor";
 import { TaskAssignee } from "../TaskAssignee/TaskAssignee";
-import { TaskAgentRuns } from "../TaskAgentRuns/TaskAgentRuns";
-import { useBoardAgents } from "../BoardAgents/BoardAgentsProvider";
-import { agentAsPerson } from "@/lib/agents";
 import { TaskCollaborators } from "../TaskCollaborators/TaskCollaborators";
 import { TaskQa } from "../TaskQa/TaskQa";
 import { TaskCodeReviewer } from "../TaskCodeReviewer/TaskCodeReviewer";
@@ -171,7 +167,6 @@ export function TaskModal({
   boardQuarters = [],
 }: TaskModalProps) {
   const { canEdit, boardKey } = useBoardAccess();
-  const { agents } = useBoardAgents();
   const locale = useLocale();
   const t = useTranslations("task");
   const tBoard = useTranslations("board");
@@ -1738,8 +1733,6 @@ export function TaskModal({
               <AddPropertyMenu items={addItems} onSelect={addProperty} />
               </div>
 
-              <KikiSummaryCard taskId={currentTask.id} canAsk={canEdit} onAsk={askKikiFor} />
-
               <TaskHierarchy
                 focusId={currentTask.id}
                 nodes={hierarchyNodes}
@@ -1803,8 +1796,6 @@ export function TaskModal({
                 )}
               </div>
 
-              <TaskAgentRuns taskId={currentTask.id} canEdit={canEdit} reloadKey={assignee?.id ?? null} />
-
               <TaskSubtasks taskId={currentTask.id} listId={currentListId} />
             </div>
 
@@ -1817,7 +1808,7 @@ export function TaskModal({
             >
               <TaskComments
                 taskId={currentTask.id}
-                members={[...boardUsers, ...agents.map(agentAsPerson)]}
+                members={boardUsers}
                 onCountChange={handleCountChange}
                 ownUserId={ownUserId ?? undefined}
                 canManage={canManage}

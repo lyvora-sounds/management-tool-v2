@@ -39,7 +39,6 @@ import { BoardPermissions } from "../BoardPermissions/BoardPermissions";
 import { BoardEpicsModal } from "../BoardEpicsModal/BoardEpicsModal";
 import { ArchiveTasksModal } from "../ArchiveTasksModal/ArchiveTasksModal";
 import { BoardIntegrationsModal } from "../BoardIntegrationsModal/BoardIntegrationsModal";
-import { BoardAgentsModal } from "../BoardAgents/BoardAgentsModal";
 import { BoardQuartersModal } from "../BoardQuartersModal/BoardQuartersModal";
 import { SUGGEST_DEPENDENCIES_EVENT } from "@/lib/kikiEvents";
 import { AiBrainDumpModal } from "../AiBrainDumpModal/AiBrainDumpModal";
@@ -51,7 +50,6 @@ export function BoardHeader({ boardId, title, isOwner, canManage, canEdit, initi
   const t = useTranslations("board");
   const tCommon = useTranslations("common");
   const tLinks = useTranslations("links");
-  const tAgents = useTranslations("agents");
   const router = useRouter();
   const renameBoard = useBoardsStore((s) => s.renameBoard);
   const removeBoard = useBoardsStore((s) => s.removeBoard);
@@ -70,7 +68,6 @@ export function BoardHeader({ boardId, title, isOwner, canManage, canEdit, initi
   const [epicsOpen, setEpicsOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [integrationsOpen, setIntegrationsOpen] = useState(false);
-  const [agentsOpen, setAgentsOpen] = useState(false);
   const [quartersOpen, setQuartersOpen] = useState(false);
   const [brainDumpOpen, setBrainDumpOpen] = useState(false);
   const [linksOpen, setLinksOpen] = useState(false);
@@ -192,7 +189,6 @@ export function BoardHeader({ boardId, title, isOwner, canManage, canEdit, initi
         open={integrationsOpen}
         onClose={() => setIntegrationsOpen(false)}
       />
-      <BoardAgentsModal boardId={boardId} canManage={canManage} open={agentsOpen} onClose={() => setAgentsOpen(false)} />
       <BoardQuartersModal
         boardId={boardId}
         canManage={canManage}
@@ -361,12 +357,6 @@ export function BoardHeader({ boardId, title, isOwner, canManage, canEdit, initi
                 <DropdownMenuItem onClick={() => setIntegrationsOpen(true)} className="cursor-pointer">
                   <Webhook size={14} />
                   {t("integrations")}
-                </DropdownMenuItem>
-              )}
-              {canManage && (
-                <DropdownMenuItem onClick={() => setAgentsOpen(true)} className="cursor-pointer">
-                  <Bot size={14} />
-                  {tAgents("menu")}
                 </DropdownMenuItem>
               )}
               {canManage && (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, AtSign, Check, MessageSquare, Send, Sparkles, Trash2, Undo2 } from "lucide-react";
+import { ArrowRight, AtSign, Check, MessageSquare, Send, Sparkles, Trash2, Undo2, Bot } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es, enUS } from "date-fns/locale";
 import { toast } from "sonner";
@@ -13,7 +13,7 @@ import { buildStream, formatTimeInState, mergeHistoryPage, STREAM_FILTERS, type 
 import { TYPE_ICON } from "../BoardActivity/BoardActivity.constants";
 import { mentionHandle } from "@/lib/mentions";
 import { CommentItem, TaskCommentsProps } from "./TaskComments.types";
-import { AGENT_RUN_CHANGED_EVENT, ASK_KIKI_EVENT } from "./TaskComments.constants";
+import { ASK_KIKI_EVENT } from "./TaskComments.constants";
 import { CommentsSkeleton } from "@/components/skeletons";
 import { useBoardAccess } from "../BoardAccess";
 import { TaskWorklogs } from "./TaskWorklogs";
@@ -62,7 +62,10 @@ const initials = (name: string) =>
     .map((part) => part[0]?.toUpperCase())
     .join("") || "?";
 
-function Avatar({ name, agent }: { name: string; agent?: boolean }) {
+/** Kiki is the one agent that is always there; any other agent (someone's own Claude) is shown with its own name. */
+const isKikiUser = (user: { name: string | null; isAgent?: boolean }) => Boolean(user.isAgent) && (user.name ?? "Kiki") === "Kiki";
+
+function Avatar({ name, agent, kiki = true }: { name: string; agent?: boolean; kiki?: boolean }) {
   return (
     <span
       aria-hidden
@@ -71,7 +74,7 @@ function Avatar({ name, agent }: { name: string; agent?: boolean }) {
         agent ? KIKI_UI.avatar : "bg-muted text-muted-foreground",
       )}
     >
-      {agent ? <Sparkles size={13} /> : initials(name)}
+      {agent ? kiki ? <Sparkles size={13} /> : <Bot size={13} /> : initials(name)}
     </span>
   );
 }
@@ -152,14 +155,6 @@ export function TaskComments({ taskId, members = [], onCountChange, ownUserId, c
   const pickerOpen = canEdit && suggestions.length > 0;
   const selected = Math.min(activeIndex, Math.max(suggestions.length - 1, 0));
 
-  // An agent working on this ticket writes comments and history of its own: read them again when its run moves.
-  const [refreshTick, setRefreshTick] = useState(0);
-  useEffect(() => {
-    const onChange = () => setRefreshTick((tick) => tick + 1);
-    window.addEventListener(AGENT_RUN_CHANGED_EVENT, onChange);
-    return () => window.removeEventListener(AGENT_RUN_CHANGED_EVENT, onChange);
-  }, []);
-
   useEffect(() => {
     apiFetch(`/api/tasks/${taskId}/comments`)
       .then((r) => r.json())
@@ -168,7 +163,7 @@ export function TaskComments({ taskId, members = [], onCountChange, ownUserId, c
         setFetching(false);
       })
       .catch(() => setFetching(false));
-  }, [taskId, refreshTick]);
+  }, [taskId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -183,7 +178,7 @@ export function TaskComments({ taskId, members = [], onCountChange, ownUserId, c
     return () => {
       cancelled = true;
     };
-  }, [taskId, refreshTick]);
+  }, [taskId]);
 
   const loadEarlier = async () => {
     if (!nextCursor || loadingEarlier) return;
@@ -240,7 +235,7 @@ export function TaskComments({ taskId, members = [], onCountChange, ownUserId, c
     if (!fetching) onCountChange?.(comments.length);
   }, [fetching, comments.length, onCountChange]);
 
-  const kikiCount = comments.filter((c) => c.user.isAgent).length;
+  const kikiCount = comments.filter((c) => isKikiUser(c.user)).length;
   const waiting = waitingFrom !== null && kikiCount <= waitingFrom;
 
   // Kiki responde en segundo plano: se consulta el hilo hasta que llega su comentario (máx. ~75 s).
@@ -505,14 +500,14 @@ export function TaskComments({ taskId, members = [], onCountChange, ownUserId, c
             const c = item.comment;
             const previousItem = stream[index - 1];
             const previous = previousItem?.kind === "comment" ? previousItem.comment : undefined;
-            const name = c.user.isAgent ? "Kiki" : c.user.name || c.user.email;
+            const name = c.user.name || (c.user.isAgent ? "Kiki" : c.user.email);
             const grouped =
               previous &&
               previous.user.email === c.user.email &&
               new Date(c.createdAt).getTime() - new Date(previous.createdAt).getTime() < 5 * 60_000;
             return (
               <div key={item.key} className={cn("group flex gap-2.5", grouped ? "mt-0" : "mt-3 first:mt-0")}>
-                <div className="w-7 shrink-0">{!grouped && <Avatar name={name} agent={c.user.isAgent} />}</div>
+                <div className="w-7 shrink-0">{!grouped && <Avatar name={name} agent={c.user.isAgent} kiki={isKikiUser(c.user)} />}</div>
                 <div className="min-w-0 flex-1">
                   {!grouped && (
                     <div className="mb-1 flex items-center gap-1.5">

@@ -12,9 +12,7 @@ import { toast } from "sonner";
 import { AiProvider, PROVIDER_BASE_URLS, PROVIDER_DEFAULT_MODELS } from "@/lib/ai/types";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
 import { ActivateKikiDialog } from "@/components/Kiki/ActivateKikiDialog";
-import { KikiSummarySetting } from "./KikiSummarySetting";
 import { McpSettings } from "./McpSettings";
-import { AgentTriggerSettings } from "./AgentTriggerSettings";
 
 const PROVIDERS: {
   id: AiProvider;
@@ -100,7 +98,6 @@ function isCustomBaseUrl(provider: AiProvider, url: string): boolean {
  */
 export function KikiSettings() {
   const t = useTranslations("settings");
-  const tTrigger = useTranslations("agentTrigger");
   const tCommon = useTranslations("common");
   const [provider, setProvider] = useState<AiProvider>("openai");
   const [apiKey, setApiKey] = useState("");
@@ -392,8 +389,6 @@ export function KikiSettings() {
             )}
           </div>
         </form>
-
-        <KikiSummarySetting />
       </div>
 
       <section aria-labelledby="kiki-other-apps" className="space-y-3 border-t pt-5">
@@ -402,14 +397,6 @@ export function KikiSettings() {
           <InfoBubble text={t("kikiOtherAppsDesc")} align="start" />
         </div>
         <McpSettings />
-      </section>
-
-      <section id="start-my-claude" aria-labelledby="start-my-claude-title" className="space-y-3 border-t pt-5">
-        <div className="flex items-center gap-1.5">
-          <h2 id="start-my-claude-title" className="text-sm font-semibold">{tTrigger("title")}</h2>
-          <InfoBubble text={tTrigger("intro")} align="start" />
-        </div>
-        <AgentTriggerSettings />
       </section>
     </div>
   );
