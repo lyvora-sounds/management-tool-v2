@@ -1639,6 +1639,7 @@ export function TaskModal({
                       <Prop k="assignee" hint={canEdit ? `${t("assignee")} (${TICKET_SHORTCUT_KEYS.assign.toUpperCase()})` : undefined}>
                       <TaskAssignee
                         taskId={currentTask.id}
+                        boardId={boardId}
                         boardUsers={boardUsers}
                         assignee={assignee}
                         canManage={canManage}
@@ -1808,6 +1809,7 @@ export function TaskModal({
             >
               <TaskComments
                 taskId={currentTask.id}
+                boardId={boardId}
                 members={boardUsers}
                 onCountChange={handleCountChange}
                 ownUserId={ownUserId ?? undefined}

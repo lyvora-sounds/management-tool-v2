@@ -11,6 +11,8 @@ export type CommentItem = {
 
 export type TaskCommentsProps = {
   taskId: string;
+  // The board of the ticket: where Claude's availability is read from.
+  boardId?: string;
   // Personas del tablero que se pueden mencionar con «@».
   members?: { id: string; name: string | null; email: string }[];
   // Avisa del número de comentarios cuando termina la primera carga y cada vez que cambia.

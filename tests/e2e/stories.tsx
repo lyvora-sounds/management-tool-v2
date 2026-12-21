@@ -25,6 +25,8 @@ import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/comp
 import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetBar";
 import { ShortcutsHelp } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/ShortcutsHelp";
 import { Toaster } from "sonner";
+import { ClaudeAgentSettings } from "@/app/(routes)/(dashboard)/dashboard/organizations/ClaudeAgentSettings";
+import { TaskClaudeRuns } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskComments/TaskClaudeRuns";
 import { HelpSearch } from "@/components/Help/HelpSearch";
 import { ErrorState } from "@/components/Shared/ErrorState/ErrorState";
 import { OfflineBanner } from "@/components/Shared/OfflineBanner/OfflineBanner";
@@ -1000,6 +1002,53 @@ export function BoardLibraryStory() {
     <NextIntlClientProvider locale="en" messages={en}>
       <div style={{ padding: 24 }}>
         <BoardLibrary stats={stats} />
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+/** The organization's Claude tab. */
+export function ClaudeAgentSettingsStory() {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <Toaster />
+      <ConfirmProvider>
+        <div style={{ padding: 24, maxWidth: 760 }}>
+          <ClaudeAgentSettings organizationId="o1" />
+        </div>
+      </ConfirmProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+/** Claude's card in the ticket's thread, and the assignee picker that offers Claude. */
+export function ClaudeCardStory({ canEdit = true }: { canEdit?: boolean }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <Toaster />
+      <div style={{ padding: 24, maxWidth: 420 }}>
+        <TaskClaudeRuns taskId="t1" boardId="b1" canEdit={canEdit} />
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+export function ClaudeAssigneeStory() {
+  const [assignee, setAssignee] = useState<{ id: string; name: string | null; email: string } | null>(null);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <Toaster />
+      <div style={{ padding: 24 }}>
+        <TaskAssignee
+          taskId="t1"
+          boardId="b1"
+          boardUsers={[{ id: "u2", name: "Bea", email: "bea@example.com" }]}
+          assignee={assignee}
+          canManage
+          memberCanAssign
+          onAssigneeChange={setAssignee}
+        />
+        <p data-testid="assignee-now">{assignee ? assignee.email : "nobody"}</p>
       </div>
     </NextIntlClientProvider>
   );
