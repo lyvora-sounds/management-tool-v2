@@ -3416,6 +3416,9 @@
     "stopError": "Could not stop Claude",
     "followUpError": "Could not send the message",
     "assignError": "Claude cannot work on this ticket",
-    "assigneeHint": "AI agent: starts working when assigned"
+    "assigneeHint": "AI agent: starts working when assigned",
+    "workDone": "Worked through {count, plural, one {# step} other {# steps}}",
+    "workRunning": "Working… {count, plural, one {# step} other {# steps}} so far",
+    "working": "Working…"
   }
 }

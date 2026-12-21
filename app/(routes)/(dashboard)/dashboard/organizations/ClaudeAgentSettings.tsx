@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bot, KeyRound, Loader2 } from "lucide-react";
+import { KeyRound, Loader2 } from "lucide-react";
+import { ClaudeLogo } from "@/components/Shared/ClaudeLogo";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/apiClient";
@@ -173,7 +174,7 @@ export function ClaudeAgentSettings({ organizationId }: { organizationId: string
   return (
     <div className="space-y-4 p-4" data-testid="claude-agent-settings">
       <div className="flex items-center gap-2 text-sm font-semibold">
-        <Bot size={16} aria-hidden />
+        <ClaudeLogo size={16} className="text-[#D97757]" />
         <span>{t("title")}</span>
         <InfoBubble text={t("hint")} align="start" />
       </div>

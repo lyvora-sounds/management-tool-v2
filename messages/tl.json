@@ -3416,6 +3416,9 @@
     "stopError": "Hindi maihinto si Claude",
     "followUpError": "Hindi maipadala ang mensahe",
     "assignError": "Hindi makagawa si Claude sa ticket na ito",
-    "assigneeHint": "AI agent: magsisimulang gumawa kapag na-assign"
+    "assigneeHint": "AI agent: magsisimulang gumawa kapag na-assign",
+    "workDone": "Gumawa ng {count, plural, one {# hakbang} other {# hakbang}}",
+    "workRunning": "Gumagawa… {count, plural, one {# hakbang} other {# hakbang}} na",
+    "working": "Gumagawa…"
   }
 }

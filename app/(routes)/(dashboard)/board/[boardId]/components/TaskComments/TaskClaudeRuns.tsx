@@ -1,15 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Bot, CheckCircle2, CircleAlert, ExternalLink, Loader2, Square, Terminal, Wrench } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { ExternalLink, Loader2, Square } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { ClaudeRunTimeline } from "./ClaudeRunTimeline";
+import { ClaudeLogo } from "@/components/Shared/ClaudeLogo";
 import { apiFetch } from "@/lib/apiClient";
-import { CLAUDE_RUN_EVENT, centsToDollars, isRunActive, type ClaudeRun, type ClaudeRunStep } from "@/lib/claudeAgent";
+import {
+  CLAUDE_RUN_EVENT,
+  centsToDollars,
+  isRunActive,
+  type ClaudeRun,
+} from "@/lib/claudeAgent";
 import { useClaudeAvailability } from "@/hooks/useClaudeAvailability";
-import { cn } from "@/lib/utils";
 
 const POLL_ACTIVE_MS = 3_000;
 const POLL_WATCH_MS = 4_000;
@@ -25,37 +31,10 @@ async function failure(response: Response, fallback: string) {
   }
 }
 
-function Step({ step }: { step: ClaudeRunStep }) {
-  if (step.kind === "message") return <p className="whitespace-pre-wrap break-words text-sm">{step.title}</p>;
-  if (step.kind === "user") return <p className="whitespace-pre-wrap break-words text-xs italic text-muted-foreground">{step.title}</p>;
-  if (step.kind === "command") {
-    return (
-      <p className="flex items-start gap-1.5 rounded-md bg-muted px-2 py-1 font-mono text-xs">
-        <Terminal size={12} className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden />
-        <span className="min-w-0 break-all">{step.title}</span>
-      </p>
-    );
-  }
-  if (step.kind === "tool") {
-    return (
-      <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-        <Wrench size={12} className="mt-0.5 shrink-0" aria-hidden />
-        <span className="min-w-0 break-all font-mono">{step.title}</span>
-      </p>
-    );
-  }
-  const body = step.detail && step.detail !== step.title ? step.detail : null;
-  return (
-    <details className={cn("text-xs", step.isError ? "text-destructive" : "text-muted-foreground")}>
-      <summary className={cn("truncate font-mono", body ? "cursor-pointer" : "list-none")}>{step.title}</summary>
-      {body ? <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-2 font-mono">{body}</pre> : null}
-    </details>
-  );
-}
-
 /**
- * Claude working on the ticket, inside its thread: start a run, watch the steps arrive, stop it, and see where it ended
- * (with the pull request). The card asks for the run every few seconds while it is going; that is what moves it forward.
+ * Claude working on the ticket, as a changelog: what it says and the work it does between its messages, arriving live like an
+ * AI chat. Start a run, stop it, send a follow-up and see where it ended (with the pull request). The card asks for the run every
+ * few seconds while it is going; that is what moves it forward.
  */
 export function TaskClaudeRuns({ taskId, boardId, canEdit }: { taskId: string; boardId: string; canEdit: boolean }) {
   const t = useTranslations("claude");
@@ -66,7 +45,6 @@ export function TaskClaudeRuns({ taskId, boardId, canEdit }: { taskId: string; b
   const [busy, setBusy] = useState(false);
   const [watchUntil, setWatchUntil] = useState(0);
   const [, setTick] = useState(0);
-  const stepsRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
     try {
@@ -105,12 +83,6 @@ export function TaskClaudeRuns({ taskId, boardId, canEdit }: { taskId: string; b
     }, active ? POLL_ACTIVE_MS : POLL_WATCH_MS);
     return () => clearInterval(timer);
   }, [active, watching, load]);
-
-  const stepCount = latest?.steps.length ?? 0;
-  useEffect(() => {
-    const el = stepsRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [stepCount]);
 
   const start = async () => {
     setBusy(true);
@@ -172,107 +144,111 @@ export function TaskClaudeRuns({ taskId, boardId, canEdit }: { taskId: string; b
   const canStart = canEdit && availability?.available === true && !active;
   if (!latest && !canStart) return null;
 
-  const Icon = !latest ? Bot : active ? Loader2 : latest.status === "completed" ? CheckCircle2 : CircleAlert;
   const older = (runs ?? []).slice(1);
 
   return (
-    <section aria-label={t("cardLabel")} className="mb-2 space-y-2 rounded-xl border border-violet-400/30 bg-violet-500/5 p-3" data-testid="claude-card">
-      <div className="flex items-center gap-2">
-        <Icon size={15} className={cn("shrink-0 text-violet-600 dark:text-violet-300", active && "animate-spin")} aria-hidden />
+    <section aria-label={t("cardLabel")} className="mb-3 overflow-hidden rounded-2xl border border-[#D97757]/30 bg-card" data-testid="claude-card">
+      <header className="flex items-center gap-2 border-b border-[#D97757]/20 bg-[#D97757]/8 px-3 py-2">
+        <span className="grid size-6 place-items-center rounded-full bg-[#D97757] text-white">
+          <ClaudeLogo size={13} />
+        </span>
         <span className="text-sm font-semibold">{t("name")}</span>
-        {latest ? <span className="rounded-full bg-foreground/5 px-2 py-0.5 text-xs text-muted-foreground">{t(`status.${latest.status}`)}</span> : null}
+        {latest ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-background/70 px-2 py-0.5 text-xs text-muted-foreground">
+            {active ? <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-[#D97757]" /> : null}
+            {t(`status.${latest.status}`)}
+          </span>
+        ) : null}
         {latest ? (
           <span className="ml-auto text-xs tabular-nums text-muted-foreground" title={t("costHint")}>
             {centsToDollars(latest.costCents)} / {centsToDollars(latest.budgetCents)}
           </span>
         ) : null}
-      </div>
+      </header>
 
-      {latest ? (
-        <>
-          <div ref={stepsRef} className="max-h-72 space-y-1.5 overflow-y-auto pr-1" aria-live="polite">
-            {latest.steps.length === 0 ? <p className="text-xs text-muted-foreground">{t("waiting")}</p> : null}
-            {latest.steps.map((step) => (
-              <Step key={step.id} step={step} />
-            ))}
-          </div>
+      {latest ? <ClaudeRunTimeline run={latest} active={active} /> : null}
 
-          {latest.error ? <p className="text-xs text-destructive">{latest.error}</p> : null}
-          {latest.prUrl ? (
-            <a href={latest.prUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
-              <ExternalLink size={12} aria-hidden />
-              {t("pullRequest")}
-            </a>
-          ) : latest.status === "completed" && latest.prError ? (
-            <p className="text-xs text-muted-foreground">{t("noPullRequest", { reason: latest.prError })}</p>
-          ) : null}
+      <div className="space-y-2 px-3 pb-3 empty:hidden">
+        {latest?.error ? <p className="text-xs text-destructive">{latest.error}</p> : null}
+        {latest?.prUrl ? (
+          <a
+            href={latest.prUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            <ExternalLink size={12} aria-hidden />
+            {t("pullRequest")}
+          </a>
+        ) : latest?.status === "completed" && latest.prError ? (
+          <p className="text-xs text-muted-foreground">{t("noPullRequest", { reason: latest.prError })}</p>
+        ) : null}
 
-          {active && canEdit ? (
-            <Button type="button" size="sm" variant="outline" className="h-8 gap-1.5" disabled={busy} onClick={() => void stop()}>
-              <Square size={12} aria-hidden />
-              {t("stop")}
+        {active && canEdit ? (
+          <Button type="button" size="sm" variant="outline" className="h-8 gap-1.5" disabled={busy} onClick={() => void stop()}>
+            <Square size={12} aria-hidden />
+            {t("stop")}
+          </Button>
+        ) : null}
+
+        {latest?.status === "completed" && canEdit ? (
+          <div className="flex gap-2">
+            <Textarea
+              rows={1}
+              className="min-h-8 flex-1 resize-none text-xs"
+              placeholder={t("followUpPlaceholder")}
+              aria-label={t("followUpPlaceholder")}
+              value={followUp}
+              disabled={busy}
+              onChange={(event) => setFollowUp(event.target.value)}
+            />
+            <Button type="button" size="sm" className="h-8" disabled={busy || !followUp.trim()} onClick={() => void sendFollowUp()}>
+              {t("send")}
             </Button>
-          ) : null}
+          </div>
+        ) : null}
 
-          {latest.status === "completed" && canEdit ? (
-            <div className="flex gap-2">
-              <Textarea
-                rows={1}
-                className="min-h-8 flex-1 resize-none text-xs"
-                placeholder={t("followUpPlaceholder")}
-                aria-label={t("followUpPlaceholder")}
-                value={followUp}
-                disabled={busy}
-                onChange={(event) => setFollowUp(event.target.value)}
-              />
-              <Button type="button" size="sm" className="h-8" disabled={busy || !followUp.trim()} onClick={() => void sendFollowUp()}>
-                {t("send")}
+        {canStart ? (
+          <div className="space-y-2 pt-1">
+            <Textarea
+              rows={2}
+              className="resize-none text-xs"
+              placeholder={t("instructionPlaceholder")}
+              aria-label={t("instructionPlaceholder")}
+              maxLength={4000}
+              value={instruction}
+              disabled={busy}
+              onChange={(event) => setInstruction(event.target.value)}
+            />
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="button" size="sm" className="h-8 gap-1.5 bg-[#D97757] text-white hover:bg-[#C4694B]" disabled={busy} onClick={() => void start()}>
+                {busy ? <Loader2 className="animate-spin" size={14} /> : <ClaudeLogo size={14} />}
+                {latest ? t("runAgain") : t("run")}
               </Button>
+              {availability?.repository ? <span className="text-xs text-muted-foreground">{t("works", { repository: availability.repository.name })}</span> : null}
             </div>
-          ) : null}
-        </>
-      ) : null}
-
-      {canStart ? (
-        <div className="space-y-2">
-          <Textarea
-            rows={2}
-            className="resize-none text-xs"
-            placeholder={t("instructionPlaceholder")}
-            aria-label={t("instructionPlaceholder")}
-            maxLength={4000}
-            value={instruction}
-            disabled={busy}
-            onChange={(event) => setInstruction(event.target.value)}
-          />
-          <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" size="sm" className="h-8" disabled={busy} onClick={() => void start()}>
-              {busy ? <Loader2 className="animate-spin" size={14} /> : <Bot size={14} aria-hidden />}
-              {latest ? t("runAgain") : t("run")}
-            </Button>
-            {availability?.repository ? <span className="text-xs text-muted-foreground">{t("works", { repository: availability.repository.name })}</span> : null}
           </div>
-        </div>
-      ) : null}
+        ) : null}
 
-      {older.length > 0 ? (
-        <details className="text-xs text-muted-foreground">
-          <summary className="cursor-pointer">{t("previousRuns", { count: older.length })}</summary>
-          <ul className="mt-1 space-y-1">
-            {older.map((run) => (
-              <li key={run.id} className="flex flex-wrap items-center gap-2">
-                <span>{t(`status.${run.status}`)}</span>
-                <span className="tabular-nums">{centsToDollars(run.costCents)}</span>
-                {run.prUrl ? (
-                  <a href={run.prUrl} target="_blank" rel="noreferrer" className="text-primary hover:underline">
-                    {t("pullRequest")}
-                  </a>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
+        {older.length > 0 ? (
+          <details className="text-xs text-muted-foreground">
+            <summary className="cursor-pointer">{t("previousRuns", { count: older.length })}</summary>
+            <ul className="mt-1 space-y-1">
+              {older.map((run) => (
+                <li key={run.id} className="flex flex-wrap items-center gap-2">
+                  <span>{t(`status.${run.status}`)}</span>
+                  <span className="tabular-nums">{centsToDollars(run.costCents)}</span>
+                  {run.prUrl ? (
+                    <a href={run.prUrl} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+                      {t("pullRequest")}
+                    </a>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+      </div>
     </section>
   );
 }

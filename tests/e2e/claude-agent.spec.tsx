@@ -67,7 +67,8 @@ test("a run in progress shows its steps, the cost against the budget and can be 
   await expect(card.getByText("Reading the ticket")).toBeVisible(FIRST_CALL);
   await expect(card.getByText("git checkout -b KI-1-x")).toBeVisible();
   await expect(card.getByText("$0.03 / $0.50")).toBeVisible();
-  await expect(card.getByText("Working")).toBeVisible();
+  await expect(card.getByText("Working", { exact: true })).toBeVisible();
+  await expect(card.getByText("Working… 1 step so far")).toBeVisible();
   await card.getByRole("button", { name: "Stop" }).press("Enter");
   await expect.poll(() => calls.some((c) => c.path === "/v1/claude-runs/r1/stop")).toBe(true);
 });

@@ -18,7 +18,9 @@ import { CommentsSkeleton } from "@/components/skeletons";
 import { useBoardAccess } from "../BoardAccess";
 import { TaskWorklogs } from "./TaskWorklogs";
 import { TaskClaudeRuns } from "./TaskClaudeRuns";
-import { announceClaudeRun, mentionsClaude } from "@/lib/claudeAgent";
+import { announceClaudeRun, isClaudeBot, mentionsClaude } from "@/lib/claudeAgent";
+import { ClaudeLogo } from "@/components/Shared/ClaudeLogo";
+import { MessageResponse } from "@/components/ai-elements/message";
 import { FieldGroupInfoHint } from "../FieldGroupInfoHint/FieldGroupInfoHint";
 import { apiFetch } from "@/lib/apiClient";
 import {
@@ -53,6 +55,14 @@ const KIKI_UI = {
   soft: "text-violet-600 dark:text-violet-300",
 } as const;
 
+// Claude is orange, like its logo, so it is told apart from Kiki (violet) and from people.
+const CLAUDE_UI = {
+  avatar: "bg-[#D97757] text-white shadow-sm shadow-[#D97757]/30",
+  name: "text-[#B95C3C] dark:text-[#E8956F]",
+  badge: "bg-[#D97757]/15 text-[#B95C3C] dark:text-[#E8956F]",
+  bubble: "border-[#D97757]/30 bg-[#D97757]/8 dark:bg-[#D97757]/12",
+} as const;
+
 const MENTION_TOKEN = /(^|\s)@([^\n@]{0,30})$/;
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -67,16 +77,16 @@ const initials = (name: string) =>
 /** Kiki is the one agent that is always there; any other agent (someone's own Claude) is shown with its own name. */
 const isKikiUser = (user: { name: string | null; isAgent?: boolean }) => Boolean(user.isAgent) && (user.name ?? "Kiki") === "Kiki";
 
-function Avatar({ name, agent, kiki = true }: { name: string; agent?: boolean; kiki?: boolean }) {
+function Avatar({ name, agent, kiki = true, claude = false }: { name: string; agent?: boolean; kiki?: boolean; claude?: boolean }) {
   return (
     <span
       aria-hidden
       className={cn(
         "grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold",
-        agent ? KIKI_UI.avatar : "bg-muted text-muted-foreground",
+        claude ? CLAUDE_UI.avatar : agent ? KIKI_UI.avatar : "bg-muted text-muted-foreground",
       )}
     >
-      {agent ? kiki ? <Sparkles size={13} /> : <Bot size={13} /> : initials(name)}
+      {claude ? <ClaudeLogo size={14} /> : agent ? kiki ? <Sparkles size={13} /> : <Bot size={13} /> : initials(name)}
     </span>
   );
 }
@@ -504,6 +514,8 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
             const c = item.comment;
             const previousItem = stream[index - 1];
             const previous = previousItem?.kind === "comment" ? previousItem.comment : undefined;
+            const claude = isClaudeBot(c.user);
+            const agentUi = claude ? CLAUDE_UI : KIKI_UI;
             const name = c.user.name || (c.user.isAgent ? "Kiki" : c.user.email);
             const grouped =
               previous &&
@@ -511,13 +523,13 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
               new Date(c.createdAt).getTime() - new Date(previous.createdAt).getTime() < 5 * 60_000;
             return (
               <div key={item.key} className={cn("group flex gap-2.5", grouped ? "mt-0" : "mt-3 first:mt-0")}>
-                <div className="w-7 shrink-0">{!grouped && <Avatar name={name} agent={c.user.isAgent} kiki={isKikiUser(c.user)} />}</div>
+                <div className="w-7 shrink-0">{!grouped && <Avatar name={name} agent={c.user.isAgent} kiki={isKikiUser(c.user)} claude={claude} />}</div>
                 <div className="min-w-0 flex-1">
                   {!grouped && (
                     <div className="mb-1 flex items-center gap-1.5">
-                      <span className={cn("truncate text-xs font-semibold", c.user.isAgent && KIKI_UI.name)}>{name}</span>
+                      <span className={cn("truncate text-xs font-semibold", c.user.isAgent && agentUi.name)}>{name}</span>
                       {c.user.isAgent && (
-                        <span className={cn("rounded px-1 text-xs font-semibold", KIKI_UI.badge)}>{t("kikiAgent")}</span>
+                        <span className={cn("rounded px-1 text-xs font-semibold", agentUi.badge)}>{t("kikiAgent")}</span>
                       )}
                       <span className="text-xs text-muted-foreground">
                         {formatDistanceToNow(new Date(c.createdAt), { addSuffix: true, locale: dateFnsLocale })}
@@ -535,11 +547,12 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
                   )}
                   <div
                     className={cn(
-                      "min-w-0 whitespace-pre-wrap wrap-break-word rounded-xl border px-3 py-2 text-sm leading-relaxed",
-                      c.user.isAgent ? KIKI_UI.bubble : "bg-background",
+                      "min-w-0 wrap-break-word rounded-xl border px-3 py-2 text-sm leading-relaxed",
+                      !claude && "whitespace-pre-wrap",
+                      c.user.isAgent ? agentUi.bubble : "bg-background",
                     )}
                   >
-                    <CommentText content={c.content} handles={handles} />
+                    {claude ? <MessageResponse>{c.content}</MessageResponse> : <CommentText content={c.content} handles={handles} />}
                   </div>
                   {c.suggestion?.pending && !c.change && canEdit && (
                     <button
