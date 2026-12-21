@@ -21,37 +21,81 @@ export const mentionsClaude = (text: string) => /(^|[\s(])@claude\b/i.test(text)
 /** Cents as dollars: 1 -> "$0.01", 50 -> "$0.50". */
 export const centsToDollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
-/** One tool call of the agent and what it printed back (null while it is still running). */
-export type WorkItem = { call: ClaudeRunStep; result: ClaudeRunStep | null };
-
-/** A run read as a changelog: what the agent said, and the stretches of work between its messages. */
-export type WorkBlock = { type: "work"; id: string; items: WorkItem[] };
-export type TimelineBlock = { type: "message"; step: ClaudeRunStep } | { type: "user"; step: ClaudeRunStep } | WorkBlock;
+/** One row of what Claude did: something it thought out loud, or a command or tool with what it printed back. */
+export type TraceRow =
+  | { type: "thought"; id: string; text: string }
+  | { type: "work"; id: string; call: ClaudeRunStep; result: ClaudeRunStep | null };
 
 /**
- * Turns the steps of a run into blocks. A tool call and its result are one item (a result belongs to the oldest call that
- * has none), and consecutive items are one block of work, so a long run reads as a few messages with the work folded in.
+ * One answer of Claude: what it did (the trace) and what it said at the end. A run that was continued has several, one per
+ * message it was given, so each sits in the thread after the comment that asked for it.
  */
-export function buildTimeline(steps: ClaudeRunStep[]): TimelineBlock[] {
-  const blocks: TimelineBlock[] = [];
-  let work = null as WorkBlock | null;
-  // A result that arrives after the agent started a message still belongs to the last block of work.
-  let lastWork = null as WorkBlock | null;
+export type ClaudeTurn = {
+  key: string;
+  run: ClaudeRun;
+  trace: TraceRow[];
+  answer: string | null;
+  /** When it ended, or the start while it is still going. */
+  at: string;
+  active: boolean;
+  /** The run's last turn: the cost, the error, the pull request and the code belong to it. */
+  last: boolean;
+};
+
+function traceOf(steps: ClaudeRunStep[]): TraceRow[] {
+  const rows: TraceRow[] = [];
   for (const step of steps) {
-    if (step.kind === "message" || step.kind === "user") {
-      work = null;
-      blocks.push(step.kind === "message" ? { type: "message", step } : { type: "user", step });
-    } else if (step.kind === "command" || step.kind === "tool") {
-      if (!work) {
-        work = { type: "work", id: step.id, items: [] };
-        blocks.push(work);
-        lastWork = work;
-      }
-      work.items.push({ call: step, result: null });
-    } else if (step.kind === "result") {
-      const open = lastWork?.items.find((item) => item.result === null);
-      if (open) open.result = step;
+    if (step.kind === "message") rows.push({ type: "thought", id: step.id, text: step.title });
+    else if (step.kind === "command" || step.kind === "tool") rows.push({ type: "work", id: step.id, call: step, result: null });
+    else if (step.kind === "result") {
+      // A result belongs to the oldest call that has none.
+      const open = rows.find((row) => row.type === "work" && row.result === null);
+      if (open?.type === "work") open.result = step;
     }
   }
-  return blocks;
+  return rows;
+}
+
+/** Splits a run at the messages Claude was given. Those are not shown: the first is our own prompt, the rest are comments. */
+export function runTurns(run: ClaudeRun): ClaudeTurn[] {
+  const groups: ClaudeRunStep[][] = [[]];
+  for (const step of run.steps) {
+    if (step.kind === "user") groups.push([]);
+    else groups[groups.length - 1]!.push(step);
+  }
+  const running = isRunActive(run.status);
+  return groups.flatMap((steps, index) => {
+    const last = index === groups.length - 1;
+    if (steps.length === 0 && !last) return [];
+    const active = last && running;
+    const final = steps[steps.length - 1];
+    const answer = !active && final?.kind === "message" ? final.title : null;
+    return [{
+      key: `${run.id}:${index}`,
+      run,
+      trace: traceOf(answer === null ? steps : steps.slice(0, -1)),
+      answer,
+      at: active ? run.createdAt : ((last ? run.finishedAt : null) ?? final?.createdAt ?? run.createdAt),
+      active,
+      last,
+    }];
+  });
+}
+
+const REPORT_WITHIN_MS = 2 * 60_000;
+
+/**
+ * Claude also reports each answer as a comment (for notifications and for people outside this view). Where the thread shows
+ * the answer itself, that comment would say it twice: this leaves it out. Any other comment of Claude stays.
+ */
+export function withoutReports<C extends { content: string; createdAt: string; user: { email: string } }>(comments: C[], turns: ClaudeTurn[]): C[] {
+  return comments.filter((comment) => {
+    if (!isClaudeBot(comment.user)) return true;
+    const at = Date.parse(comment.createdAt);
+    return !turns.some((turn) => {
+      if (turn.active) return false;
+      const near = Math.abs(at - Date.parse(turn.at)) <= REPORT_WITHIN_MS;
+      return near && (turn.answer ? comment.content.startsWith(turn.answer) : turn.last && turn.run.status !== "stopped");
+    });
+  });
 }

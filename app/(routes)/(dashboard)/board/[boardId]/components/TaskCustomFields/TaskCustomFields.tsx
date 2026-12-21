@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { SlidersHorizontal, Loader2, Check, X } from "lucide-react";
+import { Loader2, Check, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -201,13 +201,12 @@ export function TaskCustomFields({
   }
 
   return (
-    <div className="@container rounded-xl border bg-background p-3.5 space-y-3">
-      <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-        <SlidersHorizontal size={15} className="text-muted-foreground" />
+    <div className="space-y-1.5">
+      <div className="text-sm font-semibold">
         <span>{t("customFields")}</span>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 @min-[28rem]:grid-cols-2 @min-[44rem]:grid-cols-[6.25rem_10rem_minmax(8.75rem,1fr)_minmax(8.75rem,1fr)_minmax(8.75rem,1fr)]">
+      <div className="flex flex-col gap-0.5">
         {[...fields].filter((field) => visibleIds.has(field.id)).sort((a, b) => fieldOrder(a) - fieldOrder(b)).map((field) => {
           const val = values[field.id] ?? "";
           const isSaving = savingFieldId === field.id;
@@ -215,9 +214,9 @@ export function TaskCustomFields({
           const isTicketRef = isTicketRefKey(field.defaultKey);
 
           return (
-            <div key={field.id} data-custom-field={field.id} className="min-w-0 space-y-1.5">
-              <div className="flex items-center justify-between gap-1">
-                <Label className="truncate text-xs font-medium text-muted-foreground">
+            <div key={field.id} data-custom-field={field.id} className="group/prop grid min-h-8 grid-cols-[7.25rem_minmax(0,1fr)] items-center gap-x-1">
+              <div className="flex min-w-0 items-center justify-between gap-1">
+                <Label className="truncate text-sm font-normal text-muted-foreground">
                   {field.name}
                 </Label>
                 {isSaving ? (
@@ -231,7 +230,7 @@ export function TaskCustomFields({
                     onClick={() => void handleDismiss(field.id)}
                     aria-label={t("removeProperty", { name: field.name })}
                     title={t("removeProperty", { name: field.name })}
-                    className="ml-auto inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:size-9"
+                    className="ml-auto inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground opacity-0 transition hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover/prop:opacity-100 pointer-coarse:size-9 pointer-coarse:opacity-100"
                   >
                     <X size={12} aria-hidden />
                   </button>
@@ -258,7 +257,7 @@ export function TaskCustomFields({
                   value={val}
                   onValueChange={(v) => handleSaveValue(field.id, !v || v === "none" ? "" : v)}
                 >
-                  <SelectTrigger className="h-8 w-full min-w-0 bg-background text-sm">
+                  <SelectTrigger className="h-8 w-full min-w-0 border-transparent bg-transparent px-2 text-sm shadow-none hover:bg-muted dark:bg-transparent">
                     <SelectValue placeholder={t("select")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -279,7 +278,7 @@ export function TaskCustomFields({
                   onChange={(e) => setValues({ ...values, [field.id]: e.target.value })}
                   onBlur={(e) => handleSaveValue(field.id, e.target.value)}
                   placeholder={t("numberPlaceholder")}
-                  className="h-8 bg-background text-sm"
+                  className="h-8 border-transparent bg-transparent px-2 text-sm shadow-none hover:bg-muted focus-visible:border-input dark:bg-transparent"
                 />
               ) : (
                 <Input
@@ -292,7 +291,7 @@ export function TaskCustomFields({
                       ? t("customerPlaceholder")
                       : t("valuePlaceholder")
                   }
-                  className="h-8 bg-background text-sm"
+                  className="h-8 border-transparent bg-transparent px-2 text-sm shadow-none hover:bg-muted focus-visible:border-input dark:bg-transparent"
                 />
               )}
             </div>

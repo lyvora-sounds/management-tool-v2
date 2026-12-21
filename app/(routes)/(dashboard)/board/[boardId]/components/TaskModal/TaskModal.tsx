@@ -4,27 +4,30 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch } from "@/lib/apiClient";
 import { useRouter } from "next/navigation";
 import {
-  AlignLeft,
+  Calendar,
+  CalendarRange,
+  Check,
   CheckCircle2,
-  Circle,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
-  Check,
+  Circle,
+  CircleDot,
+  Flag,
+  GitPullRequest,
+  Globe,
+  Layers,
+  Link2,
+  MessageSquare,
+  Palette,
   Paperclip,
   Share2,
-  Layers,
-  Calendar,
-  Globe,
-  MessageSquare,
   ShieldCheck,
   SlidersHorizontal,
   Tag,
+  UserPen,
+  User,
   Users,
-  Flag,
-  GitPullRequest,
-  Link2,
-  Palette,
   X,
 } from "lucide-react";
 import {
@@ -72,6 +75,7 @@ import { TaskDatePicker } from "../TaskDatePicker/TaskDatePicker";
 import { TaskTimeline } from "../TaskTimeline/TaskTimeline";
 import { TaskLabels } from "../TaskLabels/TaskLabels";
 import { TaskComments } from "../TaskComments/TaskComments";
+import { PROPERTY_VALUE, PropertyRow } from "./PropertyRow";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import {
   TaskAttachments,
@@ -119,40 +123,6 @@ import {
 import { ChoiceSelect } from "@/components/ui/choice-select";
 
 type DescriptionLanguage = "en" | "es" | "tl";
-
-/** Marks a control so the "Add property" menu can focus it once it is on screen; it adds no box of its own. */
-function Prop({
-  k,
-  children,
-  onRemove,
-  removeLabel,
-  hint,
-}: {
-  k: string;
-  children: React.ReactNode;
-  /** Takes the property off the ticket (clears its value) and puts it back in the "Add property" menu. */
-  onRemove?: () => void;
-  removeLabel?: string;
-  /** What the shortcut for this property does, shown as the hover title of its control (e.g. "Priority (P)"). */
-  hint?: string;
-}) {
-  return (
-    <div data-prop={k} title={hint} className="contents">
-      {children}
-      {onRemove && (
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label={removeLabel}
-          title={removeLabel}
-          className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:size-11"
-        >
-          <X size={13} aria-hidden />
-        </button>
-      )}
-    </div>
-  );
-}
 
 export function TaskModal({
   task,
@@ -987,8 +957,8 @@ export function TaskModal({
   const properties = (
     <>
               {/* Metadata grouped by subject: Placement, Details, People */}
-              <div className={cn("@container flex flex-col gap-2", focusMode && "hidden")}>
-              <div className="grid grid-cols-1 gap-3 @min-[40rem]:grid-cols-3 [&_button]:font-bold [&_button]:font-sans [&_button]:text-sm [&_input]:font-bold [&_input]:font-sans [&_input]:text-sm">
+              <div className={cn("flex flex-col gap-3", focusMode && "hidden")}>
+              <div className="flex flex-col gap-5">
                 <section
                   aria-labelledby="task-meta-placement"
                   className="flex flex-col gap-1.5"
@@ -997,10 +967,10 @@ export function TaskModal({
                     <FieldGroupToggle id="task-meta-placement" label={t("fieldGroupPlacement")} open={fieldGroups.isOpen("placement")} onToggle={() => fieldGroups.toggle("placement")} />
                     <FieldGroupInfoHint text={t("fieldGroupPlacementHint")} />
                   </div>
-<div className={cn("flex flex-col gap-1.5", !fieldGroups.isOpen("placement") && "hidden")}>
-                  <div className="flex gap-2 flex-wrap items-center">
+<div className={cn("flex flex-col gap-0.5", !fieldGroups.isOpen("placement") && "hidden")}>
+                  <div className="flex flex-col gap-0.5">
                     {/* Selector de Estado / Lista */}
-                    <Prop k="state" hint={canEdit ? `${t("status")} (${TICKET_SHORTCUT_KEYS.state.toUpperCase()})` : undefined}>
+                    <PropertyRow k="state" icon={CircleDot} label={t("status")} hint={canEdit ? `${t("status")} (${TICKET_SHORTCUT_KEYS.state.toUpperCase()})` : undefined}>
                     <Select
                       value={currentListId}
                       disabled={!canEdit}
@@ -1008,7 +978,7 @@ export function TaskModal({
                         if (targetListId) handleMoveToList(targetListId);
                       }}
                     >
-                      <SelectTrigger className="h-8 text-sm font-sans w-auto min-w-32 gap-1.5 font-bold bg-background border shadow-2xs">
+                      <SelectTrigger className={PROPERTY_VALUE}>
                         <span
                           className={cn(
                             "w-2 h-2 rounded-full shrink-0",
@@ -1037,12 +1007,12 @@ export function TaskModal({
                         })}
                       </SelectContent>
                     </Select>
-                    </Prop>
-                    <TaskStateAge taskId={currentTask.id} listId={currentListId} />
+                    <div className="px-2 empty:hidden"><TaskStateAge taskId={currentTask.id} listId={currentListId} /></div>
+                    </PropertyRow>
 
                     {/* Epic Selector */}
                     {epics.length > 0 && (Boolean(currentEpicId) || isShown("epic")) && (
-                      <Prop k="epic" onRemove={canEdit ? () => void removeProperty("epic") : undefined} removeLabel={t("removeProperty", { name: tBoard("epicFilter") })}>
+                      <PropertyRow k="epic" icon={Layers} label={tBoard("epicFilter")} onRemove={canEdit ? () => void removeProperty("epic") : undefined} removeLabel={t("removeProperty", { name: tBoard("epicFilter") })}>
                       <Select
                         // sin `items`, base-ui muestra el id de la épica en el botón en lugar de su nombre
                         items={epicItems}
@@ -1050,8 +1020,7 @@ export function TaskModal({
                         value={currentEpicId || "none"}
                         onValueChange={(v) => saveEpic(v === "none" ? null : v)}
                       >
-                        <SelectTrigger className="h-8 text-sm font-sans font-bold w-auto min-w-28 gap-1">
-                          <Layers size={13} className="text-muted-foreground" />
+                        <SelectTrigger className={PROPERTY_VALUE}>
                           <SelectValue placeholder={tBoard("epicFilter")} />
                         </SelectTrigger>
                         <SelectContent>
@@ -1069,11 +1038,11 @@ export function TaskModal({
                           ))}
                         </SelectContent>
                       </Select>
-                      </Prop>
+                      </PropertyRow>
                     )}
 
                     {canEdit ? (currentQuarter || isShown("quarter")) ? (
-                      <Prop k="quarter" onRemove={canEdit ? () => void removeProperty("quarter") : undefined} removeLabel={t("removeProperty", { name: t("quarterLabel") })}>
+                      <PropertyRow k="quarter" icon={CalendarRange} label={t("quarterLabel")} onRemove={canEdit ? () => void removeProperty("quarter") : undefined} removeLabel={t("removeProperty", { name: t("quarterLabel") })}>
                       <Select
                         // sin `items`, base-ui muestra el valor crudo ("none") en lugar de su texto
                         items={quarterItems}
@@ -1081,10 +1050,9 @@ export function TaskModal({
                         onValueChange={(value) => void saveQuarter(value ?? "none")}
                       >
                         <SelectTrigger
-                          className="h-8 text-sm font-sans font-bold w-auto min-w-36 gap-1"
+                          className={PROPERTY_VALUE}
                           aria-label={t("quarterLabel")}
                         >
-                          <Calendar size={13} className="text-muted-foreground" />
                           <SelectValue placeholder={t("quarterLabel")} />
                         </SelectTrigger>
                         <SelectContent>
@@ -1098,7 +1066,7 @@ export function TaskModal({
                           ))}
                         </SelectContent>
                       </Select>
-                      </Prop>
+                      </PropertyRow>
                     ) : null : currentQuarter ? (
                       <Badge variant="secondary" className="h-8 gap-1 text-xs font-bold">
                         <Calendar size={13} />
@@ -1106,7 +1074,7 @@ export function TaskModal({
                       </Badge>
                     ) : null}
                     {(!currentStartDate && !currentDueDate && currentDeadlineKind !== "eoq" && isShown("dates")) && (
-                      <Prop k="dates" hint={`${t("dates")} (${TICKET_SHORTCUT_KEYS.dueDate.toUpperCase()})`}>
+                      <PropertyRow k="dates" icon={Calendar} label={t("dates")} hint={`${t("dates")} (${TICKET_SHORTCUT_KEYS.dueDate.toUpperCase()})`}>
                       <TaskDatePicker
                         key={`${currentTask.id}-dates-empty`}
                         taskId={currentTask.id}
@@ -1130,11 +1098,11 @@ export function TaskModal({
                           if (meta?.quarter !== undefined) setCurrentQuarter(meta.quarter ?? "");
                         }}
                       />
-                      </Prop>
+                      </PropertyRow>
                     )}
                   </div>
                   {(currentStartDate || currentDueDate || currentDeadlineKind === "eoq") && (
-                    <Prop k="dates" hint={canEdit ? `${t("dates")} (${TICKET_SHORTCUT_KEYS.dueDate.toUpperCase()})` : undefined}>
+                    <PropertyRow k="dates" icon={Calendar} label={t("dates")} hint={canEdit ? `${t("dates")} (${TICKET_SHORTCUT_KEYS.dueDate.toUpperCase()})` : undefined}>
                     <TaskDatePicker
                       key={`${currentTask.id}-dates`}
                       taskId={currentTask.id}
@@ -1159,20 +1127,11 @@ export function TaskModal({
                         if (meta?.quarter !== undefined) setCurrentQuarter(meta.quarter ?? "");
                       }}
                     />
-                    </Prop>
+                    </PropertyRow>
                   )}
 </div>
                 </section>
 
-                <TaskTimeline
-                  taskId={currentTask.id}
-                  createdAt={currentTask.createdAt}
-                  startDate={currentStartDate}
-                  dueDate={currentDueDate}
-                  quarter={currentQuarter || null}
-                  deadlineKind={currentDeadlineKind}
-                  quarterCalendar={quarterCalendar}
-                />
 
                 <section
                   aria-labelledby="task-meta-details"
@@ -1182,10 +1141,10 @@ export function TaskModal({
                     <FieldGroupToggle id="task-meta-details" label={t("fieldGroupDetails")} open={fieldGroups.isOpen("details")} onToggle={() => fieldGroups.toggle("details")} />
                     <FieldGroupInfoHint text={t("fieldGroupDetailsHint")} />
                   </div>
-<div className={cn("flex flex-col gap-1.5", !fieldGroups.isOpen("details") && "hidden")}>
-                  <div className="flex gap-2 flex-wrap items-center">
+<div className={cn("flex flex-col gap-0.5", !fieldGroups.isOpen("details") && "hidden")}>
+                  <div className="flex flex-col gap-0.5">
                     {(activeLabels.length > 0 || isShown("labels")) && (
-                    <Prop k="labels" hint={canEdit ? `${tLabels("title")} (${TICKET_SHORTCUT_KEYS.label.toUpperCase()})` : undefined} onRemove={canEdit ? () => void removeProperty("labels") : undefined} removeLabel={t("removeProperty", { name: tLabels("title") })}>
+                    <PropertyRow k="labels" icon={Tag} label={tLabels("title")} hint={canEdit ? `${tLabels("title")} (${TICKET_SHORTCUT_KEYS.label.toUpperCase()})` : undefined} onRemove={canEdit ? () => void removeProperty("labels") : undefined} removeLabel={t("removeProperty", { name: tLabels("title") })}>
                     <TaskLabels
                       taskId={currentTask.id}
                       boardId={boardId}
@@ -1195,9 +1154,9 @@ export function TaskModal({
                         updateTask(currentListId, currentTask.id, { labels });
                       }}
                     />
-                    </Prop>
+                    </PropertyRow>
                     )}
-                    <Prop k="priority" hint={canEdit ? `${t("priority")} (${TICKET_SHORTCUT_KEYS.priority.toUpperCase()})` : undefined}>
+                    <PropertyRow k="priority" icon={Flag} label={t("priority")} hint={canEdit ? `${t("priority")} (${TICKET_SHORTCUT_KEYS.priority.toUpperCase()})` : undefined}>
                     <TaskPriority
                       taskId={currentTask.id}
                       priority={priority}
@@ -1206,27 +1165,11 @@ export function TaskModal({
                         updateTask(currentListId, currentTask.id, { priority: p });
                       }}
                     />
-                    </Prop>
+                    </PropertyRow>
                   </div>
-                  {activeLabels.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
-                      {activeLabels.map(({ label }) => (
-                        <Badge
-                          key={label.id}
-                          className="text-white font-medium"
-                          style={{ backgroundColor: label.color }}
-                        >
-                          {label.title}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
                   {(canEdit || calendarColor) && (
-                    <div className="flex flex-col gap-1.5 pt-1">
-                      <span className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                        <Palette size={13} />
-                        <span>{t("calendarColorLabel")}</span>
-                      </span>
+                    <PropertyRow k="calendarColor" icon={Palette} label={t("calendarColorLabel")}>
+                    <div className="flex min-h-8 items-center px-2 [&_button]:size-4 [&_button]:min-h-0! pointer-coarse:[&_button]:size-8 [&>*]:gap-1.5">
                       {canEdit ? (
                         <CalendarColorSwatches
                           compact
@@ -1245,6 +1188,7 @@ export function TaskModal({
                         )
                       )}
                     </div>
+                    </PropertyRow>
                   )}
                   <TaskAttachments
                     taskId={currentTask.id}
@@ -1270,10 +1214,10 @@ export function TaskModal({
                       <FieldGroupToggle id="task-meta-people" label={t("fieldGroupPeople")} open={fieldGroups.isOpen("people")} onToggle={() => fieldGroups.toggle("people")} />
                       <FieldGroupInfoHint text={t("fieldGroupPeopleHint")} />
                     </div>
-<div className={cn("flex flex-col gap-1.5", !fieldGroups.isOpen("people") && "hidden")}>
-                    <div className="flex gap-2 flex-wrap items-center">
+<div className={cn("flex flex-col gap-0.5", !fieldGroups.isOpen("people") && "hidden")}>
+                    <div className="flex flex-col gap-0.5">
                       {(reporter || isShown("reporter")) && (
-                      <Prop k="reporter" onRemove={canEdit && canAssignPeople ? () => void removeProperty("reporter") : undefined} removeLabel={t("removeProperty", { name: t("reporterLabel") })}>
+                      <PropertyRow k="reporter" icon={UserPen} label={t("reporterLabel")} onRemove={canEdit && canAssignPeople ? () => void removeProperty("reporter") : undefined} removeLabel={t("removeProperty", { name: t("reporterLabel") })}>
                       <TaskReporter
                         taskId={currentTask.id}
                         boardUsers={boardUsers}
@@ -1288,9 +1232,9 @@ export function TaskModal({
                           });
                         }}
                       />
-                      </Prop>
+                      </PropertyRow>
                       )}
-                      <Prop k="assignee" hint={canEdit ? `${t("assignee")} (${TICKET_SHORTCUT_KEYS.assign.toUpperCase()})` : undefined}>
+                      <PropertyRow k="assignee" icon={User} label={t("assignee")} hint={canEdit ? `${t("assignee")} (${TICKET_SHORTCUT_KEYS.assign.toUpperCase()})` : undefined}>
                       <TaskAssignee
                         taskId={currentTask.id}
                         boardId={boardId}
@@ -1306,9 +1250,9 @@ export function TaskModal({
                           });
                         }}
                       />
-                      </Prop>
+                      </PropertyRow>
                       {(collaborators.length > 0 || isShown("collaborators")) && (
-                      <Prop k="collaborators" onRemove={canEdit && canAssignPeople ? () => void removeProperty("collaborators") : undefined} removeLabel={t("removeProperty", { name: t("collaborators") })}>
+                      <PropertyRow k="collaborators" icon={Users} label={t("collaborators")} onRemove={canEdit && canAssignPeople ? () => void removeProperty("collaborators") : undefined} removeLabel={t("removeProperty", { name: t("collaborators") })}>
                       <TaskCollaborators
                         taskId={currentTask.id}
                         boardUsers={boardUsers}
@@ -1322,10 +1266,10 @@ export function TaskModal({
                           });
                         }}
                       />
-                      </Prop>
+                      </PropertyRow>
                       )}
                       {(qa || isShown("qa")) && (
-                      <Prop k="qa" onRemove={canEdit && canAssignPeople ? () => void removeProperty("qa") : undefined} removeLabel={t("removeProperty", { name: t("qaLabel") })}>
+                      <PropertyRow k="qa" icon={ShieldCheck} label={t("qaLabel")} onRemove={canEdit && canAssignPeople ? () => void removeProperty("qa") : undefined} removeLabel={t("removeProperty", { name: t("qaLabel") })}>
                       <TaskQa
                         taskId={currentTask.id}
                         boardUsers={boardUsers}
@@ -1340,10 +1284,10 @@ export function TaskModal({
                           });
                         }}
                       />
-                      </Prop>
+                      </PropertyRow>
                       )}
                       {(codeReviewer || isShown("codeReviewer")) && (
-                      <Prop k="codeReviewer" onRemove={canEdit && canAssignPeople ? () => void removeProperty("codeReviewer") : undefined} removeLabel={t("removeProperty", { name: t("codeReviewerLabel") })}>
+                      <PropertyRow k="codeReviewer" icon={GitPullRequest} label={t("codeReviewerLabel")} onRemove={canEdit && canAssignPeople ? () => void removeProperty("codeReviewer") : undefined} removeLabel={t("removeProperty", { name: t("codeReviewerLabel") })}>
                       <TaskCodeReviewer
                         taskId={currentTask.id}
                         boardUsers={boardUsers}
@@ -1358,7 +1302,7 @@ export function TaskModal({
                           });
                         }}
                       />
-                      </Prop>
+                      </PropertyRow>
                       )}
                     </div>
 </div>
@@ -1384,6 +1328,15 @@ export function TaskModal({
                 }
               />
 
+              <TaskTimeline
+                  taskId={currentTask.id}
+                  createdAt={currentTask.createdAt}
+                  startDate={currentStartDate}
+                  dueDate={currentDueDate}
+                  quarter={currentQuarter || null}
+                  deadlineKind={currentDeadlineKind}
+                  quarterCalendar={quarterCalendar}
+                />
     </>
   );
 
@@ -1418,10 +1371,11 @@ export function TaskModal({
           data-ticket-modal=""
           className="top-0 left-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none p-0 ring-0 sm:max-w-none"
         >
-          <DialogHeader className="flex flex-row items-center gap-2 px-4 py-3 border-b bg-muted/50">
+          <DialogHeader className="flex flex-row items-center gap-2 px-4 py-3 border-b">
             <DialogTitle className="text-sm font-medium text-muted-foreground flex-1 truncate flex items-center gap-2">
+              {boardKey && currentTask.number > 0 && <span className="font-mono text-xs text-foreground max-sm:hidden">{formatTicketKey(boardKey, currentTask.number)}</span>}
               <DropdownMenu>
-                <DropdownMenuTrigger className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 pointer-coarse:min-h-11 pointer-coarse:py-2.5 rounded-md bg-background hover:bg-muted border transition-all cursor-pointer select-none">
+                <DropdownMenuTrigger className="sm:hidden flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 pointer-coarse:min-h-11 pointer-coarse:py-2.5 rounded-md bg-background hover:bg-muted border transition-all cursor-pointer select-none">
                   <span>{currentListTitle}</span>
                   <ChevronDown size={11} className="opacity-60" />
                 </DropdownMenuTrigger>
@@ -1608,9 +1562,9 @@ export function TaskModal({
           >
             {/* Main column: the ticket and everything that happens to it */}
             <div
-              className={`min-w-0 flex-1 overflow-y-auto max-sm:pointer-coarse:[&_button:not([data-info-bubble])]:min-h-11`}
+              className={`min-w-0 flex-1 overflow-y-auto [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] max-sm:pointer-coarse:[&_button:not([data-info-bubble])]:min-h-11`}
             >
-              <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 pt-3 pb-10 sm:px-8">
+              <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col gap-4 px-4 pt-5 sm:px-8">
                 <div className={cn("flex flex-col gap-4", mobileTab !== "details" && "max-sm:hidden")}>
               <div className="flex items-start gap-2">
                 <button
@@ -1696,27 +1650,18 @@ export function TaskModal({
                           setDescriptionLanguage(language);
                         }
                       }}
-                      className="h-8 cursor-pointer appearance-none border-0 bg-transparent py-0 pl-1.5 pr-5 text-sm font-sans leading-8 font-bold pointer-coarse:h-11 text-foreground focus-visible:outline-none"
+                      className="h-8 cursor-pointer appearance-none border-0 bg-transparent py-0 pl-1.5 pr-0 text-sm font-sans leading-8 font-medium pointer-coarse:h-11 text-foreground focus-visible:outline-none"
                     >
                       <option value="en">English</option>
                       <option value="es">Español</option>
                       <option value="tl">Tagalog</option>
                     </ChoiceSelect>
-                    <ChevronDown
-                      size={14}
-                      className="pointer-events-none absolute right-2 text-muted-foreground"
-                      aria-hidden
-                    />
                   </span>
                 )}
               </div>
 
                 {!wide && !focusMode && <div className="flex flex-col gap-3">{properties}</div>}
-              <div className="flex flex-col gap-3 rounded-xl border bg-background p-3.5">
-                <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-                  <AlignLeft size={15} className="text-muted-foreground" />
-                  <span>{t("description")}</span>
-                </div>
+              <div role="group" aria-label={t("description")} className="-mx-3">
 
                 {editingDescription ? (
                   <TaskDescriptionEditor
@@ -1787,7 +1732,7 @@ export function TaskModal({
                 <section
                   id="ticket-activity"
                   aria-label={t("comments")}
-                  className={cn("flex min-h-[24rem] flex-col rounded-xl border bg-muted/30", mobileTab !== "comments" && "max-sm:hidden", focusMode && "hidden")}
+                  className={cn("mt-4 flex flex-1 flex-col", mobileTab !== "comments" && "max-sm:hidden", focusMode && "hidden")}
                 >
                   <TaskComments
                     taskId={currentTask.id}
@@ -1805,9 +1750,9 @@ export function TaskModal({
             {wide && !focusMode && (
               <aside
                 aria-label={t("properties")}
-                className="hidden w-80 shrink-0 overflow-y-auto border-l bg-muted/20 px-4 py-4 sm:flex sm:flex-col sm:gap-3 xl:w-[22rem]"
+                className="hidden w-80 shrink-0 overflow-y-auto border-l px-5 py-5 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] sm:flex sm:flex-col sm:gap-5 xl:w-[23rem]"
               >
-                <h3 className="text-sm font-semibold tracking-tight">{t("properties")}</h3>
+                <h3 className="text-base font-semibold tracking-tight">{t("properties")}</h3>
                 {properties}
               </aside>
             )}

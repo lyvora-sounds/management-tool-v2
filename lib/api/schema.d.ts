@@ -14075,6 +14075,15 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -16513,7 +16522,7 @@ export interface components {
             /** @description Files or patches were cut to keep the answer small */
             truncated: boolean;
             totalFiles: number;
-            /** @description The comparison on GitHub */
+            /** @description The changes on GitHub: the pull request's files, or the comparison of the branches */
             compareUrl: string | null;
         };
         BoardQuarterInput: {
@@ -18485,7 +18494,7 @@ export interface components {
             /** @description Files or patches were cut to keep the answer small */
             truncated: boolean;
             totalFiles: number;
-            /** @description The comparison on GitHub */
+            /** @description The changes on GitHub: the pull request's files, or the comparison of the branches */
             compareUrl: string | null;
         };
         BoardQuarter: {

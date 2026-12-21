@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Flag, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import {
   Popover,
   PopoverContent,
@@ -12,6 +12,7 @@ import { Props } from "./TaskReporter.types";
 import type { BoardUser } from "../TaskCard/TaskCard.types";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
+import { PeopleValue, PROPERTY_VALUE } from "../TaskModal/PropertyRow";
 import { apiFetch } from "@/lib/apiClient";
 
 function getInitials(name: string | null, email: string) {
@@ -51,57 +52,16 @@ export function TaskReporter({
 
   if (!canManage && !memberCanAssign) {
     if (!reporter) return null;
-    return (
-      <div className="flex items-center gap-1.5 border rounded-md px-2 py-1 h-8 bg-muted/40 text-xs">
-        <span className="text-xs font-bold text-sky-600 dark:text-sky-400">
-          {t("reporterLabel")}:
-        </span>
-        <div
-          title={reporter.name ?? reporter.email}
-          className="w-5 h-5 rounded-full bg-sky-600 text-white text-[10px] font-semibold flex items-center justify-center"
-        >
-          {getInitials(reporter.name, reporter.email)}
-        </div>
-        <span className="truncate max-w-28 font-medium">
-          {reporter.name ?? reporter.email}
-        </span>
-      </div>
-    );
+    return <div className="flex h-8 items-center px-2 text-sm"><PeopleValue people={reporter ? [reporter] : []} empty={t("noValue")} /></div>;
   }
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex min-w-0 items-center">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
-            <Button
-              variant="outline"
-              size="sm"
-              className={cn(
-                "h-8 gap-1.5",
-                reporter &&
-                  "border-sky-500/40 bg-sky-500/5 text-sky-700 dark:text-sky-300",
-              )}
-            >
-              <Flag
-                size={14}
-                className={
-                  reporter
-                    ? "text-sky-600 dark:text-sky-400"
-                    : "text-muted-foreground"
-                }
-              />
-              <span>
-                {reporter ? `${t("reporterLabel")}:` : t("reporterLabel")}
-              </span>
-              {reporter && (
-                <div
-                  title={reporter.name ?? reporter.email}
-                  className="w-5 h-5 rounded-full bg-sky-600 text-white text-[10px] font-semibold flex items-center justify-center -mr-1"
-                >
-                  {getInitials(reporter.name, reporter.email)}
-                </div>
-              )}
+            <Button variant="ghost" size="sm" aria-label={`${t("reporterLabel")}: ${reporter ? (reporter.name ?? reporter.email) : t("noValue")}`} className={PROPERTY_VALUE}>
+              <PeopleValue people={reporter ? [reporter] : []} empty={t("noValue")} />
             </Button>
           }
         />

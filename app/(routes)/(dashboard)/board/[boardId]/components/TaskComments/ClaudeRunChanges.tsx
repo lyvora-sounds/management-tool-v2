@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronDown, ExternalLink, FileCode2, Loader2 } from "lucide-react";
+import { ChevronDown, ChevronRight, ExternalLink, FileCode2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { apiFetch } from "@/lib/apiClient";
@@ -30,33 +30,35 @@ export function FileDiff({ file, defaultOpen }: { file: ChangedFile; defaultOpen
   const t = useTranslations("claude");
   const hunks = file.patch ? parseUnifiedPatch(file.patch) : [];
   return (
-    <Collapsible defaultOpen={defaultOpen} className="overflow-hidden rounded-lg border bg-background" data-testid="file-diff">
-      <CollapsibleTrigger className="group flex w-full items-center gap-2 px-3 py-2 text-left text-xs hover:bg-muted/50">
-        <FileCode2 size={14} className="shrink-0 text-muted-foreground" aria-hidden />
-        <span className="min-w-0 flex-1 truncate font-mono font-medium">{file.path}</span>
-        {STATUS_STYLE[file.status] ? <span className={cn("rounded px-1.5 py-0.5 text-xs font-semibold uppercase", STATUS_STYLE[file.status])}>{t(`fileStatus.${file.status}` as "fileStatus.added")}</span> : null}
-        <span className="shrink-0 font-mono tabular-nums text-emerald-600 dark:text-emerald-400">+{file.additions}</span>
-        <span className="shrink-0 font-mono tabular-nums text-red-600 dark:text-red-400">−{file.deletions}</span>
-        <ChevronDown size={14} className="shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" aria-hidden />
+    <Collapsible defaultOpen={defaultOpen} data-testid="file-diff">
+      <CollapsibleTrigger className="group flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-xs transition-colors hover:bg-muted/50 pointer-coarse:min-h-11">
+        <ChevronRight size={13} className="shrink-0 text-muted-foreground transition-transform group-data-panel-open:rotate-90" aria-hidden />
+        <span className="min-w-0 flex-1 truncate [font-family:ui-monospace,SFMono-Regular,Menlo,monospace]" title={file.path}>{file.path}</span>
+        {STATUS_STYLE[file.status] ? <span className={cn("rounded px-1.5 py-0.5 text-xs", STATUS_STYLE[file.status])}>{t(`fileStatus.${file.status}` as "fileStatus.added")}</span> : null}
+        <Totals additions={file.additions} deletions={file.deletions} />
       </CollapsibleTrigger>
       <CollapsibleContent>
         {hunks.length === 0 ? (
           <p className="border-t px-3 py-2 text-xs text-muted-foreground">{t("noPreview")}</p>
         ) : (
-          <div className="overflow-x-auto border-t font-mono text-xs leading-5">
-            {hunks.map((hunk, index) => (
-              <div key={index}>
-                <div className="bg-sky-500/10 px-3 py-0.5 text-sky-700 dark:text-sky-300">{hunk.header}</div>
-                {hunk.lines.map((line, i) => (
-                  <div key={i} className={cn("flex min-w-max", ROW_STYLE[line.type])} data-line={line.type}>
-                    <span aria-hidden className="w-10 shrink-0 select-none pr-2 text-right opacity-60">{line.oldNumber ?? ""}</span>
-                    <span aria-hidden className="w-10 shrink-0 select-none pr-2 text-right opacity-60">{line.newNumber ?? ""}</span>
-                    <span aria-hidden className="w-4 shrink-0 select-none text-center">{SIGN[line.type]}</span>
-                    <span className="whitespace-pre pr-3">{line.text}</span>
-                  </div>
-                ))}
-              </div>
-            ))}
+          <div className="max-h-[32rem] overflow-auto border-t [scrollbar-width:thin]">
+            {/* As wide as the longest line, so every row keeps its colour when the diff is scrolled sideways. */}
+            <div className="w-max min-w-full [font-family:ui-monospace,SFMono-Regular,Menlo,monospace] text-xs leading-5">
+              {hunks.map((hunk, index) => (
+                <div key={index}>
+                  <div className="bg-muted/60 px-3 py-0.5 text-muted-foreground">{hunk.header}</div>
+                  {hunk.lines.map((line, i) => (
+                    <div key={i} className={cn("flex", ROW_STYLE[line.type])} data-line={line.type}>
+                      <span aria-hidden className="min-w-10 shrink-0 select-none pr-2 text-right opacity-50">{line.oldNumber ?? ""}</span>
+                      <span aria-hidden className="min-w-10 shrink-0 select-none pr-2 text-right opacity-50">{line.newNumber ?? ""}</span>
+                      <span aria-hidden className="w-4 shrink-0 select-none text-center">{SIGN[line.type]}</span>
+                      {line.type === "add" || line.type === "del" ? <span className="sr-only">{t(line.type === "add" ? "lineAdded" : "lineRemoved")}</span> : null}
+                      <span className="whitespace-pre pr-4">{line.text}</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </CollapsibleContent>
@@ -64,11 +66,20 @@ export function FileDiff({ file, defaultOpen }: { file: ChangedFile; defaultOpen
   );
 }
 
-/** What a finished run changed in the code: the files and their diffs, read when the run ended. Mounted once per run (`key`). */
+function Totals({ additions, deletions }: { additions: number; deletions: number }) {
+  return (
+    <span className="flex shrink-0 gap-1.5 [font-family:ui-monospace,SFMono-Regular,Menlo,monospace] text-xs tabular-nums">
+      <span className="text-emerald-600 dark:text-emerald-400">+{additions}</span>
+      <span className="text-red-600 dark:text-red-400">−{deletions}</span>
+    </span>
+  );
+}
+
+/** What a finished run changed in the code: one line with the totals; opening it shows the files and their diffs. */
 export function ClaudeRunChanges({ runId }: { runId: string }) {
   const t = useTranslations("claude");
   const [diff, setDiff] = useState<ClaudeRunDiff | null>(null);
-  const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,48 +89,45 @@ export function ClaudeRunChanges({ runId }: { runId: string }) {
         return (await response.json()) as ClaudeRunDiff;
       })
       .then((data) => {
-        if (cancelled) return;
-        setDiff(data);
-        setState("ready");
+        if (!cancelled) setDiff(data);
       })
       .catch(() => {
-        if (!cancelled) setState("failed");
+        if (!cancelled) setFailed(true);
       });
     return () => {
       cancelled = true;
     };
   }, [runId]);
 
-  if (state === "loading") {
-    return (
-      <p className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Loader2 size={12} className="animate-spin" aria-hidden />
-        {t("changesLoading")}
-      </p>
-    );
-  }
-  if (state === "failed") return <p className="text-xs text-muted-foreground">{t("changesError")}</p>;
-  if (!diff || !diff.available || diff.files.length === 0) return null;
+  if (failed) return <p className="text-xs text-muted-foreground">{t("changesError")}</p>;
+  if (!diff?.available || diff.files.length === 0) return null;
 
   return (
-    <section aria-label={t("changes")} className="space-y-2" data-testid="claude-changes">
-      <div className="flex flex-wrap items-center gap-2 text-sm">
+    <Collapsible className="overflow-hidden rounded-lg border" data-testid="claude-changes">
+      <CollapsibleTrigger className="group flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-xs transition-colors hover:bg-muted/50 pointer-coarse:min-h-11">
+        <FileCode2 size={14} className="shrink-0 text-muted-foreground" aria-hidden />
         <span className="font-medium">{t("changesTitle", { count: diff.totalFiles })}</span>
-        <span className="font-mono text-xs tabular-nums text-emerald-600 dark:text-emerald-400">+{diff.additions}</span>
-        <span className="font-mono text-xs tabular-nums text-red-600 dark:text-red-400">−{diff.deletions}</span>
-        {diff.compareUrl ? (
-          <a href={diff.compareUrl} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1 text-xs text-primary hover:underline">
-            <ExternalLink size={12} aria-hidden />
-            {t("viewOnGithub")}
-          </a>
+        <Totals additions={diff.additions} deletions={diff.deletions} />
+        <ChevronDown size={14} className="ml-auto shrink-0 text-muted-foreground transition-transform group-data-panel-open:rotate-180" aria-hidden />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <div className="divide-y border-t">
+          {diff.files.map((file) => (
+            <FileDiff key={file.path} file={file} defaultOpen={diff.files.length === 1} />
+          ))}
+        </div>
+        {diff.truncated || diff.compareUrl ? (
+          <p className="flex flex-wrap items-center gap-2 border-t px-3 py-2 text-xs text-muted-foreground">
+            {diff.truncated ? t("changesTruncated") : null}
+            {diff.compareUrl ? (
+              <a href={diff.compareUrl} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1 hover:text-foreground hover:underline">
+                <ExternalLink size={12} aria-hidden />
+                {t("viewOnGithub")}
+              </a>
+            ) : null}
+          </p>
         ) : null}
-      </div>
-      <div className="space-y-2">
-        {diff.files.map((file) => (
-          <FileDiff key={file.path} file={file} defaultOpen={diff.files.length <= 3} />
-        ))}
-      </div>
-      {diff.truncated ? <p className="text-xs text-muted-foreground">{t("changesTruncated")}</p> : null}
-    </section>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }

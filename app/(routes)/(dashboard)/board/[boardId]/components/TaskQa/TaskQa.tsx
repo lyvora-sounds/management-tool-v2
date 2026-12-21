@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ShieldCheck, Check, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import {
   Popover,
   PopoverContent,
@@ -12,6 +12,7 @@ import { Props } from "./TaskQa.types";
 import type { BoardUser } from "../TaskCard/TaskCard.types";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
+import { PeopleValue, PROPERTY_VALUE } from "../TaskModal/PropertyRow";
 import { apiFetch } from "@/lib/apiClient";
 
 function getInitials(name: string | null, email: string) {
@@ -51,45 +52,16 @@ export function TaskQa({
 
   if (!canManage && !memberCanAssign) {
     if (!qa) return null;
-    return (
-      <div className="flex items-center gap-1.5 border rounded-md px-2 py-1 h-8 bg-muted/40 text-xs">
-        <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">{t("qaLabel")}:</span>
-        <div
-          title={qa.name ?? qa.email}
-          className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-semibold flex items-center justify-center"
-        >
-          {getInitials(qa.name, qa.email)}
-        </div>
-        <span className="truncate max-w-28 font-medium">
-          {qa.name ?? qa.email}
-        </span>
-      </div>
-    );
+    return <div className="flex h-8 items-center px-2 text-sm"><PeopleValue people={qa ? [qa] : []} empty={t("noValue")} /></div>;
   }
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex min-w-0 items-center">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
-            <Button
-              variant="outline"
-              size="sm"
-              className={cn(
-                "h-8 gap-1.5",
-                qa && "border-emerald-500/40 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300"
-              )}
-            >
-              <ShieldCheck size={14} className={qa ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"} />
-              <span>{qa ? `${t("qaLabel")}:` : t("qaLabel")}</span>
-              {qa && (
-                <div
-                  title={qa.name ?? qa.email}
-                  className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-semibold flex items-center justify-center -mr-1"
-                >
-                  {getInitials(qa.name, qa.email)}
-                </div>
-              )}
+            <Button variant="ghost" size="sm" aria-label={`${t("qaLabel")}: ${qa ? (qa.name ?? qa.email) : t("noValue")}`} className={PROPERTY_VALUE}>
+              <PeopleValue people={qa ? [qa] : []} empty={t("noValue")} />
             </Button>
           }
         />

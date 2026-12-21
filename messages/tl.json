@@ -1473,7 +1473,6 @@
     "relationLoadFailed": "Hindi na-load ang mga relasyon",
     "relationType": "Uri ng relasyon",
     "relationGroup": "Mga relasyon ng ticket na ito",
-    "commentsHide": "Itago ang mga komento",
     "commentsShow": "Ipakita ang mga komento",
     "commentsNew": "Mga bagong komento",
     "kikiMenu": "Magtanong kay Kiki",
@@ -1538,7 +1537,9 @@
     "durationHour": "h",
     "durationMinute": "m",
     "durationUnderMinute": "wala pang isang minuto",
-    "properties": "Mga katangian"
+    "properties": "Mga katangian",
+    "addDates": "Magdagdag ng petsa",
+    "noValue": "Wala"
   },
   "members": {
     "title": "Mga member ng board",
@@ -3401,29 +3402,15 @@
       "stopped": "Itinigil",
       "budget_reached": "Naabot ang badyet"
     },
-    "costHint": "Gastos hanggang ngayon at ang pinakamataas na maaaring gastusin ng run na ito",
-    "waiting": "Naghihintay ng unang hakbang…",
-    "pullRequest": "Buksan ang pull request",
+    "costHint": "Gastos ng run na ito. Maaaring umabot hanggang {budget}.",
     "noPullRequest": "Walang pull request: {reason}",
     "stop": "Ihinto",
-    "followUpPlaceholder": "Pagawin pa si Claude…",
-    "send": "Ipadala",
-    "instructionPlaceholder": "Mga tagubilin para kay Claude (opsyonal). Binabasa nito ang ticket.",
-    "run": "Patakbuhin si Claude",
-    "runAgain": "Patakbuhin muli si Claude",
-    "works": "Gumagawa sa {repository}",
-    "previousRuns": "Mga nakaraang run ({count})",
-    "startError": "Hindi masimulan si Claude",
     "stopError": "Hindi maihinto si Claude",
-    "followUpError": "Hindi maipadala ang mensahe",
     "assignError": "Hindi makagawa si Claude sa ticket na ito",
     "assigneeHint": "AI agent: magsisimulang gumawa kapag na-assign",
     "workDone": "Gumawa ng {count, plural, one {# hakbang} other {# hakbang}}",
-    "workRunning": "Gumagawa… {count, plural, one {# hakbang} other {# hakbang}} na",
     "working": "Gumagawa…",
-    "changes": "Mga pagbabago sa code",
     "changesTitle": "{count, plural, one {# file ang nabago} other {# file ang nabago}}",
-    "changesLoading": "Nilo-load ang mga pagbabago…",
     "changesError": "Hindi ma-load ang mga pagbabago sa code",
     "changesTruncated": "May mga file o linyang pinutol. Buksan ang paghahambing sa GitHub para makita lahat.",
     "viewOnGithub": "Tingnan sa GitHub",
@@ -3432,6 +3419,22 @@
       "added": "Bago",
       "removed": "Binura",
       "renamed": "Pinalitan ang pangalan"
+    },
+    "ask": "Hilingin kay Claude",
+    "composerPlaceholder": "Magkomento, o magtanong kay @Claude o @Kiki",
+    "hintReady": "Gagawa si Claude sa {repository}. Hanggang {budget}.",
+    "hintBusy": "Gumagawa na si Claude. Humiling pa kapag tapos na ito, o ihinto ito.",
+    "candidateHint": "Gumagawa sa code",
+    "stepFailed": "Nabigo",
+    "costUnderCent": "< $0.01",
+    "pullRequestNumber": "Pull request #{number}",
+    "lineAdded": "Idinagdag:",
+    "lineRemoved": "Inalis:",
+    "reason": {
+      "disabled": "Naka-off si Claude sa organisasyong ito.",
+      "no_organization_key": "Wala pang Anthropic key ang organisasyon.",
+      "no_personal_key": "Idagdag ang iyong Anthropic key sa Claude tab ng iyong organisasyon.",
+      "no_repository": "Ikonekta muna ang isang GitHub repository sa organisasyon."
     }
   }
 }

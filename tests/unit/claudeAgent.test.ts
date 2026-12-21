@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { apiPathFor } from "@/lib/apiRoutes";
-import { buildTimeline, centsToDollars, isClaudeBot, isRunActive, mentionsClaude, type ClaudeRunStep } from "@/lib/claudeAgent";
+import { centsToDollars, isClaudeBot, isRunActive, mentionsClaude, runTurns, withoutReports, type ClaudeRun, type ClaudeRunStep } from "@/lib/claudeAgent";
 
 describe("Claude agent routes", () => {
   it.each([
@@ -47,31 +47,55 @@ describe("Claude agent helpers", () => {
   });
 });
 
-const step = (id: string, kind: ClaudeRunStep["kind"], title = id): ClaudeRunStep => ({ id, kind, title, detail: null, isError: false, createdAt: "2026-12-21T10:00:00.000Z" });
+const at = (minute: number) => new Date(Date.UTC(2026, 11, 22, 10, minute)).toISOString();
+const step = (id: string, kind: ClaudeRunStep["kind"], title = id, minute = 0): ClaudeRunStep => ({ id, kind, title, detail: null, isError: false, createdAt: at(minute) });
+const run = (steps: ClaudeRunStep[], over: Partial<ClaudeRun> = {}): ClaudeRun => ({
+  id: "r1", taskId: "t1", status: "completed", instruction: "", model: "m", keySource: "organization", budgetCents: 50, costCents: 1, error: null, branch: "KI-1", prUrl: null, prError: null, summary: null,
+  startedBy: { id: "u1", name: "Ana" }, createdAt: at(0), finishedAt: at(9), steps, ...over,
+});
 
-describe("buildTimeline", () => {
-  it("folds consecutive calls into one block of work and pairs each result with its call", () => {
-    const blocks = buildTimeline([step("m1", "message"), step("c1", "command"), step("r1", "result"), step("c2", "tool"), step("r2", "result"), step("m2", "message")]);
-    expect(blocks.map((b) => b.type)).toEqual(["message", "work", "message"]);
-    const work = blocks[1];
-    expect(work?.type === "work" && work.items.map((i) => [i.call.id, i.result?.id])).toEqual([["c1", "r1"], ["c2", "r2"]]);
+describe("runTurns", () => {
+  const first = [step("prompt", "user"), step("m1", "message", "I will look"), step("c1", "command"), step("r1", "result"), step("done", "message", "All done", 2)];
+
+  it("shows what Claude did apart from what it said at the end, and never the prompt it was given", () => {
+    const [turn, ...rest] = runTurns(run(first));
+    expect(rest).toEqual([]);
+    expect(turn).toMatchObject({ answer: "All done", active: false, last: true, at: at(9) });
+    expect(turn!.trace.map((row) => (row.type === "work" ? [row.call.id, row.result?.id] : row.text))).toEqual(["I will look", ["c1", "r1"]]);
+    expect(JSON.stringify(turn!.trace)).not.toContain("prompt");
   });
 
-  it("leaves a call without a result while it is still running, and starts new work after a message", () => {
-    const blocks = buildTimeline([step("c1", "command"), step("m1", "message"), step("c2", "command")]);
-    expect(blocks.map((b) => b.type)).toEqual(["work", "message", "work"]);
-    const first = blocks[0];
-    expect(first?.type === "work" && first.items[0]?.result).toBeNull();
+  it("has no answer while it works: the last message is one more step", () => {
+    const [turn] = runTurns(run(first, { status: "running", finishedAt: null }));
+    expect(turn).toMatchObject({ answer: null, active: true });
+    expect(turn!.trace).toHaveLength(3);
   });
 
-  it("gives a late result to the last block of work, and keeps follow-ups as the person's own entries", () => {
-    const blocks = buildTimeline([step("c1", "command"), step("m1", "message"), step("r1", "result"), step("u1", "user")]);
-    const work = blocks[0];
-    expect(work?.type === "work" && work.items[0]?.result?.id).toBe("r1");
-    expect(blocks.map((b) => b.type)).toEqual(["work", "message", "user"]);
+  it("gives each follow-up its own answer; the outcome belongs to the last one", () => {
+    const turns = runTurns(run([...first, step("more", "user"), step("c2", "command"), step("r2", "result"), step("done2", "message", "Tests added", 8)]));
+    expect(turns.map((t) => [t.answer, t.last, t.at])).toEqual([["All done", false, at(2)], ["Tests added", true, at(9)]]);
+    const waiting = runTurns(run([...first, step("more", "user")], { status: "running", finishedAt: null }));
+    expect(waiting.map((t) => [t.answer, t.active, t.trace.length])).toEqual([["All done", false, 2], [null, true, 0]]);
   });
 
-  it("is empty for a run with no steps yet", () => {
-    expect(buildTimeline([])).toEqual([]);
+  it("shows a run that has no steps yet, or that ended without a word", () => {
+    expect(runTurns(run([], { status: "starting", finishedAt: null }))).toMatchObject([{ active: true, trace: [], answer: null }]);
+    expect(runTurns(run([step("p", "user"), step("c", "command")], { status: "failed" }))).toMatchObject([{ active: false, answer: null }]);
+  });
+});
+
+describe("withoutReports", () => {
+  const claude = { email: "claude@agent.kikiboard.local" };
+  const turns = runTurns(run([step("p", "user"), step("done", "message", "All done")]));
+  const comment = (content: string, minute: number, user = claude) => ({ content, createdAt: at(minute), user });
+
+  it("leaves out only the comment that repeats an answer already in the thread", () => {
+    const kept = [comment("I could not start: no key.", 9), comment("All done", 30), comment("All done", 9, { email: "ana@example.com" })];
+    expect(withoutReports([comment("All done\n\nPull request: https://x/1", 9), ...kept], turns)).toEqual(kept);
+  });
+
+  it("leaves out the report of a run that failed, because the entry says why", () => {
+    const failed = runTurns(run([step("c", "command")], { status: "failed", error: "The session ended" }));
+    expect(withoutReports([comment("I could not finish: The session ended.", 9)], failed)).toEqual([]);
   });
 });
