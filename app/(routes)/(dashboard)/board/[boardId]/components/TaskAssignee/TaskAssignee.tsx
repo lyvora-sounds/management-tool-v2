@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { User, Check, X, Bot } from "lucide-react";
+import { User, Check, X } from "lucide-react";
 import {
   Popover,
   PopoverContent,
@@ -15,6 +15,7 @@ import { useTranslations } from "next-intl";
 import { apiFetch } from "@/lib/apiClient";
 import { toast } from "sonner";
 import { announceClaudeRun, isClaudeBot } from "@/lib/claudeAgent";
+import { ClaudeLogo } from "@/components/Shared/ClaudeLogo";
 import { useClaudeAvailability } from "@/hooks/useClaudeAvailability";
 
 function getInitials(name: string | null, email: string) {
@@ -46,8 +47,8 @@ export function TaskAssignee({
   const claudeOption: BoardUser | null = claude ? { id: claude.id, name: claude.name ?? "Claude", email: "claude@agent.kikiboard.local" } : null;
   const mark = (user: BoardUser | null | undefined, className: string) =>
     user ? (
-      <span aria-hidden className={className}>
-        {isClaudeBot(user) ? <Bot size={12} /> : getInitials(user.name, user.email)}
+      <span aria-hidden className={isClaudeBot(user) ? "w-5 h-5 rounded-full bg-[#D97757] text-white flex items-center justify-center" : className}>
+        {isClaudeBot(user) ? <ClaudeLogo size={12} /> : getInitials(user.name, user.email)}
       </span>
     ) : null;
 
@@ -142,8 +143,8 @@ export function TaskAssignee({
                   )}
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-semibold flex items-center justify-center shrink-0">
-                      {isClaudeBot(user) ? <Bot size={13} aria-hidden /> : getInitials(user.name, user.email)}
+                    <div className={cn("w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0", isClaudeBot(user) ? "bg-[#D97757] text-white" : "bg-primary/20 text-primary")}>
+                      {isClaudeBot(user) ? <ClaudeLogo size={13} /> : getInitials(user.name, user.email)}
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs truncate">{user.name ?? user.email}</p>

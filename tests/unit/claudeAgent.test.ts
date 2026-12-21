@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { apiPathFor } from "@/lib/apiRoutes";
-import { centsToDollars, isClaudeBot, isRunActive, mentionsClaude } from "@/lib/claudeAgent";
+import { buildTimeline, centsToDollars, isClaudeBot, isRunActive, mentionsClaude, type ClaudeRunStep } from "@/lib/claudeAgent";
 
 describe("Claude agent routes", () => {
   it.each([
@@ -43,5 +43,34 @@ describe("Claude agent helpers", () => {
     expect(centsToDollars(1)).toBe("$0.01");
     expect(centsToDollars(50)).toBe("$0.50");
     expect(centsToDollars(500)).toBe("$5.00");
+  });
+});
+
+const step = (id: string, kind: ClaudeRunStep["kind"], title = id): ClaudeRunStep => ({ id, kind, title, detail: null, isError: false, createdAt: "2026-12-21T10:00:00.000Z" });
+
+describe("buildTimeline", () => {
+  it("folds consecutive calls into one block of work and pairs each result with its call", () => {
+    const blocks = buildTimeline([step("m1", "message"), step("c1", "command"), step("r1", "result"), step("c2", "tool"), step("r2", "result"), step("m2", "message")]);
+    expect(blocks.map((b) => b.type)).toEqual(["message", "work", "message"]);
+    const work = blocks[1];
+    expect(work?.type === "work" && work.items.map((i) => [i.call.id, i.result?.id])).toEqual([["c1", "r1"], ["c2", "r2"]]);
+  });
+
+  it("leaves a call without a result while it is still running, and starts new work after a message", () => {
+    const blocks = buildTimeline([step("c1", "command"), step("m1", "message"), step("c2", "command")]);
+    expect(blocks.map((b) => b.type)).toEqual(["work", "message", "work"]);
+    const first = blocks[0];
+    expect(first?.type === "work" && first.items[0]?.result).toBeNull();
+  });
+
+  it("gives a late result to the last block of work, and keeps follow-ups as the person's own entries", () => {
+    const blocks = buildTimeline([step("c1", "command"), step("m1", "message"), step("r1", "result"), step("u1", "user")]);
+    const work = blocks[0];
+    expect(work?.type === "work" && work.items[0]?.result?.id).toBe("r1");
+    expect(blocks.map((b) => b.type)).toEqual(["work", "message", "user"]);
+  });
+
+  it("is empty for a run with no steps yet", () => {
+    expect(buildTimeline([])).toEqual([]);
   });
 });

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, ArrowRightLeft, Bot, Building2, Check, ChevronDown, ChevronsUpDown, Clock, FolderKanban, Github, UserPlus, Loader2, Mail, Plus, Search, Trash2, Users, X } from "lucide-react";
+import { AlertTriangle, ArrowRightLeft, Building2, Check, ChevronDown, ChevronsUpDown, Clock, FolderKanban, Github, UserPlus, Loader2, Mail, Plus, Search, Trash2, Users, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -16,6 +16,7 @@ import { useBoardPolling } from "@/hooks/use-board-polling";
 import { apiFetch } from "@/lib/apiClient";
 import { GithubConnection } from "./GithubConnection";
 import { ClaudeAgentSettings } from "./ClaudeAgentSettings";
+import { ClaudeLogo } from "@/components/Shared/ClaudeLogo";
 import { PageHeader } from "../components/PageHeader";
 import { OrgAvatar, OrgTabs, RolePill } from "./orgUi";
 import { cn } from "@/lib/utils";
@@ -567,7 +568,7 @@ export function OrganizationsClient({
                       { id: "members", label: t("members"), icon: <Users size={15} aria-hidden />, count: organization._count.members },
                       { id: "teams", label: t("teams"), icon: <Building2 size={15} aria-hidden />, count: organization._count.teams },
                       { id: "github", label: "GitHub", icon: <Github size={15} aria-hidden /> },
-                      { id: "claude", label: "Claude", icon: <Bot size={15} aria-hidden /> },
+                      { id: "claude", label: "Claude", icon: <ClaudeLogo size={15} className="text-[#D97757]" /> },
                     ]}
                   />
                   <div className="border-t bg-muted/20 p-4 sm:p-5">

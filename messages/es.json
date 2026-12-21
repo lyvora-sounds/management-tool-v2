@@ -3416,6 +3416,9 @@
     "stopError": "No se pudo detener a Claude",
     "followUpError": "No se pudo enviar el mensaje",
     "assignError": "Claude no puede trabajar en este ticket",
-    "assigneeHint": "Agente de IA: empieza a trabajar al asignarlo"
+    "assigneeHint": "Agente de IA: empieza a trabajar al asignarlo",
+    "workDone": "Trabajó en {count, plural, one {# paso} other {# pasos}}",
+    "workRunning": "Trabajando… {count, plural, one {# paso} other {# pasos}} hasta ahora",
+    "working": "Trabajando…"
   }
 }
