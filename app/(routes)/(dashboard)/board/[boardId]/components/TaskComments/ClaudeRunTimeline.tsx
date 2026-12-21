@@ -11,6 +11,7 @@ import { Task, TaskContent, TaskTrigger } from "@/components/ai-elements/task";
 import { Tool, ToolContent, ToolHeader, ToolInput, ToolOutput } from "@/components/ai-elements/tool";
 import { buildTimeline, type ClaudeRun, type TimelineBlock, type WorkItem } from "@/lib/claudeAgent";
 import { cn } from "@/lib/utils";
+import { ClaudeRunChanges } from "./ClaudeRunChanges";
 
 const parseInput = (detail: string | null) => {
   if (!detail) return {};
@@ -115,6 +116,7 @@ export function ClaudeRunTimeline({ run, active }: { run: ClaudeRun; active: boo
           ))}
         </div>
         {active && timeline.length > 0 && timeline[timeline.length - 1]?.type !== "work" ? <Shimmer className="text-sm">{t("working")}</Shimmer> : null}
+        {!active && run.branch && run.status !== "stopped" && run.steps.length > 0 ? <ClaudeRunChanges key={run.id} runId={run.id} /> : null}
       </ConversationContent>
       <ConversationScrollButton />
     </Conversation>

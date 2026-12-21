@@ -197,6 +197,7 @@ const MIGRATED: Route[] = [
   { method: "GET", pattern: /^\/api\/boards\/[^/]+\/claude-agent$/, to: sameUnderV1 },
   ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/tasks\/[^/]+\/claude-runs$/, to: sameUnderV1 })),
   ...["stop", "messages"].map((part) => ({ method: "POST", pattern: new RegExp(`^/api/claude-runs/[^/]+/${part}$`), to: sameUnderV1 })),
+  { method: "GET", pattern: /^\/api\/claude-runs\/[^/]+\/diff$/, to: sameUnderV1 },
 
   // AI (the caller's own key) and personal settings
   ...["parse", "improve", "transcribe"].map((part) => ({ method: "POST", pattern: new RegExp(`^/api/ai/${part}$`), to: sameUnderV1 })),

@@ -14,6 +14,7 @@ describe("Claude agent routes", () => {
     ["POST", "/api/tasks/t1/claude-runs", "/v1/tasks/t1/claude-runs"],
     ["POST", "/api/claude-runs/r1/stop", "/v1/claude-runs/r1/stop"],
     ["POST", "/api/claude-runs/r1/messages", "/v1/claude-runs/r1/messages"],
+    ["GET", "/api/claude-runs/r1/diff", "/v1/claude-runs/r1/diff"],
   ])("%s %s goes to %s", (method, from, to) => {
     expect(apiPathFor(method, from)).toBe(to);
   });

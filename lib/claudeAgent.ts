@@ -2,6 +2,7 @@ import type { components } from "@/lib/api/schema";
 
 export type ClaudeRun = components["schemas"]["ClaudeRun"];
 export type ClaudeRunStep = ClaudeRun["steps"][number];
+export type ClaudeRunDiff = components["schemas"]["ClaudeRunDiff"];
 export type ClaudeAvailability = components["schemas"]["ClaudeAgentAvailability"];
 export type ClaudeAgentSettingsView = components["schemas"]["ClaudeAgentSettings"];
 

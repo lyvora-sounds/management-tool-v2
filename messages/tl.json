@@ -3420,6 +3420,18 @@
     "assigneeHint": "AI agent: magsisimulang gumawa kapag na-assign",
     "workDone": "Gumawa ng {count, plural, one {# hakbang} other {# hakbang}}",
     "workRunning": "Gumagawa… {count, plural, one {# hakbang} other {# hakbang}} na",
-    "working": "Gumagawa…"
+    "working": "Gumagawa…",
+    "changes": "Mga pagbabago sa code",
+    "changesTitle": "{count, plural, one {# file ang nabago} other {# file ang nabago}}",
+    "changesLoading": "Nilo-load ang mga pagbabago…",
+    "changesError": "Hindi ma-load ang mga pagbabago sa code",
+    "changesTruncated": "May mga file o linyang pinutol. Buksan ang paghahambing sa GitHub para makita lahat.",
+    "viewOnGithub": "Tingnan sa GitHub",
+    "noPreview": "Walang preview para sa file na ito (binary o masyadong malaki).",
+    "fileStatus": {
+      "added": "Bago",
+      "removed": "Binura",
+      "renamed": "Pinalitan ang pangalan"
+    }
   }
 }

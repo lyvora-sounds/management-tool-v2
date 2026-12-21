@@ -3420,6 +3420,18 @@
     "assigneeHint": "Agente de IA: empieza a trabajar al asignarlo",
     "workDone": "Trabajó en {count, plural, one {# paso} other {# pasos}}",
     "workRunning": "Trabajando… {count, plural, one {# paso} other {# pasos}} hasta ahora",
-    "working": "Trabajando…"
+    "working": "Trabajando…",
+    "changes": "Cambios de código",
+    "changesTitle": "{count, plural, one {# archivo cambiado} other {# archivos cambiados}}",
+    "changesLoading": "Cargando los cambios…",
+    "changesError": "No se pudieron cargar los cambios de código",
+    "changesTruncated": "Algunos archivos o líneas están recortados. Abre la comparación en GitHub para verlo todo.",
+    "viewOnGithub": "Ver en GitHub",
+    "noPreview": "Sin vista previa de este archivo (binario o demasiado grande).",
+    "fileStatus": {
+      "added": "Nuevo",
+      "removed": "Eliminado",
+      "renamed": "Renombrado"
+    }
   }
 }

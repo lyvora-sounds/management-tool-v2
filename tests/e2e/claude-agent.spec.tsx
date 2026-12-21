@@ -173,3 +173,41 @@ test("a member sees a summary, and brings their own key when each person pays", 
   await expect(page.getByText("Your key is saved (ends in 9876).")).toBeVisible(FIRST_CALL);
   expect(calls.find((c) => c.method === "PUT")?.body).toEqual({ key: "sk-ant-api03-PERSONAL-KEY-0000000000-9876" });
 });
+
+test("a finished run shows the code it changed, removed lines in red and added lines in green", async ({ mount, page }) => {
+  await api(page, {
+    "GET /v1/boards/b1/claude-agent": () => available,
+    "GET /v1/tasks/t1/claude-runs": () => ({ runs: [run({ status: "completed", steps: [step("s1", "message", "Done")] })] }),
+    "GET /v1/claude-runs/r1/diff": () => ({
+      available: true, base: "main", head: "KI-1-x", additions: 2, deletions: 1, truncated: false, totalFiles: 2, compareUrl: "https://github.com/acme/web/compare/main...KI-1-x",
+      files: [
+        { path: "README.md", status: "modified", additions: 2, deletions: 1, patch: "@@ -1,2 +1,3 @@\n # Title\n-old line\n+new line\n+another line" },
+        { path: "logo.png", status: "added", additions: 0, deletions: 0, patch: null },
+      ],
+    }),
+  });
+  await mount(<ClaudeCardStory />);
+  const changes = page.getByTestId("claude-changes");
+  await expect(changes.getByText("2 files changed")).toBeVisible(FIRST_CALL);
+  await expect(changes.getByText("+2").first()).toBeVisible();
+  await expect(changes.getByRole("link", { name: "View on GitHub" })).toHaveAttribute("href", "https://github.com/acme/web/compare/main...KI-1-x");
+  await expect(changes.locator('[data-line="del"]')).toHaveCount(1);
+  await expect(changes.locator('[data-line="add"]')).toHaveCount(2);
+  await expect(changes.locator('[data-line="del"]')).toContainText("old line");
+  // Up to three files start open: the binary one says there is nothing to show, and each file can be folded.
+  await expect(changes.getByText("No preview for this file (binary or too large).")).toBeVisible();
+  await changes.getByText("logo.png").click();
+  await expect(changes.getByText("No preview for this file (binary or too large).")).toBeHidden();
+});
+
+test("no code changes block when the branch was never pushed", async ({ mount, page }) => {
+  await api(page, {
+    "GET /v1/boards/b1/claude-agent": () => available,
+    "GET /v1/tasks/t1/claude-runs": () => ({ runs: [run({ status: "completed", steps: [step("s1", "message", "Done")] })] }),
+    "GET /v1/claude-runs/r1/diff": () => ({ available: false, base: "main", head: "KI-1-x", files: [], additions: 0, deletions: 0, truncated: false, totalFiles: 0, compareUrl: null }),
+  });
+  await mount(<ClaudeCardStory />);
+  await expect(page.getByText("Done", { exact: true }).first()).toBeVisible(FIRST_CALL);
+  await page.waitForTimeout(800);
+  await expect(page.getByTestId("claude-changes")).toHaveCount(0);
+});

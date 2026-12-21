@@ -3420,6 +3420,18 @@
     "assigneeHint": "AI agent: starts working when assigned",
     "workDone": "Worked through {count, plural, one {# step} other {# steps}}",
     "workRunning": "Working… {count, plural, one {# step} other {# steps}} so far",
-    "working": "Working…"
+    "working": "Working…",
+    "changes": "Code changes",
+    "changesTitle": "{count, plural, one {# file changed} other {# files changed}}",
+    "changesLoading": "Loading the changes…",
+    "changesError": "Could not load the code changes",
+    "changesTruncated": "Some files or lines are cut. Open the comparison on GitHub to see everything.",
+    "viewOnGithub": "View on GitHub",
+    "noPreview": "No preview for this file (binary or too large).",
+    "fileStatus": {
+      "added": "New",
+      "removed": "Deleted",
+      "renamed": "Renamed"
+    }
   }
 }
