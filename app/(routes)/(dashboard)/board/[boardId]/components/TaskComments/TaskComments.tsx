@@ -17,6 +17,8 @@ import { ASK_KIKI_EVENT } from "./TaskComments.constants";
 import { CommentsSkeleton } from "@/components/skeletons";
 import { useBoardAccess } from "../BoardAccess";
 import { TaskWorklogs } from "./TaskWorklogs";
+import { TaskClaudeRuns } from "./TaskClaudeRuns";
+import { announceClaudeRun, mentionsClaude } from "@/lib/claudeAgent";
 import { FieldGroupInfoHint } from "../FieldGroupInfoHint/FieldGroupInfoHint";
 import { apiFetch } from "@/lib/apiClient";
 import {
@@ -103,7 +105,7 @@ function CommentText({ content, handles }: { content: string; handles: string[] 
   return <>{parts}</>;
 }
 
-export function TaskComments({ taskId, members = [], onCountChange, ownUserId, canManage = false }: TaskCommentsProps) {
+export function TaskComments({ taskId, boardId, members = [], onCountChange, ownUserId, canManage = false }: TaskCommentsProps) {
   const { canEdit } = useBoardAccess();
   const t = useTranslations("task");
   const locale = useLocale();
@@ -346,6 +348,7 @@ export function TaskComments({ taskId, members = [], onCountChange, ownUserId, c
       const comment = await res.json();
       setComments((prev) => [...prev, comment]);
       if (/(^|[\s(])@kiki\b/i.test(trimmed)) setWaitingFrom(kikiCount);
+      if (mentionsClaude(trimmed)) announceClaudeRun();
       setValue("");
       setCaret(0);
       if (textareaRef.current) textareaRef.current.style.height = "auto";
@@ -414,6 +417,7 @@ export function TaskComments({ taskId, members = [], onCountChange, ownUserId, c
         </div>
       )}
       <div ref={listRef} className={cn("flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4 py-4", view === "worklogs" && "hidden")}>
+        {boardId && <TaskClaudeRuns taskId={taskId} boardId={boardId} canEdit={canEdit} />}
         {fetching && <CommentsSkeleton count={3} />}
 
         {!fetching && nextCursor && filter !== "comments" && (

@@ -221,3 +221,12 @@ existing formats. See `mcp/README.md#svg-information-responses` for the contract
 Ticket-list SVGs present a table grouped by board, list and completion, with
 priority, people, dates and supported ticket links. Tables respect the filters
 and cursor pagination of the request; original fields remain in the text block.
+
+## The Claude agent (KI-00198)
+
+Claude works on a ticket on Anthropic's platform (Managed Agents); `kiki-api` runs it (see its `docs/ai.md`). This app only draws it:
+
+- **Organization tab "Claude"** (`organizations/ClaudeAgentSettings.tsx`): owners and admins turn it on, choose who pays (one organization key, or each person's own), the model and the most a run may cost, and save the organization key (tried against Anthropic first, stored encrypted, never shown again: only its last four characters). Members see a summary and, when each person pays, save their own key there too.
+- **Assignee picker**: Claude is offered only when `GET /boards/:boardId/claude-agent` says the person can use it (`claudeUser`). If the API refuses the assignment (agent off, no key, no repository), the previous assignee is put back and the API's reason is shown.
+- **The card in the comments** (`TaskComments/TaskClaudeRuns.tsx`): "Run Claude" with optional instructions, the steps of the latest run as they arrive (messages, commands, tool results), cost against the budget, Stop, a follow-up box once it finished, and the pull request link (or why there is none). **It polls**: every 3 s while a run is going, and for 90 s after something else started one (assigning Claude, a comment with `@Claude`; they announce it with `announceClaudeRun`). The API syncs the run from Anthropic on each read, so the polling is what moves it forward.
+- Hidden when Claude cannot be used on the board and there is no run, and for people who cannot edit the ticket (they see past runs only).

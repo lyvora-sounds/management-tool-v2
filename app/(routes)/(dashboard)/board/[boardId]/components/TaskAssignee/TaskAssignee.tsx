@@ -13,6 +13,9 @@ import type { BoardUser } from "../TaskCard/TaskCard.types";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { apiFetch } from "@/lib/apiClient";
+import { toast } from "sonner";
+import { announceClaudeRun, isClaudeBot } from "@/lib/claudeAgent";
+import { useClaudeAvailability } from "@/hooks/useClaudeAvailability";
 
 function getInitials(name: string | null, email: string) {
   if (name)
@@ -27,6 +30,7 @@ function getInitials(name: string | null, email: string) {
 
 export function TaskAssignee({
   taskId,
+  boardId,
   boardUsers,
   assignee,
   canManage,
@@ -36,24 +40,39 @@ export function TaskAssignee({
   const t = useTranslations("task");
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
+  const tClaude = useTranslations("claude");
+  const claude = useClaudeAvailability(boardId)?.claudeUser ?? null;
+  // Claude is not a member of the board: it is offered on its own, only when this person could really start it.
+  const claudeOption: BoardUser | null = claude ? { id: claude.id, name: claude.name ?? "Claude", email: "claude@agent.kikiboard.local" } : null;
   const mark = (user: BoardUser | null | undefined, className: string) =>
     user ? (
       <span aria-hidden className={className}>
-        {getInitials(user.name, user.email)}
+        {isClaudeBot(user) ? <Bot size={12} /> : getInitials(user.name, user.email)}
       </span>
     ) : null;
 
   const selectUser = async (user: BoardUser | null) => {
     // If clicked the already assigned user, unassign
     const nextUser = assignee?.id === user?.id ? null : user;
+    const previous = assignee ?? null;
     onAssigneeChange(nextUser);
     setOpen(false);
 
-    await apiFetch(`/api/tasks/${taskId}/assignee`, {
+    const response = await apiFetch(`/api/tasks/${taskId}/assignee`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ assigneeId: nextUser ? nextUser.id : null }),
     });
+    if (isClaudeBot(nextUser)) {
+      if (response.ok) {
+        announceClaudeRun();
+      } else {
+        // The API says why Claude cannot work here (agent off, no key, no repository): put the previous assignee back.
+        onAssigneeChange(previous);
+        const data = (await response.json().catch(() => null)) as { message?: unknown } | null;
+        toast.error(typeof data?.message === "string" ? data.message : tClaude("assignError"));
+      }
+    }
   };
 
   if (!canManage && !memberCanAssign) {
@@ -104,14 +123,14 @@ export function TaskAssignee({
             )}
           </div>
 
-          {boardUsers.length === 0 && (
+          {boardUsers.length === 0 && !claudeOption && (
             <p className="text-xs text-muted-foreground px-1 py-2">
               {t("noMembers")}
             </p>
           )}
 
           <div className="flex flex-col gap-0.5 max-h-56 overflow-y-auto">
-            {boardUsers.map((user) => {
+            {[...(claudeOption ? [claudeOption] : []), ...boardUsers].map((user) => {
               const isSelected = assignee?.id === user.id;
               return (
                 <button
@@ -124,11 +143,13 @@ export function TaskAssignee({
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <div className="w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-semibold flex items-center justify-center shrink-0">
-                      {getInitials(user.name, user.email)}
+                      {isClaudeBot(user) ? <Bot size={13} aria-hidden /> : getInitials(user.name, user.email)}
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs truncate">{user.name ?? user.email}</p>
-                      {user.name && (
+                      {isClaudeBot(user) ? (
+                        <p className="text-xs text-muted-foreground truncate">{tClaude("assigneeHint")}</p>
+                      ) : user.name && (
                         <p className="text-xs text-muted-foreground truncate">
                           {user.email}
                         </p>
