@@ -1537,7 +1537,8 @@
     "durationDay": "d",
     "durationHour": "h",
     "durationMinute": "m",
-    "durationUnderMinute": "under a minute"
+    "durationUnderMinute": "under a minute",
+    "properties": "Properties"
   },
   "members": {
     "title": "Board members",

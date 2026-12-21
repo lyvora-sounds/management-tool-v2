@@ -53,7 +53,6 @@ import { ASK_KIKI_EVENT } from "../TaskComments/TaskComments.constants";
 import { PRIORITIES } from "../TaskPriority/TaskPriority.constants";
 import { isTypingTarget, ticketShortcutFor, TICKET_SHORTCUT_KEYS, type TicketShortcut } from "@/lib/shortcuts";
 import { useShortcutsEnabled } from "@/lib/useShortcutsEnabled";
-import { readCommentsPanel, resolveCommentsOpen, writeCommentsPanel } from "@/lib/commentsPanel";
 import { AddPropertyMenu, type AddPropertyItem } from "./AddPropertyMenu";
 import { TaskRelations } from "./TaskRelations";
 import { useBoardRelations } from "../BoardRelations";
@@ -73,6 +72,7 @@ import { TaskDatePicker } from "../TaskDatePicker/TaskDatePicker";
 import { TaskTimeline } from "../TaskTimeline/TaskTimeline";
 import { TaskLabels } from "../TaskLabels/TaskLabels";
 import { TaskComments } from "../TaskComments/TaskComments";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import {
   TaskAttachments,
 } from "../TaskAttachments/TaskAttachments";
@@ -270,31 +270,19 @@ export function TaskModal({
   const shortcutsOn = useShortcutsEnabled();
   if (!open && focusMode) setFocusMode(false);
 
-  // Comments panel on wide screens. The person's explicit choice wins for every ticket; without one it is open
-  // only when the ticket has comments. On phones and tablets comments are the "Comentarios" tab instead.
-  const [panelChoice, setPanelChoice] = useState<string | null>(() =>
-    typeof window === "undefined" ? null : readCommentsPanel(),
-  );
+  // Comments live in the main column, under the description. The header button and the C shortcut take the person there.
   const [liveCounts, setLiveCounts] = useState<Record<string, number>>({});
-  const storeCommentCount = currentTask._count?.comments ?? 0;
-  const commentCount = liveCounts[currentTask.id] ?? storeCommentCount;
-  const commentsOpen = resolveCommentsOpen(panelChoice, commentCount);
-  // How many comments the person had seen when they opened this ticket or last toggled the panel: a dot shows on the
-  // header button when the count grows while the panel is collapsed. Reset when the ticket changes (state adjusted
-  // while rendering, which React allows, rather than in an effect).
-  const [seen, setSeen] = useState({ id: currentTask.id, count: storeCommentCount });
-  if (seen.id !== currentTask.id) setSeen({ id: currentTask.id, count: storeCommentCount });
-  const toggleComments = useCallback(() => {
-    const next = !commentsOpen;
-    setPanelChoice(next ? "1" : "0");
-    setSeen({ id: currentTask.id, count: commentCount });
-    writeCommentsPanel(next);
-  }, [commentsOpen, currentTask.id, commentCount]);
+  const commentCount = liveCounts[currentTask.id] ?? (currentTask._count?.comments ?? 0);
+  const wide = useMediaQuery("(min-width: 640px)");
+  const focusComments = useCallback(() => {
+    const activity = document.getElementById("ticket-activity");
+    activity?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.setTimeout(() => activity?.querySelector<HTMLTextAreaElement>("textarea")?.focus({ preventScroll: true }), 250);
+  }, []);
   const handleCountChange = useCallback(
     (count: number) => setLiveCounts((prev) => (prev[currentTask.id] === count ? prev : { ...prev, [currentTask.id]: count })),
     [currentTask.id],
   );
-  const hasNewComments = !commentsOpen && seen.id === currentTask.id && storeCommentCount > seen.count;
 
   // Properties the person added from the menu in this ticket, and the custom fields still empty (reported by the
   // custom fields themselves). A property is drawn when it has a value or was added; the menu offers the rest.
@@ -373,7 +361,7 @@ export function TaskModal({
   // The phone's bottom bar.
   const sheetComment = () => {
     setMobileTab("comments");
-    window.setTimeout(() => document.querySelector<HTMLTextAreaElement>("#ticket-comments-panel textarea")?.focus(), 150);
+    window.setTimeout(() => document.querySelector<HTMLTextAreaElement>("#ticket-activity textarea")?.focus(), 150);
   };
   const sheetAssign = () => {
     setMobileTab("details");
@@ -497,7 +485,7 @@ export function TaskModal({
     if (shortcut === "comments") {
       if (!window.matchMedia("(min-width: 640px)").matches) return false;
       setFocusMode(false);
-      toggleComments();
+      focusComments();
       return true;
     }
     // The rest change the ticket: people who can only read it have nothing to open.
@@ -626,11 +614,8 @@ export function TaskModal({
   /** Opens the comment box (it may be hidden by focus mode, a closed panel or the phone's tabs) and starts a message to Kiki. */
   const askKiki = (prompt?: string) => {
     setFocusMode(false);
-    if (window.matchMedia("(min-width: 640px)").matches) {
-      if (!commentsOpen) toggleComments();
-    } else {
-      setMobileTab("comments");
-    }
+    if (window.matchMedia("(min-width: 640px)").matches) focusComments();
+    else setMobileTab("comments");
     // The composer is in the panel that may only now be drawn.
     window.setTimeout(() => window.dispatchEvent(new CustomEvent(ASK_KIKI_EVENT, { detail: { prompt } })), 150);
   };
@@ -999,339 +984,8 @@ export function TaskModal({
     ),
   };
 
-  return (
+  const properties = (
     <>
-      <TaskShareModal
-        boardId={boardId}
-        taskId={currentTask.id}
-        taskTitle={savedTitle}
-        open={shareModalOpen}
-        onClose={() => setShareModalOpen(false)}
-      />
-
-      <Dialog
-        open={open}
-        // Keep the ticket open when Placement (Select) or other portaled menus
-        // fire outsidePress/focusOut against the dialog popup.
-        disablePointerDismissal
-        onOpenChange={(nextOpen, details) => {
-          if (nextOpen) return;
-          if (
-            details.reason === "outside-press" ||
-            details.reason === "focus-out"
-          ) {
-            return;
-          }
-          onClose();
-        }}
-      >
-        <DialogContent
-          showCloseButton={false}
-          data-ticket-modal=""
-          className="grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-[min(80rem,calc(100%-2rem))] xl:max-w-[min(88rem,calc(100%-2rem))] max-sm:pointer-coarse:top-0 max-sm:pointer-coarse:left-0 max-sm:pointer-coarse:h-dvh max-sm:pointer-coarse:w-screen max-sm:pointer-coarse:max-w-none max-sm:pointer-coarse:translate-x-0 max-sm:pointer-coarse:translate-y-0 max-sm:pointer-coarse:rounded-none max-sm:pointer-coarse:grid-rows-[auto_auto_minmax(0,1fr)_auto]"
-        >
-          <DialogHeader className="flex flex-row items-center gap-2 px-4 py-3 border-b bg-muted/50">
-            <DialogTitle className="text-sm font-medium text-muted-foreground flex-1 truncate flex items-center gap-2">
-              <DropdownMenu>
-                <DropdownMenuTrigger className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 pointer-coarse:min-h-11 pointer-coarse:py-2.5 rounded-md bg-background hover:bg-muted border transition-all cursor-pointer select-none">
-                  <span>{currentListTitle}</span>
-                  <ChevronDown size={11} className="opacity-60" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-44">
-                  <DropdownMenuLabel className="text-xs text-muted-foreground uppercase tracking-wider">
-                    {t("statusColumn")}
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  {lists.map((l) => (
-                    <DropdownMenuItem
-                      key={l.id}
-                      onClick={() => handleMoveToList(l.id)}
-                      className="flex items-center justify-between text-xs cursor-pointer py-1.5"
-                    >
-                      <span>{l.title}</span>
-                      {l.id === currentListId && (
-                        <Check size={13} className="text-primary" />
-                      )}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              {selectedEpicMeta && (
-                <Badge
-                  className="text-xs font-semibold text-white gap-1"
-                  style={{ backgroundColor: selectedEpicMeta.color }}
-                >
-                  <Layers size={10} />
-                  <span>{selectedEpicMeta.title}</span>
-                </Badge>
-              )}
-            </DialogTitle>
-
-            {/* Actions: Share + Task navigation */}
-            <div className="flex items-center gap-2 shrink-0">
-              <TaskFollow taskId={currentTask.id} />
-              <TaskDevelopment taskId={currentTask.id} />
-              {/* Collapse or expand the comments panel (wide screens; on phones comments are a tab) */}
-              <Tooltip>
-                <TooltipTrigger
-                  delay={200}
-                  render={
-                    <button
-                      type="button"
-                      onClick={toggleComments}
-                      aria-expanded={commentsOpen}
-                      aria-controls="ticket-comments-panel"
-                      aria-label={`${commentsOpen ? t("commentsHide") : t("commentsShow")} (${commentCount})`}
-                      className="relative hidden h-7 items-center gap-1 rounded-md border px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground sm:inline-flex"
-                    />
-                  }
-                >
-                  <MessageSquare size={13} />
-                  {commentCount > 0 && <span className="tabular-nums">{commentCount}</span>}
-                  {hasNewComments && (
-                    <span
-                      role="img"
-                      aria-label={t("commentsNew")}
-                      className="absolute -right-1 -top-1 size-2.5 rounded-full bg-violet-500 ring-2 ring-background"
-                    />
-                  )}
-                </TooltipTrigger>
-                <TooltipContent side="bottom">
-                  {commentsOpen ? t("commentsHide") : t("commentsShow")}
-                  {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-xs">{TICKET_SHORTCUT_KEYS.comments.toUpperCase()}</kbd>}
-                </TooltipContent>
-              </Tooltip>
-
-              {/* Focus mode and the shortcut list: the same things Z and ? do, for people who do not use the keyboard. */}
-              <Tooltip>
-                <TooltipTrigger
-                  delay={200}
-                  render={
-                    <button
-                      type="button"
-                      onClick={() => setFocusMode((on) => !on)}
-                      aria-pressed={focusMode}
-                      aria-label={t("shortcutFocus")}
-                      aria-keyshortcuts={shortcutsOn ? TICKET_SHORTCUT_KEYS.focus.toUpperCase() : undefined}
-                      className="hidden h-7 items-center rounded-md border px-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground sm:inline-flex"
-                    />
-                  }
-                >
-                  {focusMode ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
-                </TooltipTrigger>
-                <TooltipContent side="bottom">
-                  {t("shortcutFocus")}
-                  {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-xs">{TICKET_SHORTCUT_KEYS.focus.toUpperCase()}</kbd>}
-                </TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger
-                  delay={200}
-                  render={
-                    <button
-                      type="button"
-                      onClick={() => setHelpOpen(true)}
-                      aria-label={t("shortcutsTitle")}
-                      aria-keyshortcuts={shortcutsOn ? "?" : undefined}
-                      className="hidden h-7 items-center rounded-md border px-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:inline-flex"
-                    />
-                  }
-                >
-                  <Keyboard size={13} />
-                </TooltipTrigger>
-                <TooltipContent side="bottom">
-                  {t("shortcutsTitle")}
-                  {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-xs">?</kbd>}
-                </TooltipContent>
-              </Tooltip>
-
-              {canEdit && <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShareModalOpen(true)}
-                className="h-7 pointer-coarse:h-10 pointer-coarse:px-3 max-sm:pointer-coarse:hidden text-xs gap-1 px-2 text-muted-foreground hover:text-foreground"
-                title={t("shareTitle")}
-              >
-                <Share2 size={13} />
-                <span className="hidden sm:inline">{t("share")}</span>
-              </Button>}
-
-              <div className="flex items-center gap-1 border-l pl-2">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11"
-                  disabled={!hasPrev}
-                  onClick={() => goTo(currentIndex - 1)}
-                  title={t("previous")}
-                >
-                  <ChevronLeft size={15} />
-                </Button>
-                <span className="text-xs text-muted-foreground tabular-nums min-w-12 text-center max-sm:pointer-coarse:hidden">
-                  {currentIndex + 1} / {allTasks.length}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11"
-                  disabled={!hasNext}
-                  onClick={() => goTo(currentIndex + 1)}
-                  title={t("next")}
-                >
-                  <ChevronRight size={15} />
-                </Button>
-              </div>
-
-              <DialogClose
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11"
-                    aria-label={tCommon("close")}
-                    title={tCommon("close")}
-                  />
-                }
-              >
-                <X size={16} />
-              </DialogClose>
-            </div>
-          </DialogHeader>
-
-          {/* Mobile tab switcher */}
-          <div className="flex sm:hidden border-b">
-            <button
-              className={`flex-1 py-2 pointer-coarse:py-3 text-sm font-medium transition-colors ${
-                mobileTab === "details"
-                  ? "border-b-2 border-primary text-primary"
-                  : "text-muted-foreground"
-              }`}
-              onClick={() => setMobileTab("details")}
-            >
-              {t("details")}
-            </button>
-            <button
-              className={`flex-1 py-2 pointer-coarse:py-3 text-sm font-medium transition-colors ${
-                mobileTab === "comments"
-                  ? "border-b-2 border-primary text-primary"
-                  : "text-muted-foreground"
-              }`}
-              onClick={() => setMobileTab("comments")}
-            >
-              {t("comments")}
-            </button>
-          </div>
-
-          <div
-            key={currentTask.id}
-            className="flex min-h-0 max-h-[78vh] overflow-hidden sm:h-[min(82vh,50rem)] max-sm:pointer-coarse:h-full max-sm:pointer-coarse:max-h-none"
-          >
-            {/* Left — task details */}
-            <div
-              className={`flex-1 overflow-y-auto px-4 pt-2 pb-6 flex flex-col gap-4 max-sm:pointer-coarse:[&_button:not([data-info-bubble])]:min-h-11 ${
-                mobileTab !== "details" ? "hidden sm:flex" : ""
-              }`}
-            >
-              <div className="flex items-start gap-2">
-                <button
-                  onClick={toggleCompleted}
-                  disabled={!canEdit}
-                  className="mt-4 shrink-0 pointer-coarse:flex pointer-coarse:min-w-11 pointer-coarse:items-center pointer-coarse:justify-center text-muted-foreground hover:text-primary transition-colors disabled:hover:text-muted-foreground disabled:cursor-default"
-                >
-                  {completed ? (
-                    <CheckCircle2 size={20} className="text-primary" />
-                  ) : (
-                    <Circle size={20} />
-                  )}
-                </button>
-
-                {editingTitle ? (
-                  <textarea
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    onBlur={() => {
-                      saveTitle();
-                      setEditingTitle(false);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        saveTitle();
-                        setEditingTitle(false);
-                      }
-                      if (e.key === "Escape") {
-                        setTitle(savedTitle);
-                        setEditingTitle(false);
-                      }
-                    }}
-                    disabled={loading}
-                    autoFocus
-                    rows={1}
-                    className="w-full text-2xl font-bold px-2 py-2 rounded-md border-0 outline-none focus:ring-1 focus:ring-ring resize-none bg-muted/50"
-                  />
-                ) : (
-                  <h2
-                    onClick={() => {
-                      if (canEdit) setEditingTitle(true);
-                    }}
-                    className={`flex-1 text-2xl font-bold tracking-tight px-2 py-2 rounded-md transition-colors ${
-                      canEdit ? "cursor-pointer hover:bg-muted/50" : ""
-                    } ${
-                      completed ? "line-through text-muted-foreground" : ""
-                    }`}
-                  >
-                    {savedTitle}
-                  </h2>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 min-w-0">
-                {canEdit && <KikiTicketMenu onChoose={chooseKikiAction} />}
-                {canEdit && (
-                  <TaskAiImprove
-                    showTrigger={false}
-                    taskId={currentTask.id}
-                    currentTitle={savedTitle}
-                    currentDescription={savedDescription}
-                    descriptionLanguage={descriptionLanguage}
-                    onDescriptionLanguageChange={setDescriptionLanguage}
-                    showLanguageSelect={false}
-                    onApply={handleAiApply}
-                  />
-                )}
-                {canEdit && (
-                  <span className="relative inline-flex h-8 shrink-0 items-center rounded-md border bg-background pl-2.5 pr-2 shadow-2xs pointer-coarse:h-11">
-                    <Globe size={13} className="shrink-0 text-muted-foreground" aria-hidden />
-                    <ChoiceSelect
-                      aria-label={t("descriptionLanguage")}
-                      title={t("descriptionLanguage")}
-                      value={descriptionLanguage}
-                      onChange={(event) => {
-                        const language = event.target.value;
-                        if (
-                          language === "en" ||
-                          language === "es" ||
-                          language === "tl"
-                        ) {
-                          setDescriptionLanguage(language);
-                        }
-                      }}
-                      className="h-8 cursor-pointer appearance-none border-0 bg-transparent py-0 pl-1.5 pr-5 text-sm font-sans leading-8 font-bold pointer-coarse:h-11 text-foreground focus-visible:outline-none"
-                    >
-                      <option value="en">English</option>
-                      <option value="es">Español</option>
-                      <option value="tl">Tagalog</option>
-                    </ChoiceSelect>
-                    <ChevronDown
-                      size={14}
-                      className="pointer-events-none absolute right-2 text-muted-foreground"
-                      aria-hidden
-                    />
-                  </span>
-                )}
-              </div>
-
               {/* Metadata grouped by subject: Placement, Details, People */}
               <div className={cn("@container flex flex-col gap-2", focusMode && "hidden")}>
               <div className="grid grid-cols-1 gap-3 @min-[40rem]:grid-cols-3 [&_button]:font-bold [&_button]:font-sans [&_button]:text-sm [&_input]:font-bold [&_input]:font-sans [&_input]:text-sm">
@@ -1711,37 +1365,8 @@ export function TaskModal({
                   </section>
                 )}
               </div>
-              <TaskRelations
-                taskId={currentTask.id}
-                revealed={isShown("relations")}
-                candidates={allTasks
-                  .filter((entry) => entry.task.id !== currentTask.id && entry.task.number > 0)
-                  .map((entry) => ({
-                    id: entry.task.id,
-                    key: boardKey ? formatTicketKey(boardKey, entry.task.number) : String(entry.task.number),
-                    title: entry.task.title,
-                    completed: entry.task.completed,
-                  }))}
-                onCountChange={handleRelationCount}
-                onDismiss={() => void removeProperty("relations")}
-                onChanged={refreshBoardRelations}
-                onOpenTicket={(id) => {
-                  const index = allTasks.findIndex((entry) => entry.task.id === id);
-                  if (index >= 0) goTo(index);
-                  else router.push(`/board/${boardId}?taskId=${id}`);
-                }}
-              />
               <AddPropertyMenu items={addItems} onSelect={addProperty} />
               </div>
-
-              <TaskHierarchy
-                focusId={currentTask.id}
-                nodes={hierarchyNodes}
-                onNavigate={(id) => {
-                  const index = allTasks.findIndex((entry) => entry.task.id === id);
-                  if (index >= 0) goTo(index);
-                }}
-              />
 
               {/* Custom Values / Custom Fields */}
               <TaskCustomFields
@@ -1759,6 +1384,334 @@ export function TaskModal({
                 }
               />
 
+    </>
+  );
+
+  return (
+    <>
+      <TaskShareModal
+        boardId={boardId}
+        taskId={currentTask.id}
+        taskTitle={savedTitle}
+        open={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+      />
+
+      <Dialog
+        open={open}
+        // Keep the ticket open when Placement (Select) or other portaled menus
+        // fire outsidePress/focusOut against the dialog popup.
+        disablePointerDismissal
+        onOpenChange={(nextOpen, details) => {
+          if (nextOpen) return;
+          if (
+            details.reason === "outside-press" ||
+            details.reason === "focus-out"
+          ) {
+            return;
+          }
+          onClose();
+        }}
+      >
+        <DialogContent
+          showCloseButton={false}
+          data-ticket-modal=""
+          className="top-0 left-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none p-0 ring-0 sm:max-w-none"
+        >
+          <DialogHeader className="flex flex-row items-center gap-2 px-4 py-3 border-b bg-muted/50">
+            <DialogTitle className="text-sm font-medium text-muted-foreground flex-1 truncate flex items-center gap-2">
+              <DropdownMenu>
+                <DropdownMenuTrigger className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 pointer-coarse:min-h-11 pointer-coarse:py-2.5 rounded-md bg-background hover:bg-muted border transition-all cursor-pointer select-none">
+                  <span>{currentListTitle}</span>
+                  <ChevronDown size={11} className="opacity-60" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-44">
+                  <DropdownMenuLabel className="text-xs text-muted-foreground uppercase tracking-wider">
+                    {t("statusColumn")}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {lists.map((l) => (
+                    <DropdownMenuItem
+                      key={l.id}
+                      onClick={() => handleMoveToList(l.id)}
+                      className="flex items-center justify-between text-xs cursor-pointer py-1.5"
+                    >
+                      <span>{l.title}</span>
+                      {l.id === currentListId && (
+                        <Check size={13} className="text-primary" />
+                      )}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              {selectedEpicMeta && (
+                <Badge
+                  className="text-xs font-semibold text-white gap-1"
+                  style={{ backgroundColor: selectedEpicMeta.color }}
+                >
+                  <Layers size={10} />
+                  <span>{selectedEpicMeta.title}</span>
+                </Badge>
+              )}
+            </DialogTitle>
+
+            {/* Actions: Share + Task navigation */}
+            <div className="flex items-center gap-2 shrink-0">
+              <TaskFollow taskId={currentTask.id} />
+              <TaskDevelopment taskId={currentTask.id} />
+              {/* Collapse or expand the comments panel (wide screens; on phones comments are a tab) */}
+              <Tooltip>
+                <TooltipTrigger
+                  delay={200}
+                  render={
+                    <button
+                      type="button"
+                      onClick={focusComments}
+                      aria-label={`${t("commentsShow")} (${commentCount})`}
+                      className="relative hidden h-7 items-center gap-1 rounded-md border px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:inline-flex"
+                    />
+                  }
+                >
+                  <MessageSquare size={13} />
+                  {commentCount > 0 && <span className="tabular-nums">{commentCount}</span>}
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  {t("commentsShow")}
+                  {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-xs">{TICKET_SHORTCUT_KEYS.comments.toUpperCase()}</kbd>}
+                </TooltipContent>
+              </Tooltip>
+
+              {/* Focus mode and the shortcut list: the same things Z and ? do, for people who do not use the keyboard. */}
+              <Tooltip>
+                <TooltipTrigger
+                  delay={200}
+                  render={
+                    <button
+                      type="button"
+                      onClick={() => setFocusMode((on) => !on)}
+                      aria-pressed={focusMode}
+                      aria-label={t("shortcutFocus")}
+                      aria-keyshortcuts={shortcutsOn ? TICKET_SHORTCUT_KEYS.focus.toUpperCase() : undefined}
+                      className="hidden h-7 items-center rounded-md border px-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground sm:inline-flex"
+                    />
+                  }
+                >
+                  {focusMode ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  {t("shortcutFocus")}
+                  {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-xs">{TICKET_SHORTCUT_KEYS.focus.toUpperCase()}</kbd>}
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger
+                  delay={200}
+                  render={
+                    <button
+                      type="button"
+                      onClick={() => setHelpOpen(true)}
+                      aria-label={t("shortcutsTitle")}
+                      aria-keyshortcuts={shortcutsOn ? "?" : undefined}
+                      className="hidden h-7 items-center rounded-md border px-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:inline-flex"
+                    />
+                  }
+                >
+                  <Keyboard size={13} />
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  {t("shortcutsTitle")}
+                  {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-xs">?</kbd>}
+                </TooltipContent>
+              </Tooltip>
+
+              {canEdit && <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShareModalOpen(true)}
+                className="h-7 pointer-coarse:h-10 pointer-coarse:px-3 max-sm:pointer-coarse:hidden text-xs gap-1 px-2 text-muted-foreground hover:text-foreground"
+                title={t("shareTitle")}
+              >
+                <Share2 size={13} />
+                <span className="hidden sm:inline">{t("share")}</span>
+              </Button>}
+
+              <div className="flex items-center gap-1 border-l pl-2">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11"
+                  disabled={!hasPrev}
+                  onClick={() => goTo(currentIndex - 1)}
+                  title={t("previous")}
+                >
+                  <ChevronLeft size={15} />
+                </Button>
+                <span className="text-xs text-muted-foreground tabular-nums min-w-12 text-center max-sm:pointer-coarse:hidden">
+                  {currentIndex + 1} / {allTasks.length}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11"
+                  disabled={!hasNext}
+                  onClick={() => goTo(currentIndex + 1)}
+                  title={t("next")}
+                >
+                  <ChevronRight size={15} />
+                </Button>
+              </div>
+
+              <DialogClose
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11"
+                    aria-label={tCommon("close")}
+                    title={tCommon("close")}
+                  />
+                }
+              >
+                <X size={16} />
+              </DialogClose>
+            </div>
+          </DialogHeader>
+
+          {/* Mobile tab switcher */}
+          <div className="flex sm:hidden border-b">
+            <button
+              className={`flex-1 py-2 pointer-coarse:py-3 text-sm font-medium transition-colors ${
+                mobileTab === "details"
+                  ? "border-b-2 border-primary text-primary"
+                  : "text-muted-foreground"
+              }`}
+              onClick={() => setMobileTab("details")}
+            >
+              {t("details")}
+            </button>
+            <button
+              className={`flex-1 py-2 pointer-coarse:py-3 text-sm font-medium transition-colors ${
+                mobileTab === "comments"
+                  ? "border-b-2 border-primary text-primary"
+                  : "text-muted-foreground"
+              }`}
+              onClick={() => setMobileTab("comments")}
+            >
+              {t("comments")}
+            </button>
+          </div>
+
+          <div
+            key={currentTask.id}
+            className="flex min-h-0 flex-1 overflow-hidden"
+          >
+            {/* Main column: the ticket and everything that happens to it */}
+            <div
+              className={`min-w-0 flex-1 overflow-y-auto max-sm:pointer-coarse:[&_button:not([data-info-bubble])]:min-h-11`}
+            >
+              <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 pt-3 pb-10 sm:px-8">
+                <div className={cn("flex flex-col gap-4", mobileTab !== "details" && "max-sm:hidden")}>
+              <div className="flex items-start gap-2">
+                <button
+                  onClick={toggleCompleted}
+                  disabled={!canEdit}
+                  className="mt-4 shrink-0 pointer-coarse:flex pointer-coarse:min-w-11 pointer-coarse:items-center pointer-coarse:justify-center text-muted-foreground hover:text-primary transition-colors disabled:hover:text-muted-foreground disabled:cursor-default"
+                >
+                  {completed ? (
+                    <CheckCircle2 size={20} className="text-primary" />
+                  ) : (
+                    <Circle size={20} />
+                  )}
+                </button>
+
+                {editingTitle ? (
+                  <textarea
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    onBlur={() => {
+                      saveTitle();
+                      setEditingTitle(false);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        saveTitle();
+                        setEditingTitle(false);
+                      }
+                      if (e.key === "Escape") {
+                        setTitle(savedTitle);
+                        setEditingTitle(false);
+                      }
+                    }}
+                    disabled={loading}
+                    autoFocus
+                    rows={1}
+                    className="w-full text-2xl font-bold px-2 py-2 rounded-md border-0 outline-none focus:ring-1 focus:ring-ring resize-none bg-muted/50"
+                  />
+                ) : (
+                  <h2
+                    onClick={() => {
+                      if (canEdit) setEditingTitle(true);
+                    }}
+                    className={`flex-1 text-2xl font-bold tracking-tight px-2 py-2 rounded-md transition-colors ${
+                      canEdit ? "cursor-pointer hover:bg-muted/50" : ""
+                    } ${
+                      completed ? "line-through text-muted-foreground" : ""
+                    }`}
+                  >
+                    {savedTitle}
+                  </h2>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                {canEdit && <KikiTicketMenu onChoose={chooseKikiAction} />}
+                {canEdit && (
+                  <TaskAiImprove
+                    showTrigger={false}
+                    taskId={currentTask.id}
+                    currentTitle={savedTitle}
+                    currentDescription={savedDescription}
+                    descriptionLanguage={descriptionLanguage}
+                    onDescriptionLanguageChange={setDescriptionLanguage}
+                    showLanguageSelect={false}
+                    onApply={handleAiApply}
+                  />
+                )}
+                {canEdit && (
+                  <span className="relative inline-flex h-8 shrink-0 items-center rounded-md border bg-background pl-2.5 pr-2 shadow-2xs pointer-coarse:h-11">
+                    <Globe size={13} className="shrink-0 text-muted-foreground" aria-hidden />
+                    <ChoiceSelect
+                      aria-label={t("descriptionLanguage")}
+                      title={t("descriptionLanguage")}
+                      value={descriptionLanguage}
+                      onChange={(event) => {
+                        const language = event.target.value;
+                        if (
+                          language === "en" ||
+                          language === "es" ||
+                          language === "tl"
+                        ) {
+                          setDescriptionLanguage(language);
+                        }
+                      }}
+                      className="h-8 cursor-pointer appearance-none border-0 bg-transparent py-0 pl-1.5 pr-5 text-sm font-sans leading-8 font-bold pointer-coarse:h-11 text-foreground focus-visible:outline-none"
+                    >
+                      <option value="en">English</option>
+                      <option value="es">Español</option>
+                      <option value="tl">Tagalog</option>
+                    </ChoiceSelect>
+                    <ChevronDown
+                      size={14}
+                      className="pointer-events-none absolute right-2 text-muted-foreground"
+                      aria-hidden
+                    />
+                  </span>
+                )}
+              </div>
+
+                {!wide && !focusMode && <div className="flex flex-col gap-3">{properties}</div>}
               <div className="flex flex-col gap-3 rounded-xl border bg-background p-3.5">
                 <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
                   <AlignLeft size={15} className="text-muted-foreground" />
@@ -1798,24 +1751,66 @@ export function TaskModal({
               </div>
 
               <TaskSubtasks taskId={currentTask.id} listId={currentListId} />
+
+              <TaskRelations
+                taskId={currentTask.id}
+                revealed={isShown("relations")}
+                candidates={allTasks
+                  .filter((entry) => entry.task.id !== currentTask.id && entry.task.number > 0)
+                  .map((entry) => ({
+                    id: entry.task.id,
+                    key: boardKey ? formatTicketKey(boardKey, entry.task.number) : String(entry.task.number),
+                    title: entry.task.title,
+                    completed: entry.task.completed,
+                  }))}
+                onCountChange={handleRelationCount}
+                onDismiss={() => void removeProperty("relations")}
+                onChanged={refreshBoardRelations}
+                onOpenTicket={(id) => {
+                  const index = allTasks.findIndex((entry) => entry.task.id === id);
+                  if (index >= 0) goTo(index);
+                  else router.push(`/board/${boardId}?taskId=${id}`);
+                }}
+              />
+              <TaskHierarchy
+                focusId={currentTask.id}
+                nodes={hierarchyNodes}
+                onNavigate={(id) => {
+                  const index = allTasks.findIndex((entry) => entry.task.id === id);
+                  if (index >= 0) goTo(index);
+                }}
+              />
+
+                </div>
+
+                {/* Activity: comments, history and Claude's changelog, in one stream */}
+                <section
+                  id="ticket-activity"
+                  aria-label={t("comments")}
+                  className={cn("flex min-h-[24rem] flex-col rounded-xl border bg-muted/30", mobileTab !== "comments" && "max-sm:hidden", focusMode && "hidden")}
+                >
+                  <TaskComments
+                    taskId={currentTask.id}
+                    boardId={boardId}
+                    members={boardUsers}
+                    onCountChange={handleCountChange}
+                    ownUserId={ownUserId ?? undefined}
+                    canManage={canManage}
+                  />
+                </section>
+              </div>
             </div>
 
-            {/* Right — comments */}
-            <div
-              id="ticket-comments-panel"
-              className={`sm:w-96 lg:w-[28rem] sm:shrink-0 sm:border-l bg-muted/30 flex-col min-h-0 ${
-                mobileTab === "comments" ? "flex flex-1" : "hidden"
-              } ${commentsOpen && !focusMode ? "sm:flex" : "sm:hidden"}`}
-            >
-              <TaskComments
-                taskId={currentTask.id}
-                boardId={boardId}
-                members={boardUsers}
-                onCountChange={handleCountChange}
-                ownUserId={ownUserId ?? undefined}
-                canManage={canManage}
-              />
-            </div>
+            {/* Properties */}
+            {wide && !focusMode && (
+              <aside
+                aria-label={t("properties")}
+                className="hidden w-80 shrink-0 overflow-y-auto border-l bg-muted/20 px-4 py-4 sm:flex sm:flex-col sm:gap-3 xl:w-[22rem]"
+              >
+                <h3 className="text-sm font-semibold tracking-tight">{t("properties")}</h3>
+                {properties}
+              </aside>
+            )}
           </div>
           <TicketSheetBar
             canEdit={canEdit}
