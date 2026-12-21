@@ -1537,7 +1537,8 @@
     "durationDay": "d",
     "durationHour": "h",
     "durationMinute": "min",
-    "durationUnderMinute": "menos de un minuto"
+    "durationUnderMinute": "menos de un minuto",
+    "properties": "Propiedades"
   },
   "members": {
     "title": "Miembros del tablero",

@@ -1537,7 +1537,8 @@
     "durationDay": "d",
     "durationHour": "h",
     "durationMinute": "m",
-    "durationUnderMinute": "wala pang isang minuto"
+    "durationUnderMinute": "wala pang isang minuto",
+    "properties": "Mga katangian"
   },
   "members": {
     "title": "Mga member ng board",
