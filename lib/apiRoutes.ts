@@ -193,6 +193,8 @@ const MIGRATED: Route[] = [
   // Claude agent: keys and settings, availability on a board, runs on a ticket
   ...["GET", "PUT"].map((method) => ({ method, pattern: /^\/api\/organizations\/[^/]+\/claude-agent$/, to: sameUnderV1 })),
   { method: "DELETE", pattern: /^\/api\/organizations\/[^/]+\/claude-agent\/key$/, to: sameUnderV1 },
+  { method: "GET", pattern: /^\/api\/organizations\/[^/]+\/claude-agent\/access$/, to: sameUnderV1 },
+  { method: "PUT", pattern: /^\/api\/organizations\/[^/]+\/claude-agent\/access\/[^/]+$/, to: sameUnderV1 },
   ...["GET", "PUT", "DELETE"].map((method) => ({ method, pattern: /^\/api\/me\/claude-key$/, to: sameUnderV1 })),
   { method: "GET", pattern: /^\/api\/boards\/[^/]+\/claude-agent$/, to: sameUnderV1 },
   ...["GET", "POST"].map((method) => ({ method, pattern: /^\/api\/tasks\/[^/]+\/claude-runs$/, to: sameUnderV1 })),

@@ -3369,7 +3369,7 @@
     "keyRemoved": "Clave eliminada",
     "removeKeyConfirm": "¿Eliminar esta clave de Anthropic? Claude dejará de funcionar con ella.",
     "enabled": "Usar Claude en esta organización",
-    "enabledHint": "Los miembros pueden asignar tickets a Claude o escribir @Claude en un comentario.",
+    "enabledHint": "Las personas que el propietario autorice pueden asignar tickets a Claude o escribir @Claude en un comentario.",
     "whoPays": "Quién paga Claude",
     "modeOrganization": "Una clave para toda la organización",
     "modeOrganizationHint": "Todos usan la clave de Anthropic de la organización. El coste se factura a esa clave.",
@@ -3434,7 +3434,12 @@
       "disabled": "Claude está desactivado en esta organización.",
       "no_organization_key": "La organización aún no tiene una clave de Anthropic.",
       "no_personal_key": "Añade tu clave de Anthropic en la pestaña Claude de tu organización.",
-      "no_repository": "Conecta primero un repositorio de GitHub a la organización."
-    }
+      "no_repository": "Conecta primero un repositorio de GitHub a la organización.",
+      "not_allowed": "El propietario de la organización no te ha dado acceso a Claude."
+    },
+    "accessTitle": "Quién puede usar Claude",
+    "accessHint": "Claude lee y escribe en el repositorio conectado, también para quien no tiene acceso a él en GitHub. Solo tú, como propietario, eliges quién puede usarlo y ver sus pasos y su código.",
+    "accessOwner": "Propietario · siempre",
+    "accessFor": "Permitir que {name} use Claude"
   }
 }

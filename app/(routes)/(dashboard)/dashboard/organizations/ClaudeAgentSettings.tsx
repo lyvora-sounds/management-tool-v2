@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
 import type { ClaudeAgentSettingsView } from "@/lib/claudeAgent";
+import { ClaudeAccessList } from "./ClaudeAccessList";
 
 type MyKey = { hasKey: boolean; keyHint: string | null };
 const MODELS = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"] as const;
@@ -271,6 +272,8 @@ export function ClaudeAgentSettings({ organizationId }: { organizationId: string
               {settings.enabled ? t(settings.keyMode === "organization" ? "memberSummaryOrganization" : "memberSummaryMember", { model: MODEL_LABELS[settings.model] }) : t("memberSummaryOff")}
             </p>
           )}
+
+          {settings.canManageAccess ? <ClaudeAccessList organizationId={organizationId} /> : null}
 
           {personalKeyWanted ? (
             <div className="space-y-2 rounded-xl border border-foreground/10 bg-muted/30 p-3">

@@ -13517,6 +13517,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/organizations/{organizationId}/claude-agent/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who can use the Claude agent; the organization's owner only */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    organizationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClaudeAgentAccess"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/organizations/{organizationId}/claude-agent/access/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Let a member use the Claude agent, or stop them; the organization's owner only */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    organizationId: string;
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        allowed: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClaudeAgentAccess"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/claude-key": {
         parameters: {
             query?: never;
@@ -13880,6 +14008,15 @@ export interface paths {
                 };
                 /** @description Default Response */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -16443,6 +16580,8 @@ export interface components {
             /** @description The last characters of the organization key, owners and admins only */
             keyHint: string | null;
             canManage: boolean;
+            /** @description Only the organization's owner chooses who uses the agent */
+            canManageAccess: boolean;
         };
         ClaudeAgentMyKeyInput: {
             hasKey: boolean;
@@ -16450,7 +16589,7 @@ export interface components {
         };
         ClaudeAgentAvailabilityInput: {
             available: boolean;
-            reason: ("disabled" | "no_organization_key" | "no_personal_key" | "no_repository") | null;
+            reason: ("disabled" | "not_allowed" | "no_organization_key" | "no_personal_key" | "no_repository") | null;
             /** @enum {string} */
             keyMode: "organization" | "member";
             /** @description Whose key would pay for a run started by the caller */
@@ -16468,6 +16607,15 @@ export interface components {
                 id: string;
                 name: string | null;
             } | null;
+        };
+        ClaudeAgentAccessInput: {
+            members: {
+                userId: string;
+                name: string | null;
+                email: string;
+                isOwner: boolean;
+                allowed: boolean;
+            }[];
         };
         ClaudeRunInput: {
             id: string;
@@ -18415,6 +18563,8 @@ export interface components {
             /** @description The last characters of the organization key, owners and admins only */
             keyHint: string | null;
             canManage: boolean;
+            /** @description Only the organization's owner chooses who uses the agent */
+            canManageAccess: boolean;
         };
         ClaudeAgentMyKey: {
             hasKey: boolean;
@@ -18422,7 +18572,7 @@ export interface components {
         };
         ClaudeAgentAvailability: {
             available: boolean;
-            reason: ("disabled" | "no_organization_key" | "no_personal_key" | "no_repository") | null;
+            reason: ("disabled" | "not_allowed" | "no_organization_key" | "no_personal_key" | "no_repository") | null;
             /** @enum {string} */
             keyMode: "organization" | "member";
             /** @description Whose key would pay for a run started by the caller */
@@ -18440,6 +18590,15 @@ export interface components {
                 id: string;
                 name: string | null;
             } | null;
+        };
+        ClaudeAgentAccess: {
+            members: {
+                userId: string;
+                name: string | null;
+                email: string;
+                isOwner: boolean;
+                allowed: boolean;
+            }[];
         };
         ClaudeRun: {
             id: string;

@@ -189,6 +189,25 @@ test("a member sees a summary, and brings their own key when each person pays", 
   expect(calls.find((c) => c.method === "PUT")?.body).toEqual({ key: "sk-ant-api03-PERSONAL-KEY-0000000000-9876" });
 });
 
+test("the owner chooses who can use Claude", async ({ mount, page }) => {
+  const members = [
+    { userId: "u1", name: "Ana", email: "ana@example.com", isOwner: true, allowed: true },
+    { userId: "u2", name: "Bo", email: "bo@example.com", isOwner: false, allowed: false },
+  ];
+  const calls = await api(page, {
+    "GET /v1/organizations/o1/claude-agent": () => ({ enabled: true, keyMode: "organization", model: "claude-haiku-5-5", perRunBudgetCents: 50, hasOrganizationKey: true, keyHint: "1234", canManage: true, canManageAccess: true }),
+    "GET /v1/organizations/o1/claude-agent/access": () => ({ members }),
+    "PUT /v1/organizations/o1/claude-agent/access/u2": () => ({ members: [members[0], { ...members[1], allowed: true }] }),
+  });
+  await mount(<ClaudeAgentSettingsStory />);
+  const list = page.getByTestId("claude-access");
+  await expect(list.getByText("Owner · always")).toBeVisible(FIRST_CALL);
+  await expect(list.getByRole("switch")).toHaveCount(1);
+  await list.getByRole("switch", { name: "Let Bo use Claude" }).press("Enter");
+  await expect(list.getByRole("switch", { name: "Let Bo use Claude" })).toHaveAttribute("aria-checked", "true", FIRST_CALL);
+  expect(calls.find((c) => c.method === "PUT")?.body).toEqual({ allowed: true });
+});
+
 const readme = { path: "README.md", status: "modified", additions: 2, deletions: 1, patch: "@@ -1,2 +1,3 @@\n # Title\n-old line\n+new line\n+another line" };
 const changesOf = (files: unknown[], over = {}) => ({ available: files.length > 0, base: "main", head: "KI-1-x", additions: 2, deletions: 1, truncated: false, totalFiles: files.length, compareUrl: "https://github.com/acme/web/pull/5/files", files, ...over });
 const finished = () => [run({ status: "completed", finishedAt: "2026-12-21T10:05:00.000Z", steps: done })];

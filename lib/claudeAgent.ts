@@ -5,6 +5,7 @@ export type ClaudeRunStep = ClaudeRun["steps"][number];
 export type ClaudeRunDiff = components["schemas"]["ClaudeRunDiff"];
 export type ClaudeAvailability = components["schemas"]["ClaudeAgentAvailability"];
 export type ClaudeAgentSettingsView = components["schemas"]["ClaudeAgentSettings"];
+export type ClaudeAccess = components["schemas"]["ClaudeAgentAccess"];
 
 /** A run that is still going: the card keeps asking for it. */
 export const isRunActive = (status: ClaudeRun["status"]) => status === "starting" || status === "running";

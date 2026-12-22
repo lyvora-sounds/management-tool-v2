@@ -9,6 +9,7 @@ export interface SwitchProps {
   disabled?: boolean;
   className?: string;
   id?: string;
+  "aria-label"?: string;
 }
 
 export function Switch({
@@ -17,10 +18,12 @@ export function Switch({
   disabled = false,
   className,
   id,
+  "aria-label": label,
 }: SwitchProps) {
   return (
     <button
       id={id}
+      aria-label={label}
       type="button"
       role="switch"
       aria-checked={checked}
