@@ -1473,7 +1473,6 @@
     "relationLoadFailed": "No se pudieron cargar las relaciones",
     "relationType": "Tipo de relación",
     "relationGroup": "Relaciones de este ticket",
-    "commentsHide": "Ocultar comentarios",
     "commentsShow": "Mostrar comentarios",
     "commentsNew": "Comentarios nuevos",
     "kikiMenu": "Pedir a Kiki",
@@ -1538,7 +1537,9 @@
     "durationHour": "h",
     "durationMinute": "min",
     "durationUnderMinute": "menos de un minuto",
-    "properties": "Propiedades"
+    "properties": "Propiedades",
+    "addDates": "Añadir fechas",
+    "noValue": "Sin definir"
   },
   "members": {
     "title": "Miembros del tablero",
@@ -3401,25 +3402,39 @@
       "stopped": "Detenido",
       "budget_reached": "Presupuesto alcanzado"
     },
-    "costHint": "Coste hasta ahora y máximo que puede costar esta ejecución",
-    "waiting": "Esperando el primer paso…",
-    "pullRequest": "Abrir el pull request",
+    "costHint": "Coste de esta ejecución. Puede costar hasta {budget}.",
     "noPullRequest": "Sin pull request: {reason}",
     "stop": "Detener",
-    "followUpPlaceholder": "Pídele a Claude que continúe…",
-    "send": "Enviar",
-    "instructionPlaceholder": "Instrucciones para Claude (opcional). Lee el ticket.",
-    "run": "Ejecutar Claude",
-    "runAgain": "Ejecutar Claude de nuevo",
-    "works": "Trabaja en {repository}",
-    "previousRuns": "Ejecuciones anteriores ({count})",
-    "startError": "No se pudo iniciar Claude",
     "stopError": "No se pudo detener a Claude",
-    "followUpError": "No se pudo enviar el mensaje",
     "assignError": "Claude no puede trabajar en este ticket",
     "assigneeHint": "Agente de IA: empieza a trabajar al asignarlo",
     "workDone": "Trabajó en {count, plural, one {# paso} other {# pasos}}",
-    "workRunning": "Trabajando… {count, plural, one {# paso} other {# pasos}} hasta ahora",
-    "working": "Trabajando…"
+    "working": "Trabajando…",
+    "changesTitle": "{count, plural, one {# archivo cambiado} other {# archivos cambiados}}",
+    "changesError": "No se pudieron cargar los cambios de código",
+    "changesTruncated": "Algunos archivos o líneas están recortados. Abre la comparación en GitHub para verlo todo.",
+    "viewOnGithub": "Ver en GitHub",
+    "noPreview": "Sin vista previa de este archivo (binario o demasiado grande).",
+    "fileStatus": {
+      "added": "Nuevo",
+      "removed": "Eliminado",
+      "renamed": "Renombrado"
+    },
+    "ask": "Pedir a Claude",
+    "composerPlaceholder": "Comenta, o pide algo a @Claude o @Kiki",
+    "hintReady": "Claude trabajará en {repository}. Hasta {budget}.",
+    "hintBusy": "Claude ya está trabajando. Pídele más cuando termine, o detenlo.",
+    "candidateHint": "Trabaja en el código",
+    "stepFailed": "Falló",
+    "costUnderCent": "< $0.01",
+    "pullRequestNumber": "Pull request #{number}",
+    "lineAdded": "Añadida:",
+    "lineRemoved": "Eliminada:",
+    "reason": {
+      "disabled": "Claude está desactivado en esta organización.",
+      "no_organization_key": "La organización aún no tiene una clave de Anthropic.",
+      "no_personal_key": "Añade tu clave de Anthropic en la pestaña Claude de tu organización.",
+      "no_repository": "Conecta primero un repositorio de GitHub a la organización."
+    }
   }
 }

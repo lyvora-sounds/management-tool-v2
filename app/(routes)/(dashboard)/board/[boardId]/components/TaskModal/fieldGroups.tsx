@@ -70,10 +70,10 @@ export function FieldGroupToggle({
       id={id}
       aria-expanded={open}
       onClick={onToggle}
-      className="inline-flex cursor-pointer items-center gap-1 rounded-sm text-xs font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground"
+      className="inline-flex cursor-pointer items-center gap-1 rounded-sm text-sm font-semibold"
     >
-      <ChevronDown size={12} aria-hidden className={cn("transition-transform", !open && "-rotate-90")} />
       {label}
+      <ChevronDown size={14} aria-hidden className={cn("text-muted-foreground transition-transform", !open && "-rotate-90")} />
     </button>
   );
 }

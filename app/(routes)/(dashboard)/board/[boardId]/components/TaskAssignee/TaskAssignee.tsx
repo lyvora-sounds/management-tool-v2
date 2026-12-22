@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { User, Check, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import {
   Popover,
   PopoverContent,
@@ -12,6 +12,7 @@ import { Props } from "./TaskAssignee.types";
 import type { BoardUser } from "../TaskCard/TaskCard.types";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
+import { PeopleValue, PROPERTY_VALUE } from "../TaskModal/PropertyRow";
 import { apiFetch } from "@/lib/apiClient";
 import { toast } from "sonner";
 import { announceClaudeRun, isClaudeBot } from "@/lib/claudeAgent";
@@ -45,12 +46,6 @@ export function TaskAssignee({
   const claude = useClaudeAvailability(boardId)?.claudeUser ?? null;
   // Claude is not a member of the board: it is offered on its own, only when this person could really start it.
   const claudeOption: BoardUser | null = claude ? { id: claude.id, name: claude.name ?? "Claude", email: "claude@agent.kikiboard.local" } : null;
-  const mark = (user: BoardUser | null | undefined, className: string) =>
-    user ? (
-      <span aria-hidden className={isClaudeBot(user) ? "w-5 h-5 rounded-full bg-[#D97757] text-white flex items-center justify-center" : className}>
-        {isClaudeBot(user) ? <ClaudeLogo size={12} /> : getInitials(user.name, user.email)}
-      </span>
-    ) : null;
 
   const selectUser = async (user: BoardUser | null) => {
     // If clicked the already assigned user, unassign
@@ -78,33 +73,16 @@ export function TaskAssignee({
 
   if (!canManage && !memberCanAssign) {
     if (!assignee) return null;
-    return (
-      <div className="flex items-center gap-1.5 border rounded-md px-2 py-1 h-8 bg-muted/40 text-xs">
-        {mark(assignee, "w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-medium flex items-center justify-center")}
-        <span className="truncate max-w-28 font-medium">
-          {assignee.name ?? assignee.email}
-        </span>
-      </div>
-    );
+    return <div className="flex h-8 items-center px-2 text-sm"><PeopleValue people={assignee ? [assignee] : []} empty={t("noValue")} /></div>;
   }
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex min-w-0 items-center">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
-            <Button
-              variant="outline"
-              size="sm"
-              className={cn("h-8 gap-1.5", assignee && "border-primary/40 bg-primary/5")}
-            >
-              <User size={14} className={assignee ? "text-primary" : "text-muted-foreground"} />
-              <span>{assignee ? t("assigned") : t("assign")}</span>
-              {assignee && (
-                <span title={assignee.name ?? assignee.email} className="-mr-1 inline-flex">
-                  {mark(assignee, "w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold flex items-center justify-center")}
-                </span>
-              )}
+            <Button variant="ghost" size="sm" aria-label={`${t("assignee")}: ${assignee ? (assignee.name ?? assignee.email) : t("noValue")}`} className={PROPERTY_VALUE}>
+              <PeopleValue people={assignee ? [assignee] : []} empty={t("noValue")} />
             </Button>
           }
         />

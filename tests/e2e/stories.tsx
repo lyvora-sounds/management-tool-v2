@@ -26,7 +26,6 @@ import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/compo
 import { ShortcutsHelp } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/ShortcutsHelp";
 import { Toaster } from "sonner";
 import { ClaudeAgentSettings } from "@/app/(routes)/(dashboard)/dashboard/organizations/ClaudeAgentSettings";
-import { TaskClaudeRuns } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskComments/TaskClaudeRuns";
 import { HelpSearch } from "@/components/Help/HelpSearch";
 import { ErrorState } from "@/components/Shared/ErrorState/ErrorState";
 import { OfflineBanner } from "@/components/Shared/OfflineBanner/OfflineBanner";
@@ -1021,14 +1020,16 @@ export function ClaudeAgentSettingsStory() {
   );
 }
 
-/** Claude's card in the ticket's thread, and the assignee picker that offers Claude. */
-export function ClaudeCardStory({ canEdit = true }: { canEdit?: boolean }) {
+/** The ticket's activity with Claude in it, and the assignee picker that offers Claude. */
+export function ClaudeThreadStory({ canEdit = true }: { canEdit?: boolean }) {
   return (
     <NextIntlClientProvider locale="en" messages={en}>
       <Toaster />
-      <div style={{ padding: 24, maxWidth: 420 }}>
-        <TaskClaudeRuns taskId="t1" boardId="b1" canEdit={canEdit} />
-      </div>
+      <BoardAccessProvider canEdit={canEdit}>
+        <div style={{ padding: 24, maxWidth: 720 }}>
+          <TaskComments taskId="t1" boardId="b1" members={[]} />
+        </div>
+      </BoardAccessProvider>
     </NextIntlClientProvider>
   );
 }

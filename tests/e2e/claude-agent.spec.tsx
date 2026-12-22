@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/experimental-ct-react";
-import { ClaudeAgentSettingsStory, ClaudeAssigneeStory, ClaudeCardStory } from "./stories";
+import { ClaudeAgentSettingsStory, ClaudeAssigneeStory, ClaudeThreadStory } from "./stories";
 
 // apiFetch waits up to 3 s for Clerk's browser SDK, which the harness does not load, before its first call.
 const FIRST_CALL = { timeout: 10_000 };
@@ -37,73 +37,88 @@ async function api(page: Page, handlers: Record<string, (body: unknown, method: 
   return calls;
 }
 
-test("the card offers to run Claude when it can work, and starts a run with the instructions", async ({ mount, page }) => {
-  let runs: unknown[] = [];
-  const calls = await api(page, {
-    "GET /v1/boards/b1/claude-agent": () => available,
-    "GET /v1/tasks/t1/claude-runs": () => ({ runs }),
-    "POST /v1/tasks/t1/claude-runs": () => {
-      runs = [run({ steps: [step("s1", "command", "git status")] })];
-      return runs[0];
-    },
-  });
-  await mount(<ClaudeCardStory />);
-  await expect(page.getByRole("button", { name: "Run Claude" })).toBeVisible(FIRST_CALL);
-  await expect(page.getByText("Works on acme/web")).toBeVisible();
-  await page.getByLabel("Instructions for Claude (optional). It reads the ticket.").fill("Update the README");
-  await page.getByRole("button", { name: "Run Claude" }).press("Enter");
-  await expect(page.getByTestId("claude-card").getByText("git status")).toBeVisible(FIRST_CALL);
-  expect(calls.find((c) => c.method === "POST")?.body).toEqual({ instruction: "Update the README" });
+const claudeUser = { name: "Claude", email: "claude@agent.kikiboard.local", isAgent: true };
+const done = [step("p", "user", "Work on this ticket. Branch: secret prompt"), step("s1", "message", "Reading the ticket"), step("s2", "command", "git push -u origin KI-1-x"), step("s3", "result", "remote: created", { detail: "remote: created branch" }), step("s4", "message", "Pushed the **branch**")];
+/** The thread's calls: comments, history, whether Claude can be used and its runs. */
+const thread = (runs: () => unknown[], comments: () => unknown[] = () => [], over = {}) => ({
+  "GET /v1/boards/b1/claude-agent": () => available,
+  "GET /v1/tasks/t1/claude-runs": () => ({ runs: runs() }),
+  "GET /v1/tasks/t1/comments": () => comments(),
+  "GET /v1/tasks/t1/activity": () => ({ entries: [], nextCursor: null }),
+  ...over,
 });
 
-test("a run in progress shows its steps, the cost against the budget and can be stopped", async ({ mount, page }) => {
-  const calls = await api(page, {
-    "GET /v1/boards/b1/claude-agent": () => available,
-    "GET /v1/tasks/t1/claude-runs": () => ({ runs: [run({ costCents: 3, steps: [step("s1", "message", "Reading the ticket"), step("s2", "command", "git checkout -b KI-1-x"), step("s3", "result", "Switched to a new branch")] })] }),
-    "POST /v1/claude-runs/r1/stop": () => ({ stopped: true }),
-  });
-  await mount(<ClaudeCardStory />);
-  const card = page.getByTestId("claude-card");
-  await expect(card.getByText("Reading the ticket")).toBeVisible(FIRST_CALL);
-  await expect(card.getByText("git checkout -b KI-1-x")).toBeVisible();
-  await expect(card.getByText("$0.03 / $0.50")).toBeVisible();
-  await expect(card.getByText("Working", { exact: true })).toBeVisible();
-  await expect(card.getByText("Working… 1 step so far")).toBeVisible();
-  await card.getByRole("button", { name: "Stop" }).press("Enter");
+test("there is one place to write: @Claude in a comment says what will happen and puts it to work", async ({ mount, page }) => {
+  let runs: unknown[] = [];
+  const calls = await api(page, thread(() => runs, () => [], {
+    "POST /v1/tasks/t1/comments": (body: unknown) => {
+      runs = [run({ steps: [step("s1", "command", "git status")] })];
+      return { id: "c1", content: (body as { content: string }).content, createdAt: new Date().toISOString(), user: { name: "Ana", email: "ana@example.com" } };
+    },
+  }));
+  await mount(<ClaudeThreadStory />);
+  await expect(page.getByRole("button", { name: "Ask Claude" })).toBeVisible(FIRST_CALL);
+  await expect(page.locator("textarea")).toHaveCount(1);
+  await expect(page.getByTestId("claude-hint")).toHaveCount(0);
+  await page.getByRole("button", { name: "Ask Claude" }).click();
+  await expect(page.getByTestId("claude-hint")).toHaveText("Claude will work on acme/web. Up to $0.50.");
+  // The focus and the cursor are placed on the next frame.
+  await expect(page.locator("textarea")).toBeFocused();
+  await page.locator("textarea").pressSequentially("update the README");
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(page.getByTestId("claude-entry")).toContainText("git status", FIRST_CALL);
+  expect(calls.filter((c) => c.method === "POST").map((c) => [c.path, c.body])).toEqual([["/v1/tasks/t1/comments", { content: "@Claude update the README" }]]);
+  await expect(page.locator("textarea")).toHaveCount(1);
+});
+
+test("while Claude works its steps stay closed: one line says what it is doing, and opening shows them", async ({ mount, page }) => {
+  const calls = await api(page, thread(() => [run({ costCents: 3, steps: done.slice(0, 4).concat(step("s5", "command", "cd /workspace/web && pnpm test")) })], () => [], { "POST /v1/claude-runs/r1/stop": () => ({ stopped: true }) }));
+  await mount(<ClaudeThreadStory />);
+  const entry = page.getByTestId("claude-entry");
+  await expect(entry.getByText("pnpm test", { exact: true })).toBeVisible(FIRST_CALL);
+  await expect(entry.getByTestId("trace-step")).toHaveCount(0);
+  await entry.getByRole("button", { name: /Working/ }).click();
+  await expect(entry.getByTestId("trace-step")).toHaveCount(3);
+  await expect(entry.getByText("remote: created branch")).toHaveCount(0);
+  await entry.getByRole("button", { name: /git push/ }).click();
+  await expect(entry.getByText("remote: created branch")).toBeVisible();
+  await expect(entry).not.toContainText("secret prompt");
+  await entry.getByRole("button", { name: "Stop" }).press("Enter");
   await expect.poll(() => calls.some((c) => c.path === "/v1/claude-runs/r1/stop")).toBe(true);
 });
 
-test("a finished run links the pull request, or says why there is none", async ({ mount, page }) => {
-  await api(page, {
-    "GET /v1/boards/b1/claude-agent": () => available,
-    "GET /v1/tasks/t1/claude-runs": () => ({ runs: [run({ status: "completed", prUrl: "https://github.com/acme/web/pull/5", steps: [step("s1", "message", "Pushed the branch")] })] }),
-  });
-  await mount(<ClaudeCardStory />);
-  const link = page.getByRole("link", { name: "Open the pull request" });
-  await expect(link).toHaveAttribute("href", "https://github.com/acme/web/pull/5", FIRST_CALL);
-  await expect(page.getByPlaceholder("Ask Claude to continue…")).toBeVisible();
+test("a finished run is one entry: the answer, its steps closed and the pull request, without repeating the comment", async ({ mount, page }) => {
+  const finishedAt = "2026-12-21T10:05:00.000Z";
+  await api(page, thread(
+    () => [run({ status: "completed", costCents: 0, finishedAt, prUrl: "https://github.com/acme/web/pull/5", steps: done })],
+    () => [{ id: "c9", content: "Pushed the **branch**\n\nPull request: https://github.com/acme/web/pull/5", createdAt: finishedAt, user: claudeUser }],
+  ));
+  await mount(<ClaudeThreadStory />);
+  const entry = page.getByTestId("claude-entry");
+  await expect(entry).toHaveCount(1, FIRST_CALL);
+  await expect(page.getByText("Pushed the branch")).toHaveCount(1);
+  await expect(entry.getByTestId("trace-step")).toHaveCount(0);
+  await expect(entry.getByRole("button", { name: "Worked through 2 steps" })).toBeVisible();
+  await expect(entry.getByRole("link", { name: "Pull request #5" })).toHaveAttribute("href", "https://github.com/acme/web/pull/5");
+  await expect(entry.getByText("< $0.01")).toBeVisible();
 });
 
-test("a run that cannot open the pull request says why", async ({ mount, page }) => {
-  await api(page, {
-    "GET /v1/boards/b1/claude-agent": () => available,
-    "GET /v1/tasks/t1/claude-runs": () => ({ runs: [run({ status: "completed", prError: "the agent did not push the branch KI-1-x" })] }),
-  });
-  await mount(<ClaudeCardStory />);
+test("a run that opened no pull request, or failed, says why", async ({ mount, page }) => {
+  await api(page, thread(() => [
+    run({ id: "r2", status: "failed", error: "The session ended", createdAt: "2026-12-21T11:00:00.000Z", finishedAt: "2026-12-21T11:05:00.000Z" }),
+    run({ status: "completed", finishedAt: "2026-12-21T10:05:00.000Z", prError: "the agent did not push the branch KI-1-x", steps: done }),
+  ]));
+  await mount(<ClaudeThreadStory />);
   await expect(page.getByText("No pull request: the agent did not push the branch KI-1-x")).toBeVisible(FIRST_CALL);
+  await expect(page.getByText("The session ended")).toBeVisible();
 });
 
-test("nothing shows when Claude cannot be used and there is no run, or when the person cannot edit", async ({ mount, page }) => {
-  await api(page, { "GET /v1/boards/b1/claude-agent": () => unavailable, "GET /v1/tasks/t1/claude-runs": () => ({ runs: [] }) });
-  const mounted = await mount(<ClaudeCardStory />);
-  await page.waitForTimeout(1500);
-  await expect(page.getByTestId("claude-card")).toHaveCount(0);
-  await mounted.unmount();
-
-  await api(page, { "GET /v1/boards/b1/claude-agent": () => available, "GET /v1/tasks/t1/claude-runs": () => ({ runs: [] }) });
-  await mount(<ClaudeCardStory canEdit={false} />);
-  await page.waitForTimeout(1500);
-  await expect(page.getByTestId("claude-card")).toHaveCount(0);
+test("where Claude cannot be used it is not offered, and mentioning it says why", async ({ mount, page }) => {
+  await api(page, thread(() => [], () => [], { "GET /v1/boards/b1/claude-agent": () => unavailable }));
+  await mount(<ClaudeThreadStory />);
+  await page.locator("textarea").fill("@Claude help");
+  await expect(page.getByTestId("claude-hint")).toHaveText("Claude is off for this organization.", FIRST_CALL);
+  await expect(page.getByRole("button", { name: "Ask Claude" })).toHaveCount(0);
 });
 
 test("the assignee picker offers Claude and assigns it", async ({ mount, page }) => {
@@ -113,7 +128,7 @@ test("the assignee picker offers Claude and assigns it", async ({ mount, page })
     "GET /v1/tasks/t1/claude-runs": () => ({ runs: [] }),
   });
   await mount(<ClaudeAssigneeStory />);
-  await page.getByRole("button", { name: "Assign" }).click(FIRST_CALL);
+  await page.getByRole("button", { name: "Assignee: None" }).click(FIRST_CALL);
   await page.getByRole("button", { name: /Claude/ }).click();
   await expect(page.getByTestId("assignee-now")).toHaveText("claude@agent.kikiboard.local");
   expect(calls.find((c) => c.path === "/v1/tasks/t1/assignee")?.body).toEqual({ assigneeId: "claude1" });
@@ -125,7 +140,7 @@ test("assigning Claude puts the previous assignee back and says why when the API
     "POST /v1/tasks/t1/assignee": () => ({ __status: 400, json: { error: "invalid_request", message: "The organization has no Anthropic key yet" } }),
   });
   await mount(<ClaudeAssigneeStory />);
-  await page.getByRole("button", { name: "Assign" }).click(FIRST_CALL);
+  await page.getByRole("button", { name: "Assignee: None" }).click(FIRST_CALL);
   await page.getByRole("button", { name: /Claude/ }).click();
   await expect(page.getByText("The organization has no Anthropic key yet")).toBeVisible(FIRST_CALL);
   await expect(page.getByTestId("assignee-now")).toHaveText("nobody");
@@ -172,4 +187,31 @@ test("a member sees a summary, and brings their own key when each person pays", 
   await page.getByRole("button", { name: "Save my key" }).press("Enter");
   await expect(page.getByText("Your key is saved (ends in 9876).")).toBeVisible(FIRST_CALL);
   expect(calls.find((c) => c.method === "PUT")?.body).toEqual({ key: "sk-ant-api03-PERSONAL-KEY-0000000000-9876" });
+});
+
+const readme = { path: "README.md", status: "modified", additions: 2, deletions: 1, patch: "@@ -1,2 +1,3 @@\n # Title\n-old line\n+new line\n+another line" };
+const changesOf = (files: unknown[], over = {}) => ({ available: files.length > 0, base: "main", head: "KI-1-x", additions: 2, deletions: 1, truncated: false, totalFiles: files.length, compareUrl: "https://github.com/acme/web/pull/5/files", files, ...over });
+const finished = () => [run({ status: "completed", finishedAt: "2026-12-21T10:05:00.000Z", steps: done })];
+
+test("the code it changed is one closed line; opening it shows removed lines in red and added lines in green", async ({ mount, page }) => {
+  await api(page, thread(finished, () => [], { "GET /v1/claude-runs/r1/diff": () => changesOf([readme, { path: "logo.png", status: "added", additions: 0, deletions: 0, patch: null }]) }));
+  await mount(<ClaudeThreadStory />);
+  const changes = page.getByTestId("claude-changes");
+  await expect(changes.getByText("2 files changed")).toBeVisible(FIRST_CALL);
+  await expect(changes.getByTestId("file-diff")).toHaveCount(0);
+  await changes.getByRole("button", { name: /2 files changed/ }).click();
+  await expect(changes.getByTestId("file-diff")).toHaveCount(2);
+  await changes.getByRole("button", { name: /README.md/ }).click();
+  await expect(changes.locator('[data-line="del"]')).toContainText("old line");
+  await expect(changes.locator('[data-line="add"]')).toHaveCount(2);
+  await changes.getByRole("button", { name: /logo.png/ }).click();
+  await expect(changes.getByText("No preview for this file (binary or too large).")).toBeVisible();
+  await expect(changes.getByRole("link", { name: "View on GitHub" })).toHaveAttribute("href", "https://github.com/acme/web/pull/5/files");
+});
+
+test("no code line when the branch was never pushed", async ({ mount, page }) => {
+  const calls = await api(page, thread(finished, () => [], { "GET /v1/claude-runs/r1/diff": () => changesOf([]) }));
+  await mount(<ClaudeThreadStory />);
+  await expect.poll(() => calls.some((c) => c.path.endsWith("/diff")), FIRST_CALL).toBe(true);
+  await expect(page.getByTestId("claude-changes")).toHaveCount(0);
 });

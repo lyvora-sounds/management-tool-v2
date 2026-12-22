@@ -17,10 +17,11 @@ import { ASK_KIKI_EVENT } from "./TaskComments.constants";
 import { CommentsSkeleton } from "@/components/skeletons";
 import { useBoardAccess } from "../BoardAccess";
 import { TaskWorklogs } from "./TaskWorklogs";
-import { TaskClaudeRuns } from "./TaskClaudeRuns";
-import { announceClaudeRun, isClaudeBot, mentionsClaude } from "@/lib/claudeAgent";
+import { ClaudeEntry, ClaudeText } from "./ClaudeEntry";
+import { announceClaudeRun, centsToDollars, isClaudeBot, mentionsClaude, runTurns, withoutReports } from "@/lib/claudeAgent";
+import { useClaudeAvailability } from "@/hooks/useClaudeAvailability";
+import { useClaudeRuns } from "@/hooks/useClaudeRuns";
 import { ClaudeLogo } from "@/components/Shared/ClaudeLogo";
-import { MessageResponse } from "@/components/ai-elements/message";
 import { FieldGroupInfoHint } from "../FieldGroupInfoHint/FieldGroupInfoHint";
 import { apiFetch } from "@/lib/apiClient";
 import {
@@ -31,7 +32,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-type Candidate = { key: string; handle: string; agent?: boolean };
+type Candidate = { key: string; handle: string; agent?: boolean; claude?: boolean };
 
 /** One move of the ticket between lists, as `GET /v1/tasks/:id/state-history` gives it. */
 type Transition = {
@@ -55,14 +56,6 @@ const KIKI_UI = {
   soft: "text-violet-600 dark:text-violet-300",
 } as const;
 
-// Claude is orange, like its logo, so it is told apart from Kiki (violet) and from people.
-const CLAUDE_UI = {
-  avatar: "bg-[#D97757] text-white shadow-sm shadow-[#D97757]/30",
-  name: "text-[#B95C3C] dark:text-[#E8956F]",
-  badge: "bg-[#D97757]/15 text-[#B95C3C] dark:text-[#E8956F]",
-  bubble: "border-[#D97757]/30 bg-[#D97757]/8 dark:bg-[#D97757]/12",
-} as const;
-
 const MENTION_TOKEN = /(^|\s)@([^\n@]{0,30})$/;
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -83,7 +76,7 @@ function Avatar({ name, agent, kiki = true, claude = false }: { name: string; ag
       aria-hidden
       className={cn(
         "grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold",
-        claude ? CLAUDE_UI.avatar : agent ? KIKI_UI.avatar : "bg-muted text-muted-foreground",
+        claude ? "bg-[#D97757] text-white" : agent ? KIKI_UI.avatar : "bg-muted text-muted-foreground",
       )}
     >
       {claude ? <ClaudeLogo size={14} /> : agent ? kiki ? <Sparkles size={13} /> : <Bot size={13} /> : initials(name)}
@@ -105,7 +98,7 @@ function CommentText({ content, handles }: { content: string; handles: string[] 
     const start = (match.index ?? 0) + match[1].length;
     parts.push(content.slice(last, start));
     parts.push(
-      <span key={start} className={cn("font-medium", match[2].toLowerCase() === "@kiki" ? KIKI_UI.mention : "text-primary")}>
+      <span key={start} className={cn("font-medium", match[2].toLowerCase() === "@kiki" ? KIKI_UI.mention : match[2].toLowerCase() === "@claude" ? "text-[#B95C3C] dark:text-[#E8956F]" : "text-primary")}>
         {match[2]}
       </span>,
     );
@@ -118,6 +111,7 @@ function CommentText({ content, handles }: { content: string; handles: string[] 
 export function TaskComments({ taskId, boardId, members = [], onCountChange, ownUserId, canManage = false }: TaskCommentsProps) {
   const { canEdit } = useBoardAccess();
   const t = useTranslations("task");
+  const tClaude = useTranslations("claude");
   const locale = useLocale();
   const dateFnsLocale = locale === "es" ? es : enUS;
   const [comments, setComments] = useState<CommentItem[]>([]);
@@ -139,17 +133,21 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
   const setFilter = setView;
   // Only fetched when the person opens the Transitions view.
   const [transitions, setTransitions] = useState<Transition[] | null>(null);
-  const listRef = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  const claude = useClaudeAvailability(boardId);
+  const claudeReady = claude?.available === true;
   const candidates = useMemo<Candidate[]>(
     () => [
       { key: "kiki", handle: "Kiki", agent: true },
+      ...(claudeReady ? [{ key: "claude", handle: "Claude", agent: true, claude: true }] : []),
       ...members.map((member) => ({ key: member.id, handle: mentionHandle(member) })),
     ],
-    [members],
+    [members, claudeReady],
   );
-  const handles = useMemo(() => candidates.map((c) => c.handle), [candidates]);
+  // Claude stays highlighted in old comments even where it can no longer be used.
+  const handles = useMemo(() => [...new Set([...candidates.map((c) => c.handle), "Claude"])], [candidates]);
 
   // Mención en curso: texto tras la última «@» antes del cursor.
   const token = useMemo(() => {
@@ -223,7 +221,19 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
     };
   }, [filter, transitions, taskId]);
 
-  const stream = useMemo(() => buildStream(comments, history, filter, transitions ?? []), [comments, history, filter, transitions]);
+  const refresh = async () => {
+    const data = await apiFetch(`/api/tasks/${taskId}/comments`).then((r) => r.json()).catch(() => null);
+    if (Array.isArray(data)) setComments(data);
+  };
+
+  const { runs, active: activeRun, reload: reloadRuns } = useClaudeRuns(taskId, Boolean(boardId), () => void refresh());
+  const turns = useMemo(() => runs.flatMap(runTurns), [runs]);
+  // The code belongs to the ticket's branch, which every run shares: it is shown once, with the newest answer.
+  const changesOf = runs[0]?.branch && runs[0].id !== activeRun?.id ? runs[0].id : null;
+  const stream = useMemo(
+    () => buildStream(withoutReports(comments, turns), history, filter, transitions ?? [], turns),
+    [comments, history, filter, transitions, turns],
+  );
 
   const durationLabels = useMemo(
     () => ({ day: t("durationDay"), hour: t("durationHour"), minute: t("durationMinute"), underMinute: t("durationUnderMinute") }),
@@ -235,11 +245,6 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
     [transitions],
   );
 
-
-  useEffect(() => {
-    const list = listRef.current;
-    if (list) list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
-  }, [comments, waitingFrom, filter]);
 
   // Tells the ticket how many comments there are once the first fetch is done, so its header can show the count
   // even while this panel is collapsed.
@@ -265,11 +270,6 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
     }, 2500);
     return () => clearInterval(timer);
   }, [waiting, taskId]);
-
-  const refresh = async () => {
-    const data = await apiFetch(`/api/tasks/${taskId}/comments`).then((r) => r.json()).catch(() => null);
-    if (Array.isArray(data)) setComments(data);
-  };
 
   const applySuggestion = async (commentId: string) => {
     const res = await apiFetch(`/api/tasks/${taskId}/agent-apply`, {
@@ -362,6 +362,7 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
       setValue("");
       setCaret(0);
       if (textareaRef.current) textareaRef.current.style.height = "auto";
+      requestAnimationFrame(() => endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" }));
     }
     setLoading(false);
   };
@@ -403,10 +404,22 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
     { label: t("kikiChipPriority"), prompt: t("kikiPromptPriority") },
   ];
 
+  const ago = (date: string) => formatDistanceToNow(new Date(date), { addSuffix: true, locale: dateFnsLocale });
+  const askingClaude = mentionsClaude(value);
+  const claudeHint = !askingClaude
+    ? null
+    : activeRun
+      ? tClaude("hintBusy")
+      : claudeReady
+        ? tClaude("hintReady", { repository: claude?.repository?.name ?? "", budget: centsToDollars(claude?.perRunBudgetCents ?? 0) })
+        : claude?.reason
+          ? tClaude(`reason.${claude.reason}`)
+          : null;
+
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex flex-1 flex-col">
       {history.length > 0 && (
-        <div role="radiogroup" aria-label={t("streamFilter")} className="flex shrink-0 gap-1 overflow-x-auto border-b px-3 py-2">
+        <div role="radiogroup" aria-label={t("streamFilter")} className="flex shrink-0 gap-5 overflow-x-auto border-b [scrollbar-width:none]">
           {[...STREAM_FILTERS, "worklogs" as const].map((id) => (
             <button
               key={id}
@@ -414,7 +427,7 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
               role="radio"
               aria-checked={view === id}
               onClick={() => setFilter(id)}
-              className="inline-flex h-7 cursor-pointer items-center rounded-full px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-checked:bg-muted aria-checked:text-foreground pointer-coarse:h-11 pointer-coarse:px-4"
+              className="-mb-px inline-flex h-10 shrink-0 cursor-pointer items-center border-b-2 border-transparent text-sm text-muted-foreground transition-colors hover:text-foreground aria-checked:border-foreground aria-checked:font-medium aria-checked:text-foreground pointer-coarse:h-11"
             >
               {t(id === "all" ? "streamAll" : id === "comments" ? "streamComments" : id === "history" ? "streamHistory" : id === "transitions" ? "streamTransitions" : "streamWorklogs")}
             </button>
@@ -422,12 +435,18 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
         </div>
       )}
       {view === "worklogs" && (
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4">
+        <div className="flex flex-1 flex-col py-5">
           <TaskWorklogs taskId={taskId} ownUserId={ownUserId} canManage={canManage} />
         </div>
       )}
-      <div ref={listRef} className={cn("flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4 py-4", view === "worklogs" && "hidden")}>
-        {boardId && <TaskClaudeRuns taskId={taskId} boardId={boardId} canEdit={canEdit} />}
+      <div
+        className={cn(
+          "relative flex flex-1 flex-col gap-5 py-5",
+          // The line the entries hang from, behind their marks.
+          stream.length > 1 && "before:absolute before:inset-y-8 before:left-[0.8125rem] before:w-px before:bg-border",
+          view === "worklogs" && "hidden",
+        )}
+      >
         {fetching && <CommentsSkeleton count={3} />}
 
         {!fetching && nextCursor && filter !== "comments" && (
@@ -435,7 +454,7 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
             type="button"
             onClick={loadEarlier}
             disabled={loadingEarlier}
-            className="mx-auto mb-2 inline-flex h-7 w-fit cursor-pointer items-center rounded-full border px-3 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-60 pointer-coarse:h-11"
+            className="relative mx-auto inline-flex h-7 w-fit cursor-pointer items-center rounded-full border px-3 text-xs text-muted-foreground transition-colors bg-popover hover:bg-muted hover:text-foreground disabled:opacity-60 pointer-coarse:h-11"
           >
             {t("streamEarlier")}
           </button>
@@ -464,14 +483,14 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
         )}
 
         {!fetching &&
-          stream.map((item, index) => {
+          stream.map((item) => {
             if (item.kind === "transition") {
               const move = item.transition as Transition;
               const left = move.durationMs != null && move.fromListTitle ? formatTimeInState(move.durationMs, durationLabels) : null;
               return (
-                <div key={item.key} className="mt-3 flex items-start gap-2.5 text-xs first:mt-0" data-testid="transition-item">
+                <div key={item.key} className="relative flex items-start gap-3 text-xs" data-testid="transition-item">
                   <span aria-hidden className="grid w-7 shrink-0 place-items-center pt-0.5">
-                    <span className="grid size-5 place-items-center rounded-full bg-muted text-muted-foreground">
+                    <span className="grid size-5 place-items-center rounded-full bg-muted ring-4 ring-popover text-muted-foreground">
                       <ArrowRight size={11} />
                     </span>
                   </span>
@@ -487,7 +506,7 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
                     </p>
                     <p className="text-muted-foreground">
                       {move.movedByName ? `${move.movedByName} · ` : ""}
-                      {formatDistanceToNow(new Date(move.transitionedAt), { addSuffix: true, locale: dateFnsLocale })}
+                      {ago(move.transitionedAt)}
                       {left ? ` · ${t("timeInState", { duration: left, state: move.fromListTitle ?? "" })}` : ""}
                     </p>
                   </div>
@@ -496,63 +515,59 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
             }
             if (item.kind === "history") {
               return (
-                <div key={item.key} className="mt-3 flex items-start gap-2.5 text-xs text-muted-foreground first:mt-0">
+                <div key={item.key} className="relative flex items-start gap-3 text-xs text-muted-foreground">
                   <span aria-hidden className="grid w-7 shrink-0 place-items-center pt-0.5">
-                    <span className="grid size-5 place-items-center rounded-full bg-muted text-[10px]">
+                    <span className="grid size-5 place-items-center rounded-full bg-muted ring-4 ring-popover text-[10px]">
                       {TYPE_ICON[item.log.type] ?? "•"}
                     </span>
                   </span>
                   <p className="min-w-0 flex-1 pt-0.5 leading-snug">
                     <FormattedLogMessage message={item.log.message} />{" "}
                     <span className="whitespace-nowrap">
-                      · {formatDistanceToNow(new Date(item.log.createdAt), { addSuffix: true, locale: dateFnsLocale })}
+                      · {ago(item.log.createdAt)}
                     </span>
                   </p>
                 </div>
               );
             }
+            if (item.kind === "claude") {
+              const { turn } = item;
+              return (
+                <div key={item.key} className="relative flex gap-3">
+                  <div className="w-7 shrink-0 pt-2"><Avatar name="Claude" agent claude /></div>
+                  <div className="min-w-0 flex-1">
+                    <ClaudeEntry turn={turn} time={ago(turn.at)} showChanges={turn.last && turn.run.id === changesOf} canEdit={canEdit} onStopped={() => void reloadRuns()} />
+                  </div>
+                </div>
+              );
+            }
             const c = item.comment;
-            const previousItem = stream[index - 1];
-            const previous = previousItem?.kind === "comment" ? previousItem.comment : undefined;
-            const claude = isClaudeBot(c.user);
-            const agentUi = claude ? CLAUDE_UI : KIKI_UI;
+            const byClaude = isClaudeBot(c.user);
             const name = c.user.name || (c.user.isAgent ? "Kiki" : c.user.email);
-            const grouped =
-              previous &&
-              previous.user.email === c.user.email &&
-              new Date(c.createdAt).getTime() - new Date(previous.createdAt).getTime() < 5 * 60_000;
             return (
-              <div key={item.key} className={cn("group flex gap-2.5", grouped ? "mt-0" : "mt-3 first:mt-0")}>
-                <div className="w-7 shrink-0">{!grouped && <Avatar name={name} agent={c.user.isAgent} kiki={isKikiUser(c.user)} claude={claude} />}</div>
+              <div key={item.key} className="group relative flex gap-3">
+                <div className="w-7 shrink-0 pt-2"><Avatar name={name} agent={c.user.isAgent} kiki={isKikiUser(c.user)} claude={byClaude} /></div>
                 <div className="min-w-0 flex-1">
-                  {!grouped && (
-                    <div className="mb-1 flex items-center gap-1.5">
-                      <span className={cn("truncate text-xs font-semibold", c.user.isAgent && agentUi.name)}>{name}</span>
-                      {c.user.isAgent && (
-                        <span className={cn("rounded px-1 text-xs font-semibold", agentUi.badge)}>{t("kikiAgent")}</span>
+                  <div className="rounded-xl border bg-card px-4 py-3">
+                    <div className="mb-1 flex items-center gap-2">
+                      <span className="truncate text-sm font-semibold">{name}</span>
+                      {c.user.isAgent && !byClaude && (
+                        <span className={cn("rounded px-1 text-xs font-medium", KIKI_UI.badge)}>{t("kikiAgent")}</span>
                       )}
-                      <span className="text-xs text-muted-foreground">
-                        {formatDistanceToNow(new Date(c.createdAt), { addSuffix: true, locale: dateFnsLocale })}
-                      </span>
+                      <span className="text-xs text-muted-foreground">{ago(c.createdAt)}</span>
                       {canEdit && (
                         <button
                           onClick={() => deleteComment(c.id)}
                           aria-label={t("deleteComment")}
-                          className="ml-auto rounded p-0.5 text-muted-foreground opacity-0 transition-all hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100"
+                          className="ml-auto rounded p-1 text-muted-foreground opacity-0 transition-all hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
                         >
-                          <Trash2 size={12} />
+                          <Trash2 size={13} />
                         </button>
                       )}
                     </div>
-                  )}
-                  <div
-                    className={cn(
-                      "min-w-0 wrap-break-word rounded-xl border px-3 py-2 text-sm leading-relaxed",
-                      !claude && "whitespace-pre-wrap",
-                      c.user.isAgent ? agentUi.bubble : "bg-background",
-                    )}
-                  >
-                    {claude ? <MessageResponse>{c.content}</MessageResponse> : <CommentText content={c.content} handles={handles} />}
+                    <div className={cn("min-w-0 wrap-break-word text-sm leading-relaxed", !byClaude && "whitespace-pre-wrap")}>
+                      {byClaude ? <ClaudeText>{c.content}</ClaudeText> : <CommentText content={c.content} handles={handles} />}
+                    </div>
                   </div>
                   {c.suggestion?.pending && !c.change && canEdit && (
                     <button
@@ -578,7 +593,7 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
           })}
 
         {!fetching && filter === "transitions" && latestTransition && (
-          <p className="mt-3 rounded-md bg-muted/50 px-2.5 py-1.5 text-xs text-muted-foreground" data-testid="transitions-current">
+          <p className="ml-10 rounded-md bg-muted/50 px-2.5 py-1.5 text-xs text-muted-foreground" data-testid="transitions-current">
             {t("timeInCurrentState", {
               state: latestTransition.toListTitle,
               duration: formatTimeInState(Date.now() - Date.parse(latestTransition.transitionedAt), durationLabels),
@@ -587,7 +602,7 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
         )}
 
         {waiting && (
-          <div className="mt-3 flex items-center gap-2.5">
+          <div className="relative flex items-center gap-3">
             <Avatar name="Kiki" agent />
             <p className={cn("flex animate-pulse items-center gap-1.5 text-xs", KIKI_UI.soft)}>{t("kikiThinking")}</p>
           </div>
@@ -595,13 +610,14 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
       </div>
 
       {canEdit && view !== "worklogs" && (
-        <div className="relative border-t bg-background/60 p-2">
+        // The one place to write: people, @Kiki and @Claude. It stays at the bottom of the screen while the thread is in view.
+        <div className="sticky bottom-0 z-20 -mx-1 bg-popover px-1 pb-4 pt-1">
           {pickerOpen && (
             <ul
               id={`mention-list-${taskId}`}
               role="listbox"
               aria-label={t("mentionSomeone")}
-              className="absolute inset-x-3 bottom-full z-10 mb-1 overflow-hidden rounded-xl border bg-popover p-1 shadow-lg"
+              className="absolute inset-x-1 bottom-full z-10 mb-1 overflow-hidden rounded-xl border bg-popover p-1 shadow-lg"
             >
               {suggestions.map((candidate, index) => (
                 <li
@@ -619,16 +635,16 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
                     index === selected && "bg-muted",
                   )}
                 >
-                  <Avatar name={candidate.handle} agent={candidate.agent} />
+                  <Avatar name={candidate.handle} agent={candidate.agent} claude={candidate.claude} />
                   <span className="flex-1 truncate">{candidate.handle}</span>
-                  {candidate.agent && <span className={cn("rounded px-1 text-xs font-semibold", KIKI_UI.badge)}>{t("kikiAgentHint")}</span>}
+                  {candidate.agent && <span className="text-xs text-muted-foreground">{candidate.claude ? tClaude("candidateHint") : t("kikiAgentHint")}</span>}
                 </li>
               ))}
             </ul>
           )}
 
           {/* One line until it is focused or has text; the AI shortcuts live in one menu next to Send. */}
-          <div className="group/composer flex items-end gap-1 rounded-xl border bg-background pr-1 transition-shadow focus-within:ring-2 focus-within:ring-ring/40">
+          <div className="group/composer flex items-end gap-1 rounded-xl border bg-card pr-1.5 shadow-sm transition-shadow focus-within:ring-2 focus-within:ring-ring/40">
             <textarea
               ref={textareaRef}
               value={value}
@@ -641,7 +657,7 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
               }}
               onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
               onKeyDown={onKeyDown}
-              placeholder={t("kikiHintPlaceholder")}
+              placeholder={claudeReady ? tClaude("composerPlaceholder") : t("kikiHintPlaceholder")}
               rows={1}
               disabled={loading}
               role="combobox"
@@ -649,7 +665,7 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
               aria-controls={`mention-list-${taskId}`}
               aria-autocomplete="list"
               aria-haspopup="listbox"
-              className="block max-h-48 min-h-9 w-full min-w-0 resize-none bg-transparent px-3 py-2 text-sm outline-none transition-[min-height] placeholder:text-muted-foreground focus:min-h-16 not-placeholder-shown:min-h-16"
+              className="block max-h-48 min-h-10 w-full min-w-0 resize-none bg-transparent px-3.5 py-2.5 text-sm outline-none transition-[min-height] placeholder:text-muted-foreground focus:min-h-16 not-placeholder-shown:min-h-16"
             />
             {/* mousedown is prevented on the plain buttons so the text box keeps focus and does not collapse under the click */}
             <div className="flex shrink-0 items-center gap-0.5 pb-1">
@@ -663,6 +679,18 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
               >
                 <AtSign size={15} />
               </button>
+              {claudeReady && !askingClaude && (
+                <button
+                  type="button"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => setText(`@Claude ${value}`)}
+                  title={tClaude("ask")}
+                  aria-label={tClaude("ask")}
+                  className="rounded-md p-1.5 text-[#D97757] transition-colors hover:bg-[#D97757]/15"
+                >
+                  <ClaudeLogo size={15} />
+                </button>
+              )}
               <DropdownMenu>
                 <DropdownMenuTrigger
                   title={t("kikiMenu")}
@@ -700,14 +728,21 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
                 onClick={submit}
                 disabled={loading || !value.trim()}
                 aria-label={t("send")}
-                className="grid size-8 place-items-center rounded-full bg-violet-600 text-white transition-opacity hover:bg-violet-700 disabled:opacity-40"
+                className="grid size-8 place-items-center rounded-full bg-primary pointer-coarse:size-11 text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-30"
               >
                 <Send size={14} />
               </button>
             </div>
           </div>
+          {claudeHint && (
+            <p className="flex items-center gap-1.5 px-3 pt-1.5 text-xs text-muted-foreground" data-testid="claude-hint">
+              <ClaudeLogo size={12} className="text-[#D97757]" />
+              {claudeHint}
+            </p>
+          )}
         </div>
       )}
+      <div ref={endRef} aria-hidden />
     </div>
   );
 }

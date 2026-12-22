@@ -13850,6 +13850,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/claude-runs/{runId}/diff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The files the run's branch changes compared with the base branch, read from GitHub (readers of the board) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    runId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClaudeRunDiff"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/claude-runs/{runId}/stop": {
         parameters: {
             query?: never;
@@ -13994,6 +14068,15 @@ export interface paths {
                 };
                 /** @description Default Response */
                 502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -16421,6 +16504,27 @@ export interface components {
                 createdAt: string;
             }[];
         };
+        ClaudeRunDiffInput: {
+            /** @description False when the branch was never pushed (there is nothing to compare) */
+            available: boolean;
+            base: string | null;
+            head: string | null;
+            files: {
+                path: string;
+                status: string;
+                additions: number;
+                deletions: number;
+                /** @description The unified diff; null for a binary or very large file */
+                patch: string | null;
+            }[];
+            additions: number;
+            deletions: number;
+            /** @description Files or patches were cut to keep the answer small */
+            truncated: boolean;
+            totalFiles: number;
+            /** @description The changes on GitHub: the pull request's files, or the comparison of the branches */
+            compareUrl: string | null;
+        };
         BoardQuarterInput: {
             id: string;
             /** @description Quarter label, e.g. "2026-Q1" */
@@ -18371,6 +18475,27 @@ export interface components {
                 isError: boolean;
                 createdAt: string;
             }[];
+        };
+        ClaudeRunDiff: {
+            /** @description False when the branch was never pushed (there is nothing to compare) */
+            available: boolean;
+            base: string | null;
+            head: string | null;
+            files: {
+                path: string;
+                status: string;
+                additions: number;
+                deletions: number;
+                /** @description The unified diff; null for a binary or very large file */
+                patch: string | null;
+            }[];
+            additions: number;
+            deletions: number;
+            /** @description Files or patches were cut to keep the answer small */
+            truncated: boolean;
+            totalFiles: number;
+            /** @description The changes on GitHub: the pull request's files, or the comparison of the branches */
+            compareUrl: string | null;
         };
         BoardQuarter: {
             id: string;

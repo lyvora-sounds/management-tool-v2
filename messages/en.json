@@ -1473,7 +1473,6 @@
     "relationLoadFailed": "Relations could not be loaded",
     "relationType": "Type of relation",
     "relationGroup": "Relations of this ticket",
-    "commentsHide": "Hide comments",
     "commentsShow": "Show comments",
     "commentsNew": "New comments",
     "kikiMenu": "Ask Kiki",
@@ -1538,7 +1537,9 @@
     "durationHour": "h",
     "durationMinute": "m",
     "durationUnderMinute": "under a minute",
-    "properties": "Properties"
+    "properties": "Properties",
+    "addDates": "Add dates",
+    "noValue": "None"
   },
   "members": {
     "title": "Board members",
@@ -3401,25 +3402,39 @@
       "stopped": "Stopped",
       "budget_reached": "Budget reached"
     },
-    "costHint": "Cost so far and the most this run may cost",
-    "waiting": "Waiting for the first step…",
-    "pullRequest": "Open the pull request",
+    "costHint": "Cost of this run. It may cost up to {budget}.",
     "noPullRequest": "No pull request: {reason}",
     "stop": "Stop",
-    "followUpPlaceholder": "Ask Claude to continue…",
-    "send": "Send",
-    "instructionPlaceholder": "Instructions for Claude (optional). It reads the ticket.",
-    "run": "Run Claude",
-    "runAgain": "Run Claude again",
-    "works": "Works on {repository}",
-    "previousRuns": "Previous runs ({count})",
-    "startError": "Could not start Claude",
     "stopError": "Could not stop Claude",
-    "followUpError": "Could not send the message",
     "assignError": "Claude cannot work on this ticket",
     "assigneeHint": "AI agent: starts working when assigned",
     "workDone": "Worked through {count, plural, one {# step} other {# steps}}",
-    "workRunning": "Working… {count, plural, one {# step} other {# steps}} so far",
-    "working": "Working…"
+    "working": "Working…",
+    "changesTitle": "{count, plural, one {# file changed} other {# files changed}}",
+    "changesError": "Could not load the code changes",
+    "changesTruncated": "Some files or lines are cut. Open the comparison on GitHub to see everything.",
+    "viewOnGithub": "View on GitHub",
+    "noPreview": "No preview for this file (binary or too large).",
+    "fileStatus": {
+      "added": "New",
+      "removed": "Deleted",
+      "renamed": "Renamed"
+    },
+    "ask": "Ask Claude",
+    "composerPlaceholder": "Comment, or ask @Claude or @Kiki",
+    "hintReady": "Claude will work on {repository}. Up to {budget}.",
+    "hintBusy": "Claude is already working. Ask for more when it finishes, or stop it.",
+    "candidateHint": "Works on the code",
+    "stepFailed": "Failed",
+    "costUnderCent": "< $0.01",
+    "pullRequestNumber": "Pull request #{number}",
+    "lineAdded": "Added:",
+    "lineRemoved": "Removed:",
+    "reason": {
+      "disabled": "Claude is off for this organization.",
+      "no_organization_key": "The organization has no Anthropic key yet.",
+      "no_personal_key": "Add your own Anthropic key in your organization's Claude tab.",
+      "no_repository": "Connect a GitHub repository to the organization first."
+    }
   }
 }
