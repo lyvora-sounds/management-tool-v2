@@ -3369,7 +3369,7 @@
     "keyRemoved": "Key removed",
     "removeKeyConfirm": "Remove this Anthropic key? Claude stops working with it.",
     "enabled": "Use Claude in this organization",
-    "enabledHint": "Members can assign tickets to Claude or write @Claude in a comment.",
+    "enabledHint": "The people the owner allows can assign tickets to Claude or write @Claude in a comment.",
     "whoPays": "Who pays for Claude",
     "modeOrganization": "One key for the whole organization",
     "modeOrganizationHint": "Everyone uses the organization's Anthropic key. Its cost is billed to that key.",
@@ -3434,7 +3434,12 @@
       "disabled": "Claude is off for this organization.",
       "no_organization_key": "The organization has no Anthropic key yet.",
       "no_personal_key": "Add your own Anthropic key in your organization's Claude tab.",
-      "no_repository": "Connect a GitHub repository to the organization first."
-    }
+      "no_repository": "Connect a GitHub repository to the organization first.",
+      "not_allowed": "The organization's owner has not given you access to Claude."
+    },
+    "accessTitle": "Who can use Claude",
+    "accessHint": "Claude reads and writes the connected repository, even for people who have no access to it on GitHub. Only you, as the owner, choose who can use it and see its steps and code.",
+    "accessOwner": "Owner · always",
+    "accessFor": "Let {name} use Claude"
   }
 }

@@ -3369,7 +3369,7 @@
     "keyRemoved": "Natanggal ang key",
     "removeKeyConfirm": "Tanggalin ang Anthropic key na ito? Titigil sa paggana si Claude gamit ito.",
     "enabled": "Gamitin si Claude sa organisasyong ito",
-    "enabledHint": "Maaaring i-assign ng mga miyembro ang mga tickets kay Claude o magsulat ng @Claude sa isang komento.",
+    "enabledHint": "Maaaring mag-assign ng mga tickets kay Claude o magsulat ng @Claude sa komento ang mga pinayagan ng may-ari.",
     "whoPays": "Sino ang magbabayad para kay Claude",
     "modeOrganization": "Isang key para sa buong organisasyon",
     "modeOrganizationHint": "Lahat ay gagamit ng Anthropic key ng organisasyon. Sa key na iyon sisingilin ang gastos.",
@@ -3434,7 +3434,12 @@
       "disabled": "Naka-off si Claude sa organisasyong ito.",
       "no_organization_key": "Wala pang Anthropic key ang organisasyon.",
       "no_personal_key": "Idagdag ang iyong Anthropic key sa Claude tab ng iyong organisasyon.",
-      "no_repository": "Ikonekta muna ang isang GitHub repository sa organisasyon."
-    }
+      "no_repository": "Ikonekta muna ang isang GitHub repository sa organisasyon.",
+      "not_allowed": "Hindi ka pa binibigyan ng may-ari ng organisasyon ng access kay Claude."
+    },
+    "accessTitle": "Sino ang puwedeng gumamit kay Claude",
+    "accessHint": "Binabasa at sinusulatan ni Claude ang nakakonektang repository, kahit para sa mga walang access dito sa GitHub. Ikaw lang, bilang may-ari, ang pumipili kung sino ang puwedeng gumamit sa kanya at makakita ng mga hakbang at code.",
+    "accessOwner": "May-ari · palagi",
+    "accessFor": "Payagan si {name} na gumamit kay Claude"
   }
 }
