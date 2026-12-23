@@ -40,6 +40,7 @@ export function PropertyRow({
         {onRemove && (
           <button
             type="button"
+            data-remove-property
             onClick={onRemove}
             aria-label={removeLabel}
             title={removeLabel}
