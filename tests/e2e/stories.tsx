@@ -14,6 +14,7 @@ import { PriorityMark } from "@/app/(routes)/(dashboard)/board/[boardId]/compone
 import { PRIORITIES } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskPriority/TaskPriority.constants";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AddPropertyMenu } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/AddPropertyMenu";
+import { focusPropertyControl } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/focusPropertyControl";
 import { TaskCustomFields, type EmptyCustomField } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCustomFields/TaskCustomFields";
 import { TaskStateAge } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskStateAge";
 import { FieldGroupToggle, useFieldGroups } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/fieldGroups";
@@ -194,7 +195,10 @@ export function CustomFieldsMenuStory() {
             items={empty
               .filter((field) => !added.includes(field.id))
               .map((field) => ({ key: field.id, label: field.name, icon: null, group: "custom" as const }))}
-            onSelect={(key) => setAdded((prev) => [...prev, key])}
+            onSelect={(key) => {
+              setAdded((prev) => [...prev, key]);
+              window.setTimeout(() => focusPropertyControl(`cf:${key}`), 150);
+            }}
           />
         </div>
       </BoardAccessProvider>

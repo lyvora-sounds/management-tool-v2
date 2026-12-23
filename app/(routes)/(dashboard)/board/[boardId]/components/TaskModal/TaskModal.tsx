@@ -76,6 +76,7 @@ import { TaskTimeline } from "../TaskTimeline/TaskTimeline";
 import { TaskLabels } from "../TaskLabels/TaskLabels";
 import { TaskComments } from "../TaskComments/TaskComments";
 import { PROPERTY_VALUE, PropertyRow } from "./PropertyRow";
+import { focusPropertyControl } from "./focusPropertyControl";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import {
   TaskAttachments,
@@ -317,15 +318,7 @@ export function TaskModal({
   const focusProperty = (key: string) => {
     // A control inside a closed group cannot take focus: open the groups first.
     fieldGroups.openAll();
-    window.setTimeout(() => {
-      const root = key.startsWith("cf:")
-        ? document.querySelector(`[data-custom-field="${key.slice(3)}"]`)
-        : document.querySelector(`[data-prop="${key}"]`);
-      const target = root?.querySelector<HTMLElement>("button, [role=combobox], input, select");
-      target?.focus();
-      // Attachments only show their button: opening the file picker is the person's next click, not ours.
-      if (key !== "attach" && target && (target.tagName === "BUTTON" || target.getAttribute("role") === "combobox")) target.click();
-    }, 150);
+    window.setTimeout(() => focusPropertyControl(key), 150);
   };
 
   // The phone's bottom bar.
@@ -1309,9 +1302,6 @@ export function TaskModal({
                   </section>
                 )}
               </div>
-              <AddPropertyMenu items={addItems} onSelect={addProperty} />
-              </div>
-
               {/* Custom Values / Custom Fields */}
               <TaskCustomFields
                 taskId={currentTask.id}
@@ -1327,6 +1317,8 @@ export function TaskModal({
                   }))
                 }
               />
+              <AddPropertyMenu items={addItems} onSelect={addProperty} />
+              </div>
 
               <TaskTimeline
                   taskId={currentTask.id}
