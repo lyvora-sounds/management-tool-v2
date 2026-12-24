@@ -3361,7 +3361,7 @@
   },
   "claude": {
     "title": "Claude agent",
-    "hint": "Gumagana si Claude sa isang ticket sa platform ng Anthropic: binabasa nito ang repository na ikinonekta mo sa GitHub, isinusulat ang pagbabago sa isang branch, at si Kikiboard ang magbubukas ng pull request. Isang tao ang magsusuri at magmi-merge nito.",
+    "hint": "Gumagawa si Claude sa isang ticket sa platform ng Anthropic. Kaya niyang gumawa ng Excel, PDF, Word at PowerPoint na mga file, na ikinakabit sa ticket. Kung may nakakonektang repository sa GitHub, nagsusulat din siya ng code sa isang branch at binubuksan ng Kikiboard ang pull request. May taong nagre-review nito.",
     "loading": "Naglo-load",
     "loadError": "Hindi ma-load ang mga setting ng Claude",
     "saveError": "Hindi ma-save",
@@ -3424,7 +3424,7 @@
     "composerPlaceholder": "Magkomento, o magtanong kay @Claude o @Kiki",
     "hintReady": "Gagawa si Claude sa {repository}. Hanggang {budget}.",
     "hintBusy": "Gumagawa na si Claude. Humiling pa kapag tapos na ito, o ihinto ito.",
-    "candidateHint": "Gumagawa sa code",
+    "candidateHint": "Nagsusulat ng code at mga dokumento",
     "stepFailed": "Nabigo",
     "costUnderCent": "< $0.01",
     "pullRequestNumber": "Pull request #{number}",
@@ -3434,12 +3434,15 @@
       "disabled": "Naka-off si Claude sa organisasyong ito.",
       "no_organization_key": "Wala pang Anthropic key ang organisasyon.",
       "no_personal_key": "Idagdag ang iyong Anthropic key sa Claude tab ng iyong organisasyon.",
-      "no_repository": "Ikonekta muna ang isang GitHub repository sa organisasyon.",
       "not_allowed": "Hindi ka pa binibigyan ng may-ari ng organisasyon ng access kay Claude."
     },
     "accessTitle": "Sino ang puwedeng gumamit kay Claude",
     "accessHint": "Binabasa at sinusulatan ni Claude ang nakakonektang repository, kahit para sa mga walang access dito sa GitHub. Ikaw lang, bilang may-ari, ang pumipili kung sino ang puwedeng gumamit sa kanya at makakita ng mga hakbang at code.",
     "accessOwner": "May-ari · palagi",
-    "accessFor": "Payagan si {name} na gumamit kay Claude"
+    "accessFor": "Payagan si {name} na gumamit kay Claude",
+    "hintReadyFiles": "Kayang gumawa ni Claude ng mga dokumento (walang nakakonektang repository). Hanggang {budget}.",
+    "filesLabel": "Mga file na ginawa ni Claude",
+    "fileRemoved": "Inalis sa ticket",
+    "fileOpenError": "Hindi mabuksan ang file"
   }
 }

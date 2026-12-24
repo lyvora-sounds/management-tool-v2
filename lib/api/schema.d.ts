@@ -16589,7 +16589,7 @@ export interface components {
         };
         ClaudeAgentAvailabilityInput: {
             available: boolean;
-            reason: ("disabled" | "not_allowed" | "no_organization_key" | "no_personal_key" | "no_repository") | null;
+            reason: ("disabled" | "not_allowed" | "no_organization_key" | "no_personal_key") | null;
             /** @enum {string} */
             keyMode: "organization" | "member";
             /** @description Whose key would pay for a run started by the caller */
@@ -16597,7 +16597,7 @@ export interface components {
             /** @enum {string} */
             model: "claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-opus-5-5";
             perRunBudgetCents: number;
-            /** @description The repository the organization connected to GitHub: where the agent works */
+            /** @description The repository the organization connected to GitHub, if any: where the agent writes code. Without one it can still make documents */
             repository: {
                 name: string;
                 branch: string | null;
@@ -16642,6 +16642,15 @@ export interface components {
             };
             createdAt: string;
             finishedAt: string | null;
+            /** @description Documents the run made, attached to the ticket */
+            files: {
+                id: string;
+                filename: string;
+                sizeBytes: number;
+                /** @description Null once removed from the ticket */
+                attachmentId: string | null;
+                createdAt: string;
+            }[];
             steps: {
                 id: string;
                 /** @enum {string} */
@@ -18572,7 +18581,7 @@ export interface components {
         };
         ClaudeAgentAvailability: {
             available: boolean;
-            reason: ("disabled" | "not_allowed" | "no_organization_key" | "no_personal_key" | "no_repository") | null;
+            reason: ("disabled" | "not_allowed" | "no_organization_key" | "no_personal_key") | null;
             /** @enum {string} */
             keyMode: "organization" | "member";
             /** @description Whose key would pay for a run started by the caller */
@@ -18580,7 +18589,7 @@ export interface components {
             /** @enum {string} */
             model: "claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-opus-5-5";
             perRunBudgetCents: number;
-            /** @description The repository the organization connected to GitHub: where the agent works */
+            /** @description The repository the organization connected to GitHub, if any: where the agent writes code. Without one it can still make documents */
             repository: {
                 name: string;
                 branch: string | null;
@@ -18625,6 +18634,15 @@ export interface components {
             };
             createdAt: string;
             finishedAt: string | null;
+            /** @description Documents the run made, attached to the ticket */
+            files: {
+                id: string;
+                filename: string;
+                sizeBytes: number;
+                /** @description Null once removed from the ticket */
+                attachmentId: string | null;
+                createdAt: string;
+            }[];
             steps: {
                 id: string;
                 /** @enum {string} */

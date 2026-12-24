@@ -411,7 +411,9 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
     : activeRun
       ? tClaude("hintBusy")
       : claudeReady
-        ? tClaude("hintReady", { repository: claude?.repository?.name ?? "", budget: centsToDollars(claude?.perRunBudgetCents ?? 0) })
+        ? claude?.repository
+          ? tClaude("hintReady", { repository: claude.repository.name, budget: centsToDollars(claude.perRunBudgetCents) })
+          : tClaude("hintReadyFiles", { budget: centsToDollars(claude?.perRunBudgetCents ?? 0) })
         : claude?.reason
           ? tClaude(`reason.${claude.reason}`)
           : null;

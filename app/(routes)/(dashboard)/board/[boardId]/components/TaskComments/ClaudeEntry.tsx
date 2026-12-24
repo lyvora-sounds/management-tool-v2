@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { GitPullRequest, Square } from "lucide-react";
+import { FileText, GitPullRequest, Square } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { MessageResponse } from "@/components/ai-elements/message";
 import { apiFetch } from "@/lib/apiClient";
-import { centsToDollars, type ClaudeTurn } from "@/lib/claudeAgent";
+import { centsToDollars, type ClaudeRunFile, type ClaudeTurn } from "@/lib/claudeAgent";
+import { looksInline, showAttachment } from "@/lib/openAttachment";
 import { ClaudeRunChanges } from "./ClaudeRunChanges";
 import { ClaudeTrace } from "./ClaudeTrace";
 
@@ -20,6 +21,43 @@ export function ClaudeText({ children }: { children: string }) {
     >
       {children}
     </MessageResponse>
+  );
+}
+
+/** The documents an answer delivered. One taken off the ticket is still named, but cannot be opened. */
+function ClaudeFiles({ taskId, files }: { taskId: string; files: ClaudeRunFile[] }) {
+  const t = useTranslations("claude");
+  if (files.length === 0) return null;
+
+  // Read through the API with the session token, as the ticket's attachments are; the tab is opened on the click.
+  const open = async (file: ClaudeRunFile) => {
+    const tab = looksInline(file.filename) ? window.open("", "_blank") : null;
+    try {
+      const response = await apiFetch(`/api/tasks/${taskId}/attachments/${file.attachmentId}/download`);
+      if (!(await showAttachment(response, file.filename, tab))) throw new Error(String(response.status));
+    } catch {
+      tab?.close();
+      toast.error(t("fileOpenError"));
+    }
+  };
+
+  return (
+    <ul className="flex flex-wrap gap-2" aria-label={t("filesLabel")}>
+      {files.map((file) => (
+        <li key={file.id} className="min-w-0">
+          <button
+            type="button"
+            disabled={!file.attachmentId}
+            onClick={() => void open(file)}
+            title={file.attachmentId ? file.filename : t("fileRemoved")}
+            className="inline-flex h-8 max-w-full cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors hover:bg-muted disabled:cursor-default disabled:text-muted-foreground disabled:line-through disabled:hover:bg-transparent pointer-coarse:h-11"
+          >
+            <FileText size={13} className="shrink-0" aria-hidden />
+            <span className="truncate">{file.filename}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -69,6 +107,7 @@ export function ClaudeEntry({ turn, time, showChanges, canEdit, onStopped }: { t
       <div className="space-y-3">
         <ClaudeTrace rows={turn.trace} active={active} />
         {turn.answer ? <ClaudeText>{turn.answer}</ClaudeText> : null}
+        <ClaudeFiles taskId={run.taskId} files={turn.files} />
         {problem ? <p className="text-sm text-destructive">{problem}</p> : null}
         {last && !active && run.prError ? <p className="text-xs text-muted-foreground">{t("noPullRequest", { reason: run.prError })}</p> : null}
         {last && !active && run.prUrl ? (

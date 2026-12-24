@@ -5,6 +5,7 @@ import { Trash2, FileText, ImageIcon, Paperclip, X } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { apiFetch } from "@/lib/apiClient";
+import { CLAUDE_FILES_EVENT } from "@/lib/claudeAgent";
 import type { ApiAttachment, ApiError } from "@/lib/api/types";
 import { looksInline, showAttachment } from "@/lib/openAttachment";
 import { AttachmentsSkeleton } from "@/components/skeletons";
@@ -55,6 +56,14 @@ export const TaskAttachments = forwardRef<TaskAttachmentsHandle, TaskAttachments
       uploading,
     }));
 
+    // Claude attaches files from the server: read the list again when it says so.
+    const [reread, setReread] = useState(0);
+    useEffect(() => {
+      const again = () => setReread((count) => count + 1);
+      window.addEventListener(CLAUDE_FILES_EVENT, again);
+      return () => window.removeEventListener(CLAUDE_FILES_EVENT, again);
+    }, []);
+
     useEffect(() => {
       apiFetch(`/api/tasks/${taskId}/attachments`)
         .then((r) => r.json())
@@ -63,7 +72,7 @@ export const TaskAttachments = forwardRef<TaskAttachmentsHandle, TaskAttachments
           setFetching(false);
         })
         .catch(() => setFetching(false));
-    }, [taskId]);
+    }, [taskId, reread]);
 
     useEffect(() => {
       if (!fetching) onCountChange?.(attachments.length);
