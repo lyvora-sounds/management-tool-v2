@@ -127,15 +127,22 @@ cd kikiboard
 # Instalar dependencias
 pnpm install
 
-# Configurar variables de entorno: crea un .env con las de arriba.
-# Para desarrollo apunta NEXT_PUBLIC_API_URL a la API de staging
-# (https://api-staging.kikiboard.xyz) o a un kiki-api local.
+# Configurar variables de entorno: crea un .env con las de arriba
+# (las claves de Clerk de desarrollo) y un .env.local, que gana sobre .env
+# y no se sube, con la API a la que apuntas:
+#   NEXT_PUBLIC_API_URL=http://localhost:4000   # kiki-api local (ver abajo)
+#   NEXT_PUBLIC_API_URL=https://api-staging.kikiboard.xyz   # o la de staging
+# Sin NEXT_PUBLIC_API_URL no hay backend: las páginas y apiFetch fallan.
 
 # Iniciar servidor de desarrollo
 pnpm dev
 ```
 
 Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
+
+### API local
+
+Para probar sin tocar staging, corre `kiki-api` aparte (repositorio `lyvora-sounds/kiki-api`, su README tiene los pasos). En su `.env` pon `PORT=4000`, `CORS_ORIGINS=http://localhost:3000`, `APP_URL=http://localhost:3000`, un `DATABASE_URL` de un Postgres local (con `pnpm db:migrate:deploy`) y las mismas claves de Clerk de desarrollo que el frontend. Después `pnpm dev` en `kiki-api` y `NEXT_PUBLIC_API_URL=http://localhost:4000` en el `.env.local` de este repositorio. Los datos son los de tu base local, no los de staging; la sesión de Clerk es la misma (instancia de desarrollo). Antes de probar un cambio que depende de la API, cambia `kiki-api` a la rama correspondiente.
 
 ---
 
