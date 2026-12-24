@@ -3361,7 +3361,7 @@
   },
   "claude": {
     "title": "Agente Claude",
-    "hint": "Claude trabaja en un ticket en la plataforma de Anthropic: lee el repositorio que conectaste en GitHub, escribe el cambio en una rama y Kikiboard abre el pull request. Una persona lo revisa y lo fusiona.",
+    "hint": "Claude trabaja en un ticket en la plataforma de Anthropic. Puede crear archivos de Excel, PDF, Word y PowerPoint, que quedan adjuntos al ticket. Con un repositorio conectado en GitHub, además escribe código en una rama y Kikiboard abre el pull request. Una persona lo revisa.",
     "loading": "Cargando",
     "loadError": "No se pudo cargar la configuración de Claude",
     "saveError": "No se pudo guardar",
@@ -3424,7 +3424,7 @@
     "composerPlaceholder": "Comenta, o pide algo a @Claude o @Kiki",
     "hintReady": "Claude trabajará en {repository}. Hasta {budget}.",
     "hintBusy": "Claude ya está trabajando. Pídele más cuando termine, o detenlo.",
-    "candidateHint": "Trabaja en el código",
+    "candidateHint": "Escribe código y documentos",
     "stepFailed": "Falló",
     "costUnderCent": "< $0.01",
     "pullRequestNumber": "Pull request #{number}",
@@ -3434,12 +3434,15 @@
       "disabled": "Claude está desactivado en esta organización.",
       "no_organization_key": "La organización aún no tiene una clave de Anthropic.",
       "no_personal_key": "Añade tu clave de Anthropic en la pestaña Claude de tu organización.",
-      "no_repository": "Conecta primero un repositorio de GitHub a la organización.",
       "not_allowed": "El propietario de la organización no te ha dado acceso a Claude."
     },
     "accessTitle": "Quién puede usar Claude",
     "accessHint": "Claude lee y escribe en el repositorio conectado, también para quien no tiene acceso a él en GitHub. Solo tú, como propietario, eliges quién puede usarlo y ver sus pasos y su código.",
     "accessOwner": "Propietario · siempre",
-    "accessFor": "Permitir que {name} use Claude"
+    "accessFor": "Permitir que {name} use Claude",
+    "hintReadyFiles": "Claude puede crear documentos (no hay repositorio conectado). Hasta {budget}.",
+    "filesLabel": "Archivos que creó Claude",
+    "fileRemoved": "Quitado del ticket",
+    "fileOpenError": "No se pudo abrir el archivo"
   }
 }

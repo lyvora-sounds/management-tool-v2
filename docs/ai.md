@@ -228,6 +228,7 @@ Claude works on a ticket on Anthropic's platform (Managed Agents); `kiki-api` ru
 
 - **Organization tab "Claude"** (`organizations/ClaudeAgentSettings.tsx`): owners and admins turn it on, choose who pays (one organization key, or each person's own), the model and the most a run may cost, and save the organization key (tried against Anthropic first, stored encrypted, never shown again: only its last four characters). Members see a summary and, when each person pays, save their own key there too.
 - **Who can use it (KI-00204).** The owner, and only the owner, sees a list of the members in that tab (`ClaudeAccessList`, shown when the settings answer `canManageAccess`) and switches Claude on for each. The API enforces it (`kiki-api` KI-00203): without access, availability is `not_allowed`, the thread says so and no steps or code are returned.
+- **Documents (KI-00208).** The files a run delivered (`files`) show under the answer that made them and open through the ticket's attachment download; the attachment list reads itself again when new ones arrive. Claude can be used without a connected repository, and the composer says so.
 - **Assignee picker**: Claude is offered only when `GET /boards/:boardId/claude-agent` says the person can use it (`claudeUser`). If the API refuses the assignment (agent off, no key, no repository), the previous assignee is put back and the API's reason is shown.
 - **The thread**: see "Claude in the ticket's thread" below.
 

@@ -208,6 +208,19 @@ test("the owner chooses who can use Claude", async ({ mount, page }) => {
   expect(calls.find((c) => c.method === "PUT")?.body).toEqual({ allowed: true });
 });
 
+test("the files it made are under its answer and open through the ticket's attachments", async ({ mount, page }) => {
+  const files = [
+    { id: "f1", filename: "budget.xlsx", sizeBytes: 5000, attachmentId: "a1", createdAt: "2026-12-21T10:05:01.000Z" },
+    { id: "f2", filename: "old.pdf", sizeBytes: 900, attachmentId: null, createdAt: "2026-12-21T10:05:02.000Z" },
+  ];
+  const calls = await api(page, thread(() => [run({ status: "completed", branch: null, finishedAt: "2026-12-21T10:05:00.000Z", steps: done, files })]));
+  await mount(<ClaudeThreadStory />);
+  const list = page.getByTestId("claude-entry").getByRole("list", { name: "Files Claude made" });
+  await expect(list.getByRole("button", { name: "old.pdf" })).toBeDisabled(FIRST_CALL);
+  await list.getByRole("button", { name: "budget.xlsx" }).click();
+  await expect.poll(() => calls.some((c) => c.path === "/v1/tasks/t1/attachments/a1/download")).toBe(true);
+});
+
 const readme = { path: "README.md", status: "modified", additions: 2, deletions: 1, patch: "@@ -1,2 +1,3 @@\n # Title\n-old line\n+new line\n+another line" };
 const changesOf = (files: unknown[], over = {}) => ({ available: files.length > 0, base: "main", head: "KI-1-x", additions: 2, deletions: 1, truncated: false, totalFiles: files.length, compareUrl: "https://github.com/acme/web/pull/5/files", files, ...over });
 const finished = () => [run({ status: "completed", finishedAt: "2026-12-21T10:05:00.000Z", steps: done })];

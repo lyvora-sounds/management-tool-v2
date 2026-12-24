@@ -3361,7 +3361,7 @@
   },
   "claude": {
     "title": "Claude agent",
-    "hint": "Claude works on a ticket on Anthropic's platform: it reads the repository you connected on GitHub, writes the change on a branch, and Kikiboard opens the pull request. A person reviews and merges it.",
+    "hint": "Claude works on a ticket on Anthropic's platform. It can make Excel, PDF, Word and PowerPoint files, which are attached to the ticket. With a repository connected on GitHub it also writes code on a branch and Kikiboard opens the pull request. A person reviews it.",
     "loading": "Loading",
     "loadError": "Could not load the Claude settings",
     "saveError": "Could not save",
@@ -3424,7 +3424,7 @@
     "composerPlaceholder": "Comment, or ask @Claude or @Kiki",
     "hintReady": "Claude will work on {repository}. Up to {budget}.",
     "hintBusy": "Claude is already working. Ask for more when it finishes, or stop it.",
-    "candidateHint": "Works on the code",
+    "candidateHint": "Writes code and documents",
     "stepFailed": "Failed",
     "costUnderCent": "< $0.01",
     "pullRequestNumber": "Pull request #{number}",
@@ -3434,12 +3434,15 @@
       "disabled": "Claude is off for this organization.",
       "no_organization_key": "The organization has no Anthropic key yet.",
       "no_personal_key": "Add your own Anthropic key in your organization's Claude tab.",
-      "no_repository": "Connect a GitHub repository to the organization first.",
       "not_allowed": "The organization's owner has not given you access to Claude."
     },
     "accessTitle": "Who can use Claude",
     "accessHint": "Claude reads and writes the connected repository, even for people who have no access to it on GitHub. Only you, as the owner, choose who can use it and see its steps and code.",
     "accessOwner": "Owner · always",
-    "accessFor": "Let {name} use Claude"
+    "accessFor": "Let {name} use Claude",
+    "hintReadyFiles": "Claude can make documents (no repository connected). Up to {budget}.",
+    "filesLabel": "Files Claude made",
+    "fileRemoved": "Removed from the ticket",
+    "fileOpenError": "Could not open the file"
   }
 }

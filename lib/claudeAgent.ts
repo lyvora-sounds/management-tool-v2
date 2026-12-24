@@ -2,6 +2,7 @@ import type { components } from "@/lib/api/schema";
 
 export type ClaudeRun = components["schemas"]["ClaudeRun"];
 export type ClaudeRunStep = ClaudeRun["steps"][number];
+export type ClaudeRunFile = ClaudeRun["files"][number];
 export type ClaudeRunDiff = components["schemas"]["ClaudeRunDiff"];
 export type ClaudeAvailability = components["schemas"]["ClaudeAgentAvailability"];
 export type ClaudeAgentSettingsView = components["schemas"]["ClaudeAgentSettings"];
@@ -12,6 +13,8 @@ export const isRunActive = (status: ClaudeRun["status"]) => status === "starting
 
 /** Sent when something starts a run from outside the card (assigning Claude, an @Claude comment), so the card looks for it soon. */
 export const CLAUDE_RUN_EVENT = "kiki:claude-run";
+/** Sent when Claude attached files to the ticket, so its attachments are read again. */
+export const CLAUDE_FILES_EVENT = "kiki:claude-files";
 export const announceClaudeRun = () => window.dispatchEvent(new Event(CLAUDE_RUN_EVENT));
 
 /** Claude's bot user has this email; nothing else in a person's data marks it. */
@@ -36,6 +39,8 @@ export type ClaudeTurn = {
   run: ClaudeRun;
   trace: TraceRow[];
   answer: string | null;
+  /** The documents this answer delivered, attached to the ticket. */
+  files: ClaudeRunFile[];
   /** When it ended, or the start while it is still going. */
   at: string;
   active: boolean;
@@ -65,6 +70,10 @@ export function runTurns(run: ClaudeRun): ClaudeTurn[] {
     else groups[groups.length - 1]!.push(step);
   }
   const running = isRunActive(run.status);
+  // Files are recorded after the turn that made them ends: each goes to the last turn that had started by then.
+  const starts = [run.createdAt, ...run.steps.filter((step) => step.kind === "user").map((step) => step.createdAt)].map((value) => Date.parse(value));
+  if (starts.length > 1) starts[1] = starts[0]!;
+  const turnOf = (file: ClaudeRunFile) => Math.max(0, starts.findLastIndex((start) => start <= Date.parse(file.createdAt)));
   return groups.flatMap((steps, index) => {
     const last = index === groups.length - 1;
     if (steps.length === 0 && !last) return [];
@@ -76,6 +85,7 @@ export function runTurns(run: ClaudeRun): ClaudeTurn[] {
       run,
       trace: traceOf(answer === null ? steps : steps.slice(0, -1)),
       answer,
+      files: (run.files ?? []).filter((file) => turnOf(file) === index),
       at: active ? run.createdAt : ((last ? run.finishedAt : null) ?? final?.createdAt ?? run.createdAt),
       active,
       last,
@@ -92,6 +102,8 @@ const REPORT_WITHIN_MS = 2 * 60_000;
 export function withoutReports<C extends { content: string; createdAt: string; user: { email: string } }>(comments: C[], turns: ClaudeTurn[]): C[] {
   return comments.filter((comment) => {
     if (!isClaudeBot(comment.user)) return true;
+    // A file that could not be attached is only told in the comment.
+    if (comment.content.includes("I could not attach:")) return true;
     const at = Date.parse(comment.createdAt);
     return !turns.some((turn) => {
       if (turn.active) return false;

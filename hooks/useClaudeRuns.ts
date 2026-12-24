@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/apiClient";
-import { CLAUDE_RUN_EVENT, isRunActive, type ClaudeRun } from "@/lib/claudeAgent";
+import { CLAUDE_FILES_EVENT, CLAUDE_RUN_EVENT, isRunActive, type ClaudeRun } from "@/lib/claudeAgent";
 
 const POLL_MS = 3_000;
 /** After something asks for Claude (a comment, assigning it) the run takes a moment to exist: look for it this long. */
 const WATCH_FOR_MS = 60_000;
+// A run is marked finished a little before its files and pull request are saved: read it again after that.
+const SETTLE_MS = [4_000, 15_000];
 
 /**
  * The ticket's Claude runs, kept fresh while one is going: reading them is what brings a run up to date. `onChange` is called
@@ -46,6 +48,16 @@ export function useClaudeRuns(taskId: string, enabled: boolean, onChange: () => 
     return () => window.removeEventListener(CLAUDE_RUN_EVENT, onAsked);
   }, [enabled]);
 
+  // Kept outside the polling effect: its cleanup is what schedules these.
+  const settling = useRef<number[]>([]);
+  useEffect(() => () => settling.current.forEach((timer) => window.clearTimeout(timer)), [taskId]);
+
+  // New files mean the ticket's attachments changed.
+  const fileCount = runs.reduce((sum, run) => sum + (run.files?.length ?? 0), 0);
+  useEffect(() => {
+    if (fileCount > 0) window.dispatchEvent(new Event(CLAUDE_FILES_EVENT));
+  }, [fileCount]);
+
   const activeId = active?.id ?? null;
   useEffect(() => {
     if (!activeId) return;
@@ -53,6 +65,12 @@ export function useClaudeRuns(taskId: string, enabled: boolean, onChange: () => 
     return () => {
       window.clearInterval(timer);
       notify.current();
+      settling.current = SETTLE_MS.map((delay) =>
+        window.setTimeout(() => {
+          void load();
+          notify.current();
+        }, delay),
+      );
     };
   }, [activeId, load]);
 

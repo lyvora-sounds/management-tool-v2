@@ -51,7 +51,7 @@ const at = (minute: number) => new Date(Date.UTC(2026, 11, 22, 10, minute)).toIS
 const step = (id: string, kind: ClaudeRunStep["kind"], title = id, minute = 0): ClaudeRunStep => ({ id, kind, title, detail: null, isError: false, createdAt: at(minute) });
 const run = (steps: ClaudeRunStep[], over: Partial<ClaudeRun> = {}): ClaudeRun => ({
   id: "r1", taskId: "t1", status: "completed", instruction: "", model: "m", keySource: "organization", budgetCents: 50, costCents: 1, error: null, branch: "KI-1", prUrl: null, prError: null, summary: null,
-  startedBy: { id: "u1", name: "Ana" }, createdAt: at(0), finishedAt: at(9), steps, ...over,
+  startedBy: { id: "u1", name: "Ana" }, createdAt: at(0), finishedAt: at(9), steps, files: [], ...over,
 });
 
 describe("runTurns", () => {
@@ -63,6 +63,13 @@ describe("runTurns", () => {
     expect(turn).toMatchObject({ answer: "All done", active: false, last: true, at: at(9) });
     expect(turn!.trace.map((row) => (row.type === "work" ? [row.call.id, row.result?.id] : row.text))).toEqual(["I will look", ["c1", "r1"]]);
     expect(JSON.stringify(turn!.trace)).not.toContain("prompt");
+  });
+
+  it("puts each file under the answer that made it", () => {
+    const file = (id: string, seconds: number) => ({ id, filename: `${id}.pdf`, sizeBytes: 1, attachmentId: id, createdAt: at(seconds) });
+    const steps = [...first, step("more", "user", "", 5), step("done2", "message", "Updated", 8)];
+    const turns = runTurns(run(steps, { files: [file("a", 3), file("b", 9)] }));
+    expect(turns.map((turn) => turn.files.map((f) => f.id))).toEqual([["a"], ["b"]]);
   });
 
   it("has no answer while it works: the last message is one more step", () => {
