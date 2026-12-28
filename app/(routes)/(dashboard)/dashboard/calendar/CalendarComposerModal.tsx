@@ -40,6 +40,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { apiFetch } from "@/lib/apiClient";
+import { readApiError, resolveTaskErrorMessage } from "@/lib/statusTheme";
 import { CalendarColorSwatches } from "@/components/Shared/CalendarColorSwatches";
 import type { CalendarKind as CalendarFlavor } from "@/lib/availability/types";
 import {
@@ -139,6 +140,7 @@ export function CalendarComposerModal({
   const locale = useLocale();
   const loc = dateLocale(locale);
   const t = useTranslations("calendar");
+  const tTask = useTranslations("task");
   const tAvail = useTranslations("availability");
   const tCommon = useTranslations("common");
 
@@ -462,8 +464,13 @@ export function CalendarComposerModal({
           },
         );
         if (!res.ok) {
-          const body = (await res.json().catch(() => null)) as { message?: string } | null;
-          setError(body?.message || t("composerSaveError"));
+          const body = await readApiError(res);
+          setError(
+            resolveTaskErrorMessage(body, {
+              assigneeRequired: tTask("assigneeRequiredToCreateInProgress"),
+              fallback: t("composerSaveError"),
+            }),
+          );
           return;
         }
         toast.success(t("composerTicketScheduled"));
@@ -497,8 +504,13 @@ export function CalendarComposerModal({
           }),
         });
         if (!res.ok) {
-          const body = (await res.json().catch(() => null)) as { message?: string } | null;
-          setError(body?.message || t("composerSaveError"));
+          const body = await readApiError(res);
+          setError(
+            resolveTaskErrorMessage(body, {
+              assigneeRequired: tTask("assigneeRequiredToCreateInProgress"),
+              fallback: t("composerSaveError"),
+            }),
+          );
           return;
         }
         toast.success(t("composerTaskCreated"));

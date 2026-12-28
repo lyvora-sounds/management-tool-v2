@@ -18,6 +18,11 @@ import {
 } from "@/lib/boardQuarters";
 import { hasMandatoryTimeline, resolveEoqDeadline } from "@/lib/calendar/eoq";
 import type { CalendarCreateTaskBody, DeadlineKind } from "@/lib/calendar/stubs";
+import {
+  isInProgressList,
+  readApiError,
+  resolveTaskErrorMessage,
+} from "@/lib/statusTheme";
 
 function viewerTimeZone(): string {
   try {
@@ -37,6 +42,9 @@ export function CreateTaskForm({ listId, boardQuarters = [], defaultEpic = null 
   const [eoqQuarter, setEoqQuarter] = useState("");
   const [loading, setLoading] = useState(false);
   const addTask = useBoardStore((s) => s.addTask);
+  const listTitle = useBoardStore(
+    (s) => s.lists.find((l) => l.id === listId)?.title,
+  );
   const inputRef = useRef<HTMLInputElement>(null);
   const quarterRanges = toQuarterRanges(boardQuarters);
 
@@ -55,6 +63,11 @@ export function CreateTaskForm({ listId, boardQuarters = [], defaultEpic = null 
 
   const handleSubmit = async () => {
     if (!title.trim()) return;
+
+    if (isInProgressList(listTitle)) {
+      toast.error(t("assigneeRequiredToCreateInProgress"));
+      return;
+    }
 
     const plannedDue =
       deadlineKind === "date" && dueDate
@@ -100,8 +113,13 @@ export function CreateTaskForm({ listId, boardQuarters = [], defaultEpic = null 
       });
 
       if (!res.ok) {
-        const err = (await res.json().catch(() => null)) as { message?: string } | null;
-        toast.error(err?.message || t("createError"));
+        const err = await readApiError(res);
+        toast.error(
+          resolveTaskErrorMessage(err, {
+            assigneeRequired: t("assigneeRequiredToCreateInProgress"),
+            fallback: t("createError"),
+          }),
+        );
         return;
       }
 

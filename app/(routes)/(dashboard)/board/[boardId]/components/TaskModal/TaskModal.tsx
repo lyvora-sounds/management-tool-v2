@@ -113,7 +113,14 @@ import { toggleTaskItem } from "@/lib/taskListHtml";
 import { formatTicketKey } from "@/lib/ticketLinks";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { getStatusTheme, isDoneList, targetListForCompletion } from "@/lib/statusTheme";
+import {
+  getStatusTheme,
+  isDoneList,
+  readApiError,
+  requiresAssigneeForList,
+  resolveTaskErrorMessage,
+  targetListForCompletion,
+} from "@/lib/statusTheme";
 import { useBoardAccess } from "../BoardAccess";
 import {
   assignmentMismatch,
@@ -520,19 +527,41 @@ export function TaskModal({
     const targetList = lists.find((l) => l.id === targetListId);
     if (!targetList) return;
 
+    const effectiveAssigneeId = assignee?.id ?? currentTask.assigneeId ?? null;
+    if (requiresAssigneeForList(targetList.title, effectiveAssigneeId)) {
+      toast.error(t("assigneeRequiredForInProgress"));
+      return;
+    }
+
+    const prevListId = currentListId;
+    const prevListTitle = currentListTitle;
+    const prevCompleted = completed;
+    const prevList = lists.find((l) => l.id === prevListId);
+    const prevIndex = prevList?.tasks.findIndex((item) => item.id === currentTask.id) ?? 0;
+
     const isDone = isDoneList(targetList.title);
     moveTask(
       currentTask.id,
-      currentListId,
+      prevListId,
       targetListId,
       targetList.tasks.length,
     );
     setCurrentListId(targetListId);
     setCurrentListTitle(targetList.title);
-    if (isDone !== completed) {
+    if (isDone !== prevCompleted) {
       setCompleted(isDone);
       updateTask(targetListId, currentTask.id, { completed: isDone });
     }
+
+    const revert = () => {
+      moveTask(currentTask.id, targetListId, prevListId, Math.max(0, prevIndex));
+      setCurrentListId(prevListId);
+      setCurrentListTitle(prevListTitle);
+      if (isDone !== prevCompleted) {
+        setCompleted(prevCompleted);
+        updateTask(prevListId, currentTask.id, { completed: prevCompleted });
+      }
+    };
 
     try {
       const res = await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
@@ -543,9 +572,17 @@ export function TaskModal({
       if (res.ok) {
         toast.success(t("movedTo", { title: targetList.title }));
       } else {
-        toast.error(t("moveError"));
+        const errBody = await readApiError(res);
+        revert();
+        toast.error(
+          resolveTaskErrorMessage(errBody, {
+            assigneeRequired: t("assigneeRequiredForInProgress"),
+            fallback: t("moveError"),
+          }),
+        );
       }
     } catch {
+      revert();
       toast.error(t("moveError"));
     }
   };
@@ -703,9 +740,21 @@ export function TaskModal({
     const targetList = targetListForCompletion(lists, currentListId, next);
 
     if (targetList) {
+      const effectiveAssigneeId = assignee?.id ?? currentTask.assigneeId ?? null;
+      if (requiresAssigneeForList(targetList.title, effectiveAssigneeId)) {
+        toast.error(t("assigneeRequiredForInProgress"));
+        return;
+      }
+
+      const prevListId = currentListId;
+      const prevListTitle = currentListTitle;
+      const prevCompleted = completed;
+      const prevList = lists.find((l) => l.id === prevListId);
+      const prevIndex = prevList?.tasks.findIndex((item) => item.id === currentTask.id) ?? 0;
+
       moveTask(
         currentTask.id,
-        currentListId,
+        prevListId,
         targetList.id,
         targetList.tasks.length,
       );
@@ -724,6 +773,19 @@ export function TaskModal({
           next
             ? t("completedAndMoved", { title: targetList.title })
             : t("reopenedAndMoved", { title: targetList.title }),
+        );
+      } else {
+        const errBody = await readApiError(res);
+        moveTask(currentTask.id, targetList.id, prevListId, Math.max(0, prevIndex));
+        setCurrentListId(prevListId);
+        setCurrentListTitle(prevListTitle);
+        setCompleted(prevCompleted);
+        updateTask(prevListId, currentTask.id, { completed: prevCompleted });
+        toast.error(
+          resolveTaskErrorMessage(errBody, {
+            assigneeRequired: t("assigneeRequiredForInProgress"),
+            fallback: t("moveError"),
+          }),
         );
       }
     } else {
@@ -1231,6 +1293,7 @@ export function TaskModal({
                       <TaskAssignee
                         taskId={currentTask.id}
                         boardId={boardId}
+                        listTitle={currentListTitle}
                         boardUsers={boardUsers}
                         assignee={assignee}
                         canManage={canManage}

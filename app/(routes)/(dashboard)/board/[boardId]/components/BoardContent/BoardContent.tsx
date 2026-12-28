@@ -45,9 +45,15 @@ import { DEFAULT_FILTERS } from "./BoardContent.constants";
 import { taskMatchesFilters } from "./taskMatchesFilters";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { apiFetch } from "@/lib/apiClient";
 import { boardTaskHref } from "@/lib/boardTaskUrl";
 import type { BoardQuarterDto } from "@/lib/boardQuarters";
+import {
+  readApiError,
+  requiresAssigneeForList,
+  resolveTaskErrorMessage,
+} from "@/lib/statusTheme";
 
 /**
  * The board's Kiki menu (in the header, outside this provider) asks for dependencies by event: show the roadmap,
@@ -81,6 +87,7 @@ export function BoardContent({
   memberCanAssign,
 }: BoardContentProps) {
   const t = useTranslations("board");
+  const tTask = useTranslations("task");
   useBoardPolling();
   useBoardLocalFirst({ boardId, initialLists });
 
@@ -99,6 +106,7 @@ export function BoardContent({
   const [activeTask, setActiveTask] = useState<TaskModel | null>(null);
   const [activeList, setActiveList] = useState<ListWithTasks | null>(null);
   const [dragOriginListId, setDragOriginListId] = useState<string | null>(null);
+  const dragStartListsRef = useRef<ListWithTasks[] | null>(null);
   const [filters, setFilters] = useState<BoardFiltersState>(DEFAULT_FILTERS);
   const [view, setView] = useState<"kanban" | "list" | "roadmap" | "observability">("kanban");
   const [epics, setEpics] = useState<{ id: string; title: string; color: string }[]>([]);
@@ -206,6 +214,7 @@ export function BoardContent({
     } else if (type === "task") {
       const task = active.data.current?.task as TaskWithLabels;
       const listId = active.data.current?.listId as string;
+      dragStartListsRef.current = useBoardStore.getState().lists;
       setActiveTask(task ?? null);
       setDragOriginListId(listId);
     }
@@ -247,6 +256,12 @@ export function BoardContent({
     const taskIndex = sourceList.tasks.findIndex((t) => t.id === activeId);
     if (taskIndex === -1) return;
 
+    const draggedTask = sourceList.tasks[taskIndex];
+    const draggedAssigneeId = draggedTask.assigneeId ?? draggedTask.assignee?.id ?? null;
+    if (requiresAssigneeForList(targetList.title, draggedAssigneeId)) {
+      return;
+    }
+
     let newIndex = targetList.tasks.length;
     if (overType === "task") {
       const overIndex = targetList.tasks.findIndex((t) => t.id === overId);
@@ -264,10 +279,15 @@ export function BoardContent({
     if (!canEdit) return;
     const { active, over } = event;
     const fromListId = dragOriginListId;
+    const previousLists = dragStartListsRef.current;
+    dragStartListsRef.current = null;
     setActiveTask(null);
     setActiveList(null);
     setDragOriginListId(null);
-    if (!over) return;
+    if (!over) {
+      if (previousLists) setLists(previousLists);
+      return;
+    }
 
     const activeType = active.data.current?.type;
 
@@ -297,6 +317,30 @@ export function BoardContent({
     if (activeType === "task") {
       const activeId = active.id as string;
       const currentListId = active.data.current?.listId as string;
+      const overType = over.data.current?.type;
+      const intendedListId =
+        overType === "list"
+          ? (over.id as string)
+          : overType === "task"
+            ? (over.data.current?.listId as string)
+            : currentListId;
+
+      const storeListsBeforeDrop = useBoardStore.getState().lists;
+      const intendedTargetList = storeListsBeforeDrop.find((l) => l.id === intendedListId);
+      const currentTask = storeListsBeforeDrop
+        .flatMap((l) => l.tasks)
+        .find((task) => task.id === activeId);
+      const taskAssigneeId = currentTask?.assigneeId ?? currentTask?.assignee?.id ?? null;
+
+      if (
+        intendedTargetList &&
+        intendedListId !== fromListId &&
+        requiresAssigneeForList(intendedTargetList.title, taskAssigneeId)
+      ) {
+        if (previousLists) setLists(previousLists);
+        toast.error(tTask("assigneeRequiredForInProgress"));
+        return;
+      }
 
       // Dropped on another card of its own list: put it in that card's place.
       if (over.data.current?.type === "task" && over.id !== activeId && over.data.current?.listId === currentListId) {
@@ -324,14 +368,27 @@ export function BoardContent({
         fromListId,
         toListId: currentListId,
       };
-      if (isLocalFirstEnabled()) {
-        await enqueueAndSend({ method: "PATCH", path: "/api/tasks/updateOrder", body: orderPayload });
-      } else {
-        await apiFetch("/api/tasks/updateOrder", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(orderPayload),
-        });
+      try {
+        const res = isLocalFirstEnabled()
+          ? await enqueueAndSend({ method: "PATCH", path: "/api/tasks/updateOrder", body: orderPayload })
+          : await apiFetch("/api/tasks/updateOrder", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(orderPayload),
+            });
+        if (res && !res.ok) {
+          const errBody = await readApiError(res);
+          if (previousLists) setLists(previousLists);
+          toast.error(
+            resolveTaskErrorMessage(errBody, {
+              assigneeRequired: tTask("assigneeRequiredForInProgress"),
+              fallback: tTask("moveError"),
+            }),
+          );
+        }
+      } catch {
+        if (previousLists) setLists(previousLists);
+        toast.error(tTask("moveError"));
       }
     }
   };

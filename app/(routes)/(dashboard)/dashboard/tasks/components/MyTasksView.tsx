@@ -31,7 +31,12 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { isDoneList } from "@/lib/statusTheme";
+import {
+  isDoneList,
+  readApiError,
+  requiresAssigneeForList,
+  resolveTaskErrorMessage,
+} from "@/lib/statusTheme";
 import { DashboardTaskRow } from "../../components/DashboardTaskRow/DashboardTaskRow";
 import { apiFetch } from "@/lib/apiClient";
 import { PriorityBadge } from "@/components/Shared/PriorityBadge/PriorityBadge";
@@ -107,6 +112,7 @@ export function MyTasksView({ initialTasks, initialNextCursor, initialCounts, us
   const tPriority = useTranslations("priority");
   const tFilters = useTranslations("filters");
   const tDash = useTranslations("dashboard");
+  const tTask = useTranslations("task");
   const router = useRouter();
   const [tasks, setTasks] = useState<TaskItem[]>(initialTasks);
   const [nextCursor, setNextCursor] = useState<string | null>(initialNextCursor);
@@ -210,6 +216,11 @@ export function MyTasksView({ initialTasks, initialNextCursor, initialCounts, us
       ?.list?.find((l) => l.id === targetListId)?.title;
     if (!nextTitle || targetListId === task.list.id) return;
 
+    if (requiresAssigneeForList(nextTitle, task.assigneeId ?? null)) {
+      toast.error(tTask("assigneeRequiredForInProgress"));
+      return;
+    }
+
     const done = isDoneList(nextTitle);
     const prevTask = { ...task };
 
@@ -230,6 +241,14 @@ export function MyTasksView({ initialTasks, initialNextCursor, initialCounts, us
       ),
     );
 
+    const revert = () => {
+      setTasks((prev) => prev.map((item) => (item.id === task.id ? prevTask : item)));
+      if (done !== task.completed) {
+        const step = done ? -1 : 1;
+        setCounts((c) => ({ ...c, completed: c.completed + step, pending: c.pending - step }));
+      }
+    };
+
     setUpdatingTaskId(task.id);
     try {
       const res = await apiFetch(`/api/tasks/updateTask/${task.id}`, {
@@ -237,18 +256,24 @@ export function MyTasksView({ initialTasks, initialNextCursor, initialCounts, us
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ listId: targetListId }),
       });
-      if (!res.ok) throw new Error("Failed to update status");
+      if (!res.ok) {
+        const errBody = await readApiError(res);
+        revert();
+        toast.error(
+          resolveTaskErrorMessage(errBody, {
+            assigneeRequired: tTask("assigneeRequiredForInProgress"),
+            fallback: tDash("statusUpdateError"),
+          }),
+        );
+        return;
+      }
       const updated = await res.json();
       setTasks((prev) =>
         prev.map((item) => (item.id === task.id ? { ...item, ...updated } : item)),
       );
       toast.success(tDash("statusChanged", { title: nextTitle }));
     } catch {
-      setTasks((prev) => prev.map((item) => (item.id === task.id ? prevTask : item)));
-      if (done !== task.completed) {
-        const step = done ? -1 : 1;
-        setCounts((c) => ({ ...c, completed: c.completed + step, pending: c.pending - step }));
-      }
+      revert();
       toast.error(tDash("statusUpdateError"));
     } finally {
       setUpdatingTaskId(null);

@@ -18,6 +18,11 @@ import { toast } from "sonner";
 import { announceClaudeRun, isClaudeBot } from "@/lib/claudeAgent";
 import { ClaudeLogo } from "@/components/Shared/ClaudeLogo";
 import { useClaudeAvailability } from "@/hooks/useClaudeAvailability";
+import {
+  isInProgressList,
+  readApiError,
+  resolveTaskErrorMessage,
+} from "@/lib/statusTheme";
 
 function getInitials(name: string | null, email: string) {
   if (name)
@@ -33,6 +38,7 @@ function getInitials(name: string | null, email: string) {
 export function TaskAssignee({
   taskId,
   boardId,
+  listTitle,
   boardUsers,
   assignee,
   canManage,
@@ -50,24 +56,47 @@ export function TaskAssignee({
   const selectUser = async (user: BoardUser | null) => {
     // If clicked the already assigned user, unassign
     const nextUser = assignee?.id === user?.id ? null : user;
+    if (!nextUser && isInProgressList(listTitle)) {
+      setOpen(false);
+      toast.error(t("assigneeRequiredToClear"));
+      return;
+    }
+
     const previous = assignee ?? null;
     onAssigneeChange(nextUser);
     setOpen(false);
 
-    const response = await apiFetch(`/api/tasks/${taskId}/assignee`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ assigneeId: nextUser ? nextUser.id : null }),
-    });
-    if (isClaudeBot(nextUser)) {
-      if (response.ok) {
-        announceClaudeRun();
-      } else {
-        // The API says why Claude cannot work here (agent off, no key, no repository): put the previous assignee back.
+    try {
+      const response = await apiFetch(`/api/tasks/${taskId}/assignee`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ assigneeId: nextUser ? nextUser.id : null }),
+      });
+      if (!response.ok) {
         onAssigneeChange(previous);
-        const data = (await response.json().catch(() => null)) as { message?: unknown } | null;
-        toast.error(typeof data?.message === "string" ? data.message : tClaude("assignError"));
+        const errBody = await readApiError(response);
+        toast.error(
+          resolveTaskErrorMessage(errBody, {
+            assigneeRequired: !nextUser
+              ? t("assigneeRequiredToClear")
+              : t("assigneeRequiredForInProgress"),
+            fallback: isClaudeBot(nextUser)
+              ? tClaude("assignError")
+              : t("assigneeUpdateError"),
+          }),
+        );
+        return;
       }
+      if (isClaudeBot(nextUser)) {
+        announceClaudeRun();
+      }
+    } catch {
+      onAssigneeChange(previous);
+      toast.error(
+        isClaudeBot(nextUser)
+          ? tClaude("assignError")
+          : t("assigneeUpdateError"),
+      );
     }
   };
 

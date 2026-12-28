@@ -48,6 +48,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { apiFetch } from "@/lib/apiClient";
+import { readApiError, resolveTaskErrorMessage } from "@/lib/statusTheme";
 import { dateLocale } from "@/i18n/routing";
 import { calendarNavShortcutFor } from "@/lib/shortcuts";
 import { useShortcutsEnabled } from "@/lib/useShortcutsEnabled";
@@ -207,6 +208,7 @@ export default function CalendarPage() {
   const locale = useLocale();
   const loc = dateLocale(locale);
   const t = useTranslations("calendar");
+  const tTask = useTranslations("task");
   const tCommon = useTranslations("common");
   const tWeekdays = useTranslations("weekdays");
   const tMonths = useTranslations("months");
@@ -681,6 +683,16 @@ export default function CalendarPage() {
       ),
     );
 
+    const revert = () => {
+      setItems((curr) =>
+        curr.map((entry) =>
+          entry.kind === "tickets" && entry.id === item.id
+            ? { ...entry, list: prevList, completed: prevCompleted }
+            : entry,
+        ),
+      );
+    };
+
     try {
       const res = await apiFetch(`/api/tasks/updateTask/${encodeURIComponent(item.id)}`, {
         method: "PATCH",
@@ -688,7 +700,15 @@ export default function CalendarPage() {
         body: JSON.stringify({ listId: nextListId }),
       });
       if (!res.ok) {
-        throw new Error("status_update_failed");
+        const errBody = await readApiError(res);
+        revert();
+        toast.error(
+          resolveTaskErrorMessage(errBody, {
+            assigneeRequired: tTask("assigneeRequiredForInProgress"),
+            fallback: t("ticketStatusError"),
+          }),
+        );
+        return;
       }
       const updated = (await res.json().catch(() => null)) as {
         completed?: boolean;
@@ -713,13 +733,7 @@ export default function CalendarPage() {
         ),
       );
     } catch {
-      setItems((curr) =>
-        curr.map((entry) =>
-          entry.kind === "tickets" && entry.id === item.id
-            ? { ...entry, list: prevList, completed: prevCompleted }
-            : entry,
-        ),
-      );
+      revert();
       toast.error(t("ticketStatusError"));
     }
   };
