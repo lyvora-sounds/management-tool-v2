@@ -85,7 +85,10 @@ export function ListHeader({ listId, title, taskCount }: ListHeaderProps) {
           onChange={(e) => setValue(e.target.value)}
           onBlur={save}
           onKeyDown={(e) => {
-            if (e.key === "Enter") save();
+            if (e.key === "Enter") {
+              if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+              save();
+            }
             if (e.key === "Escape") cancelEditing();
           }}
           disabled={loading}

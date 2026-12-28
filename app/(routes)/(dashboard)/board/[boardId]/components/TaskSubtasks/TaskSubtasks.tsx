@@ -168,7 +168,10 @@ export function TaskSubtasks({ taskId, listId }: TaskSubtasksProps) {
                 onChange={(e) => setEditingTitle(e.target.value)}
                 onBlur={() => saveEdit(subtask.id)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") saveEdit(subtask.id);
+                  if (e.key === "Enter") {
+                    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                    saveEdit(subtask.id);
+                  }
                   if (e.key === "Escape") setEditingId(null);
                 }}
                 className="flex-1 text-sm bg-transparent outline-none border-b border-border focus-visible:border-ring"
@@ -205,7 +208,10 @@ export function TaskSubtasks({ taskId, listId }: TaskSubtasksProps) {
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") addSubtask();
+                if (e.key === "Enter") {
+                  if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                  addSubtask();
+                }
                 if (e.key === "Escape") {
                   setAdding(false);
                   setNewTitle("");

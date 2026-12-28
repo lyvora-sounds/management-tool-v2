@@ -88,7 +88,7 @@ function Avatar({ name, agent, kiki = true, claude = false }: { name: string; ag
 function CommentText({ content, handles }: { content: string; handles: string[] }) {
   const pattern = useMemo(() => {
     if (!handles.length) return null;
-    const ordered = [...handles].sort((a, b) => b.length - a.length).map(escapeRegExp);
+    const ordered = handles.toSorted((a, b) => b.length - a.length).map(escapeRegExp);
     return new RegExp(`(^|[\\s(])(@(?:${ordered.join("|")}))(?![\\p{L}\\p{N}_])`, "giu");
   }, [handles]);
   if (!pattern) return <>{content}</>;

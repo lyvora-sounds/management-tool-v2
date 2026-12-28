@@ -13,7 +13,7 @@ const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function findMentionedUserIds(content: string, users: Mentionable[]): string[] {
   const found = new Set<string>();
   let rest = content;
-  const ordered = [...users].sort((a, b) => mentionHandle(b).length - mentionHandle(a).length);
+  const ordered = users.toSorted((a, b) => mentionHandle(b).length - mentionHandle(a).length);
   for (const user of ordered) {
     const pattern = new RegExp(`(^|[\\s(])@${escape(mentionHandle(user))}(?![\\p{L}\\p{N}_])`, "iu");
     if (pattern.test(rest)) {

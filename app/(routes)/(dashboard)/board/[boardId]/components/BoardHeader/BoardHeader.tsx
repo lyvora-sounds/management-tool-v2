@@ -234,7 +234,10 @@ export function BoardHeader({ boardId, title, isOwner, canManage, canEdit, initi
             onChange={(e) => setValue(e.target.value)}
             onBlur={save}
             onKeyDown={(e) => {
-              if (e.key === "Enter") save();
+              if (e.key === "Enter") {
+                if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                save();
+              }
               if (e.key === "Escape") cancelEditing();
             }}
             disabled={loading}
@@ -261,7 +264,10 @@ export function BoardHeader({ boardId, title, isOwner, canManage, canEdit, initi
             onChange={(event) => setKeyValue(event.target.value.toUpperCase())}
             onBlur={saveKey}
             onKeyDown={(event) => {
-              if (event.key === "Enter") event.currentTarget.blur();
+              if (event.key === "Enter") {
+                if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+                event.currentTarget.blur();
+              }
               if (event.key === "Escape") setKeyValue(savedKey);
             }}
             className="h-7 w-12 shrink-0 px-1.5 text-center font-mono text-xs uppercase"

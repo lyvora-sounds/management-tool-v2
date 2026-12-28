@@ -160,7 +160,10 @@ function SliderNumericControl({
               scheduleHideSlider();
             }}
             onKeyDown={(e) => {
-              if (e.key === "Enter") e.currentTarget.blur();
+              if (e.key === "Enter") {
+                if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                e.currentTarget.blur();
+              }
             }}
             className="w-24 rounded bg-transparent px-1 py-0.5 text-right text-base font-semibold tabular-nums text-foreground hover:bg-muted/50 focus:bg-background focus:outline-none focus:ring-2 focus:ring-ring"
           />

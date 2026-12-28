@@ -114,7 +114,7 @@ export function nextListAfterMerge<T extends { id: string; order: number; title:
   lists: T[],
   currentListId: string,
 ): { listId: string | null; complete: boolean } {
-  const ordered = [...lists].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+  const ordered = lists.toSorted((a, b) => a.order - b.order || a.id.localeCompare(b.id));
   const index = ordered.findIndex((list) => list.id === currentListId);
   if (index < 0) return { listId: null, complete: false };
   const next = ordered[index + 1];
