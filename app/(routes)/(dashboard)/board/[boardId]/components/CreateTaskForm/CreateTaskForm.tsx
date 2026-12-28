@@ -170,7 +170,10 @@ export function CreateTaskForm({ listId, boardQuarters = [], defaultEpic = null 
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === "Enter") void handleSubmit();
+          if (e.key === "Enter") {
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+            void handleSubmit();
+          }
           if (e.key === "Escape") handleClose();
         }}
         className="text-sm"

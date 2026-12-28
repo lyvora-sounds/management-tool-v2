@@ -177,7 +177,7 @@ export function BoardContent({
   }, [lists]);
 
   const availableQuarters = useMemo(
-    () => [...boardQuarters.map((q) => q.key)].sort(),
+    () => boardQuarters.map((q) => q.key).toSorted(),
     [boardQuarters],
   );
 

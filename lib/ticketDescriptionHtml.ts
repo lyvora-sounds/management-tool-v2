@@ -207,7 +207,7 @@ export function sanitizeTicketHtml(html: string): string {
         if (tag === "input") {
           const attrs = parseAttributes(rawAttrs);
           if ((attrs.type ?? "").toLowerCase() === "checkbox") {
-            const task = [...items].reverse().find((item) => item.task);
+            const task = items.findLast((item) => item.task);
             result += `<input type="checkbox"${task?.checked ? " checked" : ""} />`;
           }
           continue;

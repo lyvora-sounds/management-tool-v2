@@ -171,7 +171,10 @@ export function BoardCard({ board, favorite, isPrivate, onToggleFavorite, onDele
               onChange={(e) => setRenameValue(e.target.value)}
               onBlur={saveRename}
               onKeyDown={(e) => {
-                if (e.key === "Enter") saveRename();
+                if (e.key === "Enter") {
+                  if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                  saveRename();
+                }
                 if (e.key === "Escape") { setRenameValue(currentTitle); setIsRenaming(false); }
               }}
               onClick={(e) => e.preventDefault()}
