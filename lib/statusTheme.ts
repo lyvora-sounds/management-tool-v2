@@ -30,6 +30,38 @@ export function requiresAssigneeForList(
   return isInProgressList(listTitle) && !assigneeId;
 }
 
+export function shouldBlockDragOverList(params: {
+  targetListId: string;
+  targetListTitle: string | null | undefined;
+  dragOriginListId: string | null;
+  assigneeId: string | null | undefined;
+}): boolean {
+  if (params.targetListId === params.dragOriginListId) return false;
+  return requiresAssigneeForList(params.targetListTitle, params.assigneeId);
+}
+
+export function resolveDragEndGuard(params: {
+  fromListId: string | null;
+  currentListId: string;
+  intendedListId: string;
+  intendedListTitle: string | null | undefined;
+  assigneeId: string | null | undefined;
+}): "allow" | "restore-origin" | "block-assignee-required" {
+  if (
+    params.intendedListId === params.fromListId &&
+    params.currentListId !== params.fromListId
+  ) {
+    return "restore-origin";
+  }
+  if (
+    params.intendedListId !== params.fromListId &&
+    requiresAssigneeForList(params.intendedListTitle, params.assigneeId)
+  ) {
+    return "block-assignee-required";
+  }
+  return "allow";
+}
+
 export type ApiErrorPayload = {
   error?: unknown;
   message?: unknown;

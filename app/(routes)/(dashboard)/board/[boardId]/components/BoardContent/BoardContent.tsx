@@ -51,8 +51,9 @@ import { boardTaskHref } from "@/lib/boardTaskUrl";
 import type { BoardQuarterDto } from "@/lib/boardQuarters";
 import {
   readApiError,
-  requiresAssigneeForList,
+  resolveDragEndGuard,
   resolveTaskErrorMessage,
+  shouldBlockDragOverList,
 } from "@/lib/statusTheme";
 
 /**
@@ -258,7 +259,14 @@ export function BoardContent({
 
     const draggedTask = sourceList.tasks[taskIndex];
     const draggedAssigneeId = draggedTask.assigneeId ?? draggedTask.assignee?.id ?? null;
-    if (requiresAssigneeForList(targetList.title, draggedAssigneeId)) {
+    if (
+      shouldBlockDragOverList({
+        targetListId,
+        targetListTitle: targetList.title,
+        dragOriginListId,
+        assigneeId: draggedAssigneeId,
+      })
+    ) {
       return;
     }
 
@@ -332,11 +340,20 @@ export function BoardContent({
         .find((task) => task.id === activeId);
       const taskAssigneeId = currentTask?.assigneeId ?? currentTask?.assignee?.id ?? null;
 
-      if (
-        intendedTargetList &&
-        intendedListId !== fromListId &&
-        requiresAssigneeForList(intendedTargetList.title, taskAssigneeId)
-      ) {
+      const dragEndDecision = resolveDragEndGuard({
+        fromListId,
+        currentListId,
+        intendedListId,
+        intendedListTitle: intendedTargetList?.title,
+        assigneeId: taskAssigneeId,
+      });
+
+      if (dragEndDecision === "restore-origin") {
+        if (previousLists) setLists(previousLists);
+        return;
+      }
+
+      if (dragEndDecision === "block-assignee-required") {
         if (previousLists) setLists(previousLists);
         toast.error(tTask("assigneeRequiredForInProgress"));
         return;

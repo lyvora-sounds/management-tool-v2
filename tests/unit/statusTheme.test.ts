@@ -6,7 +6,9 @@ import {
   isInProgressList,
   readApiError,
   requiresAssigneeForList,
+  resolveDragEndGuard,
   resolveTaskErrorMessage,
+  shouldBlockDragOverList,
 } from "@/lib/statusTheme";
 
 describe("isInProgressList", () => {
@@ -126,5 +128,63 @@ describe("API error handling for assignee-required rejections", () => {
 
     const badJson = new Response("Internal Server Error", { status: 500 });
     expect(await readApiError(badJson)).toBeNull();
+  });
+});
+
+describe("drag-and-drop origin return and guard regression", () => {
+  it("allows dragging an already-unassigned ticket originating in In progress back over In progress", () => {
+    expect(
+      shouldBlockDragOverList({
+        targetListId: "list-in-progress",
+        targetListTitle: "In progress",
+        dragOriginListId: "list-in-progress",
+        assigneeId: null,
+      }),
+    ).toBe(false);
+
+    expect(
+      shouldBlockDragOverList({
+        targetListId: "list-in-progress",
+        targetListTitle: "In progress",
+        dragOriginListId: "list-todo",
+        assigneeId: null,
+      }),
+    ).toBe(true);
+  });
+
+  it("restores origin lists on drag end when dropped back onto origin after hovering another column", () => {
+    expect(
+      resolveDragEndGuard({
+        fromListId: "list-in-progress",
+        currentListId: "list-todo",
+        intendedListId: "list-in-progress",
+        intendedListTitle: "In progress",
+        assigneeId: null,
+      }),
+    ).toBe("restore-origin");
+  });
+
+  it("blocks dropping an unassigned ticket from another column onto In progress", () => {
+    expect(
+      resolveDragEndGuard({
+        fromListId: "list-todo",
+        currentListId: "list-todo",
+        intendedListId: "list-in-progress",
+        intendedListTitle: "In progress",
+        assigneeId: null,
+      }),
+    ).toBe("block-assignee-required");
+  });
+
+  it("allows dropping an assigned ticket onto In progress", () => {
+    expect(
+      resolveDragEndGuard({
+        fromListId: "list-todo",
+        currentListId: "list-in-progress",
+        intendedListId: "list-in-progress",
+        intendedListTitle: "In progress",
+        assigneeId: "user_1",
+      }),
+    ).toBe("allow");
   });
 });
