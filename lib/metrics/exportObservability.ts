@@ -24,7 +24,11 @@ export function exportBody(kind: "csv" | "bundle", filters: ObservabilityFilters
   const transitions =
     filters.section === "audit"
       ? transitionFilters(filters, window)
-      : { ...(window.startDate ? { startDate: window.startDate } : {}), ...(window.endDate ? { endDate: window.endDate } : {}) };
+      : {
+          ...(window.startDate ? { startDate: window.startDate } : {}),
+          ...(window.endDate ? { endDate: window.endDate } : {}),
+          ...(filters.epicId ? { epicId: filters.epicId } : {}),
+        };
   return { format: "csv", dataset: "transitions", ...transitions };
 }
 
@@ -34,6 +38,16 @@ export function requestObservabilityExport(boardId: string, body: ReturnType<typ
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal },
     apiFetch,
   );
+}
+
+export type ManifestDataset = keyof ExportManifest["filters"];
+
+/** The filters the manifest says were applied to each exported dataset. */
+export function manifestFilters(manifest: Pick<ExportManifest, "filters">) {
+  return (["transitions", "auditLogs", "metrics"] as const).flatMap((dataset) => {
+    const applied = manifest.filters[dataset];
+    return applied ? [{ dataset, filters: Object.entries(applied) }] : [];
+  });
 }
 
 export function manifestFilename(filename: string): string {

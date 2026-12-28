@@ -7,6 +7,7 @@ import { useBoardLocalFirst } from "@/hooks/use-board-local-first";
 import { Progress } from "@/components/ui/progress";
 import { enqueueAndSend } from "@/lib/local-first/outbox";
 import { isLocalFirstEnabled } from "@/lib/local-first/flags";
+import { sendTaskOrder, taskOrderPayload } from "@/lib/taskOrder";
 import {
   DndContext,
   DragEndEvent,
@@ -391,28 +392,10 @@ export function BoardContent({
       const targetList = latestLists.find((l) => l.id === currentListId);
       if (!targetList) return;
 
-      const taskUpdates = latestLists.flatMap((list) =>
-        list.tasks.map((task, i) => ({
-          id: task.id,
-          order: i,
-          listId: list.id,
-        })),
-      );
-
-      const orderPayload = {
-        items: taskUpdates,
-        movedTaskId: activeId,
-        fromListId,
-        toListId: currentListId,
-      };
+      const orderPayload = taskOrderPayload(latestLists, activeId, fromListId, currentListId);
+      if (!orderPayload) return;
       try {
-        const res = isLocalFirstEnabled()
-          ? await enqueueAndSend({ method: "PATCH", path: "/api/tasks/updateOrder", body: orderPayload })
-          : await apiFetch("/api/tasks/updateOrder", {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(orderPayload),
-            });
+        const res = await sendTaskOrder(orderPayload);
         if (res && !res.ok) {
           const errBody = await readApiError(res);
           if (previousLists) setLists(previousLists);

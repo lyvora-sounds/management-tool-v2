@@ -25,6 +25,7 @@ import {
 } from "@/lib/metrics/observabilityDashboard";
 import type { StateTransitionHistoryEntry, TransitionHistoryPage } from "@/lib/metrics/storyPoints";
 import type { AuditCatalogEntry, AuditHistoryPage, AuditSeverity, SecurityAuditLogRecord } from "@/lib/securityAudit";
+import { LIST_STAGES, type ListStage } from "@/lib/statusTheme";
 import { cn } from "@/lib/utils";
 import { Empty, LoadFailure, PANEL, PanelTitle, Segmented, SELECT, TableSkeleton, TicketLink, useObservabilityFormat } from "./ObservabilityParts";
 import { useResource, type useHistory } from "./useObservabilityData";
@@ -144,7 +145,7 @@ function Pager<P extends object, R extends { id: string }>({ history }: { histor
   return (
     <div className="mt-3 flex flex-col items-center gap-2 text-xs text-muted-foreground">
       <span>{t("showingCount", { shown: history.rows.length, total: tabCount({ total: history.total, hasMore: history.hasMore, loaded: history.rows.length }) })}</span>
-      {typeof history.more === "object" && <LoadFailure error={history.more} onRetry={history.loadMore} />}
+      {typeof history.more === "object" && <LoadFailure error={history.more} onRetry={history.loadMore} filtered />}
       {history.hasMore && typeof history.more !== "object" && (
         <Button variant="outline" size="sm" className="text-xs" disabled={history.more === "loading" || history.loading} onClick={history.loadMore} data-testid="load-more">
           {history.more === "loading" ? t("loadingMore") : t("loadMore")}
@@ -158,7 +159,7 @@ function HistoryBody<P extends object, R extends { id: string }>({ history, empt
   if (history.loading && history.loadedAt === null) return <TableSkeleton />;
   return (
     <div aria-busy={history.loading} className={cn("flex flex-col gap-2 transition-opacity", history.loading && "opacity-60")}>
-      {history.error && <LoadFailure error={history.error} onRetry={history.retry} />}
+      {history.error && <LoadFailure error={history.error} onRetry={history.retry} filtered />}
       {history.rows.length === 0 ? !history.error && <Empty>{empty}</Empty> : <div className="overflow-x-auto">{children}</div>}
       <Pager history={history} />
     </div>
@@ -194,6 +195,12 @@ export function AuditSection({
   const catalog = useResource<{ events: AuditCatalogEntry[] }>(tab === "security" ? "/api/audit-events" : null);
   const toggle = (id: string) => setExpanded((prev) => (prev === id ? null : id));
   const source = (value: StateTransitionHistoryEntry["source"]) => (value ? t(`source_${value}`) : "—");
+  const diffValue = (action: string, key: string, value: string | null) => {
+    if (value === null) return "—";
+    if (action !== "LIST_STAGE_CHANGED" || (key !== "stage" && key !== "effectiveStage")) return value;
+    if (key === "stage" && value === "null") return t("stageAutoShort");
+    return (LIST_STAGES as readonly string[]).includes(value) ? t(`stage_${value as ListStage}`) : value;
+  };
   const userName = (id: string) => {
     const user = boardUsers.find((u) => u.id === id);
     return user ? user.name || user.email : id;
@@ -352,6 +359,7 @@ export function AuditSection({
                             <Detail label={t("requestIdLabel")} value={tr.requestId} mono />
                             <Detail label={t("collaboratorsLabel")} value={tr.collaboratorIdsAtMove?.map(userName).join(", ")} />
                             {tr.mcpChangeId && <Detail label={t("mcpChangeLabel")} value={tr.mcpChangeId} mono />}
+                            {tr.mcpTokenId && <Detail label={t("mcpTokenLabel")} value={tr.mcpTokenId} mono />}
                           </dl>
                           <Button variant="link" size="xs" className="mt-2 px-0" onClick={() => update({ taskId: tr.taskId })}>{t("filterByTicket")}</Button>
                         </td>
@@ -429,8 +437,8 @@ export function AuditSection({
                                   {diff.map((row) => (
                                     <tr key={row.key} className={cn("align-top", !row.changed && "text-muted-foreground")}>
                                       <td className="py-1 pr-3 font-mono break-all">{row.key}</td>
-                                      <td className={cn("py-1 pr-3 font-mono break-all", row.changed && row.before !== null && "text-red-700 dark:text-red-300")}>{row.before ?? "—"}</td>
-                                      <td className={cn("py-1 font-mono break-all", row.changed && row.after !== null && "text-emerald-700 dark:text-emerald-300")}>{row.after ?? "—"}</td>
+                                      <td className={cn("py-1 pr-3 font-mono break-all", row.changed && row.before !== null && "text-red-700 dark:text-red-300")}>{diffValue(log.action, row.key, row.before)}</td>
+                                      <td className={cn("py-1 font-mono break-all", row.changed && row.after !== null && "text-emerald-700 dark:text-emerald-300")}>{diffValue(log.action, row.key, row.after)}</td>
                                     </tr>
                                   ))}
                                 </tbody>

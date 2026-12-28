@@ -70,6 +70,7 @@ const MIGRATED: Route[] = [
 
   // Observability / ISO audit (Step 2–4)
   { method: "GET", pattern: /^\/api\/boards\/[^/]+\/metrics$/, to: sameUnderV1 },
+  { method: "GET", pattern: /^\/api\/boards\/[^/]+\/metrics\/tickets$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/boards\/[^/]+\/state-history$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/boards\/[^/]+\/audit-logs$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/organizations\/[^/]+\/audit-logs$/, to: sameUnderV1 },

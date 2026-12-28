@@ -1,7 +1,5 @@
 import { apiFetch } from "@/lib/apiClient";
 import { requestIdOf, takeFailedRequestId } from "@/lib/requestId";
-import { queryString } from "./observabilityDashboard";
-import type { StateTransitionHistoryEntry, TransitionHistoryPage } from "./storyPoints";
 
 export class ObservabilityRequestError extends Error {
   constructor(
@@ -40,25 +38,4 @@ export async function requestJson<T>(path: string, init: RequestInit = {}, fetch
     if (init.signal?.aborted) throw error;
     throw new ObservabilityRequestError(response.status, requestIdOf(response));
   }
-}
-
-export const DRILL_PAGE_SIZE = 500;
-export const DRILL_MAX_PAGES = 6;
-
-/** Reads transitions for a drill-down, up to a cap. */
-export async function readDrillHistory(
-  boardId: string,
-  filters: Record<string, string | undefined>,
-  signal: AbortSignal,
-): Promise<{ rows: StateTransitionHistoryEntry[]; truncated: boolean }> {
-  const rows: StateTransitionHistoryEntry[] = [];
-  let cursor: string | null = null;
-  for (let page = 0; page < DRILL_MAX_PAGES; page++) {
-    const qs = queryString({ ...filters, limit: DRILL_PAGE_SIZE, cursor: cursor ?? undefined });
-    const data: TransitionHistoryPage = await requestJson(`/api/boards/${boardId}/state-history?${qs}`, { signal });
-    rows.push(...(data.transitions ?? []));
-    cursor = data.nextCursor ?? null;
-    if (!cursor) return { rows, truncated: false };
-  }
-  return { rows, truncated: true };
 }

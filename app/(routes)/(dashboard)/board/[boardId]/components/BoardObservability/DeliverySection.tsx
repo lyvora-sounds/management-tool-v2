@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Activity, AlertTriangle, Clock, Columns3, Hourglass, Info, LineChart, TrendingDown, TrendingUp, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ChoiceSelect } from "@/components/ui/choice-select";
 import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
-import { compareToPrevious, type Comparison, type DrillScope, type KnownTicket } from "@/lib/metrics/observabilityDashboard";
+import { compareToPrevious, type Comparison, type Drilldown, type DrillScope } from "@/lib/metrics/observabilityDashboard";
 import { requestJson } from "@/lib/metrics/observabilityRequests";
 import type { BoardMetricsSummary, DurationSummary, ListStageEntry } from "@/lib/metrics/storyPoints";
 import { inferListStage, LIST_STAGES, type ListStage } from "@/lib/statusTheme";
 import { cn } from "@/lib/utils";
-import { DrilldownDialog, type DrillCache, type Drilldown } from "./DrilldownDialog";
+import { DrilldownDialog } from "./DrilldownDialog";
 import { BurndownChart, VelocityChart } from "./ObservabilityCharts";
 import { ComparisonBadge, Empty, LoadFailure, PANEL, PanelTitle, SELECT, useObservabilityFormat } from "./ObservabilityParts";
 import { loadErrorOf, type LoadError } from "./useObservabilityData";
@@ -133,7 +133,6 @@ export function DeliverySection({
   boardId,
   metrics,
   scope,
-  tickets,
   canManage,
   onOpenTicket,
   onStageChanged,
@@ -141,7 +140,6 @@ export function DeliverySection({
   boardId: string;
   metrics: BoardMetricsSummary;
   scope: DrillScope;
-  tickets: ReadonlyMap<string, KnownTicket>;
   canManage: boolean;
   onOpenTicket: (taskId: string) => void;
   onStageChanged: (listId: string, stage: ListStage | null) => void;
@@ -149,12 +147,6 @@ export function DeliverySection({
   const f = useObservabilityFormat();
   const { t } = f;
   const [drilldown, setDrilldown] = useState<Drilldown | null>(null);
-  const cache = useRef<DrillCache | null>(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    cache.current = { signal: controller.signal, loads: new Map() };
-    return () => controller.abort();
-  }, [metrics]);
   const { totals, previousPeriod: previous, cycleAndLeadTime: flow, velocity } = metrics;
 
   const users = useMemo(
@@ -167,13 +159,17 @@ export function DeliverySection({
   const wip = flow.workInProgress.lists.filter((l) => l.taskCount > 0);
   const userName = (u: (typeof users)[number]) => (u.userId ? u.userName || u.userEmail || u.userId : t("unassignedUser"));
 
-  const openPeriod = (periodKey: string) => {
-    const bucket = velocity.buckets.find((b) => b.periodKey === periodKey);
-    if (!bucket) return;
+  const openPeriod = (periodKey: string | null) => {
+    const bucket = periodKey === null ? undefined : velocity.buckets.find((b) => b.periodKey === periodKey);
+    if (!bucket) {
+      // The burndown's start, and its points when nothing was completed, stand for the planned scope.
+      setDrilldown({ metric: "planned", title: t("drillPlanned") });
+      return;
+    }
     const period = velocity.interval === "month" ? f.month(bucket.periodStart) : f.day(bucket.periodStart);
-    setDrilldown({ kind: "completed", title: t("drillPeriod", { period }), period: { start: bucket.periodStart, end: bucket.periodEnd } });
+    setDrilldown({ metric: "completed", title: t("drillPeriod", { period }), period: { start: bucket.periodStart, end: bucket.periodEnd } });
   };
-  const openDwell = (listId: string, listTitle: string) => setDrilldown({ kind: "dwell", listId, title: t("drillDwell", { column: listTitle }) });
+  const openDwell = (listId: string, listTitle: string) => setDrilldown({ metric: "dwell", listId, title: t("drillDwell", { column: listTitle }) });
 
   return (
     <div className="flex flex-col gap-4" data-testid="delivery-section">
@@ -191,7 +187,7 @@ export function DeliverySection({
           info={t("infoAchievedPoints")}
           icon={<TrendingUp size={15} className="text-emerald-500" aria-hidden />}
           comparison={compareToPrevious(totals.achievedPoints, previous?.totals.achievedPoints, true)}
-          onOpen={() => setDrilldown({ kind: "completed", title: t("drillCompleted") })}
+          onOpen={() => setDrilldown({ metric: "completed", title: t("drillCompleted") })}
         >
           <span className="flex items-baseline gap-2">
             <span className="text-2xl font-bold tabular-nums">{f.number(totals.achievedPoints)}</span>
@@ -207,7 +203,7 @@ export function DeliverySection({
           info={t("infoLeadTime")}
           icon={<Clock size={15} className="text-blue-500" aria-hidden />}
           comparison={compareToPrevious(flow.leadTime.medianMs, previous?.leadTime.medianMs, false)}
-          onOpen={() => setDrilldown({ kind: "completed", measure: "lead", title: t("kpiLeadTime") })}
+          onOpen={() => setDrilldown({ metric: "lead", title: t("kpiLeadTime") })}
         >
           <DurationValue summary={flow.leadTime} />
         </KpiCard>
@@ -218,7 +214,7 @@ export function DeliverySection({
           info={t("infoCycleTime")}
           icon={<Activity size={15} className="text-purple-500" aria-hidden />}
           comparison={compareToPrevious(flow.cycleTime.medianMs, previous?.cycleTime.medianMs, false)}
-          onOpen={() => setDrilldown({ kind: "completed", measure: "cycle", title: t("kpiCycleTime") })}
+          onOpen={() => setDrilldown({ metric: "cycle", title: t("kpiCycleTime") })}
         >
           <DurationValue summary={flow.cycleTime} />
         </KpiCard>
@@ -228,6 +224,7 @@ export function DeliverySection({
           title={t("kpiBottleneck")}
           info={t("infoBottleneck", { count: flow.bottleneckMinSampleSize })}
           icon={<AlertTriangle size={15} className="text-amber-500" aria-hidden />}
+          comparison={compareToPrevious(bottleneck?.medianDwellMs, previous?.bottleneck?.medianDwellMs, false)}
           onOpen={bottleneck ? () => openDwell(bottleneck.listId, bottleneck.listTitle) : undefined}
         >
           <span className="max-w-full truncate text-lg font-semibold">{flow.bottleneckListTitle || t("noBottleneck")}</span>
@@ -267,7 +264,7 @@ export function DeliverySection({
                     <button
                       type="button"
                       data-testid="user-contribution"
-                      onClick={() => setDrilldown({ kind: "completed", userId: entry.userId, title: t("drillUser", { user: name }) })}
+                      onClick={() => setDrilldown({ metric: "completed", userId: entry.userId, title: t("drillUser", { user: name }) })}
                       className="flex w-full cursor-pointer flex-col gap-1.5 rounded-lg px-2 py-2 text-left text-xs outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <span className="flex w-full items-center justify-between gap-2">
@@ -345,21 +342,7 @@ export function DeliverySection({
                 key={list.listId}
                 type="button"
                 data-testid="wip-column"
-                onClick={() =>
-                  setDrilldown({
-                    kind: "static",
-                    title: t("drillWip", { column: list.listTitle }),
-                    tickets: [...list.tasks]
-                      .sort((a, b) => b.ageMs - a.ageMs)
-                      .map((task) => ({
-                        taskId: task.taskId,
-                        title: task.taskTitle,
-                        ticketKey: tickets.get(task.taskId)?.ticketKey ?? null,
-                        at: task.enteredAt,
-                        durationMs: task.ageMs,
-                      })),
-                  })
-                }
+                onClick={() => setDrilldown({ metric: "wip", listId: list.listId, title: t("drillWip", { column: list.listTitle }) })}
                 className="flex cursor-pointer flex-col gap-1 rounded-lg border border-border/40 bg-background/40 p-3 text-left text-xs outline-none hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="flex w-full items-center justify-between gap-2">
@@ -382,7 +365,6 @@ export function DeliverySection({
         boardId={boardId}
         drilldown={drilldown}
         scope={scope}
-        cache={cache}
         onClose={() => setDrilldown(null)}
         onOpenTicket={(id) => {
           setDrilldown(null);

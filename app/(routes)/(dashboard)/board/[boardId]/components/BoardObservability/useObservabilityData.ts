@@ -4,15 +4,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { HISTORY_PAGE_SIZE } from "@/lib/metrics/observabilityDashboard";
 import { ObservabilityRequestError, requestJson } from "@/lib/metrics/observabilityRequests";
 
-export type LoadError = { status: number; requestId: string | null };
+export type LoadError = { status: number; requestId: string | null; detail?: string | null };
 
 export function loadErrorOf(error: unknown): LoadError {
   return error instanceof ObservabilityRequestError
-    ? { status: error.status, requestId: error.requestId }
+    ? { status: error.status, requestId: error.requestId, detail: error.detail }
     : { status: 0, requestId: null };
 }
 
-type ResourceState<T> = { key: string | null; data: T | null; error: LoadError | null; loadedAt: number | null };
+type ResourceState<T> = { key: string | null; path: string | null; data: T | null; error: LoadError | null; loadedAt: number | null };
 
 /**
  * Loads one resource. A new path or `revision` cancels the call in flight, and the previous data stays visible
@@ -21,14 +21,14 @@ type ResourceState<T> = { key: string | null; data: T | null; error: LoadError |
 export function useResource<T>(path: string | null, revision = 0) {
   const [attempt, setAttempt] = useState(0);
   const key = path === null ? null : `${revision}:${attempt}:${path}`;
-  const [state, setState] = useState<ResourceState<T>>({ key: null, data: null, error: null, loadedAt: null });
+  const [state, setState] = useState<ResourceState<T>>({ key: null, path: null, data: null, error: null, loadedAt: null });
 
   useEffect(() => {
     if (path === null || key === null) return;
     const controller = new AbortController();
     requestJson<T>(path, { signal: controller.signal })
       .then((data) => {
-        if (!controller.signal.aborted) setState({ key, data, error: null, loadedAt: Date.now() });
+        if (!controller.signal.aborted) setState({ key, path, data, error: null, loadedAt: Date.now() });
       })
       .catch((error: unknown) => {
         if (!controller.signal.aborted) setState((prev) => ({ ...prev, key, error: loadErrorOf(error) }));
@@ -40,6 +40,8 @@ export function useResource<T>(path: string | null, revision = 0) {
   const settled = key !== null && state.key === key;
   return {
     data: state.data,
+    /** The path `data` came from. */
+    dataPath: state.path,
     error: settled ? state.error : null,
     loading: key !== null && !settled,
     loadedAt: state.loadedAt,
@@ -89,7 +91,7 @@ export function useHistory<P extends PageInfo, R extends { id: string }>(
             key,
             rows: rowsOf(page) ?? [],
             nextCursor: page.nextCursor ?? null,
-            hasMore: Boolean(page.hasMore && page.nextCursor),
+            hasMore: Boolean(page.nextCursor) && page.hasMore !== false,
             total: typeof page.total === "number" ? page.total : null,
             error: null,
             loadedAt: Date.now(),
@@ -128,7 +130,7 @@ export function useHistory<P extends PageInfo, R extends { id: string }>(
             ...prev,
             rows: [...prev.rows, ...(rowsOf(page) ?? []).filter((r) => !seen.has(r.id))],
             nextCursor: page.nextCursor ?? null,
-            hasMore: Boolean(page.hasMore && page.nextCursor),
+            hasMore: Boolean(page.nextCursor) && page.hasMore !== false,
             total: typeof page.total === "number" ? page.total : prev.total,
             more: "idle",
           };

@@ -51,7 +51,7 @@ function metrics() {
     },
     coverage: { mayBeIncomplete: false, legacyThrough: null },
     epicId: null,
-    previousPeriod: { dateRange: { startDate: ago(60), endDate: ago(30) }, totals: totals(30), leadTime: duration(7 * DAY), cycleTime: duration(26 * HOUR) },
+    previousPeriod: { dateRange: { startDate: ago(60), endDate: ago(30) }, totals: totals(30), leadTime: duration(7 * DAY), cycleTime: duration(26 * HOUR), bottleneck: { listId: "l3", listTitle: "Review", medianDwellMs: 20 * HOUR, p85DwellMs: 30 * HOUR, sampleSize: 5 } },
     burndown: {
       startAt: ago(30),
       endAt: ago(0),
@@ -70,7 +70,7 @@ const transition = (id: string, taskId: string, title: string, days: number, pat
   id, taskId, taskTitle: title, boardId: "b1", fromListId: "l3", fromListTitle: "Review", toListId: "l4", toListTitle: "Done",
   movedById: "u1", movedByName: "Ana Ruiz", assigneeIdAtMove: "u1", assigneeNameAtMove: "Ana Ruiz", storyPointsAtMove: 5,
   completedAfterMove: true, durationMs: 26 * HOUR, transitionedAt: ago(days), kind: "moved", source: "ui", requestId: `req-${id}`,
-  mcpChangeId: null, ticketKey: `KI-0000${taskId.slice(1)}`, collaboratorIdsAtMove: [], ...patch,
+  mcpChangeId: null, ticketKey: `KI-0000${taskId.slice(1)}`, collaboratorIdsAtMove: [], mcpTokenId: null, ...patch,
 });
 
 const transitions = [
@@ -88,7 +88,9 @@ const auditLog = (id: string, patch: Record<string, unknown> = {}) => ({
   createdAt: ago(1), requestId: `req-${id}`, source: "ui", mcpTokenId: null, ...patch,
 });
 
-async function mockApi(page: Page, options: { failMetrics?: boolean } = {}) {
+const drillTicket = (taskId: string, title: string | null, points: number) => ({ taskId, title, ticketKey: `KI-0000${taskId.slice(1)}`, at: ago(2), points, durationMs: null });
+
+async function mockApi(page: Page, options: { failMetrics?: boolean; noVelocity?: boolean } = {}) {
   const calls: { method: string; url: URL; body: unknown; requestId: string | undefined }[] = [];
   let failMetrics = options.failMetrics ?? false;
   await page.route("https://api.test/v1/**", (route) => {
@@ -101,20 +103,28 @@ async function mockApi(page: Page, options: { failMetrics?: boolean } = {}) {
     const ok = (json: unknown) => route.fulfill({ json, headers });
     if (url.pathname.endsWith("/metrics")) {
       if (failMetrics) return route.fulfill({ status: 500, json: { error: "internal", message: "boom" }, headers });
-      return ok(metrics());
+      const summary = metrics();
+      if (options.noVelocity) summary.velocity.buckets = [];
+      return ok({ ...summary, epicId: url.searchParams.get("epicId") });
+    }
+    if (url.pathname.endsWith("/metrics/tickets")) {
+      const metric = url.searchParams.get("metric");
+      if (url.searchParams.get("cursor")) return ok({ metric, total: 2, tickets: [drillTicket("t9", null, 3)], nextCursor: null });
+      return ok({ metric, total: 2, tickets: [drillTicket("t6", "Email digest", 5)], nextCursor: "1" });
     }
     if (url.pathname.endsWith("/state-history")) {
       if (url.searchParams.get("cursor")) return ok({ transitions: [transition("z", "t5", "Mobile layout", 20)], nextCursor: null, hasMore: false, total: 240 });
-      return ok({ transitions, nextCursor: url.searchParams.get("limit") === "500" ? null : "next", hasMore: url.searchParams.get("limit") !== "500", total: 240 });
+      if (url.searchParams.get("search") === "broad") return route.fulfill({ status: 400, json: { error: "invalid_request", message: "This filter matches more than 10000 tickets or people." }, headers });
+      return ok({ transitions, nextCursor: "next", hasMore: true, total: 240 });
     }
     if (url.pathname.endsWith("/audit-logs")) {
-      return ok({ boardId: "b1", auditLogs: [auditLog("x"), auditLog("y", { action: "TICKET_SHARE_ENABLED", actionLabel: "Public ticket link enabled", entityType: "TASK", entityId: "t6", entityName: "Email digest" })], nextCursor: null, hasMore: false, total: 2 });
+      return ok({ boardId: "b1", auditLogs: [auditLog("x"), auditLog("y", { action: "TICKET_SHARE_ENABLED", actionLabel: "Public ticket link enabled", entityType: "TASK", entityId: "t6", entityName: "Email digest" }), auditLog("w", { action: "LIST_STAGE_CHANGED", actionLabel: "List stage changed", category: "data", severity: "medium", entityType: "LIST", entityId: "l3", entityName: "Review", beforeState: { stage: null, effectiveStage: "active" }, afterState: { stage: "done", effectiveStage: "done" } })], nextCursor: null, hasMore: false, total: 3 });
     }
     if (url.pathname === "/v1/audit-events") return ok({ events: [{ action: "ROLE_CHANGED", category: "membership", severity: "high", label: "Role changed", routine: false }] });
     if (url.pathname.endsWith("/observability/export")) {
       return ok({
         filename: "export.csv", contentType: "text/csv", content: "id\n1",
-        manifest: { schemaVersion: "v2", boardId: "b1", format: "csv", dataset: "transitions", exportedAt: ago(0), exportedBy: { id: "u1", email: "ana@example.com" }, requestId, filters: {}, rowCounts: { transitions: 240, auditLogs: 0, total: 240 }, includesAuditLogs: false, checksum: { algorithm: "sha256", value: "abc123" } },
+        manifest: { schemaVersion: "v2", boardId: "b1", format: "csv", dataset: "transitions", exportedAt: ago(0), exportedBy: { id: "u1", email: "ana@example.com" }, requestId, filters: { auditLogs: { search: "digest", epicId: "e1", includeRoutine: false } }, rowCounts: { transitions: 240, auditLogs: 0, total: 240 }, includesAuditLogs: false, checksum: { algorithm: "sha256", value: "abc123" } },
       });
     }
     if (url.pathname.endsWith("/stage")) return ok({ id: "l3", stage: "done", effectiveStage: "done" });
@@ -132,6 +142,7 @@ test("an admin sees delivery metrics, drills into tickets and sets a column stag
   await expect(page.getByTestId("kpi-points")).toContainText("+27% vs previous period");
   await expect(page.getByTestId("kpi-lead")).toContainText("6 d");
   await expect(page.getByTestId("kpi-lead")).toContainText("8 samples");
+  await expect(page.getByTestId("kpi-bottleneck")).toContainText("+30% vs previous period");
   await expect(page.getByTestId("user-contribution").first()).toContainText("Ana Ruiz");
   expect(paths(calls)).toEqual(["/v1/boards/b1/metrics"]);
   expect(calls[0]!.requestId).toMatch(/^[0-9a-f-]{36}$/);
@@ -139,7 +150,12 @@ test("an admin sees delivery metrics, drills into tickets and sets a column stag
   await page.getByTestId("user-contribution").first().click();
   const dialog = page.getByTestId("observability-drilldown");
   await expect(dialog).toContainText("Email digest");
-  await expect(dialog).not.toContainText("Audit trail");
+  await expect(dialog).toContainText("2 tickets");
+  const drill = calls.find((c) => c.url.pathname.endsWith("/metrics/tickets"))!.url.searchParams;
+  expect(drill.get("metric")).toBe("completed");
+  expect(drill.get("userId")).toBe("u1");
+  await page.getByTestId("drilldown-load-more").press("Enter");
+  await expect(dialog).toContainText("Deleted ticket");
   await dialog.getByRole("button", { name: /Email digest/ }).press("Enter");
   await expect.poll(() => page.evaluate(() => (window as Window & { __nav?: string }).__nav)).toContain("taskId=t6");
 
@@ -179,8 +195,16 @@ test("the audit section paginates, searches and loads security logs only when op
   await page.getByRole("searchbox", { name: "Search the log" }).fill("digest");
   await expect.poll(() => calls.at(-1)?.url.searchParams.get("search")).toBe("digest");
 
+  await page.getByRole("combobox", { name: "Filter by epic" }).click();
+  await page.getByRole("option", { name: "Launch" }).click();
+  await expect.poll(() => calls.at(-1)?.url.searchParams.get("epicId")).toBe("e1");
+
   await page.getByTestId("tab-security").click();
-  await expect(page.getByTestId("tab-security")).toHaveText("Security Audit (2)");
+  await expect(page.getByTestId("tab-security")).toHaveText("Security Audit (3)");
+  expect(calls.find((c) => c.url.pathname.endsWith("/audit-logs"))?.url.searchParams.get("epicId")).toBe("e1");
+  await page.getByRole("button", { name: "Details for Column stage changed" }).click();
+  await expect(page.getByTestId("audit-details")).toContainText("Auto");
+  await expect(page.getByTestId("audit-details")).toContainText("Done");
   await page.getByRole("button", { name: "Details for Role changed" }).click();
   const details = page.getByTestId("audit-details");
   await expect(details).toContainText("MEMBER");
@@ -191,8 +215,11 @@ test("the audit section paginates, searches and loads security logs only when op
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export CSV" }).click();
   expect((await download).suggestedFilename()).toBe("export.csv");
-  expect(calls.find((c) => c.method === "POST")?.body).toMatchObject({ format: "csv", dataset: "audit-logs", search: "digest" });
-  await expect(page.getByTestId("export-manifest")).toContainText("abc123");
+  expect(calls.find((c) => c.method === "POST")?.body).toMatchObject({ format: "csv", dataset: "audit-logs", search: "digest", epicId: "e1" });
+  const manifest = page.getByTestId("export-manifest");
+  await expect(manifest).toContainText("abc123");
+  await expect(manifest).toContainText("Filter by epic: Launch");
+  await expect(manifest).toContainText("Routine events excluded");
 });
 
 test("a member sees no security audit or stage controls", async ({ mount, page }) => {
@@ -216,4 +243,22 @@ test("a failed load shows the request ID and retries", async ({ mount, page }) =
   await error.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByTestId("kpi-points")).toBeVisible();
   await expect(error).toHaveCount(0);
+});
+
+test("burndown points without velocity open the planned tickets", async ({ mount, page }) => {
+  const { calls } = await mockApi(page, { noVelocity: true });
+  await mount(<ObservabilityStory />);
+  await page.getByTestId("burndown-point").nth(1).press("Enter");
+  await expect(page.getByTestId("observability-drilldown")).toContainText("Planned tickets");
+  await expect.poll(() => calls.find((c) => c.url.pathname.endsWith("/metrics/tickets"))?.url.searchParams.get("metric")).toBe("planned");
+});
+
+test("a rejected history filter shows why", async ({ mount, page }) => {
+  await mockApi(page);
+  await mount(<ObservabilityStory />);
+  await page.getByTestId("section-audit").click();
+  await page.getByRole("searchbox", { name: "Search the log" }).fill("broad");
+  const error = page.getByTestId("observability-error");
+  await expect(error).toContainText("Try a narrower search or filter.");
+  await expect(error).toContainText("more than 10000 tickets");
 });

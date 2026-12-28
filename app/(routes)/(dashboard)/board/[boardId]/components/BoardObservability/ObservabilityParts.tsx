@@ -55,14 +55,16 @@ export function Empty({ children }: { children: ReactNode }) {
   return <p className="py-6 text-center text-xs text-muted-foreground">{children}</p>;
 }
 
-export function LoadFailure({ error, message, onRetry }: { error: LoadError; message?: string; onRetry: () => void }) {
+export function LoadFailure({ error, message, onRetry, filtered = false }: { error: LoadError; message?: string; onRetry: () => void; filtered?: boolean }) {
   const t = useTranslations("observability");
   const tf = useTranslations("feedback");
+  const rejected = filtered && error.status === 400 ? error.detail : null;
   return (
     <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs" data-testid="observability-error">
       <AlertCircle size={16} className="shrink-0 text-destructive" aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className="font-medium">{message ?? t("loadError")}</p>
+        <p className="font-medium">{rejected ? t("filterRejected") : (message ?? t("loadError"))}</p>
+        {rejected && <p className="mt-0.5 text-muted-foreground">{rejected}</p>}
         {error.requestId && <p className="mt-0.5 font-mono break-all text-muted-foreground">{tf("requestId", { id: error.requestId })}</p>}
       </div>
       <Button variant="outline" size="sm" onClick={onRetry} className="text-xs">

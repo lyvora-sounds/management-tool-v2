@@ -7370,8 +7370,11 @@ export interface paths {
                             order: number;
                             listId: string;
                         }[];
+                        /** @description The dragged ticket. Only this ticket may change list; other items whose list differs from the stored one are skipped */
                         movedTaskId?: string | null;
+                        /** @description Accepted for compatibility; the stored list is used */
                         fromListId?: string | null;
+                        /** @description Accepted for compatibility; the item's listId is used */
                         toListId?: string | null;
                     };
                 };
@@ -15292,6 +15295,7 @@ export interface paths {
                                         averageAgeMs: number;
                                         medianAgeMs: number;
                                         maxAgeMs: number;
+                                        /** @description The oldest tickets, at most 50; taskCount and the ages cover every ticket */
                                         tasks: {
                                             taskId: string;
                                             taskTitle: string;
@@ -15333,6 +15337,13 @@ export interface paths {
                                     p85Ms: number | null;
                                     sampleSize: number;
                                 };
+                                bottleneck: {
+                                    listId: string;
+                                    listTitle: string;
+                                    medianDwellMs: number;
+                                    p85DwellMs: number;
+                                    sampleSize: number;
+                                } | null;
                             } | null;
                             burndown: {
                                 startAt: string | null;
@@ -15397,6 +15408,103 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/boards/{boardId}/metrics/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The tickets behind one board metrics KPI or chart point, a page at a time */
+        get: {
+            parameters: {
+                query: {
+                    metric: "completed" | "lead" | "cycle" | "planned" | "dwell" | "wip";
+                    startDate?: string;
+                    endDate?: string;
+                    userId?: string;
+                    /** @description true for unassigned work */
+                    unassigned?: "true" | "false";
+                    allocationPolicy?: "primary" | "split";
+                    epicId?: string;
+                    /** @description Start of a chart period, for completed, lead and cycle */
+                    periodStart?: string;
+                    /** @description End of a chart period, for completed, lead and cycle */
+                    periodEnd?: string;
+                    /** @description The column; required for dwell and wip */
+                    listId?: string;
+                    limit?: number;
+                    cursor?: string;
+                };
+                header?: never;
+                path: {
+                    boardId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            metric: "completed" | "lead" | "cycle" | "planned" | "dwell" | "wip";
+                            /** @description Every ticket behind the metric, across pages */
+                            total: number;
+                            tickets: {
+                                taskId: string;
+                                /** @description Null when the ticket was deleted */
+                                title: string | null;
+                                ticketKey: string | null;
+                                at: string;
+                                points: number | null;
+                                durationMs: number | null;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/boards/{boardId}/state-history": {
         parameters: {
             query?: never;
@@ -15417,6 +15525,8 @@ export interface paths {
                     listId?: string;
                     /** @description Ticket the change concerns */
                     taskId?: string;
+                    /** @description Only the tickets currently in this epic */
+                    epicId?: string;
                     /** @description Case-insensitive text search */
                     search?: string;
                     kind?: "created" | "moved" | "completed" | "reopened";
@@ -15463,6 +15573,8 @@ export interface paths {
                                 mcpChangeId: string | null;
                                 ticketKey: string | null;
                                 collaboratorIdsAtMove: string[] | null;
+                                /** @description The MCP token behind the change */
+                                mcpTokenId: string | null;
                             }[];
                             /** @description Pass as `cursor` to read the next page; null on the last page */
                             nextCursor: string | null;
@@ -15518,7 +15630,7 @@ export interface paths {
         };
         /**
          * Immutable ISO 27001 A.8.15/A.8.16 security & administrative audit log entries for a board
-         * @description Routine events such as TICKET_CREATED are left out unless `includeRoutine=true` or `action` names one.
+         * @description Routine events such as TICKET_CREATED are left out unless `includeRoutine=true`, `action` names one, or they were made during board impersonation.
          */
         get: {
             parameters: {
@@ -15532,6 +15644,8 @@ export interface paths {
                     listId?: string;
                     /** @description Ticket the change concerns */
                     taskId?: string;
+                    /** @description Only the tickets currently in this epic */
+                    epicId?: string;
                     /** @description Case-insensitive text search */
                     search?: string;
                     action?: string;
@@ -15629,6 +15743,8 @@ export interface paths {
                     listId?: string;
                     /** @description Ticket the change concerns */
                     taskId?: string;
+                    /** @description Only the tickets currently in this epic */
+                    epicId?: string;
                     /** @description Case-insensitive text search */
                     search?: string;
                     action?: string;
@@ -15731,7 +15847,7 @@ export interface paths {
                         "application/json": {
                             events: {
                                 /** @enum {string} */
-                                action: "MEMBER_INVITED" | "INVITATION_ACCEPTED" | "INVITATION_REVOKED" | "MEMBER_ADDED" | "ROLE_CHANGED" | "MEMBER_REMOVED" | "BOARD_ACCESS_UPDATED" | "BOARD_DELETED" | "LIST_DELETED" | "TICKET_CREATED" | "TICKET_DELETED" | "TICKETS_BULK_ARCHIVED" | "TICKETS_BULK_RESTORED" | "TICKET_SHARE_ENABLED" | "TICKET_SHARE_REVOKED" | "INTEGRATION_TOKEN_ROTATED" | "GITHUB_CONNECTED" | "GITHUB_DISCONNECTED" | "MCP_TOKEN_CREATED" | "MCP_TOKEN_REVOKED" | "ORGANIZATION_AI_KEY_UPDATED" | "ORGANIZATION_AI_KEY_REMOVED" | "ORGANIZATION_CLAUDE_AGENT_UPDATED" | "ORGANIZATION_CLAUDE_AGENT_KEY_REMOVED" | "ORGANIZATION_CLAUDE_AGENT_ACCESS_UPDATED" | "IMPERSONATION_STARTED" | "IMPERSONATION_ENDED" | "IMPERSONATION_GAP_PASSWORD_REMOVED" | "IMPERSONATION_GAP_EMAIL_VERIFIED" | "IMPERSONATION_GAP_EMAIL_OTP" | "BOARD_IMPERSONATION_MUTATION" | "AUDIT_EXPORTED";
+                                action: "MEMBER_INVITED" | "INVITATION_ACCEPTED" | "INVITATION_REVOKED" | "MEMBER_ADDED" | "ROLE_CHANGED" | "MEMBER_REMOVED" | "BOARD_ACCESS_UPDATED" | "BOARD_DELETED" | "LIST_DELETED" | "LIST_STAGE_CHANGED" | "TICKET_CREATED" | "TICKET_DELETED" | "TICKETS_BULK_ARCHIVED" | "TICKETS_BULK_RESTORED" | "TICKET_SHARE_ENABLED" | "TICKET_SHARE_REVOKED" | "INTEGRATION_TOKEN_ROTATED" | "GITHUB_CONNECTED" | "GITHUB_DISCONNECTED" | "MCP_TOKEN_CREATED" | "MCP_TOKEN_REVOKED" | "ORGANIZATION_AI_KEY_UPDATED" | "ORGANIZATION_AI_KEY_REMOVED" | "ORGANIZATION_CLAUDE_AGENT_UPDATED" | "ORGANIZATION_CLAUDE_AGENT_KEY_REMOVED" | "ORGANIZATION_CLAUDE_AGENT_ACCESS_UPDATED" | "IMPERSONATION_STARTED" | "IMPERSONATION_ENDED" | "IMPERSONATION_GAP_PASSWORD_REMOVED" | "IMPERSONATION_GAP_EMAIL_VERIFIED" | "IMPERSONATION_GAP_EMAIL_OTP" | "BOARD_IMPERSONATION_MUTATION" | "AUDIT_EXPORTED";
                                 /** @enum {string} */
                                 category: "membership" | "access" | "credentials" | "integrations" | "data" | "sharing" | "impersonation" | "ai" | "audit" | "other";
                                 /** @enum {string} */
@@ -15794,6 +15910,8 @@ export interface paths {
                         listId?: string;
                         /** @description Ticket the change concerns */
                         taskId?: string;
+                        /** @description Only the tickets currently in this epic */
+                        epicId?: string;
                         /** @description Case-insensitive text search */
                         search?: string;
                         /** @enum {string} */
@@ -15817,8 +15935,6 @@ export interface paths {
                          * @enum {string}
                          */
                         allocationPolicy?: "primary" | "split";
-                        /** @description Metrics of a bundle */
-                        epicId?: string;
                     };
                 };
             };
@@ -16997,8 +17113,17 @@ export interface components {
                 email: string;
             };
             requestId: string | null;
+            /** @description The filters applied to each exported dataset */
             filters: {
-                [key: string]: string | boolean;
+                transitions?: {
+                    [key: string]: string | boolean;
+                };
+                auditLogs?: {
+                    [key: string]: string | boolean;
+                };
+                metrics?: {
+                    [key: string]: string | boolean;
+                };
             };
             rowCounts: {
                 transitions: number;
@@ -19066,8 +19191,17 @@ export interface components {
                 email: string;
             };
             requestId: string | null;
+            /** @description The filters applied to each exported dataset */
             filters: {
-                [key: string]: string | boolean;
+                transitions?: {
+                    [key: string]: string | boolean;
+                };
+                auditLogs?: {
+                    [key: string]: string | boolean;
+                };
+                metrics?: {
+                    [key: string]: string | boolean;
+                };
             };
             rowCounts: {
                 transitions: number;

@@ -129,12 +129,12 @@ export function VelocityChart({ velocity, onSelect }: { velocity: VelocityTrends
   );
 }
 
-export function BurndownChart({ burndown, onSelect }: { burndown: Burndown; onSelect: (periodKey: string) => void }) {
+export function BurndownChart({ burndown, onSelect }: { burndown: Burndown; onSelect: (periodKey: string | null) => void }) {
   const f = useObservabilityFormat();
   const { t } = f;
   const [active, setActive] = useState<number | null>(null);
   const { ref, W, PLOT_W } = useChartWidth();
-  const [focusIndex, setFocusIndex] = useState(1);
+  const [focusIndex, setFocusIndex] = useState(0);
   const points = burndown.points;
   if (points.length < 2 || !burndown.startAt || !burndown.endAt) return <Empty>{t("emptyBurndown")}</Empty>;
 
@@ -156,11 +156,10 @@ export function BurndownChart({ burndown, onSelect }: { burndown: Burndown; onSe
         <path d={path((p) => p.idealPoints)} fill="none" className="stroke-muted-foreground" strokeDasharray="5 4" strokeWidth={1.5} aria-hidden />
         <path d={path((p) => p.remainingPoints)} fill="none" className="stroke-emerald-500" strokeWidth={2} aria-hidden />
         {points.map((p, i) => {
-          if (p.periodKey === null) return <circle key="start" cx={x(p.at)} cy={y(p.remainingPoints)} r={3} className="fill-emerald-500" aria-hidden />;
           const key = p.periodKey;
           return (
             <g
-              key={key}
+              key={key ?? "start"}
               role="button"
               tabIndex={i === Math.min(focusIndex, points.length - 1) ? 0 : -1}
               aria-label={describe(p)}

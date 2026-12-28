@@ -1,108 +1,49 @@
 "use client";
 
-import { useEffect, useState, type RefObject } from "react";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import {
-  completedTickets,
-  dwellTickets,
-  type DrillScope,
-  type DrillTicket,
-} from "@/lib/metrics/observabilityDashboard";
-import { readDrillHistory } from "@/lib/metrics/observabilityRequests";
-import type { StateTransitionHistoryEntry } from "@/lib/metrics/storyPoints";
+import { drilldownFilters, queryString, type Drilldown, type DrillScope } from "@/lib/metrics/observabilityDashboard";
+import type { MetricsDrilldownPage } from "@/lib/metrics/storyPoints";
 import { Empty, LoadFailure, TableSkeleton, TicketLink, useObservabilityFormat } from "./ObservabilityParts";
-import { loadErrorOf, type LoadError } from "./useObservabilityData";
+import { useHistory } from "./useObservabilityData";
 
-export type Drilldown =
-  | { kind: "completed"; title: string; userId?: string | null; period?: { start: string; end: string }; measure?: "lead" | "cycle" }
-  | { kind: "dwell"; title: string; listId: string }
-  | { kind: "static"; title: string; tickets: DrillTicket[] };
+// A dwell drill-down can list one ticket more than once, so each row gets its own key.
+const rowsOf = (page: MetricsDrilldownPage) =>
+  (page.tickets ?? []).map((ticket, i) => ({ ...ticket, id: `${page.nextCursor ?? "end"}:${i}` }));
 
-export type DrillCache = {
-  signal: AbortSignal;
-  loads: Map<string, Promise<{ rows: StateTransitionHistoryEntry[]; truncated: boolean }>>;
-};
-
-type Result = { key: string; tickets: DrillTicket[]; truncated: boolean; error: LoadError | null };
-
-export function DrilldownDialog({
-  boardId,
-  drilldown,
-  scope,
-  cache,
-  onClose,
-  onOpenTicket,
-}: {
-  boardId: string;
-  drilldown: Drilldown | null;
-  scope: DrillScope;
-  cache: RefObject<DrillCache | null>;
-  onClose: () => void;
-  onOpenTicket: (taskId: string) => void;
-}) {
+function DrilldownContent({ base, title, onOpenTicket }: { base: string; title: string; onOpenTicket: (taskId: string) => void }) {
   const f = useObservabilityFormat();
   const { t } = f;
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<Result | null>(null);
-  const key = drilldown && drilldown.kind !== "static" ? `${attempt}:${JSON.stringify(drilldown)}` : null;
-
-  useEffect(() => {
-    if (!drilldown || drilldown.kind === "static" || key === null) return;
-    let cancelled = false;
-    const filters: Record<string, string | undefined> =
-      drilldown.kind === "dwell"
-        ? { startDate: scope.window.startDate, endDate: scope.window.endDate, listId: drilldown.listId, kind: "moved" }
-        : { endDate: scope.window.endDate };
-    const store = cache.current;
-    if (!store) return;
-    const cacheKey = JSON.stringify(filters);
-    let load = store.loads.get(cacheKey);
-    if (!load) {
-      load = readDrillHistory(boardId, filters, store.signal);
-      store.loads.set(cacheKey, load);
-      load.catch(() => store.loads.delete(cacheKey));
-    }
-    load
-      .then(({ rows, truncated }) => {
-        if (cancelled) return;
-        const tickets =
-          drilldown.kind === "dwell"
-            ? dwellTickets(rows, drilldown.listId, scope)
-            : completedTickets(rows, drilldown.userId === undefined ? scope : { ...scope, userId: drilldown.userId }, {
-                measure: drilldown.measure,
-                period: drilldown.period,
-              });
-        setResult({ key, tickets, truncated, error: null });
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) setResult({ key, tickets: [], truncated: false, error: loadErrorOf(error) });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [boardId, cache, drilldown, key, scope]);
-
-  const current = drilldown?.kind === "static" ? { tickets: drilldown.tickets, truncated: false, error: null } : result?.key === key ? result : null;
+  const page = useHistory(base, rowsOf);
 
   return (
-    <Dialog open={drilldown !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="gap-4 sm:max-w-lg" data-testid="observability-drilldown">
-        <DialogHeader>
-          <DialogTitle className="pr-8">{drilldown?.title}</DialogTitle>
-          <DialogDescription>{current && !current.error ? t("drilldownCount", { count: current.tickets.length }) : t("loading")}</DialogDescription>
-        </DialogHeader>
-        {!current ? (
-          <TableSkeleton />
-        ) : current.error ? (
-          <LoadFailure error={current.error} onRetry={() => setAttempt((n) => n + 1)} />
-        ) : current.tickets.length === 0 ? (
-          <Empty>{t("drilldownEmpty")}</Empty>
-        ) : (
-          <ul className="max-h-[60vh] divide-y divide-border/50 overflow-y-auto">
-            {current.tickets.map((ticket, i) => (
-              <li key={`${ticket.taskId}-${ticket.at}-${i}`} className="flex items-start justify-between gap-3 py-2 text-xs">
+    <>
+      <DialogHeader>
+        <DialogTitle className="pr-8">{title}</DialogTitle>
+        <DialogDescription>
+          {page.loading ? t("loading") : page.error ? t("loadError") : t("drilldownCount", { count: page.total ?? page.rows.length })}
+        </DialogDescription>
+      </DialogHeader>
+      {page.loading ? (
+        <TableSkeleton />
+      ) : page.error ? (
+        <LoadFailure error={page.error} onRetry={page.retry} filtered />
+      ) : page.rows.length === 0 ? (
+        <Empty>{t("drilldownEmpty")}</Empty>
+      ) : (
+        <div className="max-h-[60vh] overflow-y-auto">
+          <ul className="divide-y divide-border/50">
+            {page.rows.map((ticket) => (
+              <li key={ticket.id} className="flex items-start justify-between gap-3 py-2 text-xs">
                 <div className="min-w-0">
-                  <TicketLink taskId={ticket.taskId} ticketKey={ticket.ticketKey} title={ticket.title} onOpen={onOpenTicket} />
+                  {ticket.title === null ? (
+                    <p className="font-medium text-muted-foreground">
+                      {ticket.ticketKey && <span className="mr-1.5 font-mono">{ticket.ticketKey}</span>}
+                      {t("deletedTicket")}
+                    </p>
+                  ) : (
+                    <TicketLink taskId={ticket.taskId} ticketKey={ticket.ticketKey} title={ticket.title} onOpen={onOpenTicket} />
+                  )}
                   <p className="mt-0.5 text-muted-foreground">{f.stamp(ticket.at)} UTC</p>
                 </div>
                 <div className="shrink-0 text-right tabular-nums">
@@ -112,9 +53,45 @@ export function DrilldownDialog({
               </li>
             ))}
           </ul>
-        )}
-        {current?.truncated && <p className="text-xs text-muted-foreground">{t("drilldownTruncated")}</p>}
-      </DialogContent>
+          {page.hasMore && (
+            <div className="flex flex-col items-center gap-2 pt-2 text-xs text-muted-foreground">
+              <span>{t("showingCount", { shown: page.rows.length, total: String(page.total ?? page.rows.length) })}</span>
+              {typeof page.more === "object" ? (
+                <LoadFailure error={page.more} onRetry={page.loadMore} filtered />
+              ) : (
+                <Button variant="outline" size="sm" className="text-xs" disabled={page.more === "loading"} onClick={page.loadMore} data-testid="drilldown-load-more">
+                  {page.more === "loading" ? t("loadingMore") : t("loadMore")}
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+export function DrilldownDialog({
+  boardId,
+  drilldown,
+  scope,
+  onClose,
+  onOpenTicket,
+}: {
+  boardId: string;
+  drilldown: Drilldown | null;
+  scope: DrillScope;
+  onClose: () => void;
+  onOpenTicket: (taskId: string) => void;
+}) {
+  const base = drilldown ? `/api/boards/${boardId}/metrics/tickets?${queryString(drilldownFilters(drilldown, scope))}` : null;
+  return (
+    <Dialog open={drilldown !== null} onOpenChange={(open) => !open && onClose()}>
+      {drilldown && base && (
+        <DialogContent className="gap-4 sm:max-w-lg" data-testid="observability-drilldown">
+          <DrilldownContent key={base} base={base} title={drilldown.title} onOpenTicket={onOpenTicket} />
+        </DialogContent>
+      )}
     </Dialog>
   );
 }

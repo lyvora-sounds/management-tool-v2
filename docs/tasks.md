@@ -35,6 +35,8 @@ Body: `{ items: [{ id, order, listId }], movedTaskId, fromListId, toListId }`.
 
 All tasks and lists must belong to **one** board (cross-board updates 400). On a list change it logs `task_moved`. This path applies the same done-list rule as `updateTask`, and the optimistic `moveTask` in `useBoardStore` updates `completed` to match.
 
+Only `movedTaskId` may change list. Other items whose list differs from the stored one are skipped, so a stale board cannot pull tickets back; those stale positions stay on screen until the board refreshes. `lib/taskOrder.ts` builds the body with `movedTaskId` and sends updates one at a time, in the order they were made.
+
 ## Delete
 
 `DELETE /api/tasks/deleteTask/[taskId]` — access + activity.
@@ -96,7 +98,7 @@ A ticket can be linked to other tickets of its board (`kiki-api` `docs/relations
 
 ## Observability view
 
-The Observability view (`BoardObservability`, loaded on demand; pure logic in `lib/metrics/observabilityDashboard.ts`) has a Delivery section and an Audit section. Filters live in `obs*` query parameters. Each section loads on its own, cancels stale calls and keeps the previous data while refreshing. Delivery reads `GET /v1/boards/:boardId/metrics`; drill-downs rebuild the matching tickets from `state-history`. Audit pages through `state-history` and, for board admins only, `audit-logs`, which loads when its tab opens. Exports come from `POST /v1/boards/:boardId/observability/export`, and admins set column stages with `PUT /v1/lists/:listId/stage`.
+The Observability view (`BoardObservability`, loaded on demand; pure logic in `lib/metrics/observabilityDashboard.ts`) has a Delivery section and an Audit section. Filters live in `obs*` query parameters. Each section loads on its own, cancels stale calls and keeps the previous data while refreshing. Delivery reads `GET /v1/boards/:boardId/metrics`; drill-downs page through `GET /v1/boards/:boardId/metrics/tickets` with the same filters. Audit pages through `state-history` and, for board admins only, `audit-logs`, which loads when its tab opens. The epic filter applies to both sections. Exports come from `POST /v1/boards/:boardId/observability/export` and show the filters the manifest applied to each dataset, and admins set column stages with `PUT /v1/lists/:listId/stage`.
 
 ## Roadmap view
 

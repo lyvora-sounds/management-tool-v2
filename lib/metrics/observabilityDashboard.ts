@@ -1,12 +1,10 @@
 import type { AppTranslator } from "@/lib/i18nFormat";
 import type { AuditCategory, AuditSeverity, SecurityAuditLogRecord } from "@/lib/securityAudit";
-import { inferListStage, type ListStage } from "@/lib/statusTheme";
 import type {
   AllocationPolicy,
   ChangeSource,
+  DrilldownMetric,
   GroupByInterval,
-  ListStageEntry,
-  StateTransitionHistoryEntry,
   TransitionKind,
 } from "./storyPoints";
 
@@ -209,6 +207,7 @@ function sharedHistoryFilters(filters: ObservabilityFilters, window: DateWindow)
     source: filters.source,
     listId: filters.listId,
     taskId: filters.taskId,
+    epicId: filters.epicId,
     search: filters.search.trim().slice(0, SEARCH_MAX_LENGTH),
   };
 }
@@ -323,144 +322,40 @@ export type KnownTicket = {
   id: string;
   title: string;
   ticketKey: string | null;
-  createdAt: string | null;
-  epicId: string | null;
-  collaboratorIds: string[];
 };
 
-export type DrillTicket = {
-  taskId: string;
-  title: string;
-  ticketKey: string | null;
-  at: string;
-  points?: number | null;
-  durationMs?: number | null;
-};
-
+/** The filters the shown metrics were computed with. */
 export type DrillScope = {
   window: DateWindow;
   allocation: AllocationPolicy;
-  /** `undefined` for everyone, `null` for unassigned work. */
-  userId?: string | null;
+  userId?: string;
   epicId?: string;
-  tickets: ReadonlyMap<string, KnownTicket>;
-  stages: readonly ListStageEntry[];
 };
 
-function recipients(row: StateTransitionHistoryEntry, scope: DrillScope): (string | null)[] {
-  const assignee = row.assigneeIdAtMove ?? null;
-  if (scope.allocation !== "split") return [assignee];
-  const collaborators = row.collaboratorIdsAtMove ?? scope.tickets.get(row.taskId)?.collaboratorIds ?? [];
-  const ids = Array.from(new Set([assignee, ...collaborators].filter((id): id is string => Boolean(id))));
-  return ids.length > 0 ? ids : [null];
-}
+export type Drilldown = {
+  metric: DrilldownMetric;
+  title: string;
+  /** Overrides the scope's user; `null` is unassigned work. */
+  userId?: string | null;
+  period?: { start: string; end: string };
+  listId?: string;
+};
 
-function inScope(row: StateTransitionHistoryEntry, scope: DrillScope): boolean {
-  if (scope.epicId && scope.tickets.get(row.taskId)?.epicId !== scope.epicId) return false;
-  return scope.userId === undefined || recipients(row, scope).includes(scope.userId);
-}
-
-const time = (iso: string) => new Date(iso).getTime();
-
-function within(iso: string, window: DateWindow): boolean {
-  const at = time(iso);
-  return (!window.startDate || at >= time(window.startDate)) && (!window.endDate || at <= time(window.endDate));
-}
-
-/** Transitions per ticket, oldest first, up to the end of the window. */
-function byTicket(rows: readonly StateTransitionHistoryEntry[], window: DateWindow) {
-  const map = new Map<string, StateTransitionHistoryEntry[]>();
-  for (const row of rows) {
-    if (window.endDate && time(row.transitionedAt) > time(window.endDate)) continue;
-    const list = map.get(row.taskId);
-    if (list) list.push(row);
-    else map.set(row.taskId, [row]);
-  }
-  for (const list of map.values()) list.sort((a, b) => time(a.transitionedAt) - time(b.transitionedAt));
-  return map;
-}
-
-function drillTicket(row: StateTransitionHistoryEntry, scope: DrillScope, extra: Partial<DrillTicket> = {}): DrillTicket {
-  const known = scope.tickets.get(row.taskId);
-  return {
-    taskId: row.taskId,
-    title: row.taskTitle || known?.title || row.taskId,
-    ticketKey: row.ticketKey ?? known?.ticketKey ?? null,
-    at: row.transitionedAt,
-    ...extra,
-  };
-}
-
-function stageLookup(stages: readonly ListStageEntry[]) {
-  const map = new Map(stages.map((s) => [s.listId, s.effectiveStage as ListStage]));
-  return (id: string, title: string | null) => map.get(id) ?? inferListStage(title);
-}
-
-function cycleStart(rows: StateTransitionHistoryEntry[], doneAt: number, createdAt: number | null, stages: readonly ListStageEntry[]) {
-  const stageOf = stageLookup(stages);
-  const first = rows[0];
-  if (!first) return null;
-  if (first.kind !== "created" && first.fromListId) {
-    const originTitle = first.fromListTitle ?? (first.fromListId === first.toListId ? first.toListTitle : null);
-    const known = stages.some((s) => s.listId === first.fromListId);
-    if ((originTitle || known) && stageOf(first.fromListId, originTitle) === "active") {
-      const dwell = first.kind === "moved" ? first.durationMs : null;
-      if (dwell != null && dwell >= 0) return time(first.transitionedAt) - dwell;
-      if (createdAt !== null) return createdAt;
-    }
-  }
-  for (const row of rows) {
-    const at = time(row.transitionedAt);
-    if (at >= doneAt) break;
-    if ((row.kind !== "created" && row.kind !== "moved") || row.completedAfterMove) continue;
-    if (stageOf(row.toListId, row.toListTitle) === "active") return at;
-  }
-  return null;
-}
-
-/**
- * The tickets completed in the window, following the API's rule: the last state is completed and the completion is
- * the start of that unbroken run.
- */
-export function completedTickets(
-  rows: readonly StateTransitionHistoryEntry[],
-  scope: DrillScope,
-  options: { measure?: "lead" | "cycle"; period?: { start: string; end: string } } = {},
-): DrillTicket[] {
-  const out: DrillTicket[] = [];
-  for (const [taskId, history] of byTicket(rows, scope.window)) {
-    let index = history.length - 1;
-    if (!history[index]?.completedAfterMove) continue;
-    while (index > 0 && history[index - 1]!.completedAfterMove) index--;
-    const done = history[index]!;
-    if (!within(done.transitionedAt, scope.window) || !inScope(done, scope)) continue;
-    if (options.period && !within(done.transitionedAt, { startDate: options.period.start, endDate: options.period.end })) continue;
-
-    const share = recipients(done, scope).length;
-    const points = Math.round((Math.max(0, done.storyPointsAtMove ?? 0) / share) * 100) / 100;
-    if (!options.measure) {
-      out.push(drillTicket(done, scope, { points: scope.userId === undefined ? Math.max(0, done.storyPointsAtMove ?? 0) : points }));
-      continue;
-    }
-    const doneAt = time(done.transitionedAt);
-    const created = scope.tickets.get(taskId)?.createdAt ?? history.find((r) => r.fromListId === null)?.transitionedAt ?? null;
-    const createdAt = created ? time(created) : null;
-    const start = options.measure === "lead" ? createdAt : cycleStart(history, doneAt, createdAt, scope.stages);
-    if (start === null) continue;
-    out.push(drillTicket(done, scope, { points, durationMs: Math.max(0, doneAt - start) }));
-  }
-  return options.measure
-    ? out.sort((a, b) => (b.durationMs ?? 0) - (a.durationMs ?? 0))
-    : out.sort((a, b) => time(b.at) - time(a.at));
-}
-
-/** The stays in a column that ended inside the window. */
-export function dwellTickets(rows: readonly StateTransitionHistoryEntry[], listId: string, scope: DrillScope): DrillTicket[] {
-  return rows
-    .filter((row) => row.kind === "moved" && row.fromListId === listId && row.durationMs != null && row.durationMs >= 0)
-    .filter((row) => within(row.transitionedAt, scope.window) && inScope(row, scope))
-    .map((row) => drillTicket(row, scope, { durationMs: row.durationMs }))
-    .sort((a, b) => (b.durationMs ?? 0) - (a.durationMs ?? 0));
+/** The query of `GET /v1/boards/:boardId/metrics/tickets`. */
+export function drilldownFilters(drilldown: Drilldown, scope: DrillScope) {
+  const userId = drilldown.userId === undefined ? scope.userId : drilldown.userId;
+  return compact({
+    metric: drilldown.metric,
+    startDate: scope.window.startDate,
+    endDate: scope.window.endDate,
+    userId: userId ?? undefined,
+    unassigned: userId === null,
+    allocationPolicy: scope.allocation === "split" ? "split" : undefined,
+    epicId: scope.epicId,
+    periodStart: drilldown.period?.start,
+    periodEnd: drilldown.period?.end,
+    listId: drilldown.listId,
+  });
 }
 
 /** Evenly spaced indexes for axis labels. */

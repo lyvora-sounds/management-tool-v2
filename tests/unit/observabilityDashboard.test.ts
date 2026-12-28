@@ -1,16 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import { apiPathFor } from "@/lib/apiRoutes";
-import { exportBody, manifestFilename } from "@/lib/metrics/exportObservability";
+import { exportBody, manifestFilename, manifestFilters } from "@/lib/metrics/exportObservability";
 import {
   auditDiff,
   auditFilters,
   auditTicketIds,
   clearObservabilityParams,
   compareToPrevious,
-  completedTickets,
   dateWindowOf,
   DEFAULT_OBSERVABILITY_FILTERS,
-  dwellTickets,
+  drilldownFilters,
   formatDuration,
   hasObservabilityParams,
   labelIndexes,
@@ -20,57 +19,23 @@ import {
   transitionFilters,
   writeObservabilityFilters,
   type DrillScope,
-  type KnownTicket,
   type ObservabilityFilters,
 } from "@/lib/metrics/observabilityDashboard";
 import { ObservabilityRequestError, requestJson } from "@/lib/metrics/observabilityRequests";
-import type { StateTransitionHistoryEntry } from "@/lib/metrics/storyPoints";
 import en from "@/messages/en.json";
 
 const filters = (patch: Partial<ObservabilityFilters> = {}): ObservabilityFilters => ({ ...DEFAULT_OBSERVABILITY_FILTERS, ...patch });
 
-let seq = 0;
-const transition = (patch: Partial<StateTransitionHistoryEntry>): StateTransitionHistoryEntry => ({
-  id: `tr_${++seq}`,
-  taskId: "task_1",
-  taskTitle: "Fix login",
-  boardId: "board_1",
-  fromListId: "todo",
-  fromListTitle: "To do",
-  toListId: "done",
-  toListTitle: "Done",
-  movedById: "u1",
-  movedByName: "Ana",
-  assigneeIdAtMove: "u1",
-  assigneeNameAtMove: "Ana",
-  storyPointsAtMove: 4,
-  completedAfterMove: true,
-  durationMs: 3_600_000,
-  transitionedAt: "2026-12-10T10:00:00.000Z",
-  kind: "moved",
-  source: "ui",
-  requestId: "req-1",
-  mcpChangeId: null,
-  ticketKey: "KI-00001",
-  collaboratorIdsAtMove: [],
-  ...patch,
-});
-
-const known = (id: string, patch: Partial<KnownTicket> = {}): KnownTicket => ({
-  id, title: id, ticketKey: null, createdAt: "2026-12-01T00:00:00.000Z", epicId: null, collaboratorIds: [], ...patch,
-});
-
 const scope = (patch: Partial<DrillScope> = {}): DrillScope => ({
   window: { startDate: "2026-12-05T00:00:00.000Z", endDate: "2026-12-20T00:00:00.000Z" },
   allocation: "primary",
-  tickets: new Map(),
-  stages: [],
   ...patch,
 });
 
 describe("observability routes", () => {
   it("maps the new endpoints to kiki-api", () => {
     expect(apiPathFor("POST", "/api/boards/b1/observability/export")).toBe("/v1/boards/b1/observability/export");
+    expect(apiPathFor("GET", "/api/boards/b1/metrics/tickets")).toBe("/v1/boards/b1/metrics/tickets");
     expect(apiPathFor("GET", "/api/audit-events")).toBe("/v1/audit-events");
     expect(apiPathFor("GET", "/api/organizations/o1/audit-logs")).toBe("/v1/organizations/o1/audit-logs");
     expect(apiPathFor("PUT", "/api/lists/l1/stage")).toBe("/v1/lists/l1/stage");
@@ -116,6 +81,8 @@ describe("queries", () => {
     });
     expect(transitionFilters(filters({ search: "  login ", kind: "moved", action: "X" }), {})).toEqual({ search: "login", kind: "moved" });
     expect(auditFilters(filters({ severity: "high", includeRoutine: true, kind: "moved" }), {})).toEqual({ severity: "high", includeRoutine: true });
+    expect(transitionFilters(filters({ epicId: "e1" }), {})).toEqual({ epicId: "e1" });
+    expect(auditFilters(filters({ epicId: "e1" }), {})).toEqual({ epicId: "e1" });
   });
 
   it("shows the server's total or a lower bound", () => {
@@ -135,9 +102,16 @@ describe("server export", () => {
 
   it("exports the whole range from the delivery section and in the bundle", () => {
     const value = filters({ search: "x", epicId: "e1" });
-    expect(exportBody("csv", value, window, true)).toEqual({ format: "csv", dataset: "transitions", ...window });
+    expect(exportBody("csv", value, window, true)).toEqual({ format: "csv", dataset: "transitions", ...window, epicId: "e1" });
     expect(exportBody("bundle", value, window, true)).toEqual({ format: "json", dataset: "bundle", ...window, groupBy: "week", epicId: "e1" });
     expect(manifestFilename("a.csv")).toBe("a.manifest.json");
+  });
+
+  it("reads the filters applied to each dataset of the manifest", () => {
+    expect(manifestFilters({ filters: { transitions: { epicId: "e1" }, metrics: { groupBy: "week", allocationPolicy: "primary" } } })).toEqual([
+      { dataset: "transitions", filters: [["epicId", "e1"]] },
+      { dataset: "metrics", filters: [["groupBy", "week"], ["allocationPolicy", "primary"]] },
+    ]);
   });
 });
 
@@ -186,41 +160,19 @@ describe("audit details", () => {
 });
 
 describe("drill-downs", () => {
-  it("finds net completions inside the window", () => {
-    const rows = [
-      transition({ taskId: "a" }),
-      transition({ taskId: "b" }),
-      transition({ taskId: "b", kind: "reopened", completedAfterMove: false, transitionedAt: "2026-12-11T00:00:00.000Z" }),
-      transition({ taskId: "c", transitionedAt: "2026-12-01T00:00:00.000Z" }),
-      transition({ taskId: "c", transitionedAt: "2026-12-12T00:00:00.000Z" }),
-    ];
-    expect(completedTickets(rows, scope()).map((x) => x.taskId)).toEqual(["a"]);
+  const window = scope().window;
+
+  it("sends the metric with the filters of the shown summary", () => {
+    expect(drilldownFilters({ metric: "lead", title: "" }, scope({ userId: "u1", epicId: "e1", allocation: "split" }))).toEqual({
+      metric: "lead", ...window, userId: "u1", epicId: "e1", allocationPolicy: "split",
+    });
   });
 
-  it("follows the allocation policy, epic and period", () => {
-    const rows = [transition({ collaboratorIdsAtMove: ["u2"] })];
-    expect(completedTickets(rows, scope({ userId: "u2" }))).toHaveLength(0);
-    expect(completedTickets(rows, scope({ userId: "u2", allocation: "split" }))[0]?.points).toBe(2);
-    expect(completedTickets(rows, scope({ epicId: "e1" }))).toHaveLength(0);
-    expect(completedTickets(rows, scope({ epicId: "e1", tickets: new Map([["task_1", known("task_1", { epicId: "e1" })]]) }))).toHaveLength(1);
-    expect(completedTickets(rows, scope(), { period: { start: "2026-12-14T00:00:00.000Z", end: "2026-12-15T00:00:00.000Z" } })).toHaveLength(0);
-  });
-
-  it("measures lead and cycle time with the column stages", () => {
-    const rows = [
-      transition({ kind: "created", fromListId: null, fromListTitle: null, toListId: "todo", toListTitle: "To do", completedAfterMove: false, durationMs: null, transitionedAt: "2026-12-01T00:00:00.000Z" }),
-      transition({ toListId: "doing", toListTitle: "Doing", completedAfterMove: false, transitionedAt: "2026-12-08T10:00:00.000Z" }),
-      transition({ fromListId: "doing", fromListTitle: "Doing" }),
-    ];
-    expect(completedTickets(rows, scope(), { measure: "lead" })[0]?.durationMs).toBe(Date.parse("2026-12-10T10:00:00.000Z") - Date.parse("2026-12-01T00:00:00.000Z"));
-    expect(completedTickets(rows, scope(), { measure: "cycle" })[0]?.durationMs).toBe(48 * 3_600_000);
-    const stages = [{ listId: "doing", listTitle: "Doing", order: 1, stage: "backlog" as const, effectiveStage: "backlog" as const }];
-    expect(completedTickets(rows, scope({ stages }), { measure: "cycle" })).toHaveLength(0);
-  });
-
-  it("lists the stays in a column", () => {
-    const rows = [transition({ fromListId: "doing", durationMs: 10 }), transition({ taskId: "x", fromListId: "doing", durationMs: 20 }), transition({})];
-    expect(dwellTickets(rows, "doing", scope()).map((x) => x.taskId)).toEqual(["x", "task_1"]);
+  it("narrows to a user, unassigned work, a period or a column", () => {
+    expect(drilldownFilters({ metric: "completed", title: "", userId: "u2" }, scope({ userId: "u1" }))).toEqual({ metric: "completed", ...window, userId: "u2" });
+    expect(drilldownFilters({ metric: "completed", title: "", userId: null }, scope({ userId: "u1" }))).toEqual({ metric: "completed", ...window, unassigned: true });
+    expect(drilldownFilters({ metric: "completed", title: "", period: { start: "a", end: "b" } }, scope())).toEqual({ metric: "completed", ...window, periodStart: "a", periodEnd: "b" });
+    expect(drilldownFilters({ metric: "wip", title: "", listId: "l1" }, scope())).toEqual({ metric: "wip", ...window, listId: "l1" });
   });
 });
 

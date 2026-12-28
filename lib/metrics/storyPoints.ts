@@ -16,6 +16,10 @@ export type WorkInProgressList = CycleAndLeadTimeResult["workInProgress"]["lists
 export type Burndown = BoardMetricsSummary["burndown"];
 export type ListStageEntry = BoardMetricsSummary["listStages"][number];
 
+export type MetricsDrilldownPage = ApiGetResponse<"/v1/boards/{boardId}/metrics/tickets">;
+export type DrilldownMetric = MetricsDrilldownPage["metric"];
+export type DrilldownTicket = MetricsDrilldownPage["tickets"][number];
+
 export type TransitionHistoryPage = ApiGetResponse<"/v1/boards/{boardId}/state-history">;
 export type StateTransitionHistoryEntry = TransitionHistoryPage["transitions"][number];
 export type TransitionKind = StateTransitionHistoryEntry["kind"];
