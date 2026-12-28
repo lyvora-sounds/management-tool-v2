@@ -35,6 +35,7 @@ import { useTranslations } from "next-intl";
 import { VoiceInput } from "@/components/Shared/VoiceInput/VoiceInput";
 import { useBoardStore } from "../../store/useBoardStore";
 import { ParsedTask } from "@/lib/ai/types";
+import { resolveTaskErrorMessage } from "@/lib/statusTheme";
 import { PRIORITIES, Priority } from "../TaskPriority/TaskPriority.constants";
 import {
   allTicketIndexes,
@@ -277,7 +278,12 @@ export function AiBrainDumpModal({
         onSuccess();
         onClose();
       } else {
-        toast.error(data.message || data.error || t("saveError"));
+        toast.error(
+          resolveTaskErrorMessage(data, {
+            assigneeRequired: tTask("assigneeRequiredToCreateInProgress"),
+            fallback: t("saveError"),
+          }),
+        );
       }
     } catch {
       toast.error(tCommon("connectionError"));

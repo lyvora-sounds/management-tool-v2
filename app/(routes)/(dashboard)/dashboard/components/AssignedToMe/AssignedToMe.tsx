@@ -5,7 +5,12 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { PANEL, SectionLabel } from "../SectionLabel";
 import { toast } from "sonner";
-import { isDoneList } from "@/lib/statusTheme";
+import {
+  isDoneList,
+  readApiError,
+  requiresAssigneeForList,
+  resolveTaskErrorMessage,
+} from "@/lib/statusTheme";
 import { useTranslations } from "next-intl";
 import { AssignedTask, AssignedToMeProps } from "./AssignedToMe.types";
 import { DashboardTaskRow } from "../DashboardTaskRow/DashboardTaskRow";
@@ -34,6 +39,7 @@ function groupByBoard(tasks: AssignedTask[]) {
 
 export function AssignedToMe({ tasks: initialTasks, total, userId }: AssignedToMeProps) {
   const t = useTranslations("dashboard");
+  const tTask = useTranslations("task");
   const router = useRouter();
   const [tasks, setTasks] = useState<AssignedTask[]>(initialTasks);
   const [updatingTaskId, setUpdatingTaskId] = useState<string | null>(null);
@@ -45,6 +51,11 @@ export function AssignedToMe({ tasks: initialTasks, total, userId }: AssignedToM
   const handleStatusChange = async (task: AssignedTask, targetListId: string) => {
     const nextTitle = task.list.board.list?.find((l) => l.id === targetListId)?.title;
     if (!nextTitle || targetListId === task.list.id) return;
+
+    if (requiresAssigneeForList(nextTitle, task.assigneeId ?? null)) {
+      toast.error(tTask("assigneeRequiredForInProgress"));
+      return;
+    }
 
     const prevTask = { ...task };
     setTasks((prev) =>
@@ -66,7 +77,17 @@ export function AssignedToMe({ tasks: initialTasks, total, userId }: AssignedToM
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ listId: targetListId }),
       });
-      if (!res.ok) throw new Error("Failed to update status");
+      if (!res.ok) {
+        const errBody = await readApiError(res);
+        setTasks((prev) => prev.map((item) => (item.id === task.id ? prevTask : item)));
+        toast.error(
+          resolveTaskErrorMessage(errBody, {
+            assigneeRequired: tTask("assigneeRequiredForInProgress"),
+            fallback: t("statusUpdateError"),
+          }),
+        );
+        return;
+      }
       toast.success(t("statusChanged", { title: nextTitle }));
     } catch {
       setTasks((prev) => prev.map((item) => (item.id === task.id ? prevTask : item)));

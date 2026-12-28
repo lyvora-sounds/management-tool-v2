@@ -22,7 +22,13 @@ import { TaskActions } from "../TaskActions/TaskActions";
 import { useBoardStore } from "../../store/useBoardStore";
 import { getPriority } from "../TaskPriority/TaskPriority.constants";
 import { PriorityMark } from "../TaskPriority/PriorityMark";
-import { targetListForCompletion } from "@/lib/statusTheme";
+import {
+  readApiError,
+  requiresAssigneeForList,
+  resolveTaskErrorMessage,
+  targetListForCompletion,
+} from "@/lib/statusTheme";
+import { toast } from "sonner";
 import { useBoardAccess } from "../BoardAccess";
 import { displayCustomFieldValue } from "@/lib/customValueUtils";
 import { useLocale, useTranslations } from "next-intl";
@@ -125,6 +131,15 @@ export function TaskCard({
     const targetList = targetListForCompletion(boardLists, listId, next);
 
     if (targetList) {
+      const effectiveAssigneeId = task.assigneeId ?? task.assignee?.id ?? null;
+      if (requiresAssigneeForList(targetList.title, effectiveAssigneeId)) {
+        toast.error(t("assigneeRequiredForInProgress"));
+        return;
+      }
+
+      const prevList = boardLists.find((l) => l.id === listId);
+      const prevIndex = prevList?.tasks.findIndex((item) => item.id === task.id) ?? 0;
+
       useBoardStore
         .getState()
         .moveTask(task.id, listId, targetList.id, targetList.tasks.length);
@@ -133,22 +148,64 @@ export function TaskCard({
         .updateTask(targetList.id, task.id, { completed: next });
       setCompleted(next);
 
-      await apiFetch(`/api/tasks/updateTask/${task.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          listId: targetList.id,
-          completed: next,
-        }),
-      });
+      const revert = () => {
+        useBoardStore
+          .getState()
+          .moveTask(task.id, targetList.id, listId, Math.max(0, prevIndex));
+        useBoardStore
+          .getState()
+          .updateTask(listId, task.id, { completed: !next });
+        setCompleted(!next);
+      };
+
+      try {
+        const res = await apiFetch(`/api/tasks/updateTask/${task.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            listId: targetList.id,
+            completed: next,
+          }),
+        });
+        if (!res.ok) {
+          const errBody = await readApiError(res);
+          revert();
+          toast.error(
+            resolveTaskErrorMessage(errBody, {
+              assigneeRequired: t("assigneeRequiredForInProgress"),
+              fallback: t("moveError"),
+            }),
+          );
+        }
+      } catch {
+        revert();
+        toast.error(t("moveError"));
+      }
     } else {
       setCompleted(next);
       updateTask(listId, task.id, { completed: next });
-      await apiFetch(`/api/tasks/updateTask/${task.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ completed: next }),
-      });
+      try {
+        const res = await apiFetch(`/api/tasks/updateTask/${task.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ completed: next }),
+        });
+        if (!res.ok) {
+          const errBody = await readApiError(res);
+          setCompleted(!next);
+          updateTask(listId, task.id, { completed: !next });
+          toast.error(
+            resolveTaskErrorMessage(errBody, {
+              assigneeRequired: t("assigneeRequiredForInProgress"),
+              fallback: t("moveError"),
+            }),
+          );
+        }
+      } catch {
+        setCompleted(!next);
+        updateTask(listId, task.id, { completed: !next });
+        toast.error(t("moveError"));
+      }
     }
   };
 

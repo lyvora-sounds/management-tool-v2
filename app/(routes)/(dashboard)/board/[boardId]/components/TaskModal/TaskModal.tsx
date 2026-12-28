@@ -113,7 +113,14 @@ import { toggleTaskItem } from "@/lib/taskListHtml";
 import { formatTicketKey } from "@/lib/ticketLinks";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { getStatusTheme, isDoneList, targetListForCompletion } from "@/lib/statusTheme";
+import {
+  getStatusTheme,
+  isDoneList,
+  readApiError,
+  requiresAssigneeForList,
+  resolveTaskErrorMessage,
+  targetListForCompletion,
+} from "@/lib/statusTheme";
 import { useBoardAccess } from "../BoardAccess";
 import {
   assignmentMismatch,
@@ -520,19 +527,42 @@ export function TaskModal({
     const targetList = lists.find((l) => l.id === targetListId);
     if (!targetList) return;
 
+    const effectiveAssigneeId =
+      assignee === undefined ? (currentTask.assigneeId ?? null) : (assignee?.id ?? null);
+    if (requiresAssigneeForList(targetList.title, effectiveAssigneeId)) {
+      toast.error(t("assigneeRequiredForInProgress"));
+      return;
+    }
+
+    const prevListId = currentListId;
+    const prevListTitle = currentListTitle;
+    const prevCompleted = completed;
+    const prevList = lists.find((l) => l.id === prevListId);
+    const prevIndex = prevList?.tasks.findIndex((item) => item.id === currentTask.id) ?? 0;
+
     const isDone = isDoneList(targetList.title);
     moveTask(
       currentTask.id,
-      currentListId,
+      prevListId,
       targetListId,
       targetList.tasks.length,
     );
     setCurrentListId(targetListId);
     setCurrentListTitle(targetList.title);
-    if (isDone !== completed) {
+    if (isDone !== prevCompleted) {
       setCompleted(isDone);
       updateTask(targetListId, currentTask.id, { completed: isDone });
     }
+
+    const revert = () => {
+      moveTask(currentTask.id, targetListId, prevListId, Math.max(0, prevIndex));
+      setCurrentListId(prevListId);
+      setCurrentListTitle(prevListTitle);
+      if (isDone !== prevCompleted) {
+        setCompleted(prevCompleted);
+        updateTask(prevListId, currentTask.id, { completed: prevCompleted });
+      }
+    };
 
     try {
       const res = await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
@@ -543,9 +573,17 @@ export function TaskModal({
       if (res.ok) {
         toast.success(t("movedTo", { title: targetList.title }));
       } else {
-        toast.error(t("moveError"));
+        const errBody = await readApiError(res);
+        revert();
+        toast.error(
+          resolveTaskErrorMessage(errBody, {
+            assigneeRequired: t("assigneeRequiredForInProgress"),
+            fallback: t("moveError"),
+          }),
+        );
       }
     } catch {
+      revert();
       toast.error(t("moveError"));
     }
   };
@@ -703,9 +741,22 @@ export function TaskModal({
     const targetList = targetListForCompletion(lists, currentListId, next);
 
     if (targetList) {
+      const effectiveAssigneeId =
+        assignee === undefined ? (currentTask.assigneeId ?? null) : (assignee?.id ?? null);
+      if (requiresAssigneeForList(targetList.title, effectiveAssigneeId)) {
+        toast.error(t("assigneeRequiredForInProgress"));
+        return;
+      }
+
+      const prevListId = currentListId;
+      const prevListTitle = currentListTitle;
+      const prevCompleted = completed;
+      const prevList = lists.find((l) => l.id === prevListId);
+      const prevIndex = prevList?.tasks.findIndex((item) => item.id === currentTask.id) ?? 0;
+
       moveTask(
         currentTask.id,
-        currentListId,
+        prevListId,
         targetList.id,
         targetList.tasks.length,
       );
@@ -714,28 +765,67 @@ export function TaskModal({
       setCompleted(next);
       updateTask(targetList.id, currentTask.id, { completed: next });
 
-      const res = await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ listId: targetList.id, completed: next }),
-      });
-      if (res.ok) {
-        toast.success(
-          next
-            ? t("completedAndMoved", { title: targetList.title })
-            : t("reopenedAndMoved", { title: targetList.title }),
-        );
+      const revert = () => {
+        moveTask(currentTask.id, targetList.id, prevListId, Math.max(0, prevIndex));
+        setCurrentListId(prevListId);
+        setCurrentListTitle(prevListTitle);
+        setCompleted(prevCompleted);
+        updateTask(prevListId, currentTask.id, { completed: prevCompleted });
+      };
+
+      try {
+        const res = await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ listId: targetList.id, completed: next }),
+        });
+        if (res.ok) {
+          toast.success(
+            next
+              ? t("completedAndMoved", { title: targetList.title })
+              : t("reopenedAndMoved", { title: targetList.title }),
+          );
+        } else {
+          const errBody = await readApiError(res);
+          revert();
+          toast.error(
+            resolveTaskErrorMessage(errBody, {
+              assigneeRequired: t("assigneeRequiredForInProgress"),
+              fallback: t("moveError"),
+            }),
+          );
+        }
+      } catch {
+        revert();
+        toast.error(t("moveError"));
       }
     } else {
+      const prevCompleted = completed;
       setCompleted(next);
       updateTask(currentListId, currentTask.id, { completed: next });
-      const res = await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ completed: next }),
-      });
-      if (res.ok) {
-        toast.success(next ? t("completed") : t("reopened"));
+      try {
+        const res = await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ completed: next }),
+        });
+        if (res.ok) {
+          toast.success(next ? t("completed") : t("reopened"));
+        } else {
+          const errBody = await readApiError(res);
+          setCompleted(prevCompleted);
+          updateTask(currentListId, currentTask.id, { completed: prevCompleted });
+          toast.error(
+            resolveTaskErrorMessage(errBody, {
+              assigneeRequired: t("assigneeRequiredForInProgress"),
+              fallback: t("moveError"),
+            }),
+          );
+        }
+      } catch {
+        setCompleted(prevCompleted);
+        updateTask(currentListId, currentTask.id, { completed: prevCompleted });
+        toast.error(t("moveError"));
       }
     }
   };
@@ -1231,12 +1321,18 @@ export function TaskModal({
                       <TaskAssignee
                         taskId={currentTask.id}
                         boardId={boardId}
+                        listTitle={currentListTitle}
                         boardUsers={boardUsers}
                         assignee={assignee}
                         canManage={canManage}
                         memberCanAssign={memberCanAssign}
                         onAssigneeChange={(nextAssignee) => {
                           setAssignee(nextAssignee);
+                          setCurrentTask((prev) => ({
+                            ...prev,
+                            assignee: nextAssignee,
+                            assigneeId: nextAssignee ? nextAssignee.id : null,
+                          }));
                           updateTask(currentListId, currentTask.id, {
                             assignee: nextAssignee,
                             assigneeId: nextAssignee ? nextAssignee.id : null,

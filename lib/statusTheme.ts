@@ -1,3 +1,6 @@
+export const ASSIGNEE_REQUIRED_FOR_IN_PROGRESS_CODE =
+  "ASSIGNEE_REQUIRED_FOR_IN_PROGRESS" as const;
+
 export function isDoneList(title: string | null | undefined): boolean {
   const s = (title ?? "").toLowerCase().trim();
   return (
@@ -6,6 +9,93 @@ export function isDoneList(title: string | null | undefined): boolean {
     s.includes("completad") ||
     s.includes("finaliz")
   );
+}
+
+export function isInProgressList(title: string | null | undefined): boolean {
+  if (isDoneList(title)) return false;
+  const s = (title ?? "").toLowerCase().trim();
+  return (
+    s.includes("progres") ||
+    s.includes("curso") ||
+    s.includes("doing") ||
+    s.includes("desarrollo") ||
+    s.includes("progress")
+  );
+}
+
+export function requiresAssigneeForList(
+  listTitle: string | null | undefined,
+  assigneeId: string | null | undefined,
+): boolean {
+  return isInProgressList(listTitle) && !assigneeId;
+}
+
+export function shouldBlockDragOverList(params: {
+  targetListId: string;
+  targetListTitle: string | null | undefined;
+  dragOriginListId: string | null;
+  assigneeId: string | null | undefined;
+}): boolean {
+  if (params.targetListId === params.dragOriginListId) return false;
+  return requiresAssigneeForList(params.targetListTitle, params.assigneeId);
+}
+
+export function resolveDragEndGuard(params: {
+  fromListId: string | null;
+  currentListId: string;
+  intendedListId: string;
+  intendedListTitle: string | null | undefined;
+  assigneeId: string | null | undefined;
+}): "allow" | "restore-origin" | "block-assignee-required" {
+  if (
+    params.intendedListId === params.fromListId &&
+    params.currentListId !== params.fromListId
+  ) {
+    return "restore-origin";
+  }
+  if (
+    params.intendedListId !== params.fromListId &&
+    requiresAssigneeForList(params.intendedListTitle, params.assigneeId)
+  ) {
+    return "block-assignee-required";
+  }
+  return "allow";
+}
+
+export type ApiErrorPayload = {
+  error?: unknown;
+  message?: unknown;
+};
+
+export function isAssigneeRequiredError(
+  body: ApiErrorPayload | null | undefined,
+): boolean {
+  return body?.error === ASSIGNEE_REQUIRED_FOR_IN_PROGRESS_CODE;
+}
+
+export async function readApiError(
+  response: Response,
+): Promise<ApiErrorPayload | null> {
+  try {
+    const data = (await response.json()) as unknown;
+    if (data && typeof data === "object") {
+      return data as ApiErrorPayload;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function resolveTaskErrorMessage(
+  body: ApiErrorPayload | null | undefined,
+  messages: { assigneeRequired: string; fallback: string },
+): string {
+  if (isAssigneeRequiredError(body)) return messages.assigneeRequired;
+  if (typeof body?.message === "string" && body.message.trim().length > 0) {
+    return body.message;
+  }
+  return messages.fallback;
 }
 
 export function isTodoList(title: string | null | undefined): boolean {
@@ -56,13 +146,7 @@ export function getStatusTheme(title: string, completed?: boolean) {
       label: title,
     };
   }
-  if (
-    s.includes("progres") ||
-    s.includes("curso") ||
-    s.includes("doing") ||
-    s.includes("desarrollo") ||
-    s.includes("progress")
-  ) {
+  if (isInProgressList(title)) {
     return {
       bg: "bg-blue-500/10 dark:bg-blue-950/30",
       text: "text-blue-700 dark:text-blue-300",
