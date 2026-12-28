@@ -226,6 +226,7 @@ export function TaskRelations({
           onKeyDown={(event) => {
             if (event.key === "Enter" && matches[0]) {
               event.preventDefault();
+              if (event.nativeEvent.isComposing || event.keyCode === 229) return;
               void add(matches[0]);
             }
           }}

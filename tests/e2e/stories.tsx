@@ -14,6 +14,7 @@ import { PriorityMark } from "@/app/(routes)/(dashboard)/board/[boardId]/compone
 import { PRIORITIES } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskPriority/TaskPriority.constants";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AddPropertyMenu } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/AddPropertyMenu";
+import { focusPropertyControl } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/focusPropertyControl";
 import { TaskCustomFields, type EmptyCustomField } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskCustomFields/TaskCustomFields";
 import { TaskStateAge } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TaskStateAge";
 import { FieldGroupToggle, useFieldGroups } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/fieldGroups";
@@ -25,6 +26,7 @@ import { TaskAttachments } from "@/app/(routes)/(dashboard)/board/[boardId]/comp
 import { TicketSheetBar } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/TicketSheetBar";
 import { ShortcutsHelp } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskModal/ShortcutsHelp";
 import { Toaster } from "sonner";
+import { ClaudeAgentSettings } from "@/app/(routes)/(dashboard)/dashboard/organizations/ClaudeAgentSettings";
 import { HelpSearch } from "@/components/Help/HelpSearch";
 import { ErrorState } from "@/components/Shared/ErrorState/ErrorState";
 import { OfflineBanner } from "@/components/Shared/OfflineBanner/OfflineBanner";
@@ -193,7 +195,10 @@ export function CustomFieldsMenuStory() {
             items={empty
               .filter((field) => !added.includes(field.id))
               .map((field) => ({ key: field.id, label: field.name, icon: null, group: "custom" as const }))}
-            onSelect={(key) => setAdded((prev) => [...prev, key])}
+            onSelect={(key) => {
+              setAdded((prev) => [...prev, key]);
+              window.setTimeout(() => focusPropertyControl(`cf:${key}`), 150);
+            }}
           />
         </div>
       </BoardAccessProvider>
@@ -1000,6 +1005,55 @@ export function BoardLibraryStory() {
     <NextIntlClientProvider locale="en" messages={en}>
       <div style={{ padding: 24 }}>
         <BoardLibrary stats={stats} />
+      </div>
+    </NextIntlClientProvider>
+  );
+}
+
+/** The organization's Claude tab. */
+export function ClaudeAgentSettingsStory() {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <Toaster />
+      <ConfirmProvider>
+        <div style={{ padding: 24, maxWidth: 760 }}>
+          <ClaudeAgentSettings organizationId="o1" />
+        </div>
+      </ConfirmProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+/** The ticket's activity with Claude in it, and the assignee picker that offers Claude. */
+export function ClaudeThreadStory({ canEdit = true }: { canEdit?: boolean }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <Toaster />
+      <BoardAccessProvider canEdit={canEdit}>
+        <div style={{ padding: 24, maxWidth: 720 }}>
+          <TaskComments taskId="t1" boardId="b1" members={[]} />
+        </div>
+      </BoardAccessProvider>
+    </NextIntlClientProvider>
+  );
+}
+
+export function ClaudeAssigneeStory() {
+  const [assignee, setAssignee] = useState<{ id: string; name: string | null; email: string } | null>(null);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <Toaster />
+      <div style={{ padding: 24 }}>
+        <TaskAssignee
+          taskId="t1"
+          boardId="b1"
+          boardUsers={[{ id: "u2", name: "Bea", email: "bea@example.com" }]}
+          assignee={assignee}
+          canManage
+          memberCanAssign
+          onAssigneeChange={setAssignee}
+        />
+        <p data-testid="assignee-now">{assignee ? assignee.email : "nobody"}</p>
       </div>
     </NextIntlClientProvider>
   );

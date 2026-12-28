@@ -167,6 +167,7 @@ export function BoardLinks({
               className="h-8 text-sm"
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
+                  if (e.nativeEvent.isComposing || e.keyCode === 229) return;
                   if (editingId) void handleEdit(editingId);
                   else void handleAdd();
                 }

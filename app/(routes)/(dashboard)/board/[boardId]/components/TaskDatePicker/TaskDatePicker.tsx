@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarDays } from "lucide-react";
 import { format } from "date-fns";
 import { es, enUS } from "date-fns/locale";
 import { useLocale, useTranslations } from "next-intl";
@@ -17,6 +16,7 @@ import { useBoardStore } from "../../store/useBoardStore";
 import { TaskDatePickerProps } from "./TaskDatePicker.types";
 import { useBoardAccess } from "../BoardAccess";
 import { apiFetch } from "@/lib/apiClient";
+import { PROPERTY_VALUE } from "../TaskModal/PropertyRow";
 import { ChoiceCheckbox } from "@/components/ui/choice-checkbox";
 import { ChoiceSelect } from "@/components/ui/choice-select";
 import {
@@ -177,23 +177,21 @@ export function TaskDatePicker({
 
   if (!canEdit) {
     if (!startEnabled && !dueEnabled && deadlineKind !== "eoq") return null;
-    return <span className="flex items-center gap-1.5 text-sm text-muted-foreground px-1">{dateSummary}</span>;
+    return <span className="flex h-8 items-center px-2 text-sm">{dateSummary}</span>;
   }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       {hideTrigger ? (
         <PopoverTrigger render={
-          <button className="flex items-center gap-1.5 text-md text-muted-foreground hover:text-foreground transition-colors px-1 py-0.5 rounded-md hover:bg-muted">
-            <CalendarDays size={15} />
+          <Button variant="ghost" size="sm" aria-label={t("dates")} className={PROPERTY_VALUE}>
             {dateSummary}
-          </button>
+          </Button>
         } />
       ) : (
         <PopoverTrigger render={
-          <Button variant="outline">
-            <CalendarDays size={15} />
-            <span>{t("dates")}</span>
+          <Button variant="ghost" size="sm" aria-label={t("dates")} className={PROPERTY_VALUE}>
+            <span className="text-muted-foreground">{t("addDates")}</span>
           </Button>
         } />
       )}

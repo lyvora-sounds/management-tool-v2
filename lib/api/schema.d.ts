@@ -13325,6 +13325,910 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/organizations/{organizationId}/claude-agent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How the organization uses the Claude agent; members see it, owners and admins also see whether a key is stored */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    organizationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClaudeAgentSettings"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Turn the Claude agent on or off, choose who pays and the model; owners and admins. Send `key` only to set or replace the organization key */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    organizationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        enabled?: boolean;
+                        /** @enum {string} */
+                        keyMode?: "organization" | "member";
+                        /** @enum {string} */
+                        model?: "claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-opus-5-5";
+                        perRunBudgetCents?: number;
+                        /** @description Stored encrypted and never returned */
+                        key?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClaudeAgentSettings"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/organizations/{organizationId}/claude-agent/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove the organization's Anthropic key; owners and admins. With the key mode set to organization the agent stops working until a new key is set */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    organizationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClaudeAgentSettings"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/organizations/{organizationId}/claude-agent/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who can use the Claude agent; the organization's owner only */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    organizationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClaudeAgentAccess"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/organizations/{organizationId}/claude-agent/access/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Let a member use the Claude agent, or stop them; the organization's owner only */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    organizationId: string;
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        allowed: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClaudeAgentAccess"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/claude-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the caller has their own Anthropic key for the Claude agent (never the key) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClaudeAgentMyKey"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Save the caller's own Anthropic key for the Claude agent, after trying it; stored encrypted */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        key: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClaudeAgentMyKey"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Remove the caller's own Anthropic key */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClaudeAgentMyKey"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/boards/{boardId}/claude-agent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the caller can use the Claude agent on this board and, if not, why; readers of the board */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    boardId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClaudeAgentAvailability"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tasks/{taskId}/claude-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The ticket's Claude runs, newest first, with their steps; runs in progress are synced from Anthropic first */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    taskId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            runs: components["schemas"]["ClaudeRun"][];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Start the Claude agent on the ticket, with optional extra instructions (editors of the board) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    taskId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @default  */
+                        instruction?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClaudeRun"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/claude-runs/{runId}/diff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The files the run's branch changes compared with the base branch, read from GitHub (readers of the board) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    runId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClaudeRunDiff"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/claude-runs/{runId}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop a run in progress (editors of the ticket's board) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    runId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            stopped: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/claude-runs/{runId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a follow-up to a run that finished its turn; the agent keeps working in the same session */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    runId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        message: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            sent: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/boards/{boardId}/invitations": {
         parameters: {
             query?: never;
@@ -15660,6 +16564,124 @@ export interface components {
                 tokens: number;
             }[];
         };
+        ClaudeAgentSettingsInput: {
+            enabled: boolean;
+            /**
+             * @description organization: one key for everyone. member: each person brings their own
+             * @enum {string}
+             */
+            keyMode: "organization" | "member";
+            /** @enum {string} */
+            model: "claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-opus-5-5";
+            /** @description The most one run may cost at list price, in US cents */
+            perRunBudgetCents: number;
+            /** @description Only owners and admins are told; null for everyone else */
+            hasOrganizationKey: boolean | null;
+            /** @description The last characters of the organization key, owners and admins only */
+            keyHint: string | null;
+            canManage: boolean;
+            /** @description Only the organization's owner chooses who uses the agent */
+            canManageAccess: boolean;
+        };
+        ClaudeAgentMyKeyInput: {
+            hasKey: boolean;
+            keyHint: string | null;
+        };
+        ClaudeAgentAvailabilityInput: {
+            available: boolean;
+            reason: ("disabled" | "not_allowed" | "no_organization_key" | "no_personal_key") | null;
+            /** @enum {string} */
+            keyMode: "organization" | "member";
+            /** @description Whose key would pay for a run started by the caller */
+            keySource: ("organization" | "personal") | null;
+            /** @enum {string} */
+            model: "claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-opus-5-5";
+            perRunBudgetCents: number;
+            /** @description The repository the organization connected to GitHub, if any: where the agent writes code. Without one it can still make documents */
+            repository: {
+                name: string;
+                branch: string | null;
+            } | null;
+            /** @description The user to assign a ticket to so Claude works on it; only when the caller can use Claude on the board */
+            claudeUser: {
+                id: string;
+                name: string | null;
+            } | null;
+        };
+        ClaudeAgentAccessInput: {
+            members: {
+                userId: string;
+                name: string | null;
+                email: string;
+                isOwner: boolean;
+                allowed: boolean;
+            }[];
+        };
+        ClaudeRunInput: {
+            id: string;
+            taskId: string;
+            /** @enum {string} */
+            status: "starting" | "running" | "completed" | "failed" | "stopped" | "budget_reached";
+            instruction: string;
+            model: string;
+            /** @enum {string} */
+            keySource: "organization" | "personal";
+            budgetCents: number;
+            /** @description What the run cost at list price so far, in US cents */
+            costCents: number;
+            error: string | null;
+            /** @description The branch the agent was asked to push */
+            branch: string | null;
+            /** @description The pull request Kikiboard opened from it, once the run completed */
+            prUrl: string | null;
+            prError: string | null;
+            summary: string | null;
+            startedBy: {
+                id: string;
+                name: string | null;
+            };
+            createdAt: string;
+            finishedAt: string | null;
+            /** @description Documents the run made, attached to the ticket */
+            files: {
+                id: string;
+                filename: string;
+                sizeBytes: number;
+                /** @description Null once removed from the ticket */
+                attachmentId: string | null;
+                createdAt: string;
+            }[];
+            steps: {
+                id: string;
+                /** @enum {string} */
+                kind: "message" | "command" | "tool" | "result" | "user";
+                title: string;
+                detail: string | null;
+                isError: boolean;
+                createdAt: string;
+            }[];
+        };
+        ClaudeRunDiffInput: {
+            /** @description False when the branch was never pushed (there is nothing to compare) */
+            available: boolean;
+            base: string | null;
+            head: string | null;
+            files: {
+                path: string;
+                status: string;
+                additions: number;
+                deletions: number;
+                /** @description The unified diff; null for a binary or very large file */
+                patch: string | null;
+            }[];
+            additions: number;
+            deletions: number;
+            /** @description Files or patches were cut to keep the answer small */
+            truncated: boolean;
+            totalFiles: number;
+            /** @description The changes on GitHub: the pull request's files, or the comparison of the branches */
+            compareUrl: string | null;
+        };
         BoardQuarterInput: {
             id: string;
             /** @description Quarter label, e.g. "2026-Q1" */
@@ -17533,6 +18555,124 @@ export interface components {
                 title: string;
                 tokens: number;
             }[];
+        };
+        ClaudeAgentSettings: {
+            enabled: boolean;
+            /**
+             * @description organization: one key for everyone. member: each person brings their own
+             * @enum {string}
+             */
+            keyMode: "organization" | "member";
+            /** @enum {string} */
+            model: "claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-opus-5-5";
+            /** @description The most one run may cost at list price, in US cents */
+            perRunBudgetCents: number;
+            /** @description Only owners and admins are told; null for everyone else */
+            hasOrganizationKey: boolean | null;
+            /** @description The last characters of the organization key, owners and admins only */
+            keyHint: string | null;
+            canManage: boolean;
+            /** @description Only the organization's owner chooses who uses the agent */
+            canManageAccess: boolean;
+        };
+        ClaudeAgentMyKey: {
+            hasKey: boolean;
+            keyHint: string | null;
+        };
+        ClaudeAgentAvailability: {
+            available: boolean;
+            reason: ("disabled" | "not_allowed" | "no_organization_key" | "no_personal_key") | null;
+            /** @enum {string} */
+            keyMode: "organization" | "member";
+            /** @description Whose key would pay for a run started by the caller */
+            keySource: ("organization" | "personal") | null;
+            /** @enum {string} */
+            model: "claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-opus-5-5";
+            perRunBudgetCents: number;
+            /** @description The repository the organization connected to GitHub, if any: where the agent writes code. Without one it can still make documents */
+            repository: {
+                name: string;
+                branch: string | null;
+            } | null;
+            /** @description The user to assign a ticket to so Claude works on it; only when the caller can use Claude on the board */
+            claudeUser: {
+                id: string;
+                name: string | null;
+            } | null;
+        };
+        ClaudeAgentAccess: {
+            members: {
+                userId: string;
+                name: string | null;
+                email: string;
+                isOwner: boolean;
+                allowed: boolean;
+            }[];
+        };
+        ClaudeRun: {
+            id: string;
+            taskId: string;
+            /** @enum {string} */
+            status: "starting" | "running" | "completed" | "failed" | "stopped" | "budget_reached";
+            instruction: string;
+            model: string;
+            /** @enum {string} */
+            keySource: "organization" | "personal";
+            budgetCents: number;
+            /** @description What the run cost at list price so far, in US cents */
+            costCents: number;
+            error: string | null;
+            /** @description The branch the agent was asked to push */
+            branch: string | null;
+            /** @description The pull request Kikiboard opened from it, once the run completed */
+            prUrl: string | null;
+            prError: string | null;
+            summary: string | null;
+            startedBy: {
+                id: string;
+                name: string | null;
+            };
+            createdAt: string;
+            finishedAt: string | null;
+            /** @description Documents the run made, attached to the ticket */
+            files: {
+                id: string;
+                filename: string;
+                sizeBytes: number;
+                /** @description Null once removed from the ticket */
+                attachmentId: string | null;
+                createdAt: string;
+            }[];
+            steps: {
+                id: string;
+                /** @enum {string} */
+                kind: "message" | "command" | "tool" | "result" | "user";
+                title: string;
+                detail: string | null;
+                isError: boolean;
+                createdAt: string;
+            }[];
+        };
+        ClaudeRunDiff: {
+            /** @description False when the branch was never pushed (there is nothing to compare) */
+            available: boolean;
+            base: string | null;
+            head: string | null;
+            files: {
+                path: string;
+                status: string;
+                additions: number;
+                deletions: number;
+                /** @description The unified diff; null for a binary or very large file */
+                patch: string | null;
+            }[];
+            additions: number;
+            deletions: number;
+            /** @description Files or patches were cut to keep the answer small */
+            truncated: boolean;
+            totalFiles: number;
+            /** @description The changes on GitHub: the pull request's files, or the comparison of the branches */
+            compareUrl: string | null;
         };
         BoardQuarter: {
             id: string;

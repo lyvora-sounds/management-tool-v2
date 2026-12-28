@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { SlidersHorizontal, Loader2, Check, X } from "lucide-react";
+import { Loader2, Check, SlidersHorizontal, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -201,13 +201,7 @@ export function TaskCustomFields({
   }
 
   return (
-    <div className="@container rounded-xl border bg-background p-3.5 space-y-3">
-      <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-        <SlidersHorizontal size={15} className="text-muted-foreground" />
-        <span>{t("customFields")}</span>
-      </div>
-
-      <div className="grid grid-cols-1 gap-3 @min-[28rem]:grid-cols-2 @min-[44rem]:grid-cols-[6.25rem_10rem_minmax(8.75rem,1fr)_minmax(8.75rem,1fr)_minmax(8.75rem,1fr)]">
+    <div className="flex flex-col gap-0.5">
         {[...fields].filter((field) => visibleIds.has(field.id)).sort((a, b) => fieldOrder(a) - fieldOrder(b)).map((field) => {
           const val = values[field.id] ?? "";
           const isSaving = savingFieldId === field.id;
@@ -215,90 +209,95 @@ export function TaskCustomFields({
           const isTicketRef = isTicketRefKey(field.defaultKey);
 
           return (
-            <div key={field.id} data-custom-field={field.id} className="min-w-0 space-y-1.5">
-              <div className="flex items-center justify-between gap-1">
-                <Label className="truncate text-xs font-medium text-muted-foreground">
-                  {field.name}
+            <div key={field.id} data-custom-field={field.id} className="group/prop grid min-h-8 grid-cols-[7.25rem_minmax(0,1fr)] items-center gap-x-1">
+              <div className="flex min-w-0 items-center justify-between gap-1">
+                <Label className="flex min-w-0 items-center gap-2 text-sm font-normal text-muted-foreground">
+                  <SlidersHorizontal size={14} className="shrink-0" aria-hidden />
+                  <span className="truncate">{field.name}</span>
                 </Label>
                 {isSaving ? (
                   <Loader2 size={12} className="animate-spin text-muted-foreground shrink-0" />
                 ) : isSuccess ? (
                   <Check size={12} className="text-emerald-500 shrink-0" />
                 ) : null}
+              </div>
+
+              <div className="flex min-w-0 items-center">
+                <div className="min-w-0 flex-1">
+                  {!canEdit ? (
+                    <p className="text-xs text-foreground min-h-8 flex items-center">{val || t("unspecified")}</p>
+                  ) : isTicketRef ? (
+                    <TicketSelectCombobox
+                      value={val}
+                      onSelect={(newVal) => handleSaveValue(field.id, newVal)}
+                      currentTaskId={taskId}
+                      boardId={boardId}
+                      isMulti={isTicketRefKey(field.defaultKey)}
+                      placeholder={
+                        isChildFieldKey(field.defaultKey)
+                          ? t("selectChildren")
+                          : t("selectParent")
+                      }
+                    />
+                  ) : field.type === "SELECT" && field.options && field.options.length > 0 ? (
+                    <Select
+                      value={val}
+                      onValueChange={(v) => handleSaveValue(field.id, !v || v === "none" ? "" : v)}
+                    >
+                      <SelectTrigger className="h-8 w-full min-w-0 border-transparent bg-transparent px-2 text-sm shadow-none hover:bg-muted dark:bg-transparent">
+                        <SelectValue placeholder={t("select")} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none" className="text-xs text-muted-foreground">
+                          {t("unspecified")}
+                        </SelectItem>
+                        {field.options.map((opt) => (
+                          <SelectItem key={opt} value={opt} className="text-xs">
+                            {opt}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : field.type === "NUMBER" ? (
+                    <Input
+                      type="number"
+                      value={val}
+                      onChange={(e) => setValues({ ...values, [field.id]: e.target.value })}
+                      onBlur={(e) => handleSaveValue(field.id, e.target.value)}
+                      placeholder={t("numberPlaceholder")}
+                      className="h-8 border-transparent bg-transparent px-2 text-sm shadow-none hover:bg-muted focus-visible:border-input dark:bg-transparent"
+                    />
+                  ) : (
+                    <Input
+                      type="text"
+                      value={val}
+                      onChange={(e) => setValues({ ...values, [field.id]: e.target.value })}
+                      onBlur={(e) => handleSaveValue(field.id, e.target.value)}
+                      placeholder={
+                        field.defaultKey === "customer"
+                          ? t("customerPlaceholder")
+                          : t("valuePlaceholder")
+                      }
+                      className="h-8 border-transparent bg-transparent px-2 text-sm shadow-none hover:bg-muted focus-visible:border-input dark:bg-transparent"
+                    />
+                  )}
+                </div>
                 {canEdit && (
                   <button
                     type="button"
+                    data-remove-property
                     onClick={() => void handleDismiss(field.id)}
                     aria-label={t("removeProperty", { name: field.name })}
                     title={t("removeProperty", { name: field.name })}
-                    className="ml-auto inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:size-9"
+                    className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground opacity-0 transition hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover/prop:opacity-100 pointer-coarse:size-11 pointer-coarse:opacity-100"
                   >
-                    <X size={12} aria-hidden />
+                    <X size={13} aria-hidden />
                   </button>
                 )}
               </div>
-
-              {!canEdit ? (
-                <p className="text-xs text-foreground min-h-8 flex items-center">{val || t("unspecified")}</p>
-              ) : isTicketRef ? (
-                <TicketSelectCombobox
-                  value={val}
-                  onSelect={(newVal) => handleSaveValue(field.id, newVal)}
-                  currentTaskId={taskId}
-                  boardId={boardId}
-                  isMulti={isTicketRefKey(field.defaultKey)}
-                  placeholder={
-                    isChildFieldKey(field.defaultKey)
-                      ? t("selectChildren")
-                      : t("selectParent")
-                  }
-                />
-              ) : field.type === "SELECT" && field.options && field.options.length > 0 ? (
-                <Select
-                  value={val}
-                  onValueChange={(v) => handleSaveValue(field.id, !v || v === "none" ? "" : v)}
-                >
-                  <SelectTrigger className="h-8 w-full min-w-0 bg-background text-sm">
-                    <SelectValue placeholder={t("select")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none" className="text-xs text-muted-foreground">
-                      {t("unspecified")}
-                    </SelectItem>
-                    {field.options.map((opt) => (
-                      <SelectItem key={opt} value={opt} className="text-xs">
-                        {opt}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              ) : field.type === "NUMBER" ? (
-                <Input
-                  type="number"
-                  value={val}
-                  onChange={(e) => setValues({ ...values, [field.id]: e.target.value })}
-                  onBlur={(e) => handleSaveValue(field.id, e.target.value)}
-                  placeholder={t("numberPlaceholder")}
-                  className="h-8 bg-background text-sm"
-                />
-              ) : (
-                <Input
-                  type="text"
-                  value={val}
-                  onChange={(e) => setValues({ ...values, [field.id]: e.target.value })}
-                  onBlur={(e) => handleSaveValue(field.id, e.target.value)}
-                  placeholder={
-                    field.defaultKey === "customer"
-                      ? t("customerPlaceholder")
-                      : t("valuePlaceholder")
-                  }
-                  className="h-8 bg-background text-sm"
-                />
-              )}
             </div>
           );
         })}
-      </div>
     </div>
   );
 }

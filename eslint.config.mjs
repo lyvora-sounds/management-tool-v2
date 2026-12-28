@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored from shadcn AI Elements: kept as the registry ships them, so updates stay a plain re-add.
+    "components/ai-elements/**",
   ]),
 ]);
 

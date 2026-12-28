@@ -21,6 +21,11 @@ import { useBoardAccess } from "../BoardAccess";
 import { apiFetch } from "@/lib/apiClient";
 import { enqueueAndSend } from "@/lib/local-first/outbox";
 import { isLocalFirstEnabled } from "@/lib/local-first/flags";
+import {
+  readApiError,
+  requiresAssigneeForList,
+  resolveTaskErrorMessage,
+} from "@/lib/statusTheme";
 
 export function TaskActions({ taskId, listId }: TaskActionsProps) {
   const { canEdit } = useBoardAccess();
@@ -40,7 +45,14 @@ export function TaskActions({ taskId, listId }: TaskActionsProps) {
     const originalIndex = fromList?.tasks.findIndex((t) => t.id === taskId) ?? -1;
     if (originalIndex === -1) return;
 
+    const task = fromList?.tasks[originalIndex];
     const targetList = lists.find((l) => l.id === toListId);
+    const assigneeId = task?.assigneeId ?? task?.assignee?.id ?? null;
+    if (requiresAssigneeForList(targetList?.title, assigneeId)) {
+      toast.error(t("assigneeRequiredForInProgress"));
+      return;
+    }
+
     const toIndex = targetList?.tasks.length ?? 0;
 
     setLoading(true);
@@ -71,7 +83,17 @@ export function TaskActions({ taskId, listId }: TaskActionsProps) {
             body: JSON.stringify(orderPayload),
           });
       // null = queued offline; optimistic UI already applied and will flush on reconnect.
-      if (res && !res.ok) throw new Error("move failed");
+      if (res && !res.ok) {
+        const errBody = await readApiError(res);
+        moveTask(taskId, toListId, listId, originalIndex);
+        toast.error(
+          resolveTaskErrorMessage(errBody, {
+            assigneeRequired: t("assigneeRequiredForInProgress"),
+            fallback: t("moveError"),
+          }),
+        );
+        return;
+      }
       toast.success(t("movedTo", { title: targetList?.title ?? "" }));
     } catch {
       moveTask(taskId, toListId, listId, originalIndex);

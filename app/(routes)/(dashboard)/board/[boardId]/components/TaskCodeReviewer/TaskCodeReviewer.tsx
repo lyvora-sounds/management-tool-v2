@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { GitPullRequest, Check, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import {
   Popover,
   PopoverContent,
@@ -12,6 +12,7 @@ import { Props } from "./TaskCodeReviewer.types";
 import type { BoardUser } from "../TaskCard/TaskCard.types";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
+import { PeopleValue, PROPERTY_VALUE } from "../TaskModal/PropertyRow";
 import { apiFetch } from "@/lib/apiClient";
 
 function getInitials(name: string | null, email: string) {
@@ -51,45 +52,16 @@ export function TaskCodeReviewer({
 
   if (!canManage && !memberCanAssign) {
     if (!codeReviewer) return null;
-    return (
-      <div className="flex items-center gap-1.5 border rounded-md px-2 py-1 h-8 bg-muted/40 text-xs">
-        <span className="text-xs font-bold text-amber-700 dark:text-amber-400">{t("codeReviewerLabel")}:</span>
-        <div
-          title={codeReviewer.name ?? codeReviewer.email}
-          className="w-5 h-5 rounded-full bg-amber-700 text-white text-[10px] font-semibold flex items-center justify-center"
-        >
-          {getInitials(codeReviewer.name, codeReviewer.email)}
-        </div>
-        <span className="truncate max-w-28 font-medium">
-          {codeReviewer.name ?? codeReviewer.email}
-        </span>
-      </div>
-    );
+    return <div className="flex h-8 items-center px-2 text-sm"><PeopleValue people={codeReviewer ? [codeReviewer] : []} empty={t("noValue")} /></div>;
   }
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex min-w-0 items-center">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
-            <Button
-              variant="outline"
-              size="sm"
-              className={cn(
-                "h-8 gap-1.5",
-                codeReviewer && "border-amber-500/40 bg-amber-500/5 text-amber-800 dark:text-amber-300"
-              )}
-            >
-              <GitPullRequest size={14} className={codeReviewer ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"} />
-              <span>{codeReviewer ? `${t("codeReviewerLabel")}:` : t("codeReviewerLabel")}</span>
-              {codeReviewer && (
-                <div
-                  title={codeReviewer.name ?? codeReviewer.email}
-                  className="w-5 h-5 rounded-full bg-amber-700 text-white text-[10px] font-semibold flex items-center justify-center -mr-1"
-                >
-                  {getInitials(codeReviewer.name, codeReviewer.email)}
-                </div>
-              )}
+            <Button variant="ghost" size="sm" aria-label={`${t("codeReviewerLabel")}: ${codeReviewer ? (codeReviewer.name ?? codeReviewer.email) : t("noValue")}`} className={PROPERTY_VALUE}>
+              <PeopleValue people={codeReviewer ? [codeReviewer] : []} empty={t("noValue")} />
             </Button>
           }
         />

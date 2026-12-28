@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Flag } from "lucide-react";
 import {
   Popover,
   PopoverContent,
@@ -18,6 +17,7 @@ import {
   TaskPriorityProps,
   type Priority,
 } from "./TaskPriority.constants";
+import { PROPERTY_VALUE } from "../TaskModal/PropertyRow";
 import { apiFetch } from "@/lib/apiClient";
 import { PriorityBadge } from "@/components/Shared/PriorityBadge/PriorityBadge";
 
@@ -52,10 +52,7 @@ export function TaskPriority({ taskId, priority, onSaved }: TaskPriorityProps) {
 
   if (!canEdit) {
     return (
-      <Button variant="outline" size="sm" disabled className={cn(current && current.bg, "gap-1.5")}>
-        <Flag size={13} />
-        {current ? tPriority(current.value) : tPriority("label")}
-      </Button>
+      <div className="flex h-8 items-center px-2 text-sm">{current ? <PriorityBadge priority={current.value} label={tPriority(current.value)} className="text-sm font-normal" /> : <span className="text-muted-foreground">{tPriority("none")}</span>}</div>
     );
   }
 
@@ -63,13 +60,8 @@ export function TaskPriority({ taskId, priority, onSaved }: TaskPriorityProps) {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
-          <Button
-            variant="outline"
-            size="sm"
-            className={cn(current && current.bg, "gap-1.5")}
-          >
-            <Flag size={13} />
-            {current ? tPriority(current.value) : tPriority("label")}
+          <Button variant="ghost" size="sm" aria-label={`${tPriority("label")}: ${current ? tPriority(current.value) : tPriority("none")}`} className={PROPERTY_VALUE}>
+            {current ? <PriorityBadge priority={current.value} label={tPriority(current.value)} className="text-sm font-normal" /> : <span className="text-muted-foreground">{tPriority("none")}</span>}
           </Button>
         }
       />

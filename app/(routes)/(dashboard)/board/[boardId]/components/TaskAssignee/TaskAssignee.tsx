@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { User, Check, X, Bot } from "lucide-react";
+import { Check, X } from "lucide-react";
 import {
   Popover,
   PopoverContent,
@@ -12,7 +12,17 @@ import { Props } from "./TaskAssignee.types";
 import type { BoardUser } from "../TaskCard/TaskCard.types";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
+import { PeopleValue, PROPERTY_VALUE } from "../TaskModal/PropertyRow";
 import { apiFetch } from "@/lib/apiClient";
+import { toast } from "sonner";
+import { announceClaudeRun, isClaudeBot } from "@/lib/claudeAgent";
+import { ClaudeLogo } from "@/components/Shared/ClaudeLogo";
+import { useClaudeAvailability } from "@/hooks/useClaudeAvailability";
+import {
+  isInProgressList,
+  readApiError,
+  resolveTaskErrorMessage,
+} from "@/lib/statusTheme";
 
 function getInitials(name: string | null, email: string) {
   if (name)
@@ -27,6 +37,8 @@ function getInitials(name: string | null, email: string) {
 
 export function TaskAssignee({
   taskId,
+  boardId,
+  listTitle,
   boardUsers,
   assignee,
   canManage,
@@ -36,55 +48,70 @@ export function TaskAssignee({
   const t = useTranslations("task");
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
-  const mark = (user: BoardUser | null | undefined, className: string) =>
-    user ? (
-      <span aria-hidden className={className}>
-        {getInitials(user.name, user.email)}
-      </span>
-    ) : null;
+  const tClaude = useTranslations("claude");
+  const claude = useClaudeAvailability(boardId)?.claudeUser ?? null;
+  // Claude is not a member of the board: it is offered on its own, only when this person could really start it.
+  const claudeOption: BoardUser | null = claude ? { id: claude.id, name: claude.name ?? "Claude", email: "claude@agent.kikiboard.local" } : null;
 
   const selectUser = async (user: BoardUser | null) => {
     // If clicked the already assigned user, unassign
     const nextUser = assignee?.id === user?.id ? null : user;
+    if (!nextUser && isInProgressList(listTitle)) {
+      setOpen(false);
+      toast.error(t("assigneeRequiredToClear"));
+      return;
+    }
+
+    const previous = assignee ?? null;
     onAssigneeChange(nextUser);
     setOpen(false);
 
-    await apiFetch(`/api/tasks/${taskId}/assignee`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ assigneeId: nextUser ? nextUser.id : null }),
-    });
+    try {
+      const response = await apiFetch(`/api/tasks/${taskId}/assignee`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ assigneeId: nextUser ? nextUser.id : null }),
+      });
+      if (!response.ok) {
+        onAssigneeChange(previous);
+        const errBody = await readApiError(response);
+        toast.error(
+          resolveTaskErrorMessage(errBody, {
+            assigneeRequired: !nextUser
+              ? t("assigneeRequiredToClear")
+              : t("assigneeRequiredForInProgress"),
+            fallback: isClaudeBot(nextUser)
+              ? tClaude("assignError")
+              : t("assigneeUpdateError"),
+          }),
+        );
+        return;
+      }
+      if (isClaudeBot(nextUser)) {
+        announceClaudeRun();
+      }
+    } catch {
+      onAssigneeChange(previous);
+      toast.error(
+        isClaudeBot(nextUser)
+          ? tClaude("assignError")
+          : t("assigneeUpdateError"),
+      );
+    }
   };
 
   if (!canManage && !memberCanAssign) {
     if (!assignee) return null;
-    return (
-      <div className="flex items-center gap-1.5 border rounded-md px-2 py-1 h-8 bg-muted/40 text-xs">
-        {mark(assignee, "w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-medium flex items-center justify-center")}
-        <span className="truncate max-w-28 font-medium">
-          {assignee.name ?? assignee.email}
-        </span>
-      </div>
-    );
+    return <div className="flex h-8 items-center px-2 text-sm"><PeopleValue people={assignee ? [assignee] : []} empty={t("noValue")} /></div>;
   }
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex min-w-0 items-center">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
-            <Button
-              variant="outline"
-              size="sm"
-              className={cn("h-8 gap-1.5", assignee && "border-primary/40 bg-primary/5")}
-            >
-              <User size={14} className={assignee ? "text-primary" : "text-muted-foreground"} />
-              <span>{assignee ? t("assigned") : t("assign")}</span>
-              {assignee && (
-                <span title={assignee.name ?? assignee.email} className="-mr-1 inline-flex">
-                  {mark(assignee, "w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold flex items-center justify-center")}
-                </span>
-              )}
+            <Button variant="ghost" size="sm" aria-label={`${t("assignee")}: ${assignee ? (assignee.name ?? assignee.email) : t("noValue")}`} className={PROPERTY_VALUE}>
+              <PeopleValue people={assignee ? [assignee] : []} empty={t("noValue")} />
             </Button>
           }
         />
@@ -104,14 +131,14 @@ export function TaskAssignee({
             )}
           </div>
 
-          {boardUsers.length === 0 && (
+          {boardUsers.length === 0 && !claudeOption && (
             <p className="text-xs text-muted-foreground px-1 py-2">
               {t("noMembers")}
             </p>
           )}
 
           <div className="flex flex-col gap-0.5 max-h-56 overflow-y-auto">
-            {boardUsers.map((user) => {
+            {[...(claudeOption ? [claudeOption] : []), ...boardUsers].map((user) => {
               const isSelected = assignee?.id === user.id;
               return (
                 <button
@@ -123,12 +150,14 @@ export function TaskAssignee({
                   )}
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-semibold flex items-center justify-center shrink-0">
-                      {getInitials(user.name, user.email)}
+                    <div className={cn("w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0", isClaudeBot(user) ? "bg-[#D97757] text-white" : "bg-primary/20 text-primary")}>
+                      {isClaudeBot(user) ? <ClaudeLogo size={13} /> : getInitials(user.name, user.email)}
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs truncate">{user.name ?? user.email}</p>
-                      {user.name && (
+                      {isClaudeBot(user) ? (
+                        <p className="text-xs text-muted-foreground truncate">{tClaude("assigneeHint")}</p>
+                      ) : user.name && (
                         <p className="text-xs text-muted-foreground truncate">
                           {user.email}
                         </p>

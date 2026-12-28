@@ -74,7 +74,10 @@ export function CreateListForm({ boardId }: CreateListFormProps) {
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === "Enter") handleSubmit();
+          if (e.key === "Enter") {
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+            handleSubmit();
+          }
           if (e.key === "Escape") handleClose();
         }}
       />

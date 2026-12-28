@@ -3,6 +3,8 @@
  * paging can be tested without a screen.
  */
 
+import type { ClaudeTurn } from "./claudeAgent";
+
 export type StreamFilter = "all" | "comments" | "history" | "transitions";
 export const STREAM_FILTERS: readonly StreamFilter[] = ["all", "comments", "history", "transitions"];
 
@@ -14,7 +16,8 @@ export type StreamTransition = { id: string; transitionedAt: string; durationMs:
 export type StreamItem<C extends StreamComment, H extends StreamHistory, T extends StreamTransition = StreamTransition> =
   | { kind: "comment"; key: string; at: number; comment: C }
   | { kind: "history"; key: string; at: number; log: H }
-  | { kind: "transition"; key: string; at: number; transition: T };
+  | { kind: "transition"; key: string; at: number; transition: T }
+  | { kind: "claude"; key: string; at: number; turn: ClaudeTurn };
 
 /**
  * Oldest first, as the comments always were. The API gives the history newest first and in pages, so it is sorted
@@ -25,6 +28,7 @@ export function buildStream<C extends StreamComment, H extends StreamHistory, T 
   history: H[],
   filter: StreamFilter,
   transitions: T[] = [],
+  turns: ClaudeTurn[] = [],
 ): StreamItem<C, H, T>[] {
   const items: StreamItem<C, H, T>[] = [];
   // The moves are their own view: the history already says "moved from A to B", so All does not repeat them.
@@ -40,6 +44,10 @@ export function buildStream<C extends StreamComment, H extends StreamHistory, T 
   if (filter !== "history") {
     for (const comment of comments) {
       items.push({ kind: "comment", key: `c:${comment.id}`, at: Date.parse(comment.createdAt), comment });
+    }
+    // What Claude is doing now is always the newest thing; what it finished sits at the time it finished.
+    for (const turn of turns) {
+      items.push({ kind: "claude", key: `r:${turn.key}`, at: turn.active ? Number.MAX_SAFE_INTEGER : Date.parse(turn.at), turn });
     }
   }
   if (filter !== "comments") {

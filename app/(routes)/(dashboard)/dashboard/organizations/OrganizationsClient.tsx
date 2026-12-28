@@ -15,6 +15,8 @@ import { CreateBoardModal } from "../components/boards/CreateBoardModal/CreateBo
 import { useBoardPolling } from "@/hooks/use-board-polling";
 import { apiFetch } from "@/lib/apiClient";
 import { GithubConnection } from "./GithubConnection";
+import { ClaudeAgentSettings } from "./ClaudeAgentSettings";
+import { ClaudeLogo } from "@/components/Shared/ClaudeLogo";
 import { PageHeader } from "../components/PageHeader";
 import { OrgAvatar, OrgTabs, RolePill } from "./orgUi";
 import { cn } from "@/lib/utils";
@@ -82,7 +84,7 @@ export function OrganizationsClient({
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [orgTab, setOrgTab] = useState<"members" | "teams" | "github">(githubNotice && githubNotice !== "error" ? "github" : "members");
+  const [orgTab, setOrgTab] = useState<"members" | "teams" | "github" | "claude">(githubNotice && githubNotice !== "error" ? "github" : "members");
   const [expanded, setExpanded] = useState<string | null>(
     githubNotice && githubNotice !== "error" ? githubOrganizationId : null,
   );
@@ -566,6 +568,7 @@ export function OrganizationsClient({
                       { id: "members", label: t("members"), icon: <Users size={15} aria-hidden />, count: organization._count.members },
                       { id: "teams", label: t("teams"), icon: <Building2 size={15} aria-hidden />, count: organization._count.teams },
                       { id: "github", label: "GitHub", icon: <Github size={15} aria-hidden /> },
+                      { id: "claude", label: "Claude", icon: <ClaudeLogo size={15} className="text-[#D97757]" /> },
                     ]}
                   />
                   <div className="border-t bg-muted/20 p-4 sm:p-5">
@@ -634,6 +637,7 @@ export function OrganizationsClient({
                                       onKeyDown={(event) => {
                                         if (event.key === "Enter") {
                                           event.preventDefault();
+                                          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                                           queueEmailFromSearch(organization.id);
                                         }
                                       }}
@@ -782,6 +786,7 @@ export function OrganizationsClient({
                     </div>
                   </div>
                   <div role="tabpanel" className={cn(orgTab !== "github" && "hidden")}><GithubConnection organizationId={organization.id} canManage={canManage} /></div>
+                  {orgTab === "claude" && <div role="tabpanel"><ClaudeAgentSettings organizationId={organization.id} /></div>}
                   </>
                 )}
               </section>

@@ -4,27 +4,30 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch } from "@/lib/apiClient";
 import { useRouter } from "next/navigation";
 import {
-  AlignLeft,
+  Calendar,
+  CalendarRange,
+  Check,
   CheckCircle2,
-  Circle,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
-  Check,
+  Circle,
+  CircleDot,
+  Flag,
+  GitPullRequest,
+  Globe,
+  Layers,
+  Link2,
+  MessageSquare,
+  Palette,
   Paperclip,
   Share2,
-  Layers,
-  Calendar,
-  Globe,
-  MessageSquare,
   ShieldCheck,
   SlidersHorizontal,
   Tag,
+  UserPen,
+  User,
   Users,
-  Flag,
-  GitPullRequest,
-  Link2,
-  Palette,
   X,
 } from "lucide-react";
 import {
@@ -53,7 +56,6 @@ import { ASK_KIKI_EVENT } from "../TaskComments/TaskComments.constants";
 import { PRIORITIES } from "../TaskPriority/TaskPriority.constants";
 import { isTypingTarget, ticketShortcutFor, TICKET_SHORTCUT_KEYS, type TicketShortcut } from "@/lib/shortcuts";
 import { useShortcutsEnabled } from "@/lib/useShortcutsEnabled";
-import { readCommentsPanel, resolveCommentsOpen, writeCommentsPanel } from "@/lib/commentsPanel";
 import { AddPropertyMenu, type AddPropertyItem } from "./AddPropertyMenu";
 import { TaskRelations } from "./TaskRelations";
 import { useBoardRelations } from "../BoardRelations";
@@ -73,6 +75,9 @@ import { TaskDatePicker } from "../TaskDatePicker/TaskDatePicker";
 import { TaskTimeline } from "../TaskTimeline/TaskTimeline";
 import { TaskLabels } from "../TaskLabels/TaskLabels";
 import { TaskComments } from "../TaskComments/TaskComments";
+import { PROPERTY_VALUE, PropertyRow } from "./PropertyRow";
+import { focusPropertyControl } from "./focusPropertyControl";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import {
   TaskAttachments,
 } from "../TaskAttachments/TaskAttachments";
@@ -108,7 +113,14 @@ import { toggleTaskItem } from "@/lib/taskListHtml";
 import { formatTicketKey } from "@/lib/ticketLinks";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { getStatusTheme, isDoneList, targetListForCompletion } from "@/lib/statusTheme";
+import {
+  getStatusTheme,
+  isDoneList,
+  readApiError,
+  requiresAssigneeForList,
+  resolveTaskErrorMessage,
+  targetListForCompletion,
+} from "@/lib/statusTheme";
 import { useBoardAccess } from "../BoardAccess";
 import {
   assignmentMismatch,
@@ -119,40 +131,6 @@ import {
 import { ChoiceSelect } from "@/components/ui/choice-select";
 
 type DescriptionLanguage = "en" | "es" | "tl";
-
-/** Marks a control so the "Add property" menu can focus it once it is on screen; it adds no box of its own. */
-function Prop({
-  k,
-  children,
-  onRemove,
-  removeLabel,
-  hint,
-}: {
-  k: string;
-  children: React.ReactNode;
-  /** Takes the property off the ticket (clears its value) and puts it back in the "Add property" menu. */
-  onRemove?: () => void;
-  removeLabel?: string;
-  /** What the shortcut for this property does, shown as the hover title of its control (e.g. "Priority (P)"). */
-  hint?: string;
-}) {
-  return (
-    <div data-prop={k} title={hint} className="contents">
-      {children}
-      {onRemove && (
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label={removeLabel}
-          title={removeLabel}
-          className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:size-11"
-        >
-          <X size={13} aria-hidden />
-        </button>
-      )}
-    </div>
-  );
-}
 
 export function TaskModal({
   task,
@@ -270,31 +248,19 @@ export function TaskModal({
   const shortcutsOn = useShortcutsEnabled();
   if (!open && focusMode) setFocusMode(false);
 
-  // Comments panel on wide screens. The person's explicit choice wins for every ticket; without one it is open
-  // only when the ticket has comments. On phones and tablets comments are the "Comentarios" tab instead.
-  const [panelChoice, setPanelChoice] = useState<string | null>(() =>
-    typeof window === "undefined" ? null : readCommentsPanel(),
-  );
+  // Comments live in the main column, under the description. The header button and the C shortcut take the person there.
   const [liveCounts, setLiveCounts] = useState<Record<string, number>>({});
-  const storeCommentCount = currentTask._count?.comments ?? 0;
-  const commentCount = liveCounts[currentTask.id] ?? storeCommentCount;
-  const commentsOpen = resolveCommentsOpen(panelChoice, commentCount);
-  // How many comments the person had seen when they opened this ticket or last toggled the panel: a dot shows on the
-  // header button when the count grows while the panel is collapsed. Reset when the ticket changes (state adjusted
-  // while rendering, which React allows, rather than in an effect).
-  const [seen, setSeen] = useState({ id: currentTask.id, count: storeCommentCount });
-  if (seen.id !== currentTask.id) setSeen({ id: currentTask.id, count: storeCommentCount });
-  const toggleComments = useCallback(() => {
-    const next = !commentsOpen;
-    setPanelChoice(next ? "1" : "0");
-    setSeen({ id: currentTask.id, count: commentCount });
-    writeCommentsPanel(next);
-  }, [commentsOpen, currentTask.id, commentCount]);
+  const commentCount = liveCounts[currentTask.id] ?? (currentTask._count?.comments ?? 0);
+  const wide = useMediaQuery("(min-width: 640px)");
+  const focusComments = useCallback(() => {
+    const activity = document.getElementById("ticket-activity");
+    activity?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.setTimeout(() => activity?.querySelector<HTMLTextAreaElement>("textarea")?.focus({ preventScroll: true }), 250);
+  }, []);
   const handleCountChange = useCallback(
     (count: number) => setLiveCounts((prev) => (prev[currentTask.id] === count ? prev : { ...prev, [currentTask.id]: count })),
     [currentTask.id],
   );
-  const hasNewComments = !commentsOpen && seen.id === currentTask.id && storeCommentCount > seen.count;
 
   // Properties the person added from the menu in this ticket, and the custom fields still empty (reported by the
   // custom fields themselves). A property is drawn when it has a value or was added; the menu offers the rest.
@@ -359,21 +325,13 @@ export function TaskModal({
   const focusProperty = (key: string) => {
     // A control inside a closed group cannot take focus: open the groups first.
     fieldGroups.openAll();
-    window.setTimeout(() => {
-      const root = key.startsWith("cf:")
-        ? document.querySelector(`[data-custom-field="${key.slice(3)}"]`)
-        : document.querySelector(`[data-prop="${key}"]`);
-      const target = root?.querySelector<HTMLElement>("button, [role=combobox], input, select");
-      target?.focus();
-      // Attachments only show their button: opening the file picker is the person's next click, not ours.
-      if (key !== "attach" && target && (target.tagName === "BUTTON" || target.getAttribute("role") === "combobox")) target.click();
-    }, 150);
+    window.setTimeout(() => focusPropertyControl(key), 150);
   };
 
   // The phone's bottom bar.
   const sheetComment = () => {
     setMobileTab("comments");
-    window.setTimeout(() => document.querySelector<HTMLTextAreaElement>("#ticket-comments-panel textarea")?.focus(), 150);
+    window.setTimeout(() => document.querySelector<HTMLTextAreaElement>("#ticket-activity textarea")?.focus(), 150);
   };
   const sheetAssign = () => {
     setMobileTab("details");
@@ -497,7 +455,7 @@ export function TaskModal({
     if (shortcut === "comments") {
       if (!window.matchMedia("(min-width: 640px)").matches) return false;
       setFocusMode(false);
-      toggleComments();
+      focusComments();
       return true;
     }
     // The rest change the ticket: people who can only read it have nothing to open.
@@ -569,19 +527,42 @@ export function TaskModal({
     const targetList = lists.find((l) => l.id === targetListId);
     if (!targetList) return;
 
+    const effectiveAssigneeId =
+      assignee === undefined ? (currentTask.assigneeId ?? null) : (assignee?.id ?? null);
+    if (requiresAssigneeForList(targetList.title, effectiveAssigneeId)) {
+      toast.error(t("assigneeRequiredForInProgress"));
+      return;
+    }
+
+    const prevListId = currentListId;
+    const prevListTitle = currentListTitle;
+    const prevCompleted = completed;
+    const prevList = lists.find((l) => l.id === prevListId);
+    const prevIndex = prevList?.tasks.findIndex((item) => item.id === currentTask.id) ?? 0;
+
     const isDone = isDoneList(targetList.title);
     moveTask(
       currentTask.id,
-      currentListId,
+      prevListId,
       targetListId,
       targetList.tasks.length,
     );
     setCurrentListId(targetListId);
     setCurrentListTitle(targetList.title);
-    if (isDone !== completed) {
+    if (isDone !== prevCompleted) {
       setCompleted(isDone);
       updateTask(targetListId, currentTask.id, { completed: isDone });
     }
+
+    const revert = () => {
+      moveTask(currentTask.id, targetListId, prevListId, Math.max(0, prevIndex));
+      setCurrentListId(prevListId);
+      setCurrentListTitle(prevListTitle);
+      if (isDone !== prevCompleted) {
+        setCompleted(prevCompleted);
+        updateTask(prevListId, currentTask.id, { completed: prevCompleted });
+      }
+    };
 
     try {
       const res = await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
@@ -592,9 +573,17 @@ export function TaskModal({
       if (res.ok) {
         toast.success(t("movedTo", { title: targetList.title }));
       } else {
-        toast.error(t("moveError"));
+        const errBody = await readApiError(res);
+        revert();
+        toast.error(
+          resolveTaskErrorMessage(errBody, {
+            assigneeRequired: t("assigneeRequiredForInProgress"),
+            fallback: t("moveError"),
+          }),
+        );
       }
     } catch {
+      revert();
       toast.error(t("moveError"));
     }
   };
@@ -626,11 +615,8 @@ export function TaskModal({
   /** Opens the comment box (it may be hidden by focus mode, a closed panel or the phone's tabs) and starts a message to Kiki. */
   const askKiki = (prompt?: string) => {
     setFocusMode(false);
-    if (window.matchMedia("(min-width: 640px)").matches) {
-      if (!commentsOpen) toggleComments();
-    } else {
-      setMobileTab("comments");
-    }
+    if (window.matchMedia("(min-width: 640px)").matches) focusComments();
+    else setMobileTab("comments");
     // The composer is in the panel that may only now be drawn.
     window.setTimeout(() => window.dispatchEvent(new CustomEvent(ASK_KIKI_EVENT, { detail: { prompt } })), 150);
   };
@@ -755,9 +741,22 @@ export function TaskModal({
     const targetList = targetListForCompletion(lists, currentListId, next);
 
     if (targetList) {
+      const effectiveAssigneeId =
+        assignee === undefined ? (currentTask.assigneeId ?? null) : (assignee?.id ?? null);
+      if (requiresAssigneeForList(targetList.title, effectiveAssigneeId)) {
+        toast.error(t("assigneeRequiredForInProgress"));
+        return;
+      }
+
+      const prevListId = currentListId;
+      const prevListTitle = currentListTitle;
+      const prevCompleted = completed;
+      const prevList = lists.find((l) => l.id === prevListId);
+      const prevIndex = prevList?.tasks.findIndex((item) => item.id === currentTask.id) ?? 0;
+
       moveTask(
         currentTask.id,
-        currentListId,
+        prevListId,
         targetList.id,
         targetList.tasks.length,
       );
@@ -766,28 +765,67 @@ export function TaskModal({
       setCompleted(next);
       updateTask(targetList.id, currentTask.id, { completed: next });
 
-      const res = await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ listId: targetList.id, completed: next }),
-      });
-      if (res.ok) {
-        toast.success(
-          next
-            ? t("completedAndMoved", { title: targetList.title })
-            : t("reopenedAndMoved", { title: targetList.title }),
-        );
+      const revert = () => {
+        moveTask(currentTask.id, targetList.id, prevListId, Math.max(0, prevIndex));
+        setCurrentListId(prevListId);
+        setCurrentListTitle(prevListTitle);
+        setCompleted(prevCompleted);
+        updateTask(prevListId, currentTask.id, { completed: prevCompleted });
+      };
+
+      try {
+        const res = await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ listId: targetList.id, completed: next }),
+        });
+        if (res.ok) {
+          toast.success(
+            next
+              ? t("completedAndMoved", { title: targetList.title })
+              : t("reopenedAndMoved", { title: targetList.title }),
+          );
+        } else {
+          const errBody = await readApiError(res);
+          revert();
+          toast.error(
+            resolveTaskErrorMessage(errBody, {
+              assigneeRequired: t("assigneeRequiredForInProgress"),
+              fallback: t("moveError"),
+            }),
+          );
+        }
+      } catch {
+        revert();
+        toast.error(t("moveError"));
       }
     } else {
+      const prevCompleted = completed;
       setCompleted(next);
       updateTask(currentListId, currentTask.id, { completed: next });
-      const res = await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ completed: next }),
-      });
-      if (res.ok) {
-        toast.success(next ? t("completed") : t("reopened"));
+      try {
+        const res = await apiFetch(`/api/tasks/updateTask/${currentTask.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ completed: next }),
+        });
+        if (res.ok) {
+          toast.success(next ? t("completed") : t("reopened"));
+        } else {
+          const errBody = await readApiError(res);
+          setCompleted(prevCompleted);
+          updateTask(currentListId, currentTask.id, { completed: prevCompleted });
+          toast.error(
+            resolveTaskErrorMessage(errBody, {
+              assigneeRequired: t("assigneeRequiredForInProgress"),
+              fallback: t("moveError"),
+            }),
+          );
+        }
+      } catch {
+        setCompleted(prevCompleted);
+        updateTask(currentListId, currentTask.id, { completed: prevCompleted });
+        toast.error(t("moveError"));
       }
     }
   };
@@ -999,6 +1037,397 @@ export function TaskModal({
     ),
   };
 
+  const properties = (
+    <>
+              {/* Metadata grouped by subject: Placement, Details, People */}
+              <div className={cn("flex flex-col gap-3", focusMode && "hidden")}>
+              <div className="flex flex-col gap-5">
+                <section
+                  aria-labelledby="task-meta-placement"
+                  className="flex flex-col gap-1.5"
+                >
+                  <div className="flex items-center gap-1.5">
+                    <FieldGroupToggle id="task-meta-placement" label={t("fieldGroupPlacement")} open={fieldGroups.isOpen("placement")} onToggle={() => fieldGroups.toggle("placement")} />
+                    <FieldGroupInfoHint text={t("fieldGroupPlacementHint")} />
+                  </div>
+<div className={cn("flex flex-col gap-0.5", !fieldGroups.isOpen("placement") && "hidden")}>
+                  <div className="flex flex-col gap-0.5">
+                    {/* Selector de Estado / Lista */}
+                    <PropertyRow k="state" icon={CircleDot} label={t("status")} hint={canEdit ? `${t("status")} (${TICKET_SHORTCUT_KEYS.state.toUpperCase()})` : undefined}>
+                    <Select
+                      value={currentListId}
+                      disabled={!canEdit}
+                      onValueChange={(targetListId) => {
+                        if (targetListId) handleMoveToList(targetListId);
+                      }}
+                    >
+                      <SelectTrigger className={PROPERTY_VALUE}>
+                        <span
+                          className={cn(
+                            "w-2 h-2 rounded-full shrink-0",
+                            getStatusTheme(currentListTitle || "").dot,
+                          )}
+                        />
+                        <span className="truncate">{currentListTitle}</span>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {lists.map((l) => {
+                          const theme = getStatusTheme(l.title);
+                          return (
+                            <SelectItem
+                              key={l.id}
+                              value={l.id}
+                              className="text-xs cursor-pointer"
+                            >
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={cn("w-2 h-2 rounded-full", theme.dot)}
+                                />
+                                <span>{l.title}</span>
+                              </div>
+                            </SelectItem>
+                          );
+                        })}
+                      </SelectContent>
+                    </Select>
+                    <div className="px-2 empty:hidden"><TaskStateAge taskId={currentTask.id} listId={currentListId} /></div>
+                    </PropertyRow>
+
+                    {/* Epic Selector */}
+                    {epics.length > 0 && (Boolean(currentEpicId) || isShown("epic")) && (
+                      <PropertyRow k="epic" icon={Layers} label={tBoard("epicFilter")} onRemove={canEdit ? () => void removeProperty("epic") : undefined} removeLabel={t("removeProperty", { name: tBoard("epicFilter") })}>
+                      <Select
+                        // sin `items`, base-ui muestra el id de la épica en el botón en lugar de su nombre
+                        items={epicItems}
+                        disabled={!canEdit}
+                        value={currentEpicId || "none"}
+                        onValueChange={(v) => saveEpic(v === "none" ? null : v)}
+                      >
+                        <SelectTrigger className={PROPERTY_VALUE}>
+                          <SelectValue placeholder={tBoard("epicFilter")} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">{t("noEpic")}</SelectItem>
+                          {epics.map((ep) => (
+                            <SelectItem key={ep.id} value={ep.id}>
+                              <div className="flex items-center gap-1.5">
+                                <span
+                                  className="w-2 h-2 rounded-full"
+                                  style={{ backgroundColor: ep.color }}
+                                />
+                                <span>{ep.title}</span>
+                              </div>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      </PropertyRow>
+                    )}
+
+                    {canEdit ? (currentQuarter || isShown("quarter")) ? (
+                      <PropertyRow k="quarter" icon={CalendarRange} label={t("quarterLabel")} onRemove={canEdit ? () => void removeProperty("quarter") : undefined} removeLabel={t("removeProperty", { name: t("quarterLabel") })}>
+                      <Select
+                        // sin `items`, base-ui muestra el valor crudo ("none") en lugar de su texto
+                        items={quarterItems}
+                        value={currentQuarter || "none"}
+                        onValueChange={(value) => void saveQuarter(value ?? "none")}
+                      >
+                        <SelectTrigger
+                          className={PROPERTY_VALUE}
+                          aria-label={t("quarterLabel")}
+                        >
+                          <SelectValue placeholder={t("quarterLabel")} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">{t("noQuarter")}</SelectItem>
+                          {quarterSelectOptions.map((quarter) => (
+                            <SelectItem key={quarter.key} value={quarter.key}>
+                              {quarter.startDate
+                                ? formatQuarterOptionLabel(quarter, locale)
+                                : quarter.key}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      </PropertyRow>
+                    ) : null : currentQuarter ? (
+                      <Badge variant="secondary" className="h-8 gap-1 text-xs font-bold">
+                        <Calendar size={13} />
+                        {currentQuarter}
+                      </Badge>
+                    ) : null}
+                    {(!currentStartDate && !currentDueDate && currentDeadlineKind !== "eoq" && isShown("dates")) && (
+                      <PropertyRow k="dates" icon={Calendar} label={t("dates")} hint={`${t("dates")} (${TICKET_SHORTCUT_KEYS.dueDate.toUpperCase()})`}>
+                      <TaskDatePicker
+                        key={`${currentTask.id}-dates-empty`}
+                        taskId={currentTask.id}
+                        listId={currentListId}
+                        startDate={currentStartDate}
+                        dueDate={currentDueDate}
+                        quarter={currentQuarter || null}
+                        deadlineKind={currentDeadlineKind}
+                        boardQuarters={boardQuarters}
+                        requireDeadline
+                        beforeSave={(s, d, meta) =>
+                          assertQuarterDates((meta?.quarter ?? currentQuarter) || null, {
+                            startDate: s,
+                            dueDate: d,
+                          })
+                        }
+                        onSaved={(s, d, meta) => {
+                          setCurrentStartDate(s);
+                          setCurrentDueDate(d);
+                          if (meta?.deadlineKind) setCurrentDeadlineKind(meta.deadlineKind);
+                          if (meta?.quarter !== undefined) setCurrentQuarter(meta.quarter ?? "");
+                        }}
+                      />
+                      </PropertyRow>
+                    )}
+                  </div>
+                  {(currentStartDate || currentDueDate || currentDeadlineKind === "eoq") && (
+                    <PropertyRow k="dates" icon={Calendar} label={t("dates")} hint={canEdit ? `${t("dates")} (${TICKET_SHORTCUT_KEYS.dueDate.toUpperCase()})` : undefined}>
+                    <TaskDatePicker
+                      key={`${currentTask.id}-dates`}
+                      taskId={currentTask.id}
+                      listId={currentListId}
+                      startDate={currentStartDate}
+                      dueDate={currentDueDate}
+                      quarter={currentQuarter || null}
+                      deadlineKind={currentDeadlineKind}
+                      boardQuarters={boardQuarters}
+                      hideTrigger
+                      requireDeadline
+                      beforeSave={(s, d, meta) =>
+                        assertQuarterDates((meta?.quarter ?? currentQuarter) || null, {
+                          startDate: s,
+                          dueDate: d,
+                        })
+                      }
+                      onSaved={(s, d, meta) => {
+                        setCurrentStartDate(s);
+                        setCurrentDueDate(d);
+                        if (meta?.deadlineKind) setCurrentDeadlineKind(meta.deadlineKind);
+                        if (meta?.quarter !== undefined) setCurrentQuarter(meta.quarter ?? "");
+                      }}
+                    />
+                    </PropertyRow>
+                  )}
+</div>
+                </section>
+
+
+                <section
+                  aria-labelledby="task-meta-details"
+                  className="flex flex-col gap-1.5"
+                >
+                  <div className="flex items-center gap-1.5">
+                    <FieldGroupToggle id="task-meta-details" label={t("fieldGroupDetails")} open={fieldGroups.isOpen("details")} onToggle={() => fieldGroups.toggle("details")} />
+                    <FieldGroupInfoHint text={t("fieldGroupDetailsHint")} />
+                  </div>
+<div className={cn("flex flex-col gap-0.5", !fieldGroups.isOpen("details") && "hidden")}>
+                  <div className="flex flex-col gap-0.5">
+                    {(activeLabels.length > 0 || isShown("labels")) && (
+                    <PropertyRow k="labels" icon={Tag} label={tLabels("title")} hint={canEdit ? `${tLabels("title")} (${TICKET_SHORTCUT_KEYS.label.toUpperCase()})` : undefined} onRemove={canEdit ? () => void removeProperty("labels") : undefined} removeLabel={t("removeProperty", { name: tLabels("title") })}>
+                    <TaskLabels
+                      taskId={currentTask.id}
+                      boardId={boardId}
+                      activeLabels={activeLabels}
+                      onLabelsChange={(labels) => {
+                        setActiveLabels(labels);
+                        updateTask(currentListId, currentTask.id, { labels });
+                      }}
+                    />
+                    </PropertyRow>
+                    )}
+                    <PropertyRow k="priority" icon={Flag} label={t("priority")} hint={canEdit ? `${t("priority")} (${TICKET_SHORTCUT_KEYS.priority.toUpperCase()})` : undefined}>
+                    <TaskPriority
+                      taskId={currentTask.id}
+                      priority={priority}
+                      onSaved={(p) => {
+                        setPriority(p);
+                        updateTask(currentListId, currentTask.id, { priority: p });
+                      }}
+                    />
+                    </PropertyRow>
+                  </div>
+                  {(canEdit || calendarColor) && (
+                    <PropertyRow k="calendarColor" icon={Palette} label={t("calendarColorLabel")}>
+                    <div className="flex min-h-8 items-center px-2 [&_button]:size-4 [&_button]:min-h-0! pointer-coarse:[&_button]:size-8 [&>*]:gap-1.5">
+                      {canEdit ? (
+                        <CalendarColorSwatches
+                          compact
+                          value={calendarColor}
+                          onChange={(nextColor) => void saveCalendarColor(nextColor)}
+                          label={t("calendarColorLabel")}
+                          defaultLabel={t("calendarColorDefault")}
+                        />
+                      ) : (
+                        calendarColor && (
+                          <span
+                            className="size-5 rounded-full border border-border/60 inline-block"
+                            style={{ backgroundColor: calendarColor }}
+                            aria-label={calendarColor}
+                          />
+                        )
+                      )}
+                    </div>
+                    </PropertyRow>
+                  )}
+                  <TaskAttachments
+                    taskId={currentTask.id}
+                    revealed={isShown("attach")}
+                    onCountChange={handleAttachmentCount}
+                    onDismiss={() => removeProperty("attach")}
+                  />
+</div>
+                </section>
+
+                {(canManage ||
+                  memberCanAssign ||
+                  Boolean(assignee) ||
+                  Boolean(qa) ||
+                  Boolean(codeReviewer) ||
+                  Boolean(reporter) ||
+                  collaborators.length > 0) && (
+                  <section
+                    aria-labelledby="task-meta-people"
+                    className="flex flex-col gap-1.5"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <FieldGroupToggle id="task-meta-people" label={t("fieldGroupPeople")} open={fieldGroups.isOpen("people")} onToggle={() => fieldGroups.toggle("people")} />
+                      <FieldGroupInfoHint text={t("fieldGroupPeopleHint")} />
+                    </div>
+<div className={cn("flex flex-col gap-0.5", !fieldGroups.isOpen("people") && "hidden")}>
+                    <div className="flex flex-col gap-0.5">
+                      {(reporter || isShown("reporter")) && (
+                      <PropertyRow k="reporter" icon={UserPen} label={t("reporterLabel")} onRemove={canEdit && canAssignPeople ? () => void removeProperty("reporter") : undefined} removeLabel={t("removeProperty", { name: t("reporterLabel") })}>
+                      <TaskReporter
+                        taskId={currentTask.id}
+                        boardUsers={boardUsers}
+                        reporter={reporter}
+                        canManage={canManage}
+                        memberCanAssign={memberCanAssign}
+                        onReporterChange={(nextReporter) => {
+                          setReporter(nextReporter);
+                          updateTask(currentListId, currentTask.id, {
+                            reporter: nextReporter,
+                            reporterId: nextReporter ? nextReporter.id : null,
+                          });
+                        }}
+                      />
+                      </PropertyRow>
+                      )}
+                      <PropertyRow k="assignee" icon={User} label={t("assignee")} hint={canEdit ? `${t("assignee")} (${TICKET_SHORTCUT_KEYS.assign.toUpperCase()})` : undefined}>
+                      <TaskAssignee
+                        taskId={currentTask.id}
+                        boardId={boardId}
+                        listTitle={currentListTitle}
+                        boardUsers={boardUsers}
+                        assignee={assignee}
+                        canManage={canManage}
+                        memberCanAssign={memberCanAssign}
+                        onAssigneeChange={(nextAssignee) => {
+                          setAssignee(nextAssignee);
+                          setCurrentTask((prev) => ({
+                            ...prev,
+                            assignee: nextAssignee,
+                            assigneeId: nextAssignee ? nextAssignee.id : null,
+                          }));
+                          updateTask(currentListId, currentTask.id, {
+                            assignee: nextAssignee,
+                            assigneeId: nextAssignee ? nextAssignee.id : null,
+                          });
+                        }}
+                      />
+                      </PropertyRow>
+                      {(collaborators.length > 0 || isShown("collaborators")) && (
+                      <PropertyRow k="collaborators" icon={Users} label={t("collaborators")} onRemove={canEdit && canAssignPeople ? () => void removeProperty("collaborators") : undefined} removeLabel={t("removeProperty", { name: t("collaborators") })}>
+                      <TaskCollaborators
+                        taskId={currentTask.id}
+                        boardUsers={boardUsers}
+                        collaborators={collaborators}
+                        canManage={canManage}
+                        memberCanAssign={memberCanAssign}
+                        onCollaboratorsChange={(nextCollabs) => {
+                          setCollaborators(nextCollabs);
+                          updateTask(currentListId, currentTask.id, {
+                            collaborators: nextCollabs,
+                          });
+                        }}
+                      />
+                      </PropertyRow>
+                      )}
+                      {(qa || isShown("qa")) && (
+                      <PropertyRow k="qa" icon={ShieldCheck} label={t("qaLabel")} onRemove={canEdit && canAssignPeople ? () => void removeProperty("qa") : undefined} removeLabel={t("removeProperty", { name: t("qaLabel") })}>
+                      <TaskQa
+                        taskId={currentTask.id}
+                        boardUsers={boardUsers}
+                        qa={qa}
+                        canManage={canManage}
+                        memberCanAssign={memberCanAssign}
+                        onQaChange={(nextQa) => {
+                          setQa(nextQa);
+                          updateTask(currentListId, currentTask.id, {
+                            qa: nextQa,
+                            qaId: nextQa ? nextQa.id : null,
+                          });
+                        }}
+                      />
+                      </PropertyRow>
+                      )}
+                      {(codeReviewer || isShown("codeReviewer")) && (
+                      <PropertyRow k="codeReviewer" icon={GitPullRequest} label={t("codeReviewerLabel")} onRemove={canEdit && canAssignPeople ? () => void removeProperty("codeReviewer") : undefined} removeLabel={t("removeProperty", { name: t("codeReviewerLabel") })}>
+                      <TaskCodeReviewer
+                        taskId={currentTask.id}
+                        boardUsers={boardUsers}
+                        codeReviewer={codeReviewer}
+                        canManage={canManage}
+                        memberCanAssign={memberCanAssign}
+                        onCodeReviewerChange={(nextCodeReviewer) => {
+                          setCodeReviewer(nextCodeReviewer);
+                          updateTask(currentListId, currentTask.id, {
+                            codeReviewer: nextCodeReviewer,
+                            codeReviewerId: nextCodeReviewer ? nextCodeReviewer.id : null,
+                          });
+                        }}
+                      />
+                      </PropertyRow>
+                      )}
+                    </div>
+</div>
+                  </section>
+                )}
+              </div>
+              {/* Custom Values / Custom Fields */}
+              <TaskCustomFields
+                taskId={currentTask.id}
+                boardId={boardId}
+                // Los campos padre/hijo se guardan por API: se refresca el tablero para que el recorrido y las tarjetas se actualicen ya.
+                onTicketLinkChange={() => router.refresh()}
+                revealedFieldIds={addedKeys.filter((key) => key.startsWith("cf:")).map((key) => key.slice(3))}
+                onEmptyFieldsChange={handleEmptyCustom}
+                onDismiss={(fieldId) =>
+                  setAdded((prev) => ({
+                    id: currentTask.id,
+                    keys: (prev.id === currentTask.id ? prev.keys : []).filter((k) => k !== `cf:${fieldId}`),
+                  }))
+                }
+              />
+              <AddPropertyMenu items={addItems} onSelect={addProperty} />
+              </div>
+
+              <TaskTimeline
+                  taskId={currentTask.id}
+                  createdAt={currentTask.createdAt}
+                  startDate={currentStartDate}
+                  dueDate={currentDueDate}
+                  quarter={currentQuarter || null}
+                  deadlineKind={currentDeadlineKind}
+                  quarterCalendar={quarterCalendar}
+                />
+    </>
+  );
+
   return (
     <>
       <TaskShareModal
@@ -1028,12 +1457,13 @@ export function TaskModal({
         <DialogContent
           showCloseButton={false}
           data-ticket-modal=""
-          className="grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-[min(80rem,calc(100%-2rem))] xl:max-w-[min(88rem,calc(100%-2rem))] max-sm:pointer-coarse:top-0 max-sm:pointer-coarse:left-0 max-sm:pointer-coarse:h-dvh max-sm:pointer-coarse:w-screen max-sm:pointer-coarse:max-w-none max-sm:pointer-coarse:translate-x-0 max-sm:pointer-coarse:translate-y-0 max-sm:pointer-coarse:rounded-none max-sm:pointer-coarse:grid-rows-[auto_auto_minmax(0,1fr)_auto]"
+          className="top-0 left-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none p-0 ring-0 sm:max-w-none"
         >
-          <DialogHeader className="flex flex-row items-center gap-2 px-4 py-3 border-b bg-muted/50">
+          <DialogHeader className="flex flex-row items-center gap-2 px-4 py-3 border-b">
             <DialogTitle className="text-sm font-medium text-muted-foreground flex-1 truncate flex items-center gap-2">
+              {boardKey && currentTask.number > 0 && <span className="font-mono text-xs text-foreground max-sm:hidden">{formatTicketKey(boardKey, currentTask.number)}</span>}
               <DropdownMenu>
-                <DropdownMenuTrigger className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 pointer-coarse:min-h-11 pointer-coarse:py-2.5 rounded-md bg-background hover:bg-muted border transition-all cursor-pointer select-none">
+                <DropdownMenuTrigger className="sm:hidden flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 pointer-coarse:min-h-11 pointer-coarse:py-2.5 rounded-md bg-background hover:bg-muted border transition-all cursor-pointer select-none">
                   <span>{currentListTitle}</span>
                   <ChevronDown size={11} className="opacity-60" />
                 </DropdownMenuTrigger>
@@ -1079,26 +1509,17 @@ export function TaskModal({
                   render={
                     <button
                       type="button"
-                      onClick={toggleComments}
-                      aria-expanded={commentsOpen}
-                      aria-controls="ticket-comments-panel"
-                      aria-label={`${commentsOpen ? t("commentsHide") : t("commentsShow")} (${commentCount})`}
-                      className="relative hidden h-7 items-center gap-1 rounded-md border px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground sm:inline-flex"
+                      onClick={focusComments}
+                      aria-label={`${t("commentsShow")} (${commentCount})`}
+                      className="relative hidden h-7 items-center gap-1 rounded-md border px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:inline-flex"
                     />
                   }
                 >
                   <MessageSquare size={13} />
                   {commentCount > 0 && <span className="tabular-nums">{commentCount}</span>}
-                  {hasNewComments && (
-                    <span
-                      role="img"
-                      aria-label={t("commentsNew")}
-                      className="absolute -right-1 -top-1 size-2.5 rounded-full bg-violet-500 ring-2 ring-background"
-                    />
-                  )}
                 </TooltipTrigger>
                 <TooltipContent side="bottom">
-                  {commentsOpen ? t("commentsHide") : t("commentsShow")}
+                  {t("commentsShow")}
                   {shortcutsOn && <kbd data-slot="kbd" className="rounded bg-background/20 px-1 font-mono text-xs">{TICKET_SHORTCUT_KEYS.comments.toUpperCase()}</kbd>}
                 </TooltipContent>
               </Tooltip>
@@ -1225,14 +1646,14 @@ export function TaskModal({
 
           <div
             key={currentTask.id}
-            className="flex min-h-0 max-h-[78vh] overflow-hidden sm:h-[min(82vh,50rem)] max-sm:pointer-coarse:h-full max-sm:pointer-coarse:max-h-none"
+            className="flex min-h-0 flex-1 overflow-hidden"
           >
-            {/* Left — task details */}
+            {/* Main column: the ticket and everything that happens to it */}
             <div
-              className={`flex-1 overflow-y-auto px-4 pt-2 pb-6 flex flex-col gap-4 max-sm:pointer-coarse:[&_button:not([data-info-bubble])]:min-h-11 ${
-                mobileTab !== "details" ? "hidden sm:flex" : ""
-              }`}
+              className={`min-w-0 flex-1 overflow-y-auto [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] max-sm:pointer-coarse:[&_button:not([data-info-bubble])]:min-h-11`}
             >
+              <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col gap-4 px-4 pt-5 sm:px-8">
+                <div className={cn("flex flex-col gap-4", mobileTab !== "details" && "max-sm:hidden")}>
               <div className="flex items-start gap-2">
                 <button
                   onClick={toggleCompleted}
@@ -1257,6 +1678,7 @@ export function TaskModal({
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         e.preventDefault();
+                        if (e.nativeEvent.isComposing || e.keyCode === 229) return;
                         saveTitle();
                         setEditingTitle(false);
                       }
@@ -1317,452 +1739,18 @@ export function TaskModal({
                           setDescriptionLanguage(language);
                         }
                       }}
-                      className="h-8 cursor-pointer appearance-none border-0 bg-transparent py-0 pl-1.5 pr-5 text-sm font-sans leading-8 font-bold pointer-coarse:h-11 text-foreground focus-visible:outline-none"
+                      className="h-8 cursor-pointer appearance-none border-0 bg-transparent py-0 pl-1.5 pr-0 text-sm font-sans leading-8 font-medium pointer-coarse:h-11 text-foreground focus-visible:outline-none"
                     >
                       <option value="en">English</option>
                       <option value="es">Español</option>
                       <option value="tl">Tagalog</option>
                     </ChoiceSelect>
-                    <ChevronDown
-                      size={14}
-                      className="pointer-events-none absolute right-2 text-muted-foreground"
-                      aria-hidden
-                    />
                   </span>
                 )}
               </div>
 
-              {/* Metadata grouped by subject: Placement, Details, People */}
-              <div className={cn("@container flex flex-col gap-2", focusMode && "hidden")}>
-              <div className="grid grid-cols-1 gap-3 @min-[40rem]:grid-cols-3 [&_button]:font-bold [&_button]:font-sans [&_button]:text-sm [&_input]:font-bold [&_input]:font-sans [&_input]:text-sm">
-                <section
-                  aria-labelledby="task-meta-placement"
-                  className="flex flex-col gap-1.5"
-                >
-                  <div className="flex items-center gap-1.5">
-                    <FieldGroupToggle id="task-meta-placement" label={t("fieldGroupPlacement")} open={fieldGroups.isOpen("placement")} onToggle={() => fieldGroups.toggle("placement")} />
-                    <FieldGroupInfoHint text={t("fieldGroupPlacementHint")} />
-                  </div>
-<div className={cn("flex flex-col gap-1.5", !fieldGroups.isOpen("placement") && "hidden")}>
-                  <div className="flex gap-2 flex-wrap items-center">
-                    {/* Selector de Estado / Lista */}
-                    <Prop k="state" hint={canEdit ? `${t("status")} (${TICKET_SHORTCUT_KEYS.state.toUpperCase()})` : undefined}>
-                    <Select
-                      value={currentListId}
-                      disabled={!canEdit}
-                      onValueChange={(targetListId) => {
-                        if (targetListId) handleMoveToList(targetListId);
-                      }}
-                    >
-                      <SelectTrigger className="h-8 text-sm font-sans w-auto min-w-32 gap-1.5 font-bold bg-background border shadow-2xs">
-                        <span
-                          className={cn(
-                            "w-2 h-2 rounded-full shrink-0",
-                            getStatusTheme(currentListTitle || "").dot,
-                          )}
-                        />
-                        <span className="truncate">{currentListTitle}</span>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {lists.map((l) => {
-                          const theme = getStatusTheme(l.title);
-                          return (
-                            <SelectItem
-                              key={l.id}
-                              value={l.id}
-                              className="text-xs cursor-pointer"
-                            >
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className={cn("w-2 h-2 rounded-full", theme.dot)}
-                                />
-                                <span>{l.title}</span>
-                              </div>
-                            </SelectItem>
-                          );
-                        })}
-                      </SelectContent>
-                    </Select>
-                    </Prop>
-                    <TaskStateAge taskId={currentTask.id} listId={currentListId} />
-
-                    {/* Epic Selector */}
-                    {epics.length > 0 && (Boolean(currentEpicId) || isShown("epic")) && (
-                      <Prop k="epic" onRemove={canEdit ? () => void removeProperty("epic") : undefined} removeLabel={t("removeProperty", { name: tBoard("epicFilter") })}>
-                      <Select
-                        // sin `items`, base-ui muestra el id de la épica en el botón en lugar de su nombre
-                        items={epicItems}
-                        disabled={!canEdit}
-                        value={currentEpicId || "none"}
-                        onValueChange={(v) => saveEpic(v === "none" ? null : v)}
-                      >
-                        <SelectTrigger className="h-8 text-sm font-sans font-bold w-auto min-w-28 gap-1">
-                          <Layers size={13} className="text-muted-foreground" />
-                          <SelectValue placeholder={tBoard("epicFilter")} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">{t("noEpic")}</SelectItem>
-                          {epics.map((ep) => (
-                            <SelectItem key={ep.id} value={ep.id}>
-                              <div className="flex items-center gap-1.5">
-                                <span
-                                  className="w-2 h-2 rounded-full"
-                                  style={{ backgroundColor: ep.color }}
-                                />
-                                <span>{ep.title}</span>
-                              </div>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      </Prop>
-                    )}
-
-                    {canEdit ? (currentQuarter || isShown("quarter")) ? (
-                      <Prop k="quarter" onRemove={canEdit ? () => void removeProperty("quarter") : undefined} removeLabel={t("removeProperty", { name: t("quarterLabel") })}>
-                      <Select
-                        // sin `items`, base-ui muestra el valor crudo ("none") en lugar de su texto
-                        items={quarterItems}
-                        value={currentQuarter || "none"}
-                        onValueChange={(value) => void saveQuarter(value ?? "none")}
-                      >
-                        <SelectTrigger
-                          className="h-8 text-sm font-sans font-bold w-auto min-w-36 gap-1"
-                          aria-label={t("quarterLabel")}
-                        >
-                          <Calendar size={13} className="text-muted-foreground" />
-                          <SelectValue placeholder={t("quarterLabel")} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">{t("noQuarter")}</SelectItem>
-                          {quarterSelectOptions.map((quarter) => (
-                            <SelectItem key={quarter.key} value={quarter.key}>
-                              {quarter.startDate
-                                ? formatQuarterOptionLabel(quarter, locale)
-                                : quarter.key}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      </Prop>
-                    ) : null : currentQuarter ? (
-                      <Badge variant="secondary" className="h-8 gap-1 text-xs font-bold">
-                        <Calendar size={13} />
-                        {currentQuarter}
-                      </Badge>
-                    ) : null}
-                    {(!currentStartDate && !currentDueDate && currentDeadlineKind !== "eoq" && isShown("dates")) && (
-                      <Prop k="dates" hint={`${t("dates")} (${TICKET_SHORTCUT_KEYS.dueDate.toUpperCase()})`}>
-                      <TaskDatePicker
-                        key={`${currentTask.id}-dates-empty`}
-                        taskId={currentTask.id}
-                        listId={currentListId}
-                        startDate={currentStartDate}
-                        dueDate={currentDueDate}
-                        quarter={currentQuarter || null}
-                        deadlineKind={currentDeadlineKind}
-                        boardQuarters={boardQuarters}
-                        requireDeadline
-                        beforeSave={(s, d, meta) =>
-                          assertQuarterDates((meta?.quarter ?? currentQuarter) || null, {
-                            startDate: s,
-                            dueDate: d,
-                          })
-                        }
-                        onSaved={(s, d, meta) => {
-                          setCurrentStartDate(s);
-                          setCurrentDueDate(d);
-                          if (meta?.deadlineKind) setCurrentDeadlineKind(meta.deadlineKind);
-                          if (meta?.quarter !== undefined) setCurrentQuarter(meta.quarter ?? "");
-                        }}
-                      />
-                      </Prop>
-                    )}
-                  </div>
-                  {(currentStartDate || currentDueDate || currentDeadlineKind === "eoq") && (
-                    <Prop k="dates" hint={canEdit ? `${t("dates")} (${TICKET_SHORTCUT_KEYS.dueDate.toUpperCase()})` : undefined}>
-                    <TaskDatePicker
-                      key={`${currentTask.id}-dates`}
-                      taskId={currentTask.id}
-                      listId={currentListId}
-                      startDate={currentStartDate}
-                      dueDate={currentDueDate}
-                      quarter={currentQuarter || null}
-                      deadlineKind={currentDeadlineKind}
-                      boardQuarters={boardQuarters}
-                      hideTrigger
-                      requireDeadline
-                      beforeSave={(s, d, meta) =>
-                        assertQuarterDates((meta?.quarter ?? currentQuarter) || null, {
-                          startDate: s,
-                          dueDate: d,
-                        })
-                      }
-                      onSaved={(s, d, meta) => {
-                        setCurrentStartDate(s);
-                        setCurrentDueDate(d);
-                        if (meta?.deadlineKind) setCurrentDeadlineKind(meta.deadlineKind);
-                        if (meta?.quarter !== undefined) setCurrentQuarter(meta.quarter ?? "");
-                      }}
-                    />
-                    </Prop>
-                  )}
-</div>
-                </section>
-
-                <TaskTimeline
-                  taskId={currentTask.id}
-                  createdAt={currentTask.createdAt}
-                  startDate={currentStartDate}
-                  dueDate={currentDueDate}
-                  quarter={currentQuarter || null}
-                  deadlineKind={currentDeadlineKind}
-                  quarterCalendar={quarterCalendar}
-                />
-
-                <section
-                  aria-labelledby="task-meta-details"
-                  className="flex flex-col gap-1.5"
-                >
-                  <div className="flex items-center gap-1.5">
-                    <FieldGroupToggle id="task-meta-details" label={t("fieldGroupDetails")} open={fieldGroups.isOpen("details")} onToggle={() => fieldGroups.toggle("details")} />
-                    <FieldGroupInfoHint text={t("fieldGroupDetailsHint")} />
-                  </div>
-<div className={cn("flex flex-col gap-1.5", !fieldGroups.isOpen("details") && "hidden")}>
-                  <div className="flex gap-2 flex-wrap items-center">
-                    {(activeLabels.length > 0 || isShown("labels")) && (
-                    <Prop k="labels" hint={canEdit ? `${tLabels("title")} (${TICKET_SHORTCUT_KEYS.label.toUpperCase()})` : undefined} onRemove={canEdit ? () => void removeProperty("labels") : undefined} removeLabel={t("removeProperty", { name: tLabels("title") })}>
-                    <TaskLabels
-                      taskId={currentTask.id}
-                      boardId={boardId}
-                      activeLabels={activeLabels}
-                      onLabelsChange={(labels) => {
-                        setActiveLabels(labels);
-                        updateTask(currentListId, currentTask.id, { labels });
-                      }}
-                    />
-                    </Prop>
-                    )}
-                    <Prop k="priority" hint={canEdit ? `${t("priority")} (${TICKET_SHORTCUT_KEYS.priority.toUpperCase()})` : undefined}>
-                    <TaskPriority
-                      taskId={currentTask.id}
-                      priority={priority}
-                      onSaved={(p) => {
-                        setPriority(p);
-                        updateTask(currentListId, currentTask.id, { priority: p });
-                      }}
-                    />
-                    </Prop>
-                  </div>
-                  {activeLabels.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
-                      {activeLabels.map(({ label }) => (
-                        <Badge
-                          key={label.id}
-                          className="text-white font-medium"
-                          style={{ backgroundColor: label.color }}
-                        >
-                          {label.title}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
-                  {(canEdit || calendarColor) && (
-                    <div className="flex flex-col gap-1.5 pt-1">
-                      <span className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                        <Palette size={13} />
-                        <span>{t("calendarColorLabel")}</span>
-                      </span>
-                      {canEdit ? (
-                        <CalendarColorSwatches
-                          compact
-                          value={calendarColor}
-                          onChange={(nextColor) => void saveCalendarColor(nextColor)}
-                          label={t("calendarColorLabel")}
-                          defaultLabel={t("calendarColorDefault")}
-                        />
-                      ) : (
-                        calendarColor && (
-                          <span
-                            className="size-5 rounded-full border border-border/60 inline-block"
-                            style={{ backgroundColor: calendarColor }}
-                            aria-label={calendarColor}
-                          />
-                        )
-                      )}
-                    </div>
-                  )}
-                  <TaskAttachments
-                    taskId={currentTask.id}
-                    revealed={isShown("attach")}
-                    onCountChange={handleAttachmentCount}
-                    onDismiss={() => removeProperty("attach")}
-                  />
-</div>
-                </section>
-
-                {(canManage ||
-                  memberCanAssign ||
-                  Boolean(assignee) ||
-                  Boolean(qa) ||
-                  Boolean(codeReviewer) ||
-                  Boolean(reporter) ||
-                  collaborators.length > 0) && (
-                  <section
-                    aria-labelledby="task-meta-people"
-                    className="flex flex-col gap-1.5"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <FieldGroupToggle id="task-meta-people" label={t("fieldGroupPeople")} open={fieldGroups.isOpen("people")} onToggle={() => fieldGroups.toggle("people")} />
-                      <FieldGroupInfoHint text={t("fieldGroupPeopleHint")} />
-                    </div>
-<div className={cn("flex flex-col gap-1.5", !fieldGroups.isOpen("people") && "hidden")}>
-                    <div className="flex gap-2 flex-wrap items-center">
-                      {(reporter || isShown("reporter")) && (
-                      <Prop k="reporter" onRemove={canEdit && canAssignPeople ? () => void removeProperty("reporter") : undefined} removeLabel={t("removeProperty", { name: t("reporterLabel") })}>
-                      <TaskReporter
-                        taskId={currentTask.id}
-                        boardUsers={boardUsers}
-                        reporter={reporter}
-                        canManage={canManage}
-                        memberCanAssign={memberCanAssign}
-                        onReporterChange={(nextReporter) => {
-                          setReporter(nextReporter);
-                          updateTask(currentListId, currentTask.id, {
-                            reporter: nextReporter,
-                            reporterId: nextReporter ? nextReporter.id : null,
-                          });
-                        }}
-                      />
-                      </Prop>
-                      )}
-                      <Prop k="assignee" hint={canEdit ? `${t("assignee")} (${TICKET_SHORTCUT_KEYS.assign.toUpperCase()})` : undefined}>
-                      <TaskAssignee
-                        taskId={currentTask.id}
-                        boardUsers={boardUsers}
-                        assignee={assignee}
-                        canManage={canManage}
-                        memberCanAssign={memberCanAssign}
-                        onAssigneeChange={(nextAssignee) => {
-                          setAssignee(nextAssignee);
-                          updateTask(currentListId, currentTask.id, {
-                            assignee: nextAssignee,
-                            assigneeId: nextAssignee ? nextAssignee.id : null,
-                          });
-                        }}
-                      />
-                      </Prop>
-                      {(collaborators.length > 0 || isShown("collaborators")) && (
-                      <Prop k="collaborators" onRemove={canEdit && canAssignPeople ? () => void removeProperty("collaborators") : undefined} removeLabel={t("removeProperty", { name: t("collaborators") })}>
-                      <TaskCollaborators
-                        taskId={currentTask.id}
-                        boardUsers={boardUsers}
-                        collaborators={collaborators}
-                        canManage={canManage}
-                        memberCanAssign={memberCanAssign}
-                        onCollaboratorsChange={(nextCollabs) => {
-                          setCollaborators(nextCollabs);
-                          updateTask(currentListId, currentTask.id, {
-                            collaborators: nextCollabs,
-                          });
-                        }}
-                      />
-                      </Prop>
-                      )}
-                      {(qa || isShown("qa")) && (
-                      <Prop k="qa" onRemove={canEdit && canAssignPeople ? () => void removeProperty("qa") : undefined} removeLabel={t("removeProperty", { name: t("qaLabel") })}>
-                      <TaskQa
-                        taskId={currentTask.id}
-                        boardUsers={boardUsers}
-                        qa={qa}
-                        canManage={canManage}
-                        memberCanAssign={memberCanAssign}
-                        onQaChange={(nextQa) => {
-                          setQa(nextQa);
-                          updateTask(currentListId, currentTask.id, {
-                            qa: nextQa,
-                            qaId: nextQa ? nextQa.id : null,
-                          });
-                        }}
-                      />
-                      </Prop>
-                      )}
-                      {(codeReviewer || isShown("codeReviewer")) && (
-                      <Prop k="codeReviewer" onRemove={canEdit && canAssignPeople ? () => void removeProperty("codeReviewer") : undefined} removeLabel={t("removeProperty", { name: t("codeReviewerLabel") })}>
-                      <TaskCodeReviewer
-                        taskId={currentTask.id}
-                        boardUsers={boardUsers}
-                        codeReviewer={codeReviewer}
-                        canManage={canManage}
-                        memberCanAssign={memberCanAssign}
-                        onCodeReviewerChange={(nextCodeReviewer) => {
-                          setCodeReviewer(nextCodeReviewer);
-                          updateTask(currentListId, currentTask.id, {
-                            codeReviewer: nextCodeReviewer,
-                            codeReviewerId: nextCodeReviewer ? nextCodeReviewer.id : null,
-                          });
-                        }}
-                      />
-                      </Prop>
-                      )}
-                    </div>
-</div>
-                  </section>
-                )}
-              </div>
-              <TaskRelations
-                taskId={currentTask.id}
-                revealed={isShown("relations")}
-                candidates={allTasks
-                  .filter((entry) => entry.task.id !== currentTask.id && entry.task.number > 0)
-                  .map((entry) => ({
-                    id: entry.task.id,
-                    key: boardKey ? formatTicketKey(boardKey, entry.task.number) : String(entry.task.number),
-                    title: entry.task.title,
-                    completed: entry.task.completed,
-                  }))}
-                onCountChange={handleRelationCount}
-                onDismiss={() => void removeProperty("relations")}
-                onChanged={refreshBoardRelations}
-                onOpenTicket={(id) => {
-                  const index = allTasks.findIndex((entry) => entry.task.id === id);
-                  if (index >= 0) goTo(index);
-                  else router.push(`/board/${boardId}?taskId=${id}`);
-                }}
-              />
-              <AddPropertyMenu items={addItems} onSelect={addProperty} />
-              </div>
-
-              <TaskHierarchy
-                focusId={currentTask.id}
-                nodes={hierarchyNodes}
-                onNavigate={(id) => {
-                  const index = allTasks.findIndex((entry) => entry.task.id === id);
-                  if (index >= 0) goTo(index);
-                }}
-              />
-
-              {/* Custom Values / Custom Fields */}
-              <TaskCustomFields
-                taskId={currentTask.id}
-                boardId={boardId}
-                // Los campos padre/hijo se guardan por API: se refresca el tablero para que el recorrido y las tarjetas se actualicen ya.
-                onTicketLinkChange={() => router.refresh()}
-                revealedFieldIds={addedKeys.filter((key) => key.startsWith("cf:")).map((key) => key.slice(3))}
-                onEmptyFieldsChange={handleEmptyCustom}
-                onDismiss={(fieldId) =>
-                  setAdded((prev) => ({
-                    id: currentTask.id,
-                    keys: (prev.id === currentTask.id ? prev.keys : []).filter((k) => k !== `cf:${fieldId}`),
-                  }))
-                }
-              />
-
-              <div className="flex flex-col gap-3 rounded-xl border bg-background p-3.5">
-                <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-                  <AlignLeft size={15} className="text-muted-foreground" />
-                  <span>{t("description")}</span>
-                </div>
+                {!wide && !focusMode && <div className="flex flex-col gap-3">{properties}</div>}
+              <div role="group" aria-label={t("description")} className="-mx-3">
 
                 {editingDescription ? (
                   <TaskDescriptionEditor
@@ -1797,23 +1785,66 @@ export function TaskModal({
               </div>
 
               <TaskSubtasks taskId={currentTask.id} listId={currentListId} />
+
+              <TaskRelations
+                taskId={currentTask.id}
+                revealed={isShown("relations")}
+                candidates={allTasks
+                  .filter((entry) => entry.task.id !== currentTask.id && entry.task.number > 0)
+                  .map((entry) => ({
+                    id: entry.task.id,
+                    key: boardKey ? formatTicketKey(boardKey, entry.task.number) : String(entry.task.number),
+                    title: entry.task.title,
+                    completed: entry.task.completed,
+                  }))}
+                onCountChange={handleRelationCount}
+                onDismiss={() => void removeProperty("relations")}
+                onChanged={refreshBoardRelations}
+                onOpenTicket={(id) => {
+                  const index = allTasks.findIndex((entry) => entry.task.id === id);
+                  if (index >= 0) goTo(index);
+                  else router.push(`/board/${boardId}?taskId=${id}`);
+                }}
+              />
+              <TaskHierarchy
+                focusId={currentTask.id}
+                nodes={hierarchyNodes}
+                onNavigate={(id) => {
+                  const index = allTasks.findIndex((entry) => entry.task.id === id);
+                  if (index >= 0) goTo(index);
+                }}
+              />
+
+                </div>
+
+                {/* Activity: comments, history and Claude's changelog, in one stream */}
+                <section
+                  id="ticket-activity"
+                  aria-label={t("comments")}
+                  className={cn("mt-4 flex flex-1 flex-col", mobileTab !== "comments" && "max-sm:hidden", focusMode && "hidden")}
+                >
+                  <TaskComments
+                    taskId={currentTask.id}
+                    boardId={boardId}
+                    members={boardUsers}
+                    onCountChange={handleCountChange}
+                    ownUserId={ownUserId ?? undefined}
+                    canManage={canManage}
+                  />
+                </section>
+              </div>
             </div>
 
-            {/* Right — comments */}
-            <div
-              id="ticket-comments-panel"
-              className={`sm:w-96 lg:w-[28rem] sm:shrink-0 sm:border-l bg-muted/30 flex-col min-h-0 ${
-                mobileTab === "comments" ? "flex flex-1" : "hidden"
-              } ${commentsOpen && !focusMode ? "sm:flex" : "sm:hidden"}`}
-            >
-              <TaskComments
-                taskId={currentTask.id}
-                members={boardUsers}
-                onCountChange={handleCountChange}
-                ownUserId={ownUserId ?? undefined}
-                canManage={canManage}
-              />
-            </div>
+            {/* Properties */}
+            {wide && !focusMode && (
+              <aside
+                aria-label={t("properties")}
+                className="hidden w-80 shrink-0 overflow-y-auto border-l px-5 py-5 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] sm:flex sm:flex-col sm:gap-5 xl:w-[23rem]"
+              >
+                <h3 className="text-base font-semibold tracking-tight">{t("properties")}</h3>
+                {properties}
+              </aside>
+            )}
           </div>
           <TicketSheetBar
             canEdit={canEdit}

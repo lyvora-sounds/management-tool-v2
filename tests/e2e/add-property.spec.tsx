@@ -47,6 +47,9 @@ test("a custom field is added from the menu, can be taken off again, and is offe
   await page.getByRole("button", { name: "Add property" }).click();
   await page.getByRole("menuitem", { name: "Customer" }).click();
   await expect(page.getByText("Customer", { exact: true })).toBeVisible();
+  // the field stays and is ready to be filled in: it is its input that gets the focus, not its remove button
+  await expect(page.locator('[data-custom-field="f1"] input')).toBeFocused();
+  await expect(page.getByText("Customer", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Remove Customer" }).click();
   await expect(page.getByText("Customer", { exact: true })).toHaveCount(0);

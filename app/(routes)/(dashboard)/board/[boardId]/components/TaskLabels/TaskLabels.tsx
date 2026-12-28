@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Tag, Pencil, Trash2, Check } from "lucide-react";
+import { Pencil, Trash2, Check } from "lucide-react";
 import type { LabelModel } from "@/lib/modelTypes";
 import { TaskLabelsProps } from "./TaskLabels.types";
 import {
@@ -9,7 +9,10 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { PROPERTY_VALUE } from "../TaskModal/PropertyRow";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PRESET_COLORS } from "./TaskLabels.data";
 import { useTranslations } from "next-intl";
@@ -21,6 +24,7 @@ import type { ApiGetResponse, ApiLabel } from "@/lib/api/types";
 export function TaskLabels({ taskId, boardId, activeLabels, onLabelsChange }: TaskLabelsProps) {
   const { canEdit } = useBoardAccess();
   const t = useTranslations("labels");
+  const tTask = useTranslations("task");
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [labels, setLabels] = useState<LabelModel[]>([]);
@@ -119,24 +123,13 @@ export function TaskLabels({ taskId, boardId, activeLabels, onLabelsChange }: Ta
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
-          <Button variant="outline">
-            <Tag size={15} />
-            <span>{t("title")}</span>
-            {/* {activeIds.size > 0 && (
-              <div className="flex gap-1">
-                {labels
-                  .filter((l) => activeIds.has(l.id))
-                  .map((l) => (
-                    <span
-                      key={l.id}
-                      className="h-4 w-8 rounded-sm text-xs text-white px-1 flex items-center"
-                      style={{ backgroundColor: l.color }}
-                    >
-                      {l.title ? l.title.slice(0, 4) : ""}
-                    </span>
-                  ))}
-              </div>
-            )} */}
+          <Button variant="ghost" size="sm" aria-label={t("title")} className={cn(PROPERTY_VALUE, "h-auto min-h-8 flex-wrap gap-1 py-1 whitespace-normal")}>
+            {activeLabels.length === 0 ? <span className="text-muted-foreground">{tTask("noValue")}</span> : null}
+            {activeLabels.map(({ label }) => (
+              <Badge key={label.id} className="font-medium text-white" style={{ backgroundColor: label.color }}>
+                {label.title}
+              </Badge>
+            ))}
           </Button>
         }
       />

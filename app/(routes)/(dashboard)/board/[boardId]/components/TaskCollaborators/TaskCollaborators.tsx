@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Users } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Popover,
@@ -13,18 +12,8 @@ import { Props } from "./TaskCollaborators.types";
 import type { BoardUser, TaskCollaborator } from "../TaskCard/TaskCard.types";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
+import { PeopleValue, PROPERTY_VALUE } from "../TaskModal/PropertyRow";
 import { apiFetch } from "@/lib/apiClient";
-
-function getInitials(name: string | null, email: string) {
-  if (name)
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
-  return email[0].toUpperCase();
-}
 
 export function TaskCollaborators({
   taskId,
@@ -63,59 +52,16 @@ export function TaskCollaborators({
 
   if (!canManage && !memberCanAssign) {
     if (assigned.length === 0) return null;
-    return (
-      <div className="flex items-center gap-1.5 border rounded-md px-2 py-1 h-8 bg-muted/40 text-xs">
-        <div className="flex -space-x-1.5">
-          {assigned.map((u) => (
-            <div
-              key={u.id}
-              title={u.name ?? u.email}
-              className="w-5 h-5 rounded-full bg-secondary text-secondary-foreground text-[10px] font-medium flex items-center justify-center ring-1 ring-background"
-            >
-              {getInitials(u.name, u.email)}
-            </div>
-          ))}
-        </div>
-        <span className="text-xs text-muted-foreground truncate max-w-32">
-          {assigned.map((u) => u.name ?? u.email).join(", ")}
-        </span>
-      </div>
-    );
+    return <div className="flex h-8 items-center px-2 text-sm"><PeopleValue people={assigned} empty={t("noValue")} /></div>;
   }
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex min-w-0 items-center">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
-            <Button
-              variant="outline"
-              size="sm"
-              className={cn(
-                "h-8 gap-1.5",
-                assigned.length > 0 && "border-blue-500/40 bg-blue-500/5 text-blue-600 dark:text-blue-400"
-              )}
-            >
-              <Users size={14} className={assigned.length > 0 ? "text-blue-500" : "text-muted-foreground"} />
-              <span>{t("collaborators")}</span>
-              {assigned.length > 0 && (
-                <div className="flex -space-x-1.5 items-center -mr-1">
-                  {assigned.slice(0, 3).map((u) => (
-                    <div
-                      key={u.id}
-                      title={u.name ?? u.email}
-                      className="w-5 h-5 rounded-full bg-blue-600 text-white text-[9px] font-semibold flex items-center justify-center ring-1 ring-background"
-                    >
-                      {getInitials(u.name, u.email)}
-                    </div>
-                  ))}
-                  {assigned.length > 3 && (
-                    <span className="text-xs font-medium pl-1 text-muted-foreground">
-                      +{assigned.length - 3}
-                    </span>
-                  )}
-                </div>
-              )}
+            <Button variant="ghost" size="sm" aria-label={`${t("collaborators")}: ${assigned.map((u) => u.name ?? u.email).join(", ") || t("noValue")}`} className={PROPERTY_VALUE}>
+              <PeopleValue people={assigned} empty={t("noValue")} />
             </Button>
           }
         />

@@ -221,3 +221,22 @@ existing formats. See `mcp/README.md#svg-information-responses` for the contract
 Ticket-list SVGs present a table grouped by board, list and completion, with
 priority, people, dates and supported ticket links. Tables respect the filters
 and cursor pagination of the request; original fields remain in the text block.
+
+## The Claude agent (KI-00198)
+
+Claude works on a ticket on Anthropic's platform (Managed Agents); `kiki-api` runs it (see its `docs/ai.md`). This app only draws it:
+
+- **Organization tab "Claude"** (`organizations/ClaudeAgentSettings.tsx`): owners and admins turn it on, choose who pays (one organization key, or each person's own), the model and the most a run may cost, and save the organization key (tried against Anthropic first, stored encrypted, never shown again: only its last four characters). Members see a summary and, when each person pays, save their own key there too.
+- **Who can use it (KI-00204).** The owner, and only the owner, sees a list of the members in that tab (`ClaudeAccessList`, shown when the settings answer `canManageAccess`) and switches Claude on for each. The API enforces it (`kiki-api` KI-00203): without access, availability is `not_allowed`, the thread says so and no steps or code are returned.
+- **Documents (KI-00208).** The files a run delivered (`files`) show under the answer that made them and open through the ticket's attachment download; the attachment list reads itself again when new ones arrive. Claude can be used without a connected repository, and the composer says so.
+- **Assignee picker**: Claude is offered only when `GET /boards/:boardId/claude-agent` says the person can use it (`claudeUser`). If the API refuses the assignment (agent off, no key, no repository), the previous assignee is put back and the API's reason is shown.
+- **The thread**: see "Claude in the ticket's thread" below.
+
+### Claude in the ticket's thread (KI-00199, KI-00202)
+
+- **One place to write.** The comment box is the only one: `@Claude` puts it to work and the API decides whether that goes on with the last run or starts one. While `@Claude` is in the text, a line under the box says what will happen (repository and budget), that it is already working, or why it cannot be used. The logo button only writes the mention.
+- **One entry per answer** (`TaskComments/ClaudeEntry.tsx`), in time order with the comments: `runTurns` (`lib/claudeAgent.ts`) splits a run at the messages Claude was given (never shown: the first is our own prompt, the rest are comments). `withoutReports` leaves out the comment Claude posts with the same answer, which exists for notifications.
+- **What it did stays closed** (`ClaudeTrace.tsx`, on AI Elements' chain of thought), live and afterwards. While it works the closed line says the current step; opening shows every step, and each step opens to show its output.
+- **Code changes**: one closed line (files, `+A −D`) with the newest answer; opening shows each file's diff with line numbers, removed lines in red and added lines in green (`ClaudeRunChanges.tsx`, `lib/diffPatch.ts`). They come from the pull request, so they stay after it is merged.
+- `hooks/useClaudeRuns.ts` reads the runs every 3 s while one is going (that is what moves it forward) and for a minute after something asks for Claude.
+- Claude's mark is orange (`components/Shared/ClaudeLogo.tsx`); Kiki stays violet. `components/ai-elements/` is vendored from shadcn AI Elements (chain-of-thought, message, shimmer) and excluded from eslint. Its open/closed styles are written for Radix (`data-[state=open]`); our collapsible is Base UI (`data-panel-open`), so do not rely on them.

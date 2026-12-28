@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import { es, enUS } from "date-fns/locale";
 import { useLocale, useTranslations } from "next-intl";
-import { CalendarClock, GitBranch } from "lucide-react";
+import { ChevronDown, GitBranch } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { apiFetch } from "@/lib/apiClient";
 import type { StateTransitionHistoryEntry } from "@/lib/metrics/storyPoints";
 import { isEoqDeadline } from "@/lib/calendar/eoq";
@@ -96,17 +97,14 @@ export function TaskTimeline({
   rows.sort((a, b) => a.at.getTime() - b.at.getTime());
 
   return (
-    <section
-      aria-labelledby="task-timeline-heading"
-      className="flex flex-col gap-2 rounded-xl border bg-background p-3.5"
-      data-testid="task-timeline"
-    >
-      <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-        <CalendarClock size={15} className="text-muted-foreground" />
-        <h3 id="task-timeline-heading">{t("timelineTitle")}</h3>
-      </div>
+    <Collapsible className="flex flex-col gap-3" data-testid="task-timeline">
+      <CollapsibleTrigger className="group flex w-fit cursor-pointer items-center gap-1 text-sm font-semibold">
+        {t("timelineTitle")}
+        <ChevronDown size={14} aria-hidden className="-rotate-90 text-muted-foreground transition-transform group-data-panel-open:rotate-0" />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
 
-      <ol className="relative flex flex-col gap-3 border-l border-border pl-4">
+      <ol className="relative ml-1.5 flex flex-col gap-3 border-l border-border pl-4">
         {rows.map((row, index) => (
           <li key={`${row.kind}-${index}`} className="relative">
             <span
@@ -149,6 +147,7 @@ export function TaskTimeline({
           <li className="text-xs text-muted-foreground">{t("timelineLoading")}</li>
         )}
       </ol>
-    </section>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
