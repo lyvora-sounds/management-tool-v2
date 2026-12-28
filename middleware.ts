@@ -7,6 +7,8 @@ import {
   resolveRequestHost,
   shouldRewriteInvestorsPath,
 } from "./lib/investorsHost";
+import { forwardedClientIpSecret, withForwardedClientIp } from "./lib/forwardedClientIp";
+import { mcpApiDestination } from "./lib/mcpApiRewrites";
 import {
   createRateLimiter,
   extractClientIp,
@@ -81,6 +83,20 @@ export default clerkMiddleware(
         return NextResponse.rewrite(url);
       }
       return;
+    }
+
+    // Forward MCP calls with the client's signed address. Without the secret, next.config.ts forwards them.
+    const forwardingSecret = forwardedClientIpSecret();
+    if (forwardingSecret) {
+      const destination = mcpApiDestination(
+        { NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL },
+        req.nextUrl.pathname,
+        req.nextUrl.search,
+      );
+      if (destination) {
+        const headers = await withForwardedClientIp(req.headers, forwardingSecret);
+        return NextResponse.rewrite(destination, { request: { headers } });
+      }
     }
 
     if (!isPublicRoute(req)) {

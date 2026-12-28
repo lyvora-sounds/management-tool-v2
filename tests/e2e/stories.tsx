@@ -70,6 +70,7 @@ import { IMPROVE_TICKET_EVENT, SUGGEST_DEPENDENCIES_EVENT } from "@/lib/kikiEven
 import { ActivateKikiNotice } from "@/components/Kiki/ActivateKikiNotice";
 import { McpSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/McpSettings";
 import { KikiSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/KikiSettings";
+import { BoardObservability } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardObservability/BoardObservability";
 import en from "@/messages/en.json";
 
 export function ShareStory() {
@@ -1055,6 +1056,41 @@ export function ClaudeAssigneeStory() {
         />
         <p data-testid="assignee-now">{assignee ? assignee.email : "nobody"}</p>
       </div>
+    </NextIntlClientProvider>
+  );
+}
+
+const OBSERVABILITY_CREATED_AT = new Date(Date.now() - 40 * 86_400_000);
+
+export function ObservabilityStory({ canManage = true }: { canManage?: boolean }) {
+  clerkReady();
+  const people = [
+    { id: "u1", name: "Ana Ruiz", email: "ana@example.com" },
+    { id: "u2", name: "Ben Cruz", email: "ben@example.com" },
+    { id: "u3", name: "Cara Lim", email: "cara@example.com" },
+  ];
+  const titles = ["Checkout flow", "Invoice export", "Login redirect", "Search filters", "Mobile layout", "Email digest", "Audit trail", "Onboarding tour"];
+  const task = (i: number) => ({
+    id: `t${i + 1}`,
+    number: i + 1,
+    title: titles[i],
+    createdAt: OBSERVABILITY_CREATED_AT,
+    epicId: "e1",
+    collaborators: [],
+    labels: [],
+  });
+  const lists = [
+    { id: "l1", title: "Backlog", order: 0, tasks: [task(0), task(1)] },
+    { id: "l2", title: "In progress", order: 1, tasks: [task(2), task(3)] },
+    { id: "l3", title: "Review", order: 2, tasks: [task(4)] },
+    { id: "l4", title: "Done", order: 3, tasks: [task(5), task(6), task(7)] },
+  ] as unknown as ListWithTasks[];
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <div className="min-h-screen bg-background p-6 text-foreground">
+        <BoardObservability boardId="b1" boardKey="KI" boardUsers={people} canManage={canManage} lists={lists} epics={[{ id: "e1", title: "Launch" }]} />
+      </div>
+      <Toaster />
     </NextIntlClientProvider>
   );
 }

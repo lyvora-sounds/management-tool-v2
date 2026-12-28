@@ -1,3 +1,4 @@
+import { forwardedClientIpHeaders } from "@/lib/forwardedClientIp";
 import { GITHUB_SETUP_OUTCOMES, type GithubSetupOutcome } from "@/lib/integrations/githubResultCookie";
 
 /** Where kiki-api lives, or null when `NEXT_PUBLIC_API_URL` is not set. */
@@ -36,11 +37,18 @@ export async function callGithubApi(
   path: string,
   body: unknown,
   fetchImpl: typeof fetch = fetch,
+  browserHeaders?: Headers,
 ): Promise<unknown | null> {
   try {
+    const userAgent = browserHeaders?.get("user-agent");
     const response = await fetchImpl(`${base}${path}`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        ...(userAgent ? { "User-Agent": userAgent } : {}),
+        ...(await forwardedClientIpHeaders(browserHeaders)),
+      },
       body: JSON.stringify(body),
       cache: "no-store",
       signal: AbortSignal.timeout(20_000),

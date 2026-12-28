@@ -35,6 +35,7 @@ export function listsFromApi(view: ApiBoardView): ListWithTasks[] {
     id: list.id,
     title: list.title,
     order: list.order,
+    stage: list.stage ?? null,
     boardId: list.boardId,
     createdAt: new Date(list.createdAt),
     updatedAt: new Date(list.updatedAt),

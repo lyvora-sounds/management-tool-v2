@@ -23,7 +23,7 @@ Writable fields: title, description, completed, startDate, dueDate, deadlineKind
 
 This route (`PATCH /v1/tasks/:taskId`) does **not** re-check `memberCanAssign` when `assigneeId` / `qaId` are sent here. The dedicated assign/QA routes do.
 
-**Done-list shortcut:** if the card is moved to a list whose title matches `isDoneList` (`done` / `hecho` / `completad` / `finaliz`) and `completed` was not sent, the API sets `completed`, `completedAt`, and `completedById`. Moving out of a done list reopens it.
+**Done-list shortcut:** if the card is moved to a list whose stage is `done` and `completed` was not sent, the API sets `completed`, `completedAt`, and `completedById`. Moving out of a done list reopens it. A list's stage (`backlog`, `active`, `done`) is the one a board admin set, otherwise it is inferred from the title (`done` / `hecho` / `completad` / `finaliz` are done). The UI reads it with `listStageOf` in `lib/statusTheme.ts`.
 
 Activity types from this route: `task_moved`, `task_completed` / `task_reopened`, `task_renamed`. Completing also calls `sendBoardWebhookNotification({ eventType: "task_completed" })`.
 
@@ -33,7 +33,7 @@ Activity types from this route: `task_moved`, `task_completed` / `task_reopened`
 
 Body: `{ items: [{ id, order, listId }], movedTaskId, fromListId, toListId }`.
 
-All tasks and lists must belong to **one** board (cross-board updates 400). On a list change it logs `task_moved`. This path does **not** auto-complete from the list title — that happens on `updateTask`.
+All tasks and lists must belong to **one** board (cross-board updates 400). On a list change it logs `task_moved`. This path applies the same done-list rule as `updateTask`, and the optimistic `moveTask` in `useBoardStore` updates `completed` to match.
 
 ## Delete
 
@@ -59,7 +59,7 @@ Priority values used in the UI: Urgent, High, Medium, Low.
 
 ### Ticket timeline
 
-Every ticket sheet shows a **Timeline**: `createdAt`, the planned window (start/due or EoQ), and status/list moves from `GET /v1/tasks/:taskId/state-history` (same `TaskStateTransition` rows as board Observability). Creation is not a transition row.
+Every ticket sheet shows a **Timeline**: `createdAt`, the planned window (start/due or EoQ), and status/list moves from `GET /v1/tasks/:taskId/state-history` (same `TaskStateTransition` rows as board Observability). Creation is recorded as a transition row too, but this route returns moves only.
 
 ### Personal calendar
 
@@ -93,6 +93,10 @@ A ticket can be linked to other tickets of its board (`kiki-api` `docs/relations
 - **Blocked mark:** a ticket that is not done and has a blocker that is not done shows "Blocked" at the top of its relations and a small lock on its board card. `BoardRelationsProvider` reads `GET /api/boards/:id/relations` once the board is drawn and again when a relation changes, and works out who is blocked from what the board shows now, so completing a blocker frees the tickets it held at once. An archived blocker holds nobody.
 - The Parent ticket and Child ticket custom fields work as before and are not migrated.
 - The history entries (`activity.relationAdded` / `activity.relationRemoved`) are translated in en, es and tl.
+
+## Observability view
+
+The Observability view (`BoardObservability`, loaded on demand; pure logic in `lib/metrics/observabilityDashboard.ts`) has a Delivery section and an Audit section. Filters live in `obs*` query parameters. Each section loads on its own, cancels stale calls and keeps the previous data while refreshing. Delivery reads `GET /v1/boards/:boardId/metrics`; drill-downs rebuild the matching tickets from `state-history`. Audit pages through `state-history` and, for board admins only, `audit-logs`, which loads when its tab opens. Exports come from `POST /v1/boards/:boardId/observability/export`, and admins set column stages with `PUT /v1/lists/:listId/stage`.
 
 ## Roadmap view
 

@@ -57,6 +57,10 @@ export function TaskActions({ taskId, listId }: TaskActionsProps) {
 
     setLoading(true);
     moveTask(taskId, listId, toListId, toIndex);
+    const revert = () => {
+      moveTask(taskId, toListId, listId, originalIndex);
+      if (task) useBoardStore.getState().updateTask(listId, taskId, { completed: task.completed });
+    };
 
     // El payload se construye desde el estado completo del store y no desde
     // las listas que ve la vista, que pueden venir filtradas: si no, un filtro
@@ -85,7 +89,7 @@ export function TaskActions({ taskId, listId }: TaskActionsProps) {
       // null = queued offline; optimistic UI already applied and will flush on reconnect.
       if (res && !res.ok) {
         const errBody = await readApiError(res);
-        moveTask(taskId, toListId, listId, originalIndex);
+        revert();
         toast.error(
           resolveTaskErrorMessage(errBody, {
             assigneeRequired: t("assigneeRequiredForInProgress"),
@@ -96,7 +100,7 @@ export function TaskActions({ taskId, listId }: TaskActionsProps) {
       }
       toast.success(t("movedTo", { title: targetList?.title ?? "" }));
     } catch {
-      moveTask(taskId, toListId, listId, originalIndex);
+      revert();
       toast.error(t("moveError"));
     } finally {
       setLoading(false);

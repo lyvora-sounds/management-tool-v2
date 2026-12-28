@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { arrayMove } from "@dnd-kit/sortable";
+import { isDoneStage } from "@/lib/statusTheme";
 import type { TaskWithLabels, ListWithTasks } from "../components/TaskCard/TaskCard.types";
 
 interface BoardState {
@@ -19,6 +20,7 @@ interface BoardState {
 
   // Editar
   renameList: (listId: string, title: string) => void;
+  setListStage: (listId: string, stage: ListWithTasks["stage"]) => void;
   updateTask: (listId: string, taskId: string, data: Partial<TaskWithLabels>) => void;
 
   // Eliminar
@@ -79,6 +81,11 @@ export const useBoardStore = create<BoardState>((set) => ({
       lists: state.lists.map((l) => (l.id === listId ? { ...l, title } : l)),
     })),
 
+  setListStage: (listId, stage) =>
+    set((state) => ({
+      lists: state.lists.map((l) => (l.id === listId ? { ...l, stage } : l)),
+    })),
+
   updateTask: (listId, taskId, data) =>
     set((state) => ({
       lists: state.lists.map((l) =>
@@ -122,7 +129,8 @@ export const useBoardStore = create<BoardState>((set) => ({
         sourceList.tasks = arrayMove(sourceList.tasks, activeIdx, overIndex);
       } else {
         const [moved] = sourceList.tasks.splice(activeIdx, 1);
-        targetList.tasks.splice(overIndex, 0, { ...moved, listId: overListId });
+        // Completion follows the column, as kiki-api applies it when the move is saved.
+        targetList.tasks.splice(overIndex, 0, { ...moved, listId: overListId, completed: isDoneStage(targetList) });
       }
 
       return { lists: next };

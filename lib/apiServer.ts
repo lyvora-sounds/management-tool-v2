@@ -1,4 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
+import { headers as requestHeaders } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
+import { forwardedClientIpHeaders, forwardedClientIpSecret } from "@/lib/forwardedClientIp";
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -7,6 +10,8 @@ type Options = {
   getToken: () => Promise<string | null>;
   fetchImpl: FetchLike;
   timeoutMs?: number;
+  /** Headers of the browser request being rendered, so the API can count the read against that client. */
+  getIncomingHeaders?: () => Promise<Headers | null>;
 };
 
 /** A key that holds a moment in time. The API sends them as ISO strings; the components were written for Date. */
@@ -35,7 +40,7 @@ type GetOptions = { auth?: boolean; headers?: Record<string, string> };
  * database; this is how it asks the API instead. A 4xx is an answer the page decides on (`status`); the API
  * being unreachable or failing is not, and throws so the page's error boundary shows it.
  */
-export function createApiServerGet({ baseUrl, getToken, fetchImpl, timeoutMs = 15000 }: Options) {
+export function createApiServerGet({ baseUrl, getToken, fetchImpl, timeoutMs = 15000, getIncomingHeaders }: Options) {
   const base = baseUrl?.replace(/\/+$/, "");
 
   function apiServerGet<T>(path: string, options: GetOptions & { dates: "keep" }): Promise<ApiPlainRead<T>>;
@@ -48,6 +53,11 @@ export function createApiServerGet({ baseUrl, getToken, fetchImpl, timeoutMs = 1
       const token = await getToken();
       if (!token) return { ok: false, status: 401 };
       headers.set("authorization", `Bearer ${token}`);
+    }
+    const secret = getIncomingHeaders ? forwardedClientIpSecret() : null;
+    if (getIncomingHeaders && secret) {
+      const signed = await forwardedClientIpHeaders(await getIncomingHeaders(), secret);
+      for (const [name, value] of Object.entries(signed)) headers.set(name, value);
     }
 
     const response = await fetchImpl(`${base}${path}`, { headers, cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
@@ -64,4 +74,12 @@ export const apiServerGet = createApiServerGet({
   baseUrl: process.env.NEXT_PUBLIC_API_URL,
   getToken: async () => (await auth()).getToken(),
   fetchImpl: (input, init) => fetch(input, init),
+  getIncomingHeaders: async () => {
+    try {
+      return new Headers(await requestHeaders());
+    } catch (error) {
+      unstable_rethrow(error);
+      return null;
+    }
+  },
 });

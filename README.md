@@ -113,6 +113,9 @@ NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
 # App y API (se leen al compilar: NEXT_PUBLIC_*)
 NEXT_PUBLIC_APP_URL=https://kikiboard.xyz
 NEXT_PUBLIC_API_URL=https://api.kikiboard.xyz
+
+# Opcional, solo servidor: firma la IP del cliente reenviada a kiki-api (mismo valor que en la API)
+FORWARDED_CLIENT_IP_SECRET=
 ```
 
 ---

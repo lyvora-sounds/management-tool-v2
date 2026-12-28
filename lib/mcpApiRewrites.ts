@@ -23,3 +23,47 @@ export function mcpApiRewrites(env: Readonly<Record<string, string | undefined>>
   if (!api) return [];
   return PATHS.map(([source, destination]) => ({ source, destination: `${api}${destination}` }));
 }
+
+function matchPath(pattern: string, pathname: string): Record<string, string> | null {
+  const want = pattern.split("/");
+  const got = pathname.split("/");
+  const params: Record<string, string> = {};
+  for (let i = 0; i < want.length; i++) {
+    const part = want[i]!;
+    if (part.startsWith(":") && part.endsWith("*")) {
+      const rest = got.slice(i).join("/");
+      params[part] = rest;
+      return params;
+    }
+    const value = got[i];
+    if (value === undefined) return null;
+    if (part.startsWith(":")) {
+      if (!value) return null;
+      params[part] = value;
+    } else if (part !== value) {
+      return null;
+    }
+  }
+  return got.length === want.length ? params : null;
+}
+
+/** Where a forwarded MCP request goes, with its query string, or null for any other path. */
+export function mcpApiDestination(
+  env: Readonly<Record<string, string | undefined>>,
+  pathname: string,
+  search = "",
+): URL | null {
+  const api = env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
+  if (!api) return null;
+  for (const [source, destination] of PATHS) {
+    const params = matchPath(source, pathname);
+    if (!params) continue;
+    const path = destination
+      .split("/")
+      .map((part) => (part in params ? params[part]! : part))
+      .join("/")
+      .replace(/\/$/, "");
+    return new URL(`${api}${path}${search}`);
+  }
+  return null;
+}

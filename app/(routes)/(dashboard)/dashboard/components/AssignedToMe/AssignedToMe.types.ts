@@ -2,6 +2,8 @@ export interface BoardListSummary {
   id: string;
   title: string;
   order: number;
+  stage?: "backlog" | "active" | "done" | null;
+  effectiveStage?: "backlog" | "active" | "done";
 }
 
 export interface AssignedTask {

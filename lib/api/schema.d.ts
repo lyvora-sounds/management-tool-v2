@@ -1231,6 +1231,86 @@ export interface paths {
         };
         trace?: never;
     };
+    "/v1/lists/{listId}/stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the workflow stage of a list, or null to infer it from the title (board admins) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    listId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        stage: ("backlog" | "active" | "done") | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["List"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/notifications": {
         parameters: {
             query?: never;
@@ -7561,6 +7641,15 @@ export interface paths {
                     };
                 };
                 /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -12503,7 +12592,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Immutable list/status transition history for one ticket (ticket timeline) */
+        /** Immutable moves of one ticket between lists (ticket timeline) */
         get: {
             parameters: {
                 query?: {
@@ -12543,6 +12632,13 @@ export interface paths {
                                 completedAfterMove: boolean;
                                 durationMs: number | null;
                                 transitionedAt: string;
+                                /** @enum {string} */
+                                kind: "created" | "moved" | "completed" | "reopened";
+                                source: ("ui" | "mcp" | "kiki" | "revert" | "system") | null;
+                                requestId: string | null;
+                                mcpChangeId: string | null;
+                                ticketKey: string | null;
+                                collaboratorIdsAtMove: string[] | null;
                             }[];
                         };
                     };
@@ -15085,6 +15181,8 @@ export interface paths {
                     groupBy?: "day" | "week" | "month";
                     userId?: string;
                     allocationPolicy?: "primary" | "split";
+                    /** @description Only the tickets currently in this epic of the board */
+                    epicId?: string;
                 };
                 header?: never;
                 path: {
@@ -15171,10 +15269,94 @@ export interface paths {
                                     medianDwellMs: number;
                                     totalDwellMs: number;
                                     isBottleneck: boolean;
+                                    /** @enum {string} */
+                                    stage: "backlog" | "active" | "done";
+                                    /** @description The list's position on the board; null when the list was deleted */
+                                    order: number | null;
+                                    p85DwellMs: number;
                                 }[];
                                 bottleneckListId: string | null;
                                 bottleneckListTitle: string | null;
+                                /** @description Dwell samples an active column needs to be a bottleneck */
+                                bottleneckMinSampleSize: number;
+                                /** @description Open tickets still in a column at the end of the window and how long they have been there */
+                                workInProgress: {
+                                    asOf: string;
+                                    lists: {
+                                        listId: string;
+                                        listTitle: string;
+                                        /** @enum {string} */
+                                        stage: "backlog" | "active" | "done";
+                                        order: number | null;
+                                        taskCount: number;
+                                        averageAgeMs: number;
+                                        medianAgeMs: number;
+                                        maxAgeMs: number;
+                                        tasks: {
+                                            taskId: string;
+                                            taskTitle: string;
+                                            enteredAt: string;
+                                            ageMs: number;
+                                        }[];
+                                    }[];
+                                };
                             };
+                            /** @description Whether history from before creation and in-place completion were captured may be incomplete */
+                            coverage: {
+                                mayBeIncomplete: boolean;
+                                legacyThrough: string | null;
+                            };
+                            epicId: string | null;
+                            /** @description The same KPIs for the equally long window just before startDate; null without a startDate */
+                            previousPeriod: {
+                                dateRange: {
+                                    startDate: string;
+                                    endDate: string;
+                                };
+                                totals: {
+                                    plannedPoints: number;
+                                    achievedPoints: number;
+                                    remainingPoints: number;
+                                    completionRate: number;
+                                    totalTasks: number;
+                                    completedTasks: number;
+                                };
+                                leadTime: {
+                                    averageMs: number | null;
+                                    medianMs: number | null;
+                                    p85Ms: number | null;
+                                    sampleSize: number;
+                                };
+                                cycleTime: {
+                                    averageMs: number | null;
+                                    medianMs: number | null;
+                                    p85Ms: number | null;
+                                    sampleSize: number;
+                                };
+                            } | null;
+                            burndown: {
+                                startAt: string | null;
+                                endAt: string | null;
+                                plannedPoints: number;
+                                plannedTasks: number;
+                                points: {
+                                    /** @description Null on the opening point at startAt */
+                                    periodKey: string | null;
+                                    at: string;
+                                    remainingPoints: number;
+                                    idealPoints: number;
+                                    remainingTasks: number;
+                                    cumulativePoints: number;
+                                }[];
+                            };
+                            listStages: {
+                                listId: string;
+                                listTitle: string;
+                                order: number;
+                                stage: ("backlog" | "active" | "done") | null;
+                                /** @enum {string} */
+                                effectiveStage: "backlog" | "active" | "done";
+                            }[];
                         };
                     };
                 };
@@ -15226,10 +15408,21 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    taskId?: string;
                     startDate?: string;
                     endDate?: string;
+                    /** @description Who made the change */
+                    actorId?: string;
+                    source?: "ui" | "mcp" | "kiki" | "revert" | "system";
+                    /** @description Column the change concerns */
+                    listId?: string;
+                    /** @description Ticket the change concerns */
+                    taskId?: string;
+                    /** @description Case-insensitive text search */
+                    search?: string;
+                    kind?: "created" | "moved" | "completed" | "reopened";
                     limit?: number;
+                    /** @description `nextCursor` of the previous page */
+                    cursor?: string;
                 };
                 header?: never;
                 path: {
@@ -15263,7 +15456,19 @@ export interface paths {
                                 completedAfterMove: boolean;
                                 durationMs: number | null;
                                 transitionedAt: string;
+                                /** @enum {string} */
+                                kind: "created" | "moved" | "completed" | "reopened";
+                                source: ("ui" | "mcp" | "kiki" | "revert" | "system") | null;
+                                requestId: string | null;
+                                mcpChangeId: string | null;
+                                ticketKey: string | null;
+                                collaboratorIdsAtMove: string[] | null;
                             }[];
+                            /** @description Pass as `cursor` to read the next page; null on the last page */
+                            nextCursor: string | null;
+                            hasMore: boolean;
+                            /** @description Every entry that matches the filters, across all pages */
+                            total: number;
                         };
                     };
                 };
@@ -15311,16 +15516,33 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Immutable ISO 27001 A.8.15/A.8.16 security & administrative audit log entries for a board */
+        /**
+         * Immutable ISO 27001 A.8.15/A.8.16 security & administrative audit log entries for a board
+         * @description Routine events such as TICKET_CREATED are left out unless `includeRoutine=true` or `action` names one.
+         */
         get: {
             parameters: {
                 query?: {
-                    action?: string;
-                    actorId?: string;
-                    entityType?: string;
                     startDate?: string;
                     endDate?: string;
+                    /** @description Who made the change */
+                    actorId?: string;
+                    source?: "ui" | "mcp" | "kiki" | "revert" | "system";
+                    /** @description Column the change concerns */
+                    listId?: string;
+                    /** @description Ticket the change concerns */
+                    taskId?: string;
+                    /** @description Case-insensitive text search */
+                    search?: string;
+                    action?: string;
+                    entityType?: string;
+                    category?: "membership" | "access" | "credentials" | "integrations" | "data" | "sharing" | "impersonation" | "ai" | "audit" | "other";
+                    severity?: "info" | "low" | "medium" | "high" | "critical";
+                    /** @description Also return routine events such as TICKET_CREATED */
+                    includeRoutine?: "true" | "false";
                     limit?: number;
+                    /** @description `nextCursor` of the previous page */
+                    cursor?: string;
                 };
                 header?: never;
                 path: {
@@ -15338,21 +15560,12 @@ export interface paths {
                     content: {
                         "application/json": {
                             boardId: string;
-                            auditLogs: {
-                                id: string;
-                                boardId: string | null;
-                                organizationId: string | null;
-                                actorId: string | null;
-                                actorEmail: string | null;
-                                ipAddress: string | null;
-                                userAgent: string | null;
-                                action: string;
-                                entityType: string;
-                                entityId: string | null;
-                                beforeState: unknown;
-                                afterState: unknown;
-                                createdAt: string;
-                            }[];
+                            auditLogs: components["schemas"]["AuditHistoryEntry"][];
+                            /** @description Pass as `cursor` to read the next page; null on the last page */
+                            nextCursor: string | null;
+                            hasMore: boolean;
+                            /** @description Every entry that matches the filters, across all pages */
+                            total: number;
                         };
                     };
                 };
@@ -15387,6 +15600,294 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/organizations/{organizationId}/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Security audit log entries of an organization and its boards; organization owners and admins
+         * @description `scope=organization` keeps only organization-level entries; `boardId` narrows to one board.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    startDate?: string;
+                    endDate?: string;
+                    /** @description Who made the change */
+                    actorId?: string;
+                    source?: "ui" | "mcp" | "kiki" | "revert" | "system";
+                    /** @description Column the change concerns */
+                    listId?: string;
+                    /** @description Ticket the change concerns */
+                    taskId?: string;
+                    /** @description Case-insensitive text search */
+                    search?: string;
+                    action?: string;
+                    entityType?: string;
+                    category?: "membership" | "access" | "credentials" | "integrations" | "data" | "sharing" | "impersonation" | "ai" | "audit" | "other";
+                    severity?: "info" | "low" | "medium" | "high" | "critical";
+                    /** @description Also return routine events such as TICKET_CREATED */
+                    includeRoutine?: "true" | "false";
+                    limit?: number;
+                    /** @description `nextCursor` of the previous page */
+                    cursor?: string;
+                    boardId?: string;
+                    scope?: "all" | "organization";
+                };
+                header?: never;
+                path: {
+                    organizationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            organizationId: string;
+                            auditLogs: components["schemas"]["AuditHistoryEntry"][];
+                            /** @description Pass as `cursor` to read the next page; null on the last page */
+                            nextCursor: string | null;
+                            hasMore: boolean;
+                            /** @description Every entry that matches the filters, across all pages */
+                            total: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/audit-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The catalog of security audit actions with their category and severity */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            events: {
+                                /** @enum {string} */
+                                action: "MEMBER_INVITED" | "INVITATION_ACCEPTED" | "INVITATION_REVOKED" | "MEMBER_ADDED" | "ROLE_CHANGED" | "MEMBER_REMOVED" | "BOARD_ACCESS_UPDATED" | "BOARD_DELETED" | "LIST_DELETED" | "TICKET_CREATED" | "TICKET_DELETED" | "TICKETS_BULK_ARCHIVED" | "TICKETS_BULK_RESTORED" | "TICKET_SHARE_ENABLED" | "TICKET_SHARE_REVOKED" | "INTEGRATION_TOKEN_ROTATED" | "GITHUB_CONNECTED" | "GITHUB_DISCONNECTED" | "MCP_TOKEN_CREATED" | "MCP_TOKEN_REVOKED" | "ORGANIZATION_AI_KEY_UPDATED" | "ORGANIZATION_AI_KEY_REMOVED" | "ORGANIZATION_CLAUDE_AGENT_UPDATED" | "ORGANIZATION_CLAUDE_AGENT_KEY_REMOVED" | "ORGANIZATION_CLAUDE_AGENT_ACCESS_UPDATED" | "IMPERSONATION_STARTED" | "IMPERSONATION_ENDED" | "IMPERSONATION_GAP_PASSWORD_REMOVED" | "IMPERSONATION_GAP_EMAIL_VERIFIED" | "IMPERSONATION_GAP_EMAIL_OTP" | "BOARD_IMPERSONATION_MUTATION" | "AUDIT_EXPORTED";
+                                /** @enum {string} */
+                                category: "membership" | "access" | "credentials" | "integrations" | "data" | "sharing" | "impersonation" | "ai" | "audit" | "other";
+                                /** @enum {string} */
+                                severity: "info" | "low" | "medium" | "high" | "critical";
+                                label: string;
+                                routine: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/boards/{boardId}/observability/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Export every transition or audit entry in a range as CSV or JSON, with a checksummed manifest
+         * @description Readers may export transitions. Audit logs need a board admin; a bundle leaves them out for other readers. Each export is recorded as AUDIT_EXPORTED.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    boardId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        format: "csv" | "json";
+                        /**
+                         * @description `bundle` is JSON only and adds the metrics summary
+                         * @enum {string}
+                         */
+                        dataset: "transitions" | "audit-logs" | "bundle";
+                        startDate?: string;
+                        endDate?: string;
+                        /** @description Who made the change */
+                        actorId?: string;
+                        /** @enum {string} */
+                        source?: "ui" | "mcp" | "kiki" | "revert" | "system";
+                        /** @description Column the change concerns */
+                        listId?: string;
+                        /** @description Ticket the change concerns */
+                        taskId?: string;
+                        /** @description Case-insensitive text search */
+                        search?: string;
+                        /** @enum {string} */
+                        kind?: "created" | "moved" | "completed" | "reopened";
+                        action?: string;
+                        entityType?: string;
+                        /** @enum {string} */
+                        category?: "membership" | "access" | "credentials" | "integrations" | "data" | "sharing" | "impersonation" | "ai" | "audit" | "other";
+                        /** @enum {string} */
+                        severity?: "info" | "low" | "medium" | "high" | "critical";
+                        includeRoutine?: boolean;
+                        /**
+                         * @description Metrics of a bundle
+                         * @enum {string}
+                         */
+                        groupBy?: "day" | "week" | "month";
+                        /** @description Metrics of a bundle */
+                        userId?: string;
+                        /**
+                         * @description Metrics of a bundle
+                         * @enum {string}
+                         */
+                        allocationPolicy?: "primary" | "split";
+                        /** @description Metrics of a bundle */
+                        epicId?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ObservabilityExport"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -15678,6 +16179,13 @@ export interface components {
             id: string;
             title: string;
             order: number;
+            /** @description The stage an admin set; null when it is inferred from the title */
+            stage: ("backlog" | "active" | "done") | null;
+            /**
+             * @description The stage in use: the one set, or the one inferred from the title
+             * @enum {string}
+             */
+            effectiveStage: "backlog" | "active" | "done";
             boardId: string;
             /** Format: date-time */
             createdAt: string;
@@ -16159,6 +16667,9 @@ export interface components {
                 id: string;
                 title: string;
                 order: number;
+                stage: ("backlog" | "active" | "done") | null;
+                /** @enum {string} */
+                effectiveStage: "backlog" | "active" | "done";
                 boardId: string;
                 /** Format: date-time */
                 createdAt: string;
@@ -16271,6 +16782,9 @@ export interface components {
                     id: string;
                     title: string;
                     order: number;
+                    stage: ("backlog" | "active" | "done") | null;
+                    /** @enum {string} */
+                    effectiveStage: "backlog" | "active" | "done";
                 }[];
             }[];
             tasks: components["schemas"]["MyTaskInput"][];
@@ -16382,6 +16896,9 @@ export interface components {
                             id: string;
                             title: string;
                             order: number;
+                            stage: ("backlog" | "active" | "done") | null;
+                            /** @enum {string} */
+                            effectiveStage: "backlog" | "active" | "done";
                         }[];
                     };
                 };
@@ -16441,6 +16958,67 @@ export interface components {
                     name: string | null;
                 };
             }[];
+        };
+        AuditHistoryEntryInput: {
+            id: string;
+            boardId: string | null;
+            organizationId: string | null;
+            actorId: string | null;
+            actorEmail: string | null;
+            ipAddress: string | null;
+            userAgent: string | null;
+            action: string;
+            entityType: string;
+            entityId: string | null;
+            beforeState: unknown;
+            afterState: unknown;
+            createdAt: string;
+            actorName: string | null;
+            entityName: string | null;
+            actionLabel: string;
+            /** @enum {string} */
+            category: "membership" | "access" | "credentials" | "integrations" | "data" | "sharing" | "impersonation" | "ai" | "audit" | "other";
+            /** @enum {string} */
+            severity: "info" | "low" | "medium" | "high" | "critical";
+            requestId: string | null;
+            source: ("ui" | "mcp" | "kiki" | "revert" | "system") | null;
+            mcpTokenId: string | null;
+        };
+        ObservabilityExportManifestInput: {
+            schemaVersion: string;
+            boardId: string;
+            /** @enum {string} */
+            format: "csv" | "json";
+            /** @enum {string} */
+            dataset: "transitions" | "audit-logs" | "bundle";
+            exportedAt: string;
+            exportedBy: {
+                id: string;
+                email: string;
+            };
+            requestId: string | null;
+            filters: {
+                [key: string]: string | boolean;
+            };
+            rowCounts: {
+                transitions: number;
+                auditLogs: number;
+                total: number;
+            };
+            includesAuditLogs: boolean;
+            checksum: {
+                /** @constant */
+                algorithm: "sha256";
+                /** @description Hex SHA-256 of `content` as UTF-8 */
+                value: string;
+            };
+        };
+        ObservabilityExportInput: {
+            filename: string;
+            contentType: string;
+            /** @description The exported file */
+            content: string;
+            manifest: components["schemas"]["ObservabilityExportManifestInput"];
         };
         ResolvedTicketsInput: {
             tickets: {
@@ -17670,6 +18248,13 @@ export interface components {
             id: string;
             title: string;
             order: number;
+            /** @description The stage an admin set; null when it is inferred from the title */
+            stage: ("backlog" | "active" | "done") | null;
+            /**
+             * @description The stage in use: the one set, or the one inferred from the title
+             * @enum {string}
+             */
+            effectiveStage: "backlog" | "active" | "done";
             boardId: string;
             /** Format: date-time */
             createdAt: string;
@@ -18151,6 +18736,9 @@ export interface components {
                 id: string;
                 title: string;
                 order: number;
+                stage: ("backlog" | "active" | "done") | null;
+                /** @enum {string} */
+                effectiveStage: "backlog" | "active" | "done";
                 boardId: string;
                 /** Format: date-time */
                 createdAt: string;
@@ -18263,6 +18851,9 @@ export interface components {
                     id: string;
                     title: string;
                     order: number;
+                    stage: ("backlog" | "active" | "done") | null;
+                    /** @enum {string} */
+                    effectiveStage: "backlog" | "active" | "done";
                 }[];
             }[];
             tasks: components["schemas"]["MyTask"][];
@@ -18374,6 +18965,9 @@ export interface components {
                             id: string;
                             title: string;
                             order: number;
+                            stage: ("backlog" | "active" | "done") | null;
+                            /** @enum {string} */
+                            effectiveStage: "backlog" | "active" | "done";
                         }[];
                     };
                 };
@@ -18433,6 +19027,67 @@ export interface components {
                     name: string | null;
                 };
             }[];
+        };
+        AuditHistoryEntry: {
+            id: string;
+            boardId: string | null;
+            organizationId: string | null;
+            actorId: string | null;
+            actorEmail: string | null;
+            ipAddress: string | null;
+            userAgent: string | null;
+            action: string;
+            entityType: string;
+            entityId: string | null;
+            beforeState: unknown;
+            afterState: unknown;
+            createdAt: string;
+            actorName: string | null;
+            entityName: string | null;
+            actionLabel: string;
+            /** @enum {string} */
+            category: "membership" | "access" | "credentials" | "integrations" | "data" | "sharing" | "impersonation" | "ai" | "audit" | "other";
+            /** @enum {string} */
+            severity: "info" | "low" | "medium" | "high" | "critical";
+            requestId: string | null;
+            source: ("ui" | "mcp" | "kiki" | "revert" | "system") | null;
+            mcpTokenId: string | null;
+        };
+        ObservabilityExportManifest: {
+            schemaVersion: string;
+            boardId: string;
+            /** @enum {string} */
+            format: "csv" | "json";
+            /** @enum {string} */
+            dataset: "transitions" | "audit-logs" | "bundle";
+            exportedAt: string;
+            exportedBy: {
+                id: string;
+                email: string;
+            };
+            requestId: string | null;
+            filters: {
+                [key: string]: string | boolean;
+            };
+            rowCounts: {
+                transitions: number;
+                auditLogs: number;
+                total: number;
+            };
+            includesAuditLogs: boolean;
+            checksum: {
+                /** @constant */
+                algorithm: "sha256";
+                /** @description Hex SHA-256 of `content` as UTF-8 */
+                value: string;
+            };
+        };
+        ObservabilityExport: {
+            filename: string;
+            contentType: string;
+            /** @description The exported file */
+            content: string;
+            manifest: components["schemas"]["ObservabilityExportManifest"];
         };
         ResolvedTickets: {
             tickets: {

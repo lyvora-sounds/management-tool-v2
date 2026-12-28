@@ -32,7 +32,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import {
-  isDoneList,
+  isDoneStage,
+  type ListStage,
   readApiError,
   requiresAssigneeForList,
   resolveTaskErrorMessage,
@@ -45,6 +46,8 @@ interface BoardListInfo {
   id: string;
   title: string;
   order: number;
+  stage?: ListStage | null;
+  effectiveStage?: ListStage;
 }
 
 interface BoardInfo {
@@ -211,17 +214,18 @@ export function MyTasksView({ initialTasks, initialNextCursor, initialCounts, us
   };
 
   const handleStatusChange = async (task: TaskItem, targetListId: string) => {
-    const nextTitle = boards
+    const nextList = boards
       .find((b) => b.id === task.list.board.id)
-      ?.list?.find((l) => l.id === targetListId)?.title;
-    if (!nextTitle || targetListId === task.list.id) return;
+      ?.list?.find((l) => l.id === targetListId);
+    const nextTitle = nextList?.title;
+    if (!nextList || !nextTitle || targetListId === task.list.id) return;
 
     if (requiresAssigneeForList(nextTitle, task.assigneeId ?? null)) {
       toast.error(tTask("assigneeRequiredForInProgress"));
       return;
     }
 
-    const done = isDoneList(nextTitle);
+    const done = isDoneStage(nextList);
     const prevTask = { ...task };
 
     if (done !== task.completed) {
