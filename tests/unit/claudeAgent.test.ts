@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { apiPathFor } from "@/lib/apiRoutes";
-import { centsToDollars, isClaudeBot, isRunActive, mentionsClaude, runTurns, withoutReports, type ClaudeRun, type ClaudeRunStep } from "@/lib/claudeAgent";
+import { centsToDollars, isClaudeBot, isRunActive, mentionsClaude, runTurns, threadTurns, withoutReports, type ClaudeRun, type ClaudeRunStep } from "@/lib/claudeAgent";
 
 describe("Claude agent routes", () => {
   it.each([
@@ -104,5 +104,16 @@ describe("withoutReports", () => {
   it("leaves out the report of a run that failed, because the entry says why", () => {
     const failed = runTurns(run([step("c", "command")], { status: "failed", error: "The session ended" }));
     expect(withoutReports([comment("I could not finish: The session ended.", 9)], failed)).toEqual([]);
+  });
+});
+
+describe("threadTurns", () => {
+  it("says why each later conversation is a new one", () => {
+    const runs = [
+      run([], { id: "r3", createdAt: at(20), branch: null }),
+      run([], { id: "r2", createdAt: at(10) }),
+      run([], { id: "r1", createdAt: at(0), status: "budget_reached" }),
+    ];
+    expect(threadTurns(runs).map((turn) => turn.newConversation)).toEqual([null, "budget_reached", "repository"]);
   });
 });
