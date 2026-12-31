@@ -1567,7 +1567,10 @@
     "pendingInvitations": "Mga pending na imbitasyon",
     "pending": "Pending",
     "organizationInvite": "Organization",
-    "empty": "Wala pang members o imbitasyon."
+    "empty": "Wala pang members o imbitasyon.",
+    "inheritedTitle": "Mula sa organisasyon",
+    "inheritedHint": "May access na sila. Pinamamahalaan ito sa organisasyon.",
+    "viaTeam": "Team"
   },
   "permissions": {
     "kikiTriage": "Awtomatikong triage",

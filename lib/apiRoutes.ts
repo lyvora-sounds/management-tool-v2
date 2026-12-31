@@ -21,6 +21,9 @@ const MIGRATED: Route[] = [
   { method: "PATCH", pattern: /^\/api\/lists\/updateList\/[^/]+$/, to: (p) => `/v1/lists/${id(p)}` },
   { method: "DELETE", pattern: /^\/api\/lists\/deleteList\/[^/]+$/, to: (p) => `/v1/lists/${id(p)}` },
 
+  // The boards of the sidebar, asked for again while the app stays open
+  { method: "GET", pattern: /^\/api\/me\/workspace$/, to: sameUnderV1 },
+
   // My tickets (one page at a time)
   { method: "GET", pattern: /^\/api\/me\/tasks$/, to: sameUnderV1 },
 

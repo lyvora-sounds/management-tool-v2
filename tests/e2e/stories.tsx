@@ -1,3 +1,4 @@
+import { BoardMembers } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardMembers/BoardMembers";
 import * as React from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { AccessDeniedNotice } from "@/app/(routes)/(dashboard)/dashboard/components/AccessDeniedNotice/AccessDeniedNotice";
@@ -1092,6 +1093,14 @@ export function ObservabilityStory({ canManage = true }: { canManage?: boolean }
         <BoardObservability boardId="b1" boardKey="KI" boardUsers={people} canManage={canManage} lists={lists} epics={[{ id: "e1", title: "Launch" }]} />
       </div>
       <Toaster />
+    </NextIntlClientProvider>
+  );
+}
+
+export function BoardMembersStory() {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BoardMembers boardId="b1" open onClose={() => {}} />
     </NextIntlClientProvider>
   );
 }
