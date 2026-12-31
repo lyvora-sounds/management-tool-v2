@@ -1567,7 +1567,10 @@
     "pendingInvitations": "Invitaciones pendientes",
     "pending": "Pendiente",
     "organizationInvite": "Organización",
-    "empty": "No hay miembros ni invitaciones aún."
+    "empty": "No hay miembros ni invitaciones aún.",
+    "inheritedTitle": "De la organización",
+    "inheritedHint": "Ya tienen acceso. Se gestiona en la organización.",
+    "viaTeam": "Equipo"
   },
   "permissions": {
     "kikiTriage": "Triage automático",

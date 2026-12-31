@@ -99,3 +99,5 @@ The members dialog matches this table: the invite form and the role selector app
 `/dashboard/boards` is the Library (`BoardLibrary`): the tabs Collections (by organization), Recent, Favorites, Shared and Private, a search, and a star on every card (restricted boards carry a lock). What a tab lists is `GET /v1/boards/library` (`kiki-api` `docs/board-library.md`); the ticket counts on the cards come from the page's server read of `GET /v1/me/boards`, joined by id (`lib/boardLibrary.ts`). If the Library cannot be read, the page lists the server's boards so they stay reachable. Starred boards also sit on top of the sidebar's board list.
 
 Opening a board records a visit (`POST /api/boards/:id/visit`), so Recent follows the account to other devices. The browser's `recent_boards` copy is still written (with functional-storage consent) and is the dashboard's fallback.
+
+- **Members panel and sidebar (KI-00224).** The panel lists `inherited` people read-only under "From the organization". The sidebar's boards are read again on navigation or on returning to the tab (at most every 30 s).

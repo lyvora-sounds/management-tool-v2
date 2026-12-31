@@ -17071,7 +17071,7 @@ export interface components {
                 key: string;
                 nextTicketNumber: number;
             };
-            /** @description The owner and the members, each once: who can be assigned */
+            /** @description Everyone with access to the board (owner, members, organization and team), each once: who can be assigned */
             people: {
                 id: string;
                 name: string | null;
@@ -17764,6 +17764,16 @@ export interface components {
                 id: string;
             };
             members: components["schemas"]["BoardMemberInput"][];
+            /** @description Who reaches the board through its organization or a team, without being added to it */
+            inherited: {
+                id: string;
+                name: string | null;
+                email: string;
+                /** @enum {string} */
+                role: "admin" | "member" | "viewer";
+                /** @enum {string} */
+                via: "organization" | "team";
+            }[];
             /** @description Only for those who manage the board */
             invitations: components["schemas"]["PendingInvitationInput"][];
             isOwner: boolean;
@@ -19185,7 +19195,7 @@ export interface components {
                 key: string;
                 nextTicketNumber: number;
             };
-            /** @description The owner and the members, each once: who can be assigned */
+            /** @description Everyone with access to the board (owner, members, organization and team), each once: who can be assigned */
             people: {
                 id: string;
                 name: string | null;
@@ -19878,6 +19888,16 @@ export interface components {
                 id: string;
             };
             members: components["schemas"]["BoardMember"][];
+            /** @description Who reaches the board through its organization or a team, without being added to it */
+            inherited: {
+                id: string;
+                name: string | null;
+                email: string;
+                /** @enum {string} */
+                role: "admin" | "member" | "viewer";
+                /** @enum {string} */
+                via: "organization" | "team";
+            }[];
             /** @description Only for those who manage the board */
             invitations: components["schemas"]["PendingInvitation"][];
             isOwner: boolean;

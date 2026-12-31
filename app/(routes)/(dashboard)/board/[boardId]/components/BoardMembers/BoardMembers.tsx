@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/apiClient";
-import { Users, Trash2, Mail, UserCheck, Clock, Crown, Shield } from "lucide-react";
+import { Users, Trash2, Mail, UserCheck, Clock, Crown, Shield, Building2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -12,7 +12,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
-import { Member, Invitation, BoardOwner, Props } from "./BoardMembers.types";
+import { Member, Invitation, BoardOwner, Props, InheritedPerson } from "./BoardMembers.types";
 import { ConfirmModal } from "@/components/Shared/ModalDeleteConfirmation/ModalDeleteConfirmation";
 import { ChoiceSelect } from "@/components/ui/choice-select";
 
@@ -21,6 +21,7 @@ export function BoardMembers({ boardId, open, onClose }: Props) {
   const tCommon = useTranslations("common");
   const [owner, setOwner] = useState<BoardOwner | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
+  const [inherited, setInherited] = useState<InheritedPerson[]>([]);
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [isOwner, setIsOwner] = useState(false);
   // Gestionar el board es cosa de propietario y administradores; la propiedad
@@ -39,6 +40,7 @@ export function BoardMembers({ boardId, open, onClose }: Props) {
       .then((data) => {
         setOwner(data.owner ?? null);
         setMembers(data.members ?? []);
+        setInherited(data.inherited ?? []);
         setInvitations(data.invitations ?? []);
         setIsOwner(data.isOwner ?? false);
         setCanManage(data.canManage ?? false);
@@ -223,6 +225,29 @@ export function BoardMembers({ boardId, open, onClose }: Props) {
             </div>
           )}
 
+          {inherited.length > 0 && (
+            <section aria-label={t("inheritedTitle")} className="flex flex-col gap-1">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                {t("inheritedTitle")} ({inherited.length})
+              </p>
+              <p className="text-xs text-muted-foreground">{t("inheritedHint")}</p>
+              <ul className="flex max-h-52 flex-col overflow-y-auto">
+                {inherited.map((person) => (
+                  <li key={person.id} className="flex items-center gap-2 rounded-md px-2 py-1.5">
+                    <Building2 size={15} className="text-muted-foreground shrink-0" aria-hidden />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm truncate">{person.name ?? person.email}</p>
+                      {person.name && <p className="text-xs text-muted-foreground truncate">{person.email}</p>}
+                    </div>
+                    <Badge variant="outline" className="text-xs text-muted-foreground shrink-0">
+                      {person.via === "team" ? `${t("viaTeam")} · ${t(person.role)}` : t(person.role)}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {/* Pending invitations */}
           {invitations.length > 0 && (
             <div className="flex flex-col gap-1">
@@ -256,7 +281,7 @@ export function BoardMembers({ boardId, open, onClose }: Props) {
             </div>
           )}
 
-          {members.length === 0 && invitations.length === 0 && (
+          {members.length === 0 && inherited.length === 0 && invitations.length === 0 && (
             <p className="text-sm text-muted-foreground text-center py-2">
               {t("empty")}
             </p>
