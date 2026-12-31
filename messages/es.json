@@ -3658,6 +3658,18 @@
       "saved": "Instrucciones guardadas",
       "loadError": "No se pudieron cargar las instrucciones",
       "saveError": "No se pudieron guardar las instrucciones"
+    },
+    "proposal": {
+      "title": "Claude propone",
+      "description": "Nueva descripción",
+      "subtasks": "Subtareas para agregar",
+      "tickets": "Tickets para crear",
+      "apply": "Aplicar",
+      "dismiss": "Descartar",
+      "applied": "Cambios aplicados",
+      "wasApplied": "Aplicada.",
+      "wasDismissed": "Descartada. No se cambió nada.",
+      "error": "No se pudo guardar tu decisión"
     }
   }
 }

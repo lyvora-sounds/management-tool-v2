@@ -8,6 +8,7 @@ import { MessageResponse } from "@/components/ai-elements/message";
 import { apiFetch } from "@/lib/apiClient";
 import { centsToDollars, type ClaudeRunFile, type ClaudeTurn, type NewConversation } from "@/lib/claudeAgent";
 import { looksInline, showAttachment } from "@/lib/openAttachment";
+import { ClaudeProposal } from "./ClaudeProposal";
 import { ClaudeRunChanges } from "./ClaudeRunChanges";
 import { ClaudeTrace } from "./ClaudeTrace";
 
@@ -109,6 +110,11 @@ export function ClaudeEntry({ turn, time, showChanges, canEdit, onStopped }: { t
         <ClaudeTrace rows={turn.trace} active={active} />
         {turn.answer ? <ClaudeText>{turn.answer}</ClaudeText> : null}
         <ClaudeFiles taskId={run.taskId} files={turn.files} />
+        {last
+          ? (run.proposals ?? []).map((proposal) => (
+              <ClaudeProposal key={proposal.id} taskId={run.taskId} proposal={proposal} canEdit={canEdit} onDecided={onStopped} />
+            ))
+          : null}
         {problem ? <p className="text-sm text-destructive">{problem}</p> : null}
         {last && !active && run.prError ? <p className="text-xs text-muted-foreground">{t("noPullRequest", { reason: run.prError })}</p> : null}
         {last && !active && run.prUrl ? (

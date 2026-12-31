@@ -11,6 +11,7 @@ import { useBoardStore } from "../../store/useBoardStore";
 import { SubtasksSkeleton } from "@/components/skeletons";
 import { useTranslations } from "next-intl";
 import { useBoardAccess } from "../BoardAccess";
+import { CLAUDE_APPLIED_EVENT, type ClaudeAppliedDetail } from "@/lib/claudeAgent";
 import { apiFetch } from "@/lib/apiClient";
 
 export function TaskSubtasks({ taskId, listId }: TaskSubtasksProps) {
@@ -26,15 +27,29 @@ export function TaskSubtasks({ taskId, listId }: TaskSubtasksProps) {
   const [editingTitle, setEditingTitle] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // An applied proposal of Claude may have added some.
+  const [reread, setReread] = useState(0);
+  useEffect(() => {
+    const onApplied = (event: Event) => {
+      const detail = (event as CustomEvent<ClaudeAppliedDetail>).detail;
+      if (detail.taskId === taskId && detail.subtasks) setReread((count) => count + 1);
+    };
+    window.addEventListener(CLAUDE_APPLIED_EVENT, onApplied);
+    return () => window.removeEventListener(CLAUDE_APPLIED_EVENT, onApplied);
+  }, [taskId]);
+
   useEffect(() => {
     apiFetch(`/api/tasks/${taskId}/subtasks`)
       .then((r) => r.json())
       .then((data) => {
-        setSubtasks(Array.isArray(data) ? data : []);
+        const list: Subtask[] = Array.isArray(data) ? data : [];
+        setSubtasks(list);
         setFetching(false);
+        // The card on the board counts them.
+        if (reread > 0) updateTask(listId, taskId, { subtasks: list.map((s) => ({ completed: s.completed })) });
       })
       .catch(() => setFetching(false));
-  }, [taskId]);
+  }, [taskId, listId, reread, updateTask]);
 
   useEffect(() => {
     if (adding) setTimeout(() => inputRef.current?.focus(), 0);

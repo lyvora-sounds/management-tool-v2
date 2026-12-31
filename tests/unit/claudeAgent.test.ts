@@ -51,7 +51,7 @@ const at = (minute: number) => new Date(Date.UTC(2026, 11, 22, 10, minute)).toIS
 const step = (id: string, kind: ClaudeRunStep["kind"], title = id, minute = 0): ClaudeRunStep => ({ id, kind, title, detail: null, isError: false, createdAt: at(minute) });
 const run = (steps: ClaudeRunStep[], over: Partial<ClaudeRun> = {}): ClaudeRun => ({
   id: "r1", taskId: "t1", status: "completed", instruction: "", model: "m", keySource: "organization", budgetCents: 50, costCents: 1, error: null, branch: "KI-1", prUrl: null, prError: null, summary: null,
-  startedBy: { id: "u1", name: "Ana" }, createdAt: at(0), finishedAt: at(9), steps, files: [], ...over,
+  startedBy: { id: "u1", name: "Ana" }, createdAt: at(0), finishedAt: at(9), steps, files: [], proposals: [], ...over,
 });
 
 describe("runTurns", () => {

@@ -3658,6 +3658,18 @@
       "saved": "Na-save ang mga tagubilin",
       "loadError": "Hindi ma-load ang mga tagubilin",
       "saveError": "Hindi ma-save ang mga tagubilin"
+    },
+    "proposal": {
+      "title": "Iminumungkahi ni Claude",
+      "description": "Bagong paglalarawan",
+      "subtasks": "Mga subtask na idadagdag",
+      "tickets": "Mga tickets na gagawin",
+      "apply": "Ilapat",
+      "dismiss": "Balewalain",
+      "applied": "Nailapat ang mga pagbabago",
+      "wasApplied": "Nailapat na.",
+      "wasDismissed": "Binalewala. Walang nagbago.",
+      "error": "Hindi na-save ang iyong desisyon"
     }
   }
 }
