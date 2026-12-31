@@ -14448,6 +14448,178 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/claude-proposals/{proposalId}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make the chosen changes of a proposal, once (editors of the board who may use Claude) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    proposalId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        description: boolean;
+                        subtasks: number[];
+                        tickets: number[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            createdTickets: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/claude-proposals/{proposalId}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set a proposal aside without changing anything (editors of the board who may use Claude) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    proposalId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/boards/{boardId}/invitations": {
         parameters: {
             query?: never;
@@ -17480,6 +17652,20 @@ export interface components {
                 attachmentId: string | null;
                 createdAt: string;
             }[];
+            /** @description Changes Claude suggests; nothing happens until a person applies them */
+            proposals: {
+                id: string;
+                /** @description A new description for the ticket, sanitized HTML */
+                description: string | null;
+                subtasks: string[];
+                tickets: {
+                    title: string;
+                    description: string;
+                }[];
+                /** @enum {string} */
+                status: "pending" | "applied" | "dismissed";
+                createdAt: string;
+            }[];
             steps: {
                 id: string;
                 /** @enum {string} */
@@ -19563,6 +19749,20 @@ export interface components {
                 sizeBytes: number;
                 /** @description Null once removed from the ticket */
                 attachmentId: string | null;
+                createdAt: string;
+            }[];
+            /** @description Changes Claude suggests; nothing happens until a person applies them */
+            proposals: {
+                id: string;
+                /** @description A new description for the ticket, sanitized HTML */
+                description: string | null;
+                subtasks: string[];
+                tickets: {
+                    title: string;
+                    description: string;
+                }[];
+                /** @enum {string} */
+                status: "pending" | "applied" | "dismissed";
                 createdAt: string;
             }[];
             steps: {

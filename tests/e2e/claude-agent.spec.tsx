@@ -14,7 +14,7 @@ const step = (id: string, kind: string, title: string, over = {}) => ({ id, kind
 const run = (over = {}) => ({
   id: "r1", taskId: "t1", status: "running", instruction: "", model: "claude-haiku-5-5", keySource: "organization", budgetCents: 50, costCents: 1,
   error: null, branch: "KI-1-x", prUrl: null, prError: null, summary: null, startedBy: { id: "u1", name: "Ana" },
-  createdAt: "2026-12-21T10:00:00.000Z", finishedAt: null, steps: [], ...over,
+  createdAt: "2026-12-21T10:00:00.000Z", finishedAt: null, steps: [], files: [], proposals: [], ...over,
 });
 
 type Calls = { method: string; path: string; body: unknown }[];
@@ -261,4 +261,24 @@ test("the board's instructions are read, edited and saved", async ({ mount, page
   // Pressed, not clicked: without styles the dialog's backdrop lies over its buttons.
   await page.getByRole("button", { name: "Save" }).press("Enter");
   await expect.poll(() => calls.find((call) => call.method === "PUT")?.body).toEqual({ instructions: "Short reports" });
+});
+
+test("a proposal changes nothing until it is applied, with only what stayed chosen", async ({ mount, page }) => {
+  let status = "pending";
+  const proposals = () => [{ id: "p1", description: null, subtasks: ["Write the tests", "Update the docs"], tickets: [{ title: "Follow up", description: "" }], status, createdAt: "2026-12-21T10:00:00.000Z" }];
+  const calls = await api(page, thread(() => [run({ status: "completed", steps: done, proposals: proposals() })], () => [], {
+    "POST /v1/claude-proposals/p1/apply": () => {
+      status = "applied";
+      return { success: true, createdTickets: 1 };
+    },
+  }));
+  await mount(<ClaudeThreadStory />);
+  const card = page.getByRole("region", { name: "Claude proposes" });
+  await expect(card).toContainText("Write the tests", FIRST_CALL);
+  expect(calls.filter((c) => c.method === "POST")).toEqual([]);
+  await card.getByRole("checkbox", { name: "Update the docs" }).press(" ");
+  await card.getByRole("button", { name: "Apply" }).click();
+  await expect(card).toContainText("Applied.");
+  await expect(card.getByRole("button", { name: "Apply" })).toHaveCount(0);
+  expect(calls.filter((c) => c.method === "POST").map((c) => [c.path, c.body])).toEqual([["/v1/claude-proposals/p1/apply", { description: false, subtasks: [0], tickets: [0] }]]);
 });

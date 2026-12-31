@@ -3658,6 +3658,18 @@
       "saved": "Instructions saved",
       "loadError": "Could not load the instructions",
       "saveError": "Could not save the instructions"
+    },
+    "proposal": {
+      "title": "Claude proposes",
+      "description": "New description",
+      "subtasks": "Subtasks to add",
+      "tickets": "Tickets to create",
+      "apply": "Apply",
+      "dismiss": "Dismiss",
+      "applied": "Changes applied",
+      "wasApplied": "Applied.",
+      "wasDismissed": "Dismissed. Nothing changed.",
+      "error": "Could not save your decision"
     }
   }
 }

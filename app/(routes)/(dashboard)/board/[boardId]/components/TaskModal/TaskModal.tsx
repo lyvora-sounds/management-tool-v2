@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch } from "@/lib/apiClient";
+import { CLAUDE_APPLIED_EVENT, type ClaudeAppliedDetail } from "@/lib/claudeAgent";
 import { useRouter } from "next/navigation";
 import {
   Calendar,
@@ -400,6 +401,21 @@ export function TaskModal({
         .catch(() => {});
     }
   }, [open, boardId]);
+
+  // A person applied a proposal of Claude: show the new description, and the new tickets on the board.
+  useEffect(() => {
+    const onApplied = (event: Event) => {
+      const detail = (event as CustomEvent<ClaudeAppliedDetail>).detail;
+      if (detail.taskId !== currentTask.id) return;
+      if (detail.description !== null) {
+        setSavedDescription(detail.description);
+        updateTask(currentListId, currentTask.id, { description: detail.description });
+      }
+      if (detail.tickets) router.refresh();
+    };
+    window.addEventListener(CLAUDE_APPLIED_EVENT, onApplied);
+    return () => window.removeEventListener(CLAUDE_APPLIED_EVENT, onApplied);
+  }, [currentTask.id, currentListId, updateTask, router]);
 
   // Reset all local state when navigating to a different task
   useEffect(() => {

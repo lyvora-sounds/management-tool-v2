@@ -3,6 +3,7 @@ import type { components } from "@/lib/api/schema";
 export type ClaudeRun = components["schemas"]["ClaudeRun"];
 export type ClaudeRunStep = ClaudeRun["steps"][number];
 export type ClaudeRunFile = ClaudeRun["files"][number];
+export type ClaudeProposal = ClaudeRun["proposals"][number];
 export type ClaudeRunDiff = components["schemas"]["ClaudeRunDiff"];
 export type ClaudeAvailability = components["schemas"]["ClaudeAgentAvailability"];
 export type ClaudeAgentSettingsView = components["schemas"]["ClaudeAgentSettings"];
@@ -15,6 +16,9 @@ export const isRunActive = (status: ClaudeRun["status"]) => status === "starting
 export const CLAUDE_RUN_EVENT = "kiki:claude-run";
 /** Sent when Claude attached files to the ticket, so its attachments are read again. */
 export const CLAUDE_FILES_EVENT = "kiki:claude-files";
+/** Sent when a person applied a proposal, so the open ticket and its board show the changes. */
+export const CLAUDE_APPLIED_EVENT = "kiki:claude-applied";
+export type ClaudeAppliedDetail = { taskId: string; description: string | null; subtasks: boolean; tickets: boolean };
 export const announceClaudeRun = () => window.dispatchEvent(new Event(CLAUDE_RUN_EVENT));
 
 /** Claude's bot user has this email; nothing else in a person's data marks it. */
