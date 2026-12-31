@@ -18,7 +18,7 @@ import { CommentsSkeleton } from "@/components/skeletons";
 import { useBoardAccess } from "../BoardAccess";
 import { TaskWorklogs } from "./TaskWorklogs";
 import { ClaudeEntry, ClaudeText } from "./ClaudeEntry";
-import { announceClaudeRun, centsToDollars, isClaudeBot, mentionsClaude, runTurns, withoutReports } from "@/lib/claudeAgent";
+import { announceClaudeRun, centsToDollars, isClaudeBot, mentionsClaude, threadTurns, withoutReports } from "@/lib/claudeAgent";
 import { useClaudeAvailability } from "@/hooks/useClaudeAvailability";
 import { useClaudeRuns } from "@/hooks/useClaudeRuns";
 import { ClaudeLogo } from "@/components/Shared/ClaudeLogo";
@@ -227,7 +227,7 @@ export function TaskComments({ taskId, boardId, members = [], onCountChange, own
   };
 
   const { runs, active: activeRun, reload: reloadRuns } = useClaudeRuns(taskId, Boolean(boardId), () => void refresh());
-  const turns = useMemo(() => runs.flatMap(runTurns), [runs]);
+  const turns = useMemo(() => threadTurns(runs), [runs]);
   // The code belongs to the ticket's branch, which every run shares: it is shown once, with the newest answer.
   const changesOf = runs[0]?.branch && runs[0].id !== activeRun?.id ? runs[0].id : null;
   const stream = useMemo(

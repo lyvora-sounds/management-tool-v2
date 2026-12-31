@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { MessageResponse } from "@/components/ai-elements/message";
 import { apiFetch } from "@/lib/apiClient";
-import { centsToDollars, type ClaudeRunFile, type ClaudeTurn } from "@/lib/claudeAgent";
+import { centsToDollars, type ClaudeRunFile, type ClaudeTurn, type NewConversation } from "@/lib/claudeAgent";
 import { looksInline, showAttachment } from "@/lib/openAttachment";
 import { ClaudeRunChanges } from "./ClaudeRunChanges";
 import { ClaudeTrace } from "./ClaudeTrace";
@@ -62,7 +62,7 @@ function ClaudeFiles({ taskId, files }: { taskId: string; files: ClaudeRunFile[]
 }
 
 /** One answer of Claude in the ticket's thread: what it did (closed), what it said, and what came out of it. */
-export function ClaudeEntry({ turn, time, showChanges, canEdit, onStopped }: { turn: ClaudeTurn; time: string; showChanges: boolean; canEdit: boolean; onStopped: () => void }) {
+export function ClaudeEntry({ turn, time, showChanges, canEdit, onStopped }: { turn: ClaudeTurn & { newConversation?: NewConversation | null }; time: string; showChanges: boolean; canEdit: boolean; onStopped: () => void }) {
   const t = useTranslations("claude");
   const [stopping, setStopping] = useState(false);
   const { run, active, last } = turn;
@@ -105,6 +105,7 @@ export function ClaudeEntry({ turn, time, showChanges, canEdit, onStopped }: { t
       </header>
 
       <div className="space-y-3">
+        {turn.newConversation ? <p className="text-xs text-muted-foreground">{t(`newConversation.${turn.newConversation}`)}</p> : null}
         <ClaudeTrace rows={turn.trace} active={active} />
         {turn.answer ? <ClaudeText>{turn.answer}</ClaudeText> : null}
         <ClaudeFiles taskId={run.taskId} files={turn.files} />

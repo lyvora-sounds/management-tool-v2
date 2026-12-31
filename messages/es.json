@@ -3642,6 +3642,13 @@
     "hintReadyFiles": "Claude puede crear documentos (no hay repositorio conectado). Hasta {budget}.",
     "filesLabel": "Archivos que creó Claude",
     "fileRemoved": "Quitado del ticket",
-    "fileOpenError": "No se pudo abrir el archivo"
+    "fileOpenError": "No se pudo abrir el archivo",
+    "newConversation": {
+      "budget_reached": "Conversación nueva: la anterior llegó al tope de gasto.",
+      "failed": "Conversación nueva: la anterior falló.",
+      "stopped": "Conversación nueva: la anterior se detuvo.",
+      "repository": "Conversación nueva: cambió el repositorio conectado.",
+      "other": "Conversación nueva: la anterior no se pudo continuar."
+    }
   }
 }

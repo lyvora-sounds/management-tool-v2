@@ -3642,6 +3642,13 @@
     "hintReadyFiles": "Kayang gumawa ni Claude ng mga dokumento (walang nakakonektang repository). Hanggang {budget}.",
     "filesLabel": "Mga file na ginawa ni Claude",
     "fileRemoved": "Inalis sa ticket",
-    "fileOpenError": "Hindi mabuksan ang file"
+    "fileOpenError": "Hindi mabuksan ang file",
+    "newConversation": {
+      "budget_reached": "Bagong usapan: naabot ng nauna ang hangganan ng gastos.",
+      "failed": "Bagong usapan: pumalya ang nauna.",
+      "stopped": "Bagong usapan: itinigil ang nauna.",
+      "repository": "Bagong usapan: nagbago ang nakakonektang repository.",
+      "other": "Bagong usapan: hindi maituloy ang nauna."
+    }
   }
 }

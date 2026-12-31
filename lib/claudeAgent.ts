@@ -93,6 +93,22 @@ export function runTurns(run: ClaudeRun): ClaudeTurn[] {
   });
 }
 
+export type NewConversation = "budget_reached" | "failed" | "stopped" | "repository" | "other";
+
+/** Every run is a conversation of its own, so each one after the first says why the earlier one did not go on. */
+export function threadTurns(runs: ClaudeRun[]): (ClaudeTurn & { newConversation: NewConversation | null })[] {
+  const oldestFirst = [...runs].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+  return oldestFirst.flatMap((run, index) => {
+    const before = oldestFirst[index - 1];
+    const why = !before
+      ? null
+      : before.status === "budget_reached" || before.status === "failed" || before.status === "stopped"
+        ? before.status
+        : Boolean(before.branch) !== Boolean(run.branch) ? "repository" : "other";
+    return runTurns(run).map((turn, position) => ({ ...turn, newConversation: position === 0 ? why : null }));
+  });
+}
+
 const REPORT_WITHIN_MS = 2 * 60_000;
 
 /**
