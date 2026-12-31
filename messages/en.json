@@ -3649,6 +3649,15 @@
       "stopped": "New conversation: the previous one was stopped.",
       "repository": "New conversation: the connected repository changed.",
       "other": "New conversation: the previous one could not be continued."
+    },
+    "instructions": {
+      "menu": "Claude instructions",
+      "title": "Claude instructions",
+      "hint": "How Claude should work on every ticket of this board. Everyone who can read the board can see this; it is sent to Anthropic.",
+      "placeholder": "For example: answer in Spanish. Reports start with a one-page summary.",
+      "saved": "Instructions saved",
+      "loadError": "Could not load the instructions",
+      "saveError": "Could not save the instructions"
     }
   }
 }

@@ -13936,6 +13936,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/boards/{boardId}/claude-agent/instructions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How Claude is asked to work on this board; readers of the board */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    boardId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClaudeBoardInstructions"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Set or empty the board's instructions for Claude (board admins who may use it) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    boardId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        instructions: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClaudeBoardInstructions"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/tasks/{taskId}/claude-runs": {
         parameters: {
             query?: never;
@@ -15847,7 +15967,7 @@ export interface paths {
                         "application/json": {
                             events: {
                                 /** @enum {string} */
-                                action: "MEMBER_INVITED" | "INVITATION_ACCEPTED" | "INVITATION_REVOKED" | "MEMBER_ADDED" | "ROLE_CHANGED" | "MEMBER_REMOVED" | "BOARD_ACCESS_UPDATED" | "BOARD_DELETED" | "LIST_DELETED" | "LIST_STAGE_CHANGED" | "TICKET_CREATED" | "TICKET_DELETED" | "TICKETS_BULK_ARCHIVED" | "TICKETS_BULK_RESTORED" | "TICKET_SHARE_ENABLED" | "TICKET_SHARE_REVOKED" | "INTEGRATION_TOKEN_ROTATED" | "GITHUB_CONNECTED" | "GITHUB_DISCONNECTED" | "MCP_TOKEN_CREATED" | "MCP_TOKEN_REVOKED" | "ORGANIZATION_AI_KEY_UPDATED" | "ORGANIZATION_AI_KEY_REMOVED" | "ORGANIZATION_CLAUDE_AGENT_UPDATED" | "ORGANIZATION_CLAUDE_AGENT_KEY_REMOVED" | "ORGANIZATION_CLAUDE_AGENT_ACCESS_UPDATED" | "IMPERSONATION_STARTED" | "IMPERSONATION_ENDED" | "IMPERSONATION_GAP_PASSWORD_REMOVED" | "IMPERSONATION_GAP_EMAIL_VERIFIED" | "IMPERSONATION_GAP_EMAIL_OTP" | "BOARD_IMPERSONATION_MUTATION" | "AUDIT_EXPORTED";
+                                action: "MEMBER_INVITED" | "INVITATION_ACCEPTED" | "INVITATION_REVOKED" | "MEMBER_ADDED" | "ROLE_CHANGED" | "MEMBER_REMOVED" | "BOARD_ACCESS_UPDATED" | "BOARD_DELETED" | "LIST_DELETED" | "LIST_STAGE_CHANGED" | "TICKET_CREATED" | "TICKET_DELETED" | "TICKETS_BULK_ARCHIVED" | "TICKETS_BULK_RESTORED" | "TICKET_SHARE_ENABLED" | "TICKET_SHARE_REVOKED" | "INTEGRATION_TOKEN_ROTATED" | "GITHUB_CONNECTED" | "GITHUB_DISCONNECTED" | "MCP_TOKEN_CREATED" | "MCP_TOKEN_REVOKED" | "ORGANIZATION_AI_KEY_UPDATED" | "ORGANIZATION_AI_KEY_REMOVED" | "ORGANIZATION_CLAUDE_AGENT_UPDATED" | "CLAUDE_INSTRUCTIONS_UPDATED" | "ORGANIZATION_CLAUDE_AGENT_KEY_REMOVED" | "ORGANIZATION_CLAUDE_AGENT_ACCESS_UPDATED" | "IMPERSONATION_STARTED" | "IMPERSONATION_ENDED" | "IMPERSONATION_GAP_PASSWORD_REMOVED" | "IMPERSONATION_GAP_EMAIL_VERIFIED" | "IMPERSONATION_GAP_EMAIL_OTP" | "BOARD_IMPERSONATION_MUTATION" | "AUDIT_EXPORTED";
                                 /** @enum {string} */
                                 category: "membership" | "access" | "credentials" | "integrations" | "data" | "sharing" | "impersonation" | "ai" | "audit" | "other";
                                 /** @enum {string} */
@@ -17320,6 +17440,12 @@ export interface components {
                 allowed: boolean;
             }[];
         };
+        ClaudeBoardInstructionsInput: {
+            instructions: string;
+            updatedAt: string | null;
+            /** @description Board admins the owner lets use Claude */
+            canEdit: boolean;
+        };
         ClaudeRunInput: {
             id: string;
             taskId: string;
@@ -18147,6 +18273,7 @@ export interface components {
             tasks: {
                 id: string;
                 title: string;
+                ticketKey?: string;
                 completed: boolean;
                 list: {
                     title: string;
@@ -19398,6 +19525,12 @@ export interface components {
                 allowed: boolean;
             }[];
         };
+        ClaudeBoardInstructions: {
+            instructions: string;
+            updatedAt: string | null;
+            /** @description Board admins the owner lets use Claude */
+            canEdit: boolean;
+        };
         ClaudeRun: {
             id: string;
             taskId: string;
@@ -20225,6 +20358,7 @@ export interface components {
             tasks: {
                 id: string;
                 title: string;
+                ticketKey?: string;
                 completed: boolean;
                 list: {
                     title: string;

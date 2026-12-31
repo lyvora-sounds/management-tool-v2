@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/experimental-ct-react";
-import { ClaudeAgentSettingsStory, ClaudeAssigneeStory, ClaudeThreadStory } from "./stories";
+import { ClaudeAgentSettingsStory, ClaudeAssigneeStory, ClaudeInstructionsStory, ClaudeThreadStory } from "./stories";
 
 // apiFetch waits up to 3 s for Clerk's browser SDK, which the harness does not load, before its first call.
 const FIRST_CALL = { timeout: 10_000 };
@@ -246,4 +246,19 @@ test("no code line when the branch was never pushed", async ({ mount, page }) =>
   await mount(<ClaudeThreadStory />);
   await expect.poll(() => calls.some((c) => c.path.endsWith("/diff")), FIRST_CALL).toBe(true);
   await expect(page.getByTestId("claude-changes")).toHaveCount(0);
+});
+
+test("the board's instructions are read, edited and saved", async ({ mount, page }) => {
+  const url = "/v1/boards/b1/claude-agent/instructions";
+  const calls = await api(page, {
+    [`GET ${url}`]: () => ({ instructions: "Answer in Spanish", updatedAt: null, canEdit: true }),
+    [`PUT ${url}`]: () => ({ instructions: "Short reports", updatedAt: null, canEdit: true }),
+  });
+  await mount(<ClaudeInstructionsStory />);
+  const box = page.getByRole("textbox", { name: "Claude instructions" });
+  await expect(box).toHaveValue("Answer in Spanish", FIRST_CALL);
+  await box.fill("Short reports");
+  // Pressed, not clicked: without styles the dialog's backdrop lies over its buttons.
+  await page.getByRole("button", { name: "Save" }).press("Enter");
+  await expect.poll(() => calls.find((call) => call.method === "PUT")?.body).toEqual({ instructions: "Short reports" });
 });

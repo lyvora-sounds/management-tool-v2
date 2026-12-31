@@ -40,6 +40,9 @@ import { BoardEpicsModal } from "../BoardEpicsModal/BoardEpicsModal";
 import { ArchiveTasksModal } from "../ArchiveTasksModal/ArchiveTasksModal";
 import { BoardIntegrationsModal } from "../BoardIntegrationsModal/BoardIntegrationsModal";
 import { BoardQuartersModal } from "../BoardQuartersModal/BoardQuartersModal";
+import { BoardClaudeInstructionsModal } from "../BoardClaudeInstructionsModal/BoardClaudeInstructionsModal";
+import { ClaudeLogo } from "@/components/Shared/ClaudeLogo";
+import { useClaudeAvailability } from "@/hooks/useClaudeAvailability";
 import { SUGGEST_DEPENDENCIES_EVENT } from "@/lib/kikiEvents";
 import { AiBrainDumpModal } from "../AiBrainDumpModal/AiBrainDumpModal";
 import { ConfirmModal } from "@/components/Shared/ModalDeleteConfirmation/ModalDeleteConfirmation";
@@ -70,6 +73,10 @@ export function BoardHeader({ boardId, title, isOwner, canManage, canEdit, initi
   const [integrationsOpen, setIntegrationsOpen] = useState(false);
   const [quartersOpen, setQuartersOpen] = useState(false);
   const [brainDumpOpen, setBrainDumpOpen] = useState(false);
+  const [instructionsOpen, setInstructionsOpen] = useState(false);
+  const tClaude = useTranslations("claude.instructions");
+  // Board admins the owner lets use Claude: the API refuses anyone else.
+  const claude = useClaudeAvailability(canManage ? boardId : undefined);
   const [linksOpen, setLinksOpen] = useState(false);
   const [linksCount, setLinksCount] = useState(initialLinks.length);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -188,6 +195,11 @@ export function BoardHeader({ boardId, title, isOwner, canManage, canEdit, initi
         canManage={canManage}
         open={integrationsOpen}
         onClose={() => setIntegrationsOpen(false)}
+      />
+      <BoardClaudeInstructionsModal
+        boardId={boardId}
+        open={instructionsOpen}
+        onClose={() => setInstructionsOpen(false)}
       />
       <BoardQuartersModal
         boardId={boardId}
@@ -369,6 +381,12 @@ export function BoardHeader({ boardId, title, isOwner, canManage, canEdit, initi
                 <DropdownMenuItem onClick={() => setQuartersOpen(true)} className="cursor-pointer">
                   <CalendarRange size={14} />
                   {t("quarters")}
+                </DropdownMenuItem>
+              )}
+              {canManage && claude?.available && (
+                <DropdownMenuItem onClick={() => setInstructionsOpen(true)} className="cursor-pointer">
+                  <ClaudeLogo size={14} />
+                  {tClaude("menu")}
                 </DropdownMenuItem>
               )}
               {canManage && (
