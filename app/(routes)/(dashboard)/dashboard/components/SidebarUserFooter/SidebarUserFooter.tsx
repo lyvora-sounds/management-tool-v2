@@ -16,13 +16,20 @@ export function SidebarUserFooter({ name, email, imageUrl }: SidebarUserFooterPr
   const { signOut } = useClerk();
   const router = useRouter();
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const t = useTranslations("sidebar");
   const tCommon = useTranslations("common");
 
   const handleSignOut = async () => {
+    // Kept loading until the page leaves: clearing the local data and closing the session take a moment.
+    setSigningOut(true);
     clearBoardImpersonation();
     await clearLocalFirstDb().catch(() => {});
-    signOut(() => router.push("/"));
+    try {
+      await signOut(() => router.push("/"));
+    } catch {
+      setSigningOut(false);
+    }
   };
 
   return (
@@ -34,8 +41,11 @@ export function SidebarUserFooter({ name, email, imageUrl }: SidebarUserFooterPr
         confirmLabel={t("signOut")}
         cancelLabel={tCommon("cancel")}
         variant="warning"
+        loading={signingOut}
         onConfirm={handleSignOut}
-        onCancel={() => setConfirmSignOut(false)}
+        onCancel={() => {
+          if (!signingOut) setConfirmSignOut(false);
+        }}
       />
 
       <div className="flex items-center gap-1 overflow-hidden">
