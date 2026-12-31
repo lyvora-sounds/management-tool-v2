@@ -36,8 +36,18 @@ export function ClaudeProposal({ taskId, proposal, canEdit, onDecided }: { taskI
       return next;
     });
   const chosen = (prefix: string, items: unknown[]) => items.flatMap((_, index) => (on(`${prefix}${index}`) ? [index] : []));
-  const selection = { description: Boolean(proposal.description) && on("description"), subtasks: chosen("s", proposal.subtasks), tickets: chosen("t", proposal.tickets) };
-  const empty = !selection.description && selection.subtasks.length === 0 && selection.tickets.length === 0;
+  const tickets = chosen("t", proposal.tickets);
+  // A link to a proposed ticket needs that ticket to be created.
+  const possible = (end: string) => !end.startsWith("new:") || tickets.includes(Number(end.slice(4)) - 1);
+  const linkable = proposal.relations.map((relation) => possible(relation.from) && possible(relation.to));
+  const selection = {
+    description: Boolean(proposal.description) && on("description"),
+    subtasks: chosen("s", proposal.subtasks),
+    tickets,
+    epic: Boolean(proposal.epic) && on("epic"),
+    relations: chosen("r", proposal.relations).filter((index) => linkable[index]),
+  };
+  const empty = !selection.description && selection.subtasks.length === 0 && tickets.length === 0 && !selection.epic && selection.relations.length === 0;
 
   const decide = async (action: "apply" | "dismiss") => {
     setBusy(true);
@@ -54,10 +64,12 @@ export function ClaudeProposal({ taskId, proposal, canEdit, onDecided }: { taskI
           taskId,
           description: selection.description ? proposal.description : null,
           subtasks: selection.subtasks.length > 0,
-          tickets: selection.tickets.length > 0,
+          tickets: tickets.length > 0 || selection.epic || selection.relations.length > 0,
         };
         window.dispatchEvent(new CustomEvent(CLAUDE_APPLIED_EVENT, { detail }));
-        toast.success(t("applied"));
+        const { skippedRelations = 0 } = (await response.json().catch(() => ({}))) as { skippedRelations?: number };
+        if (skippedRelations > 0) toast.warning(t("skipped", { count: skippedRelations }));
+        else toast.success(t("applied"));
       }
     } catch {
       toast.error(t("error"));
@@ -81,6 +93,13 @@ export function ClaudeProposal({ taskId, proposal, canEdit, onDecided }: { taskI
         </div>
       ) : null}
 
+      {proposal.epic ? (
+        <fieldset>
+          <legend className="text-xs text-muted-foreground">{t(proposal.epic.existing ? "existingEpic" : "newEpic")}</legend>
+          <Row label={proposal.epic.title} checked={on("epic")} disabled={locked} onChange={set("epic")} />
+        </fieldset>
+      ) : null}
+
       {proposal.subtasks.length > 0 ? (
         <fieldset>
           <legend className="text-xs text-muted-foreground">{t("subtasks")}</legend>
@@ -95,6 +114,21 @@ export function ClaudeProposal({ taskId, proposal, canEdit, onDecided }: { taskI
           <legend className="text-xs text-muted-foreground">{t("tickets")}</legend>
           {proposal.tickets.map((ticket, index) => (
             <Row key={index} label={ticket.title} checked={on(`t${index}`)} disabled={locked} onChange={set(`t${index}`)} />
+          ))}
+        </fieldset>
+      ) : null}
+
+      {proposal.relations.length > 0 ? (
+        <fieldset>
+          <legend className="text-xs text-muted-foreground">{t("relations")}</legend>
+          {proposal.relations.map((relation, index) => (
+            <Row
+              key={index}
+              label={t(`relation.${relation.type}`, { from: relation.fromTitle, to: relation.toTitle })}
+              checked={on(`r${index}`) && (!pending || linkable[index])}
+              disabled={locked || !linkable[index]}
+              onChange={set(`r${index}`)}
+            />
           ))}
         </fieldset>
       ) : null}

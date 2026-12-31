@@ -3669,7 +3669,16 @@
       "applied": "Cambios aplicados",
       "wasApplied": "Aplicada.",
       "wasDismissed": "Descartada. No se cambió nada.",
-      "error": "No se pudo guardar tu decisión"
+      "error": "No se pudo guardar tu decisión",
+      "newEpic": "Épica nueva",
+      "existingEpic": "Sumar a la épica existente",
+      "relations": "Dependencias",
+      "skipped": "Aplicado. {count, plural, one {Se omitió # dependencia} other {Se omitieron # dependencias}}.",
+      "relation": {
+        "blocks": "«{from}» bloquea a «{to}»",
+        "relates_to": "«{from}» está relacionado con «{to}»",
+        "duplicates": "«{from}» duplica a «{to}»"
+      }
     }
   }
 }

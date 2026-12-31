@@ -3669,7 +3669,16 @@
       "applied": "Changes applied",
       "wasApplied": "Applied.",
       "wasDismissed": "Dismissed. Nothing changed.",
-      "error": "Could not save your decision"
+      "error": "Could not save your decision",
+      "newEpic": "New epic",
+      "existingEpic": "Add to the existing epic",
+      "relations": "Dependencies",
+      "skipped": "Applied. {count, plural, one {# dependency was} other {# dependencies were}} left out.",
+      "relation": {
+        "blocks": "“{from}” blocks “{to}”",
+        "relates_to": "“{from}” relates to “{to}”",
+        "duplicates": "“{from}” duplicates “{to}”"
+      }
     }
   }
 }

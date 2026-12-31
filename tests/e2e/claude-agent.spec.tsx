@@ -265,7 +265,7 @@ test("the board's instructions are read, edited and saved", async ({ mount, page
 
 test("a proposal changes nothing until it is applied, with only what stayed chosen", async ({ mount, page }) => {
   let status = "pending";
-  const proposals = () => [{ id: "p1", description: null, subtasks: ["Write the tests", "Update the docs"], tickets: [{ title: "Follow up", description: "" }], status, createdAt: "2026-12-21T10:00:00.000Z" }];
+  const proposals = () => [{ id: "p1", description: null, subtasks: ["Write the tests", "Update the docs"], tickets: [{ title: "Follow up", description: "" }], epic: { title: "Billing", description: "", existing: false }, relations: [{ from: "new:1", to: "this", type: "blocks", fromTitle: "Follow up", toTitle: "Fix it" }], status, createdAt: "2026-12-21T10:00:00.000Z" }];
   const calls = await api(page, thread(() => [run({ status: "completed", steps: done, proposals: proposals() })], () => [], {
     "POST /v1/claude-proposals/p1/apply": () => {
       status = "applied";
@@ -277,8 +277,14 @@ test("a proposal changes nothing until it is applied, with only what stayed chos
   await expect(card).toContainText("Write the tests", FIRST_CALL);
   expect(calls.filter((c) => c.method === "POST")).toEqual([]);
   await card.getByRole("checkbox", { name: "Update the docs" }).press(" ");
+  // Without the ticket it needs, the dependency cannot be applied.
+  const link = card.getByRole("checkbox", { name: /blocks/ });
+  await card.getByRole("checkbox", { name: "Follow up", exact: true }).press(" ");
+  await expect(link).toBeDisabled();
+  await card.getByRole("checkbox", { name: "Follow up", exact: true }).press(" ");
+  await expect(link).toBeChecked();
   await card.getByRole("button", { name: "Apply" }).click();
   await expect(card).toContainText("Applied.");
   await expect(card.getByRole("button", { name: "Apply" })).toHaveCount(0);
-  expect(calls.filter((c) => c.method === "POST").map((c) => [c.path, c.body])).toEqual([["/v1/claude-proposals/p1/apply", { description: false, subtasks: [0], tickets: [0] }]]);
+  expect(calls.filter((c) => c.method === "POST").map((c) => [c.path, c.body])).toEqual([["/v1/claude-proposals/p1/apply", { description: false, subtasks: [0], tickets: [0], epic: true, relations: [0] }]]);
 });

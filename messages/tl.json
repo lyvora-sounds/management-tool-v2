@@ -3669,7 +3669,16 @@
       "applied": "Nailapat ang mga pagbabago",
       "wasApplied": "Nailapat na.",
       "wasDismissed": "Binalewala. Walang nagbago.",
-      "error": "Hindi na-save ang iyong desisyon"
+      "error": "Hindi na-save ang iyong desisyon",
+      "newEpic": "Bagong epic",
+      "existingEpic": "Idagdag sa kasalukuyang epic",
+      "relations": "Mga dependency",
+      "skipped": "Nailapat. {count, plural, one {# dependency} other {# na dependency}} ang hindi isinama.",
+      "relation": {
+        "blocks": "Hinaharangan ng “{from}” ang “{to}”",
+        "relates_to": "Kaugnay ng “{from}” ang “{to}”",
+        "duplicates": "Duplicate ng “{to}” ang “{from}”"
+      }
     }
   }
 }
