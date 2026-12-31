@@ -8,6 +8,7 @@ import { HomeFooter } from "@/components/Shared/HomeFooter/HomeFooter";
 import { AppearanceSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/AppearanceSettings";
 import { TwoFactorSettings } from "@/app/(routes)/(dashboard)/dashboard/settings/components/TwoFactorSettings";
 import { TaskAssignee } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskAssignee/TaskAssignee";
+import { BoardClaudeInstructionsModal } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardClaudeInstructionsModal/BoardClaudeInstructionsModal";
 import { TaskComments } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskComments/TaskComments";
 import { BoardAccessProvider } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardAccess";
 import { PriorityMark } from "@/app/(routes)/(dashboard)/board/[boardId]/components/TaskPriority/PriorityMark";
@@ -1091,6 +1092,15 @@ export function ObservabilityStory({ canManage = true }: { canManage?: boolean }
         <BoardObservability boardId="b1" boardKey="KI" boardUsers={people} canManage={canManage} lists={lists} epics={[{ id: "e1", title: "Launch" }]} />
       </div>
       <Toaster />
+    </NextIntlClientProvider>
+  );
+}
+
+export function ClaudeInstructionsStory() {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <Toaster />
+      <BoardClaudeInstructionsModal boardId="b1" open onClose={() => {}} />
     </NextIntlClientProvider>
   );
 }

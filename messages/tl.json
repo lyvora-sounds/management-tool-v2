@@ -3649,6 +3649,15 @@
       "stopped": "Bagong usapan: itinigil ang nauna.",
       "repository": "Bagong usapan: nagbago ang nakakonektang repository.",
       "other": "Bagong usapan: hindi maituloy ang nauna."
+    },
+    "instructions": {
+      "menu": "Mga tagubilin kay Claude",
+      "title": "Mga tagubilin kay Claude",
+      "hint": "Kung paano dapat gumawa si Claude sa lahat ng ticket ng board na ito. Nakikita ito ng sinumang makababasa ng board at ipinapadala sa Anthropic.",
+      "placeholder": "Halimbawa: sumagot sa Espanyol. Nagsisimula ang mga ulat sa isang pahinang buod.",
+      "saved": "Na-save ang mga tagubilin",
+      "loadError": "Hindi ma-load ang mga tagubilin",
+      "saveError": "Hindi ma-save ang mga tagubilin"
     }
   }
 }

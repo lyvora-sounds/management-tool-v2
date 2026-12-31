@@ -3649,6 +3649,15 @@
       "stopped": "Conversación nueva: la anterior se detuvo.",
       "repository": "Conversación nueva: cambió el repositorio conectado.",
       "other": "Conversación nueva: la anterior no se pudo continuar."
+    },
+    "instructions": {
+      "menu": "Instrucciones para Claude",
+      "title": "Instrucciones para Claude",
+      "hint": "Cómo debe trabajar Claude en todos los tickets de este tablero. Lo ve quien pueda leer el tablero y se envía a Anthropic.",
+      "placeholder": "Por ejemplo: responde en español. Los informes empiezan con un resumen de una página.",
+      "saved": "Instrucciones guardadas",
+      "loadError": "No se pudieron cargar las instrucciones",
+      "saveError": "No se pudieron guardar las instrucciones"
     }
   }
 }
