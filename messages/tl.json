@@ -413,7 +413,7 @@
     "s5R2": "Cloudflare R2 — pribadong object storage para sa mga attachment ng ticket.",
     "s5Resend": "Resend — pagpapadala ng transactional email (imbitasyon sa board/organisasyon at MFA code).",
     "s5Hosting": "Application hosting — [TO CONFIRM: Vercel at/o Google Cloud Run production host at rehiyon].",
-    "s5Optional": "Mga integrasyong pinili ng user (kapag ikinonekta lamang) — Google Calendar API, GitHub App, Slack/Discord webhooks, MCP clients, at ang iyong napiling BYOK AI provider (OpenAI, Anthropic, Google Gemini, xAI, DeepSeek, Kimi, o custom endpoint).",
+    "s5Optional": "Mga integrasyong pinili ng user (kapag ikinonekta lamang) — Google Calendar API, GitHub App, Slack/Discord webhooks, MCP clients, at ang iyong napiling BYOK AI provider (OpenAI, Anthropic, Google Gemini, xAI, DeepSeek, Kimi, o custom endpoint). Kapag ginamit mo ang Claude agent sa isang ticket, ipinapadala sa Anthropic ang pamagat, paglalarawan, mga komento at mga attachment nito.",
     "s5Footer": "Hindi kami naglilista o gumagamit ng mga analytics o ad-tech vendor na wala sa aming codebase.",
     "s6Title": "6. Pagpapanatili ng Data at Pagtanggal ng Account",
     "s6Body": "Pinapanatili namin ang iyong account at nilalaman habang aktibo ang account. Kapag tinanggal mo ang iyong account sa Clerk, tinatanggal ng na-verify na webhook ang iyong User record at mga kaugnay na personal na setting, MFA secret, notification, at token.",
@@ -3560,7 +3560,7 @@
   },
   "claude": {
     "title": "Claude agent",
-    "hint": "Gumagawa si Claude sa isang ticket sa platform ng Anthropic. Kaya niyang gumawa ng Excel, PDF, Word at PowerPoint na mga file, na ikinakabit sa ticket. Kung may nakakonektang repository sa GitHub, nagsusulat din siya ng code sa isang branch at binubuksan ng Kikiboard ang pull request. May taong nagre-review nito.",
+    "hint": "Gumagawa si Claude sa isang ticket sa platform ng Anthropic. Binabasa niya ang paglalarawan, mga komento at mga attachment ng ticket. Kaya niyang gumawa ng Excel, PDF, Word at PowerPoint na mga file, na ikinakabit sa ticket. Kung may nakakonektang repository sa GitHub, nagsusulat din siya ng code sa isang branch at binubuksan ng Kikiboard ang pull request. May taong nagre-review nito.",
     "loading": "Naglo-load",
     "loadError": "Hindi ma-load ang mga setting ng Claude",
     "saveError": "Hindi ma-save",
