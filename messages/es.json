@@ -413,7 +413,7 @@
     "s5R2": "Cloudflare R2 — almacenamiento privado de objetos para archivos adjuntos de tickets.",
     "s5Resend": "Resend — envío de correos transaccionales (invitaciones a tableros/organizaciones y códigos MFA).",
     "s5Hosting": "Infraestructura de alojamiento — [TO CONFIRM: proveedor y región de producción: Vercel y/o Google Cloud Run].",
-    "s5Optional": "Integraciones activadas por el usuario (solo si las conectas) — Google Calendar API, GitHub App, webhooks de Slack/Discord, clientes MCP y tu proveedor de IA BYOK elegido (OpenAI, Anthropic, Google Gemini, xAI, DeepSeek, Kimi o endpoint personalizado).",
+    "s5Optional": "Integraciones activadas por el usuario (solo si las conectas) — Google Calendar API, GitHub App, webhooks de Slack/Discord, clientes MCP y tu proveedor de IA BYOK elegido (OpenAI, Anthropic, Google Gemini, xAI, DeepSeek, Kimi o endpoint personalizado). Si usas el agente Claude en un ticket, su título, descripción, comentarios y adjuntos se envían a Anthropic.",
     "s5Footer": "No declaramos ni utilizamos proveedores de analítica o publicidad que no existan en nuestro código.",
     "s6Title": "6. Conservación de datos y eliminación de cuenta",
     "s6Body": "Conservamos tu cuenta y contenido mientras la cuenta esté activa. Al eliminar tu cuenta en Clerk, un webhook verificado elimina tu registro User y, en cascada, tus ajustes personales, secretos MFA, notificaciones y tokens.",
@@ -3560,7 +3560,7 @@
   },
   "claude": {
     "title": "Agente Claude",
-    "hint": "Claude trabaja en un ticket en la plataforma de Anthropic. Puede crear archivos de Excel, PDF, Word y PowerPoint, que quedan adjuntos al ticket. Con un repositorio conectado en GitHub, además escribe código en una rama y Kikiboard abre el pull request. Una persona lo revisa.",
+    "hint": "Claude trabaja en un ticket en la plataforma de Anthropic. Lee la descripción, los comentarios y los adjuntos del ticket. Puede crear archivos de Excel, PDF, Word y PowerPoint, que quedan adjuntos al ticket. Con un repositorio conectado en GitHub, además escribe código en una rama y Kikiboard abre el pull request. Una persona lo revisa.",
     "loading": "Cargando",
     "loadError": "No se pudo cargar la configuración de Claude",
     "saveError": "No se pudo guardar",

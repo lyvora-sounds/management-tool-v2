@@ -413,7 +413,7 @@
     "s5R2": "Cloudflare R2 — private object storage for ticket file attachments.",
     "s5Resend": "Resend — transactional email delivery (board/organization invitations and MFA verification codes).",
     "s5Hosting": "Application hosting — [TO CONFIRM: Vercel and/or Google Cloud Run production host and region].",
-    "s5Optional": "User-enabled integrations (only if you connect them) — Google Calendar API, GitHub App, Slack/Discord incoming webhooks, MCP clients, and your chosen BYOK AI provider (OpenAI, Anthropic, Google Gemini, xAI, DeepSeek, Kimi, or custom endpoint).",
+    "s5Optional": "User-enabled integrations (only if you connect them) — Google Calendar API, GitHub App, Slack/Discord incoming webhooks, MCP clients, and your chosen BYOK AI provider (OpenAI, Anthropic, Google Gemini, xAI, DeepSeek, Kimi, or custom endpoint). If you use the Claude agent on a ticket, its title, description, comments and attachments are sent to Anthropic.",
     "s5Footer": "We do not list or use analytics or ad-tech vendors that are absent from our codebase.",
     "s6Title": "6. Data Retention & Account Deletion",
     "s6Body": "We retain your account and workspace content while your account remains active. When you delete your account via Clerk, a verified webhook deletes your User record and cascades owned personal settings, MFA secrets, notifications, and tokens.",
@@ -3560,7 +3560,7 @@
   },
   "claude": {
     "title": "Claude agent",
-    "hint": "Claude works on a ticket on Anthropic's platform. It can make Excel, PDF, Word and PowerPoint files, which are attached to the ticket. With a repository connected on GitHub it also writes code on a branch and Kikiboard opens the pull request. A person reviews it.",
+    "hint": "Claude works on a ticket on Anthropic's platform. It reads the ticket's description, comments and attachments. It can make Excel, PDF, Word and PowerPoint files, which are attached to the ticket. With a repository connected on GitHub it also writes code on a branch and Kikiboard opens the pull request. A person reviews it.",
     "loading": "Loading",
     "loadError": "Could not load the Claude settings",
     "saveError": "Could not save",
