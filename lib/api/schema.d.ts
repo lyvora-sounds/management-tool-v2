@@ -14473,6 +14473,10 @@ export interface paths {
                         description: boolean;
                         subtasks: number[];
                         tickets: number[];
+                        /** @default false */
+                        epic?: boolean;
+                        /** @default [] */
+                        relations?: number[];
                     };
                 };
             };
@@ -14487,6 +14491,8 @@ export interface paths {
                             /** @enum {boolean} */
                             success: true;
                             createdTickets: number;
+                            /** @description Chosen dependencies left out: repeated, a loop, or a missing end */
+                            skippedRelations: number;
                         };
                     };
                 };
@@ -17662,6 +17668,21 @@ export interface components {
                     title: string;
                     description: string;
                 }[];
+                epic: {
+                    title: string;
+                    description: string;
+                    /** @description The board already has an epic with this name: it is reused */
+                    existing: boolean;
+                } | null;
+                relations: {
+                    /** @description "this", "new:N" (the Nth proposed ticket) or a ticket key */
+                    from: string;
+                    to: string;
+                    /** @enum {string} */
+                    type: "blocks" | "relates_to" | "duplicates";
+                    fromTitle: string;
+                    toTitle: string;
+                }[];
                 /** @enum {string} */
                 status: "pending" | "applied" | "dismissed";
                 createdAt: string;
@@ -19760,6 +19781,21 @@ export interface components {
                 tickets: {
                     title: string;
                     description: string;
+                }[];
+                epic: {
+                    title: string;
+                    description: string;
+                    /** @description The board already has an epic with this name: it is reused */
+                    existing: boolean;
+                } | null;
+                relations: {
+                    /** @description "this", "new:N" (the Nth proposed ticket) or a ticket key */
+                    from: string;
+                    to: string;
+                    /** @enum {string} */
+                    type: "blocks" | "relates_to" | "duplicates";
+                    fromTitle: string;
+                    toTitle: string;
                 }[];
                 /** @enum {string} */
                 status: "pending" | "applied" | "dismissed";
