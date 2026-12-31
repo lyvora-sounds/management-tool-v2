@@ -6,6 +6,7 @@ import {
   notifyBoardImpersonationEnded,
   shouldAttachBoardImpersonationHeader,
 } from "@/lib/boardImpersonation";
+import { newRequestId, noteFailedRequest, rememberRequestId, REQUEST_ID_HEADER } from "@/lib/requestId";
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -66,7 +67,21 @@ export function createApiFetch({
     if (attachBoard && boardToken) headers.set(BOARD_IMPERSONATION_HEADER, boardToken);
     else headers.delete(BOARD_IMPERSONATION_HEADER);
 
-    const response = await fetchImpl(`${base}${apiPath}${query}`, { ...init, headers });
+    const sentId = headers.get(REQUEST_ID_HEADER) || newRequestId();
+    headers.set(REQUEST_ID_HEADER, sentId);
+
+    let response: Response;
+    try {
+      response = await fetchImpl(`${base}${apiPath}${query}`, { ...init, headers });
+    } catch (error) {
+      rememberRequestId(error, sentId);
+      if (!init.signal?.aborted) noteFailedRequest(sentId);
+      throw error;
+    }
+    // The API may replace an ID it does not accept; its answer names the one it logged.
+    const requestId = response.headers.get(REQUEST_ID_HEADER) || sentId;
+    rememberRequestId(response, requestId);
+    if (!response.ok) noteFailedRequest(requestId);
     if (attachBoard) {
       const failure = boardImpersonationFailure(response.status, await errorMessage(response));
       if (failure) onBoardImpersonationEnded(failure);

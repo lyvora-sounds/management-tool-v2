@@ -1,555 +1,387 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
-import {
-  Activity,
-  AlertTriangle,
-  BarChart3,
-  Clock,
-  Download,
-  FileJson,
-  FileSpreadsheet,
-  ShieldCheck,
-  TrendingUp,
-  Users,
-} from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { BarChart3, Download, FileJson, FileSpreadsheet, RefreshCw, X } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
-import { apiFetch } from "@/lib/apiClient";
-import type {
-  BoardMetricsSummary,
-  GroupByInterval,
-  StateTransitionHistoryEntry,
-} from "@/lib/metrics/storyPoints";
-import type { SecurityAuditLogRecord } from "@/lib/securityAudit";
-import {
-  formatIsoObservabilityJsonBundle,
-  formatSecurityAuditLogsCsv,
-  formatStateTransitionsCsv,
-} from "@/lib/metrics/exportObservability";
 import { ChoiceSelect } from "@/components/ui/choice-select";
+import { DateField } from "@/components/ui/date-field";
+import { InfoBubble } from "@/components/Shared/InfoBubble/InfoBubble";
+import { boardTaskHref } from "@/lib/boardTaskUrl";
+import type { AppTranslator } from "@/lib/i18nFormat";
+import {
+  downloadFile,
+  exportBody,
+  manifestFilename,
+  manifestFilters,
+  requestObservabilityExport,
+  type ObservabilityExport,
+} from "@/lib/metrics/exportObservability";
+import {
+  ALLOCATIONS,
+  auditFilters,
+  customDaysFor,
+  DATE_PRESETS,
+  dateWindowOf,
+  INTERVALS,
+  metricsFilters,
+  queryString,
+  readObservabilityFilters,
+  transitionFilters,
+  writeObservabilityFilters,
+  type DrillScope,
+  type KnownTicket,
+  type ObservabilityFilters,
+  type ObservabilitySection,
+} from "@/lib/metrics/observabilityDashboard";
+import type { AllocationPolicy, BoardMetricsSummary, GroupByInterval, TransitionHistoryPage } from "@/lib/metrics/storyPoints";
+import type { AuditHistoryPage } from "@/lib/securityAudit";
+import type { ListStage } from "@/lib/statusTheme";
+import { formatTicketKey } from "@/lib/ticketLinks";
+import { cn } from "@/lib/utils";
+import { useBoardStore } from "../../store/useBoardStore";
+import type { ListWithTasks } from "../TaskCard/TaskCard.types";
+import { AuditSection } from "./AuditSection";
+import { DeliverySection } from "./DeliverySection";
+import { DeliverySkeleton, LoadFailure, PANEL, Segmented, SELECT, useObservabilityFormat } from "./ObservabilityParts";
+import { loadErrorOf, useHistory, useResource, type LoadError } from "./useObservabilityData";
 
 export interface BoardObservabilityProps {
   boardId: string;
   boardUsers: { id: string; name: string | null; email: string }[];
+  canManage?: boolean;
+  boardKey?: string | null;
+  lists?: ListWithTasks[];
+  epics?: { id: string; title: string }[];
+  /** Rendered on its own page, where opening a ticket goes to the board. */
+  standalone?: boolean;
 }
 
-type DatePreset = "7d" | "30d" | "quarter" | "all";
+const transitionsOf = (page: TransitionHistoryPage) => page.transitions;
+const auditLogsOf = (page: AuditHistoryPage) => page.auditLogs;
+const NO_LISTS: ListWithTasks[] = [];
 
-function formatDurationHuman(ms: number | null | undefined): string {
-  if (ms === null || ms === undefined || Number.isNaN(ms) || ms <= 0) {
-    return "—";
-  }
-  const hours = ms / (1000 * 60 * 60);
-  if (hours < 1) {
-    const mins = Math.max(1, Math.round(ms / (1000 * 60)));
-    return `${mins}m`;
-  }
-  if (hours < 48) {
-    return `${hours.toFixed(1)}h`;
-  }
-  const days = hours / 24;
-  return `${days.toFixed(1)}d`;
+function historyBase(path: string, filters: Record<string, string | boolean | undefined>) {
+  return `${path}?${queryString(filters)}`;
 }
 
-function triggerFileDownload(filename: string, content: string, mimeType: string) {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
+export function BoardObservability({
+  boardId,
+  boardUsers,
+  canManage = false,
+  boardKey,
+  lists = NO_LISTS,
+  epics: givenEpics,
+  standalone = false,
+}: BoardObservabilityProps) {
+  const f = useObservabilityFormat();
+  const { t } = f;
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
-export function BoardObservability({ boardId, boardUsers }: BoardObservabilityProps) {
-  const t = useTranslations("observability");
+  const [filters, setFilters] = useState<ObservabilityFilters>(() =>
+    readObservabilityFilters(new URLSearchParams(searchParams.toString()), canManage),
+  );
+  const [clock, setClock] = useState(() => ({ now: new Date(), revision: 0 }));
+  const [exporting, setExporting] = useState<"csv" | "bundle" | null>(null);
+  const [exported, setExported] = useState<ObservabilityExport | null>(null);
+  const [exportError, setExportError] = useState<{ kind: "csv" | "bundle"; error: LoadError } | null>(null);
 
-  const [preset, setPreset] = useState<DatePreset>("30d");
-  const [groupBy, setGroupBy] = useState<GroupByInterval>("week");
-  const [selectedUserId, setSelectedUserId] = useState<string>("all");
-  const [activeAuditTab, setActiveAuditTab] = useState<"transitions" | "security">("transitions");
-
-  const [metrics, setMetrics] = useState<BoardMetricsSummary | null>(null);
-  const [transitions, setTransitions] = useState<StateTransitionHistoryEntry[]>([]);
-  const [auditLogs, setAuditLogs] = useState<SecurityAuditLogRecord[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-
-  const dateWindow = useMemo(() => {
-    const now = new Date();
-    if (preset === "7d") {
-      const start = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-      return { startDate: start.toISOString(), endDate: now.toISOString() };
-    }
-    if (preset === "30d") {
-      const start = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-      return { startDate: start.toISOString(), endDate: now.toISOString() };
-    }
-    if (preset === "quarter") {
-      const start = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
-      return { startDate: start.toISOString(), endDate: now.toISOString() };
-    }
-    return { startDate: undefined, endDate: undefined };
-  }, [preset]);
-
-  const loadObservabilityData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      params.set("groupBy", groupBy);
-      if (dateWindow.startDate) params.set("startDate", dateWindow.startDate);
-      if (dateWindow.endDate) params.set("endDate", dateWindow.endDate);
-      if (selectedUserId !== "all") params.set("userId", selectedUserId);
-
-      const historyParams = new URLSearchParams();
-      if (dateWindow.startDate) historyParams.set("startDate", dateWindow.startDate);
-      if (dateWindow.endDate) historyParams.set("endDate", dateWindow.endDate);
-      historyParams.set("limit", "150");
-
-      const [metricsRes, historyRes, auditRes] = await Promise.all([
-        apiFetch(`/api/boards/${boardId}/metrics?${params.toString()}`),
-        apiFetch(`/api/boards/${boardId}/state-history?${historyParams.toString()}`),
-        apiFetch(`/api/boards/${boardId}/audit-logs?${historyParams.toString()}`),
-      ]);
-
-      if (metricsRes.ok) {
-        const data = (await metricsRes.json()) as BoardMetricsSummary;
-        setMetrics(data);
-      }
-      if (historyRes.ok) {
-        const data = (await historyRes.json()) as { transitions?: StateTransitionHistoryEntry[] };
-        setTransitions(Array.isArray(data.transitions) ? data.transitions : []);
-      }
-      if (auditRes.ok) {
-        const data = (await auditRes.json()) as { auditLogs?: SecurityAuditLogRecord[] };
-        setAuditLogs(Array.isArray(data.auditLogs) ? data.auditLogs : []);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [boardId, dateWindow.endDate, dateWindow.startDate, groupBy, selectedUserId]);
+  const update = useCallback((patch: Partial<ObservabilityFilters>) => setFilters((prev) => ({ ...prev, ...patch })), []);
 
   useEffect(() => {
-    void loadObservabilityData();
-  }, [loadObservabilityData]);
+    const current = new URLSearchParams(window.location.search);
+    const next = writeObservabilityFilters(current, filters).toString();
+    if (next !== current.toString()) window.history.replaceState(null, "", `${window.location.pathname}?${next}${window.location.hash}`);
+  }, [filters]);
 
-  const maxBucketPoints = useMemo(() => {
-    const buckets = metrics?.velocity.buckets ?? [];
-    return Math.max(1, ...buckets.map((b) => b.achievedPoints));
-  }, [metrics]);
+  const loadedEpics = useResource<{ epics?: { id: string; title: string }[] }>(givenEpics ? null : `/api/boards/${boardId}/epics`);
+  const epics = givenEpics ?? loadedEpics.data?.epics ?? [];
 
-  const maxDwellMs = useMemo(() => {
-    const lists = metrics?.cycleAndLeadTime.dwellByList ?? [];
-    return Math.max(1, ...lists.map((l) => l.averageDwellMs));
-  }, [metrics]);
+  const { range, from, to } = filters;
+  const dateWindow = useMemo(() => dateWindowOf({ range, from, to }, clock.now), [range, from, to, clock.now]);
+  const section = filters.section;
+  const tab = canManage ? filters.tab : "transitions";
 
-  const handleExportCsv = () => {
-    if (activeAuditTab === "transitions") {
-      const csv = formatStateTransitionsCsv(transitions);
-      triggerFileDownload(
-        `kikiboard-${boardId}-state-transitions.csv`,
-        csv,
-        "text/csv;charset=utf-8",
-      );
-    } else {
-      const csv = formatSecurityAuditLogsCsv(auditLogs);
-      triggerFileDownload(
-        `kikiboard-${boardId}-security-audit-logs.csv`,
-        csv,
-        "text/csv;charset=utf-8",
-      );
+  const metricsPath = `/api/boards/${boardId}/metrics?${queryString(metricsFilters(filters, dateWindow))}`;
+  const [metricsSeen, setMetricsSeen] = useState(section === "delivery");
+  if (section === "delivery" && !metricsSeen) setMetricsSeen(true);
+  const metrics = useResource<BoardMetricsSummary>(metricsSeen ? metricsPath : null, clock.revision);
+
+  const transitions = useHistory(
+    section === "audit" && tab === "transitions" ? historyBase(`/api/boards/${boardId}/state-history`, transitionFilters(filters, dateWindow)) : null,
+    transitionsOf,
+    clock.revision,
+  );
+  const audit = useHistory(
+    canManage && section === "audit" && tab === "security" ? historyBase(`/api/boards/${boardId}/audit-logs`, auditFilters(filters, dateWindow)) : null,
+    auditLogsOf,
+    clock.revision,
+  );
+
+  const tickets = useMemo(() => {
+    const map = new Map<string, KnownTicket>();
+    for (const list of lists) {
+      for (const task of list.tasks) {
+        map.set(task.id, {
+          id: task.id,
+          title: task.title,
+          ticketKey: boardKey && task.number ? formatTicketKey(boardKey, task.number) : null,
+        });
+      }
+    }
+    return map;
+  }, [lists, boardKey]);
+
+  const columns = useMemo(
+    () => (lists.length > 0 ? lists.map((l) => ({ id: l.id, title: l.title })) : (metrics.data?.listStages ?? []).map((l) => ({ id: l.listId, title: l.listTitle }))),
+    [lists, metrics.data],
+  );
+
+  const summary = metrics.data;
+  const shownPath = metrics.dataPath;
+  const scope = useMemo<DrillScope>(() => {
+    const shown = new URLSearchParams(shownPath?.split("?")[1] ?? "");
+    return {
+      window: {
+        startDate: summary?.dateRange.startDate ?? undefined,
+        endDate: summary?.dateRange.endDate ?? undefined,
+      },
+      allocation: shown.get("allocationPolicy") === "split" ? "split" : "primary",
+      userId: shown.get("userId") || undefined,
+      epicId: summary?.epicId ?? undefined,
+    };
+  }, [summary, shownPath]);
+
+  const openTicket = useCallback(
+    (taskId: string) => {
+      if (standalone) {
+        router.push(boardTaskHref(`/board/${boardId}`, new URLSearchParams(), taskId));
+        return;
+      }
+      if (!tickets.has(taskId)) {
+        toast.info(t("ticketUnavailable"));
+        return;
+      }
+      router.replace(boardTaskHref(pathname, new URLSearchParams(window.location.search), taskId), { scroll: false });
+    },
+    [boardId, pathname, router, standalone, t, tickets],
+  );
+
+  const refresh = () => setClock((prev) => ({ now: new Date(), revision: prev.revision + 1 }));
+  const onStageChanged = (listId: string, stage: ListStage | null) => {
+    useBoardStore.getState().setListStage(listId, stage);
+    metrics.retry();
+  };
+
+  const runExport = async (kind: "csv" | "bundle") => {
+    setExporting(kind);
+    setExportError(null);
+    try {
+      const result = await requestObservabilityExport(boardId, exportBody(kind, filters, dateWindow, canManage));
+      downloadFile(result.filename, result.content, result.contentType);
+      setExported(result);
+      if (canManage) audit.retry();
+    } catch (error) {
+      setExportError({ kind, error: loadErrorOf(error) });
+    } finally {
+      setExporting(null);
     }
   };
 
-  const handleExportJson = () => {
-    const json = formatIsoObservabilityJsonBundle({
-      boardId,
-      metrics,
-      transitions,
-      auditLogs,
-    });
-    triggerFileDownload(
-      `kikiboard-${boardId}-iso27001-observability.json`,
-      json,
-      "application/json;charset=utf-8",
-    );
+  const manifestFilter = (key: string, value: string | boolean): string => {
+    const text = String(value);
+    const user = () => {
+      const found = boardUsers.find((u) => u.id === text);
+      return found ? found.name || found.email : text;
+    };
+    const named = (label: string, shown: string) => `${label}: ${shown}`;
+    const dynamic = t as unknown as AppTranslator & { has: (key: string) => boolean };
+    const lookup = (name: string) => (dynamic.has(name) ? dynamic(name) : text);
+    switch (key) {
+      case "startDate": return named(t("rangeFrom"), `${f.stamp(text)} UTC`);
+      case "endDate": return named(t("rangeTo"), `${f.stamp(text)} UTC`);
+      case "userId": return named(t("userFilterLabel"), user());
+      case "unassigned": return named(t("userFilterLabel"), t("unassignedUser"));
+      case "actorId": return named(t("colActor"), user());
+      case "epicId": return named(t("epicFilterLabel"), epics.find((e) => e.id === text)?.title ?? text);
+      case "listId": return named(t("filterColumn"), columns.find((c) => c.id === text)?.title ?? text);
+      case "taskId": return named(t("colTicket"), tickets.get(text)?.title ?? text);
+      case "search": return named(t("searchLabel"), text);
+      case "source": return named(t("colSource"), lookup(`source_${text}`));
+      case "kind": return named(t("filterKind"), lookup(`kind_${text}`));
+      case "action": return named(t("colAction"), lookup(`actions.${text}`));
+      case "entityType": return named(t("colEntity"), lookup(`entities.${text}`));
+      case "category": return named(t("filterCategory"), lookup(`category_${text}`));
+      case "severity": return named(t("colSeverity"), lookup(`severity_${text}`));
+      case "includeRoutine": return value === true ? t("manifestRoutineIncluded") : t("manifestRoutineExcluded");
+      case "groupBy": return named(t("groupByLabel"), lookup(`interval_${text}`));
+      case "allocationPolicy": return named(t("allocationLabel"), lookup(`allocation_${text}`));
+      default: return named(key, text);
+    }
+  };
+
+  const active = section === "delivery" ? metrics : tab === "security" ? audit : transitions;
+  const sections: { value: ObservabilitySection; label: string; testId: string }[] = [
+    { value: "delivery", label: t("sectionDelivery"), testId: "section-delivery" },
+    { value: "audit", label: t("sectionAudit"), testId: "section-audit" },
+  ];
+
+  const setCustomDay = (key: "from" | "to", value: string) => {
+    if (!value) return;
+    const next = { from: filters.from, to: filters.to, [key]: value };
+    if (next.from > next.to) next[key === "from" ? "to" : "from"] = value;
+    update(next);
   };
 
   return (
-    <div className="flex flex-col gap-6 pb-8" data-testid="board-observability-dashboard">
-      {/* Header & Filter Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-card/60 p-4 backdrop-blur-sm">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <BarChart3 size={18} />
+    <div className="flex flex-col gap-4 pb-8" data-testid="board-observability-dashboard">
+      <div className={cn(PANEL, "flex flex-col gap-3 backdrop-blur-sm")}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <BarChart3 size={18} aria-hidden />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <h2 className="text-sm font-semibold">{t("title")}</h2>
+              <InfoBubble text={t("subtitle")} align="start" />
+            </div>
           </div>
-          <div className="flex items-center gap-1.5">
-            <h2 className="text-sm font-semibold">{t("title")}</h2>
-            <InfoBubble text={t("subtitle")} align="start" />
+          <div className="flex flex-wrap items-center gap-2">
+            {active.loadedAt !== null && (
+              <span className="text-xs text-muted-foreground" data-testid="last-updated">
+                {t("lastUpdated", { time: new Date(active.loadedAt).toLocaleTimeString(f.locale, { hour: "2-digit", minute: "2-digit" }) })}
+              </span>
+            )}
+            <Button variant="outline" size="sm" onClick={refresh} disabled={active.loading} className="text-xs" data-testid="observability-refresh">
+              <RefreshCw className={cn(active.loading && "animate-spin")} aria-hidden />
+              {t("refresh")}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => void runExport("csv")} disabled={exporting !== null} className="text-xs">
+              <FileSpreadsheet aria-hidden />
+              {exporting === "csv" ? t("exporting") : t("exportCsv")}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => void runExport("bundle")} disabled={exporting !== null} className="text-xs">
+              <FileJson aria-hidden />
+              {exporting === "bundle" ? t("exporting") : t("exportJson")}
+            </Button>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Date Range Preset */}
-          <div className="flex items-center rounded-lg border border-border/60 bg-background/60 p-0.5 text-xs">
-            {(["7d", "30d", "quarter", "all"] as const).map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => setPreset(item)}
-                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                  preset === item
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {t(`preset_${item}`)}
-              </button>
-            ))}
-          </div>
-
-          {/* Group By Interval */}
-          <ChoiceSelect
-            aria-label={t("groupByLabel")}
-            value={groupBy}
-            onChange={(e) => setGroupBy(e.target.value as GroupByInterval)}
-            className="h-8 rounded-lg border border-border/60 bg-background px-2.5 text-xs"
-          >
-            <option value="day">{t("interval_day")}</option>
-            <option value="week">{t("interval_week")}</option>
-            <option value="month">{t("interval_month")}</option>
-          </ChoiceSelect>
-
-          {/* User Filter */}
-          <ChoiceSelect
-            aria-label={t("userFilterLabel")}
-            value={selectedUserId}
-            onChange={(e) => setSelectedUserId(e.target.value)}
-            className="h-8 rounded-lg border border-border/60 bg-background px-2.5 text-xs"
-          >
-            <option value="all">{t("allUsers")}</option>
-            {boardUsers.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.name || u.email}
-              </option>
-            ))}
-          </ChoiceSelect>
-
-          {/* Export Buttons */}
-          <Button variant="outline" size="sm" onClick={handleExportCsv} className="h-8 gap-1.5 text-xs">
-            <FileSpreadsheet size={14} />
-            {t("exportCsv")}
-          </Button>
-          <Button variant="outline" size="sm" onClick={handleExportJson} className="h-8 gap-1.5 text-xs">
-            <FileJson size={14} />
-            {t("exportJson")}
-          </Button>
-        </div>
-      </div>
-
-      {/* KPI Summary Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-border/60 bg-card/60 p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>{t("kpiAchievedPoints")}</span>
-            <TrendingUp size={15} className="text-emerald-500" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tabular-nums">
-              {metrics?.totals.achievedPoints ?? 0}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              / {metrics?.totals.plannedPoints ?? 0} {t("ptsUnit")}
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t("kpiCompletionRate", { rate: metrics?.totals.completionRate ?? 0 })}
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-border/60 bg-card/60 p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>{t("kpiLeadTime")}</span>
-            <Clock size={15} className="text-blue-500" />
-          </div>
-          <div className="mt-2 text-2xl font-bold tabular-nums">
-            {formatDurationHuman(metrics?.cycleAndLeadTime.leadTime.averageMs)}
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t("kpiMedian", {
-              value: formatDurationHuman(metrics?.cycleAndLeadTime.leadTime.medianMs),
-            })}
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-border/60 bg-card/60 p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>{t("kpiCycleTime")}</span>
-            <Activity size={15} className="text-purple-500" />
-          </div>
-          <div className="mt-2 text-2xl font-bold tabular-nums">
-            {formatDurationHuman(metrics?.cycleAndLeadTime.cycleTime.averageMs)}
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t("kpiMedian", {
-              value: formatDurationHuman(metrics?.cycleAndLeadTime.cycleTime.medianMs),
-            })}
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-border/60 bg-card/60 p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>{t("kpiBottleneck")}</span>
-            <AlertTriangle size={15} className="text-amber-500" />
-          </div>
-          <div className="mt-2 truncate text-lg font-semibold">
-            {metrics?.cycleAndLeadTime.bottleneckListTitle || t("noBottleneck")}
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t("kpiCompletedTasks", {
-              done: metrics?.totals.completedTasks ?? 0,
-              total: metrics?.totals.totalTasks ?? 0,
-            })}
-          </p>
-        </div>
-      </div>
-
-      {/* Velocity & User Achieved Story Points + Column Dwell Time */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {/* Achieved Story Points per User */}
-        <div className="rounded-xl border border-border/60 bg-card/60 p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Users size={16} className="text-primary" />
-              <h3 className="text-sm font-semibold">{t("achievedByUserTitle")}</h3>
-            </div>
-            <span className="text-xs text-muted-foreground">{t("snapshotAttributionNote")}</span>
-          </div>
-
-          {loading ? (
-            <p className="py-6 text-center text-xs text-muted-foreground">{t("loading")}</p>
-          ) : (metrics?.achievedByUser.length ?? 0) === 0 ? (
-            <p className="py-6 text-center text-xs text-muted-foreground">{t("emptyVelocity")}</p>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {metrics?.achievedByUser.map((entry) => (
-                <div
-                  key={entry.userId ?? "__unassigned__"}
-                  className="flex flex-col gap-1.5 rounded-lg border border-border/40 bg-background/40 p-3"
-                >
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium">
-                      {entry.userName || entry.userEmail || t("unassignedUser")}
-                    </span>
-                    <span className="font-semibold tabular-nums">
-                      {entry.achievedPoints} {t("ptsUnit")} · {entry.completedTasks} {t("tasksUnit")}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {entry.buckets.map((b) => (
-                      <span
-                        key={b.periodKey}
-                        className="rounded bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary tabular-nums"
-                      >
-                        {b.periodKey}: {b.points} {t("ptsUnit")} ({b.tasks})
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
+          <Segmented label={t("sectionLabel")} value={section} options={sections} onChange={(next) => update({ section: next })} />
+          <Segmented
+            label={t("rangeLabel")}
+            value={filters.range}
+            options={DATE_PRESETS.map((preset) => ({ value: preset, label: t(`preset_${preset}`) }))}
+            onChange={(range) =>
+              update(range === "custom" ? { range, ...(filters.from && filters.to ? {} : customDaysFor(dateWindow, clock.now)) } : { range })
+            }
+          />
+          {filters.range === "custom" && (
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <DateField aria-label={t("rangeFrom")} value={filters.from} onChange={(e) => setCustomDay("from", e.target.value)} className="h-8 w-auto text-xs" />
+              <span aria-hidden>–</span>
+              <DateField aria-label={t("rangeTo")} value={filters.to} onChange={(e) => setCustomDay("to", e.target.value)} className="h-8 w-auto text-xs" />
             </div>
           )}
-        </div>
-
-        {/* Velocity Trend & Burndown + Column Dwell Time */}
-        <div className="flex flex-col gap-4">
-          <div className="rounded-xl border border-border/60 bg-card/60 p-4">
-            <h3 className="mb-3 text-sm font-semibold">{t("velocityTrendTitle")}</h3>
-            {(metrics?.velocity.buckets.length ?? 0) === 0 ? (
-              <p className="py-4 text-center text-xs text-muted-foreground">{t("emptyVelocity")}</p>
-            ) : (
-              <div className="flex flex-col gap-2">
-                {metrics?.velocity.buckets.map((bucket) => {
-                  const widthPct = Math.max(
-                    6,
-                    Math.round((bucket.achievedPoints / maxBucketPoints) * 100),
-                  );
-                  return (
-                    <div key={bucket.periodKey} className="flex items-center gap-3 text-xs">
-                      <span className="w-24 shrink-0 font-mono text-xs text-muted-foreground">
-                        {bucket.periodKey}
-                      </span>
-                      <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
-                        <div
-                          className="h-full rounded-full bg-primary transition-all"
-                          style={{ width: `${widthPct}%` }}
-                        />
-                      </div>
-                      <span className="w-28 shrink-0 text-right tabular-nums">
-                        {bucket.achievedPoints} {t("ptsUnit")} ({bucket.remainingPoints} {t("remainingShort")})
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <div className="rounded-xl border border-border/60 bg-card/60 p-4">
-            <h3 className="mb-3 text-sm font-semibold">{t("dwellTimeTitle")}</h3>
-            {(metrics?.cycleAndLeadTime.dwellByList.length ?? 0) === 0 ? (
-              <p className="py-4 text-center text-xs text-muted-foreground">{t("emptyDwell")}</p>
-            ) : (
-              <div className="flex flex-col gap-2">
-                {metrics?.cycleAndLeadTime.dwellByList.map((listStat) => {
-                  const widthPct = Math.max(
-                    6,
-                    Math.round((listStat.averageDwellMs / maxDwellMs) * 100),
-                  );
-                  return (
-                    <div key={listStat.listId} className="flex items-center gap-3 text-xs">
-                      <span className="w-28 shrink-0 truncate font-medium">
-                        {listStat.listTitle}
-                      </span>
-                      <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
-                        <div
-                          className={`h-full rounded-full transition-all ${
-                            listStat.isBottleneck ? "bg-amber-500" : "bg-blue-500"
-                          }`}
-                          style={{ width: `${widthPct}%` }}
-                        />
-                      </div>
-                      <span className="w-24 shrink-0 text-right tabular-nums">
-                        {formatDurationHuman(listStat.averageDwellMs)}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          {(epics.length > 0 || filters.epicId) && (
+            <ChoiceSelect aria-label={t("epicFilterLabel")} value={filters.epicId || "all"} onChange={(e) => update({ epicId: e.target.value === "all" ? "" : e.target.value })} className={cn(SELECT, "max-w-48")}>
+              <option value="all">{t("allEpics")}</option>
+              {filters.epicId && !epics.some((epic) => epic.id === filters.epicId) && <option value={filters.epicId}>{filters.epicId}</option>}
+              {epics.map((epic) => <option key={epic.id} value={epic.id}>{epic.title}</option>)}
+            </ChoiceSelect>
+          )}
+          {section === "delivery" && (
+            <>
+              <ChoiceSelect aria-label={t("groupByLabel")} value={filters.groupBy} onChange={(e) => update({ groupBy: e.target.value as GroupByInterval })} className={SELECT}>
+                {INTERVALS.map((i) => <option key={i} value={i}>{t(`interval_${i}`)}</option>)}
+              </ChoiceSelect>
+              <ChoiceSelect aria-label={t("userFilterLabel")} value={filters.userId || "all"} onChange={(e) => update({ userId: e.target.value === "all" ? "" : e.target.value })} className={SELECT}>
+                <option value="all">{t("allUsers")}</option>
+                {boardUsers.map((u) => <option key={u.id} value={u.id}>{u.name || u.email}</option>)}
+              </ChoiceSelect>
+              <span className="flex items-center gap-1">
+                <ChoiceSelect aria-label={t("allocationLabel")} value={filters.allocation} onChange={(e) => update({ allocation: e.target.value as AllocationPolicy })} className={SELECT}>
+                  {ALLOCATIONS.map((a) => <option key={a} value={a}>{t(`allocation_${a}`)}</option>)}
+                </ChoiceSelect>
+                <InfoBubble text={t("infoAllocation")} label={t("aboutMetric", { metric: t("allocationLabel") })} />
+              </span>
+            </>
+          )}
         </div>
       </div>
 
-      {/* ISO 27001 Immutable State Transition & Security Audit Trail */}
-      <div className="rounded-xl border border-border/60 bg-card/60 p-4">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <ShieldCheck size={16} className="text-emerald-500" />
-            <h3 className="text-sm font-semibold">{t("isoAuditTitle")}</h3>
+      {exportError && (
+        <LoadFailure
+          error={exportError.error}
+          message={exportError.error.status === 413 ? t("exportTooLarge") : exportError.error.status === 429 ? t("exportRateLimited") : t("exportError")}
+          onRetry={() => void runExport(exportError.kind)}
+          filtered
+        />
+      )}
+      {exported && (
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-border/60 bg-muted/30 p-3 text-xs" data-testid="export-manifest">
+          <div className="min-w-0 flex-1">
+            <p className="font-medium">{t("exportDone", { file: exported.filename, count: exported.manifest.rowCounts.total })}</p>
+            <p className="mt-0.5 font-mono break-all text-muted-foreground">SHA-256 {exported.manifest.checksum.value}</p>
+            <dl className="mt-2 flex flex-col gap-1">
+              {manifestFilters(exported.manifest).map(({ dataset, filters: applied }) => (
+                <div key={dataset} className="flex flex-wrap gap-x-2">
+                  <dt className="font-medium">{dataset === "transitions" ? t("tabTransitionsIdle") : dataset === "auditLogs" ? t("tabSecurityIdle") : t("sectionDelivery")}</dt>
+                  <dd className="text-muted-foreground">
+                    {applied.length === 0 ? t("manifestNoFilters") : applied.map(([key, value]) => manifestFilter(key, value)).join(" · ")}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
-
-          <div className="flex items-center gap-1 rounded-lg border border-border/60 bg-background/60 p-0.5 text-xs">
-            <button
-              type="button"
-              onClick={() => setActiveAuditTab("transitions")}
-              className={`rounded-md px-3 py-1 font-medium transition-colors ${
-                activeAuditTab === "transitions"
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {t("tabStateTransitions", { count: transitions.length })}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveAuditTab("security")}
-              className={`rounded-md px-3 py-1 font-medium transition-colors ${
-                activeAuditTab === "security"
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {t("tabSecurityAudit", { count: auditLogs.length })}
-            </button>
-          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-xs"
+            onClick={() => downloadFile(manifestFilename(exported.filename), JSON.stringify(exported.manifest, null, 2), "application/json;charset=utf-8")}
+          >
+            <Download aria-hidden />
+            {t("downloadManifest")}
+          </Button>
+          <Button variant="ghost" size="icon-sm" aria-label={t("dismiss")} onClick={() => setExported(null)}>
+            <X aria-hidden />
+          </Button>
         </div>
+      )}
 
-        {activeAuditTab === "transitions" ? (
-          transitions.length === 0 ? (
-            <p className="py-6 text-center text-xs text-muted-foreground">
-              {t("emptyTransitions")}
-            </p>
+      {section === "delivery" ? (
+        <div aria-busy={metrics.loading} className={cn("flex flex-col gap-4 transition-opacity", metrics.loading && summary && "opacity-60")}>
+          {metrics.error && <LoadFailure error={metrics.error} onRetry={metrics.retry} filtered />}
+          {summary ? (
+            <DeliverySection
+              boardId={boardId}
+              metrics={summary}
+              scope={scope}
+              canManage={canManage}
+              onOpenTicket={openTicket}
+              onStageChanged={onStageChanged}
+            />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-border/60 text-muted-foreground">
-                    <th className="py-2 pr-3 font-medium">{t("colTimestamp")}</th>
-                    <th className="py-2 pr-3 font-medium">{t("colTicket")}</th>
-                    <th className="py-2 pr-3 font-medium">{t("colTransition")}</th>
-                    <th className="py-2 pr-3 font-medium">{t("colAssigneeSnapshot")}</th>
-                    <th className="py-2 pr-3 font-medium">{t("colPointsSnapshot")}</th>
-                    <th className="py-2 font-medium">{t("colDwell")}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/40">
-                  {transitions.map((tr) => (
-                    <tr key={tr.id} className="hover:bg-muted/30">
-                      <td className="py-2 pr-3 font-mono text-xs text-muted-foreground whitespace-nowrap">
-                        {new Date(tr.transitionedAt).toISOString().replace("T", " ").slice(0, 19)} UTC
-                      </td>
-                      <td className="py-2 pr-3 font-medium">{tr.taskTitle || tr.taskId}</td>
-                      <td className="py-2 pr-3">
-                        <span className="text-muted-foreground">
-                          {tr.fromListTitle || t("createdInitial")}
-                        </span>{" "}
-                        → <span className="font-medium">{tr.toListTitle}</span>
-                      </td>
-                      <td className="py-2 pr-3">
-                        {tr.assigneeNameAtMove || tr.assigneeIdAtMove || t("unassignedUser")}
-                      </td>
-                      <td className="py-2 pr-3 tabular-nums">
-                        {tr.storyPointsAtMove ?? "—"}
-                      </td>
-                      <td className="py-2 tabular-nums">
-                        {formatDurationHuman(tr.durationMs)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )
-        ) : auditLogs.length === 0 ? (
-          <p className="py-6 text-center text-xs text-muted-foreground">{t("emptyAuditLogs")}</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-border/60 text-muted-foreground">
-                  <th className="py-2 pr-3 font-medium">{t("colTimestamp")}</th>
-                  <th className="py-2 pr-3 font-medium">{t("colAction")}</th>
-                  <th className="py-2 pr-3 font-medium">{t("colActor")}</th>
-                  <th className="py-2 pr-3 font-medium">{t("colEntity")}</th>
-                  <th className="py-2 font-medium">{t("colIpAddress")}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/40">
-                {auditLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-muted/30">
-                    <td className="py-2 pr-3 font-mono text-xs text-muted-foreground whitespace-nowrap">
-                      {new Date(log.createdAt).toISOString().replace("T", " ").slice(0, 19)} UTC
-                    </td>
-                    <td className="py-2 pr-3 font-mono font-medium">{log.action}</td>
-                    <td className="py-2 pr-3">{log.actorEmail || log.actorId || "—"}</td>
-                    <td className="py-2 pr-3 font-mono text-xs">
-                      {log.entityType}
-                      {log.entityId ? ` (${log.entityId})` : ""}
-                    </td>
-                    <td className="py-2 font-mono text-xs text-muted-foreground">
-                      {log.ipAddress || "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+            !metrics.error && <DeliverySkeleton />
+          )}
+        </div>
+      ) : (
+        <AuditSection
+          filters={filters}
+          update={update}
+          canManage={canManage}
+          transitions={transitions}
+          audit={audit}
+          boardUsers={boardUsers}
+          columns={columns}
+          tickets={tickets}
+          onOpenTicket={openTicket}
+        />
+      )}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { esES } from "@clerk/localizations";
 import { Outfit, Figtree } from "next/font/google";
-import { Toaster } from "sonner";
+import { RequestIdToaster } from "@/components/Shared/RequestIdToaster/RequestIdToaster";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import "./globals.css";
@@ -96,7 +96,7 @@ export default async function RootLayout({
           <NextIntlClientProvider key={locale} locale={locale} messages={messages}>
             <RouteProgress />
             {children}
-            <Toaster richColors closeButton position="bottom-right" />
+            <RequestIdToaster />
             <ConsentFlush />
             <CookieBanner />
           </NextIntlClientProvider>

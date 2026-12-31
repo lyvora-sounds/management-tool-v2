@@ -44,6 +44,8 @@ export type ListModel = {
   id: string;
   title: string;
   order: number;
+  /** The workflow stage an admin set; null or absent when it is inferred from the title. */
+  stage?: "backlog" | "active" | "done" | null;
   boardId: string;
   createdAt: Date;
   updatedAt: Date;

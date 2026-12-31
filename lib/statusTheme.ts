@@ -109,8 +109,36 @@ export function isTodoList(title: string | null | undefined): boolean {
   );
 }
 
+export const LIST_STAGES = ["backlog", "active", "done"] as const;
+export type ListStage = (typeof LIST_STAGES)[number];
+
+type StagedList = { title?: string | null; stage?: string | null; effectiveStage?: string | null };
+
+function knownStage(stage: string | null | undefined): ListStage | null {
+  return stage && (LIST_STAGES as readonly string[]).includes(stage) ? (stage as ListStage) : null;
+}
+
+/** The stage a title suggests. Any other title (review, QA, custom columns) counts as active work. */
+export function inferListStage(title: string | null | undefined): ListStage {
+  if (isDoneList(title)) return "done";
+  if (isInProgressList(title)) return "active";
+  if (isTodoList(title)) return "backlog";
+  return "active";
+}
+
+/** A list's workflow stage, as kiki-api computes it: the one an admin set, otherwise the one its title suggests. */
+export function listStageOf(list: StagedList): ListStage {
+  if (list.stage !== undefined) return knownStage(list.stage) ?? inferListStage(list.title);
+  return knownStage(list.effectiveStage) ?? inferListStage(list.title);
+}
+
+/** Whether moving a ticket into `list` completes it. */
+export function isDoneStage(list: StagedList): boolean {
+  return listStageOf(list) === "done";
+}
+
 /** The following column by `order`. The last column completes the ticket. A done-titled column completes it too. */
-export function nextListAfterMerge<T extends { id: string; order: number; title: string }>(
+export function nextListAfterMerge<T extends { id: string; order: number; title: string } & StagedList>(
   lists: T[],
   currentListId: string,
 ): { listId: string | null; complete: boolean } {
@@ -119,17 +147,17 @@ export function nextListAfterMerge<T extends { id: string; order: number; title:
   if (index < 0) return { listId: null, complete: false };
   const next = ordered[index + 1];
   if (!next) return { listId: null, complete: true };
-  return { listId: next.id, complete: isDoneList(next.title) };
+  return { listId: next.id, complete: isDoneStage(next) };
 }
 
-export function targetListForCompletion<T extends { id: string; title: string }>(
+export function targetListForCompletion<T extends { id: string; title: string } & StagedList>(
   lists: T[],
   currentListId: string,
   nextCompleted: boolean,
 ): T | null {
   const target = nextCompleted
-    ? lists.find((l) => isDoneList(l.title))
-    : (lists.find((l) => isTodoList(l.title)) ?? lists[0]);
+    ? lists.find((l) => isDoneStage(l))
+    : (lists.find((l) => listStageOf(l) === "backlog") ?? lists.find((l) => !isDoneStage(l)) ?? lists[0]);
   if (!target || target.id === currentListId) return null;
   return target;
 }

@@ -115,7 +115,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import {
   getStatusTheme,
-  isDoneList,
+  isDoneStage,
   readApiError,
   requiresAssigneeForList,
   resolveTaskErrorMessage,
@@ -540,7 +540,7 @@ export function TaskModal({
     const prevList = lists.find((l) => l.id === prevListId);
     const prevIndex = prevList?.tasks.findIndex((item) => item.id === currentTask.id) ?? 0;
 
-    const isDone = isDoneList(targetList.title);
+    const isDone = isDoneStage(targetList);
     moveTask(
       currentTask.id,
       prevListId,
@@ -558,10 +558,8 @@ export function TaskModal({
       moveTask(currentTask.id, targetListId, prevListId, Math.max(0, prevIndex));
       setCurrentListId(prevListId);
       setCurrentListTitle(prevListTitle);
-      if (isDone !== prevCompleted) {
-        setCompleted(prevCompleted);
-        updateTask(prevListId, currentTask.id, { completed: prevCompleted });
-      }
+      setCompleted(prevCompleted);
+      updateTask(prevListId, currentTask.id, { completed: prevCompleted });
     };
 
     try {

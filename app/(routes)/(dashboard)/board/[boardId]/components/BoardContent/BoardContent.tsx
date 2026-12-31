@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useBoardPolling } from "@/hooks/use-board-polling";
 import { useBoardLocalFirst } from "@/hooks/use-board-local-first";
 import { Progress } from "@/components/ui/progress";
 import { enqueueAndSend } from "@/lib/local-first/outbox";
 import { isLocalFirstEnabled } from "@/lib/local-first/flags";
+import { sendTaskOrder, taskOrderPayload } from "@/lib/taskOrder";
 import {
   DndContext,
   DragEndEvent,
@@ -38,7 +39,8 @@ import { HierarchyStepsProvider } from "../TaskHierarchy/HierarchySteps";
 import { BoardFilters } from "../BoardFilters/BoardFilters";
 import { BoardFiltersState } from "../BoardFilters/BoardFilters.types";
 import { BoardListView } from "../BoardListView/BoardListView";
-import { BoardObservability } from "../BoardObservability/BoardObservability";
+import { clearObservabilityParams, hasObservabilityParams } from "@/lib/metrics/observabilityDashboard";
+import { Skeleton } from "@/components/ui/skeleton";
 import { BoardRoadmap } from "../BoardRoadmap/BoardRoadmap";
 import { LayoutList, Columns3, BarChart3, ChartGantt } from "lucide-react";
 import { DEFAULT_FILTERS } from "./BoardContent.constants";
@@ -55,6 +57,10 @@ import {
   resolveTaskErrorMessage,
   shouldBlockDragOverList,
 } from "@/lib/statusTheme";
+
+const BoardObservability = lazy(() =>
+  import("../BoardObservability/BoardObservability").then((m) => ({ default: m.BoardObservability })),
+);
 
 /**
  * The board's Kiki menu (in the header, outside this provider) asks for dependencies by event: show the roadmap,
@@ -109,7 +115,17 @@ export function BoardContent({
   const [dragOriginListId, setDragOriginListId] = useState<string | null>(null);
   const dragStartListsRef = useRef<ListWithTasks[] | null>(null);
   const [filters, setFilters] = useState<BoardFiltersState>(DEFAULT_FILTERS);
-  const [view, setView] = useState<"kanban" | "list" | "roadmap" | "observability">("kanban");
+  const [view, setViewState] = useState<"kanban" | "list" | "roadmap" | "observability">(() =>
+    hasObservabilityParams(new URLSearchParams(searchParams.toString())) ? "observability" : "kanban",
+  );
+  const setView = useCallback((next: typeof view) => {
+    setViewState(next);
+    if (next === "observability") return;
+    const current = new URLSearchParams(window.location.search);
+    if (!hasObservabilityParams(current)) return;
+    const rest = clearObservabilityParams(current).toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${rest ? `?${rest}` : ""}${window.location.hash}`);
+  }, []);
   const [epics, setEpics] = useState<{ id: string; title: string; color: string }[]>([]);
   const [boardQuarters, setBoardQuarters] = useState<BoardQuarterDto[]>([]);
 
@@ -279,6 +295,11 @@ export function BoardContent({
     // Mutate state optimistically.
     // El orden de los argumentos importa: (tarea, lista origen, lista destino, índice).
     moveTask(activeId, sourceListId, targetListId, newIndex);
+    // Back over its own column, the ticket keeps the completion it had when the drag began.
+    if (targetListId === dragOriginListId) {
+      const origin = dragStartListsRef.current?.find((l) => l.id === dragOriginListId)?.tasks.find((t) => t.id === activeId);
+      if (origin) useBoardStore.getState().updateTask(targetListId, activeId, { completed: origin.completed });
+    }
     active.data.current = { ...active.data.current, listId: targetListId };
     movedToNewList.current = true;
   };
@@ -371,28 +392,10 @@ export function BoardContent({
       const targetList = latestLists.find((l) => l.id === currentListId);
       if (!targetList) return;
 
-      const taskUpdates = latestLists.flatMap((list) =>
-        list.tasks.map((task, i) => ({
-          id: task.id,
-          order: i,
-          listId: list.id,
-        })),
-      );
-
-      const orderPayload = {
-        items: taskUpdates,
-        movedTaskId: activeId,
-        fromListId,
-        toListId: currentListId,
-      };
+      const orderPayload = taskOrderPayload(latestLists, activeId, fromListId, currentListId);
+      if (!orderPayload) return;
       try {
-        const res = isLocalFirstEnabled()
-          ? await enqueueAndSend({ method: "PATCH", path: "/api/tasks/updateOrder", body: orderPayload })
-          : await apiFetch("/api/tasks/updateOrder", {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(orderPayload),
-            });
+        const res = await sendTaskOrder(orderPayload);
         if (res && !res.ok) {
           const errBody = await readApiError(res);
           if (previousLists) setLists(previousLists);
@@ -492,7 +495,16 @@ export function BoardContent({
       )}
 
       {view === "observability" && (
-        <BoardObservability boardId={boardId} boardUsers={boardUsers} />
+        <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+          <BoardObservability
+            boardId={boardId}
+            boardKey={boardKey}
+            boardUsers={boardUsers}
+            canManage={canManage}
+            lists={effectiveLists}
+            epics={epics}
+          />
+        </Suspense>
       )}
 
       {view === "roadmap" && (

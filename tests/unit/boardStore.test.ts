@@ -76,3 +76,29 @@ describe("moveTask con argumentos inválidos", () => {
     expect(snapshot()).toEqual(antes);
   });
 });
+
+describe("moveTask completion", () => {
+  const completedOf = (id: string) => useBoardStore.getState().lists.flatMap((l) => l.tasks).find((t) => t.id === id)?.completed;
+
+  it("completes a ticket moved into a done list and reopens it on the way out", () => {
+    useBoardStore.getState().moveTask("T1", "L1", "L3", 0);
+    expect(completedOf("T1")).toBe(true);
+    useBoardStore.getState().moveTask("T1", "L3", "L2", 0);
+    expect(completedOf("T1")).toBe(false);
+  });
+
+  it("follows the stage an admin set over the title", () => {
+    useBoardStore.getState().setListStage("L2", "done");
+    useBoardStore.getState().setListStage("L3", "active");
+    useBoardStore.getState().moveTask("T1", "L1", "L2", 0);
+    expect(completedOf("T1")).toBe(true);
+    useBoardStore.getState().moveTask("T2", "L1", "L3", 0);
+    expect(completedOf("T2")).toBe(false);
+  });
+
+  it("leaves completion alone when reordering inside a list", () => {
+    useBoardStore.getState().updateTask("L1", "T1", { completed: true });
+    useBoardStore.getState().moveTask("T1", "L1", "L1", 2);
+    expect(completedOf("T1")).toBe(true);
+  });
+});

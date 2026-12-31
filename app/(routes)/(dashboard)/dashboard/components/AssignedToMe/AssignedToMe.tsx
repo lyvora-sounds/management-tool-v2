@@ -6,7 +6,7 @@ import Link from "next/link";
 import { PANEL, SectionLabel } from "../SectionLabel";
 import { toast } from "sonner";
 import {
-  isDoneList,
+  isDoneStage,
   readApiError,
   requiresAssigneeForList,
   resolveTaskErrorMessage,
@@ -49,8 +49,9 @@ export function AssignedToMe({ tasks: initialTasks, total, userId }: AssignedToM
   }, [initialTasks]);
 
   const handleStatusChange = async (task: AssignedTask, targetListId: string) => {
-    const nextTitle = task.list.board.list?.find((l) => l.id === targetListId)?.title;
-    if (!nextTitle || targetListId === task.list.id) return;
+    const nextList = task.list.board.list?.find((l) => l.id === targetListId);
+    const nextTitle = nextList?.title;
+    if (!nextList || !nextTitle || targetListId === task.list.id) return;
 
     if (requiresAssigneeForList(nextTitle, task.assigneeId ?? null)) {
       toast.error(tTask("assigneeRequiredForInProgress"));
@@ -63,7 +64,7 @@ export function AssignedToMe({ tasks: initialTasks, total, userId }: AssignedToM
         t.id === task.id
           ? {
               ...t,
-              completed: isDoneList(nextTitle),
+              completed: isDoneStage(nextList),
               list: { ...t.list, id: targetListId, title: nextTitle },
             }
           : t,

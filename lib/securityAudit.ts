@@ -1,16 +1,8 @@
+import type { ApiGetResponse, ApiSchemas } from "@/lib/api/types";
+
 /** One row of a board's security audit log, as kiki-api sends it (`GET /v1/boards/:boardId/audit-logs`). */
-export interface SecurityAuditLogRecord {
-  id: string;
-  boardId: string | null;
-  organizationId: string | null;
-  actorId: string | null;
-  actorEmail: string | null;
-  ipAddress: string | null;
-  userAgent: string | null;
-  action: string;
-  entityType: string;
-  entityId: string | null;
-  beforeState: unknown;
-  afterState: unknown;
-  createdAt: string;
-}
+export type SecurityAuditLogRecord = ApiSchemas["AuditHistoryEntry"];
+export type AuditHistoryPage = ApiGetResponse<"/v1/boards/{boardId}/audit-logs">;
+export type AuditCatalogEntry = ApiGetResponse<"/v1/audit-events">["events"][number];
+export type AuditCategory = SecurityAuditLogRecord["category"];
+export type AuditSeverity = SecurityAuditLogRecord["severity"];

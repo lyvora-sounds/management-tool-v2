@@ -70,8 +70,13 @@ const MIGRATED: Route[] = [
 
   // Observability / ISO audit (Step 2–4)
   { method: "GET", pattern: /^\/api\/boards\/[^/]+\/metrics$/, to: sameUnderV1 },
+  { method: "GET", pattern: /^\/api\/boards\/[^/]+\/metrics\/tickets$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/boards\/[^/]+\/state-history$/, to: sameUnderV1 },
   { method: "GET", pattern: /^\/api\/boards\/[^/]+\/audit-logs$/, to: sameUnderV1 },
+  { method: "GET", pattern: /^\/api\/organizations\/[^/]+\/audit-logs$/, to: sameUnderV1 },
+  { method: "GET", pattern: /^\/api\/audit-events$/, to: sameUnderV1 },
+  { method: "POST", pattern: /^\/api\/boards\/[^/]+\/observability\/export$/, to: sameUnderV1 },
+  { method: "PUT", pattern: /^\/api\/lists\/[^/]+\/stage$/, to: sameUnderV1 },
 
   // Board members, invitations and external access
   { method: "GET", pattern: /^\/api\/boards\/[^/]+\/invitations$/, to: (p) => p.replace(/^\/api\/boards\/([^/]+)\/invitations$/, "/v1/boards/$1/members") },

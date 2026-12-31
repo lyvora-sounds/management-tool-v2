@@ -1,129 +1,66 @@
-import type {
-  BoardMetricsSummary,
-  StateTransitionHistoryEntry,
-} from "./storyPoints";
-import type { SecurityAuditLogRecord } from "../securityAudit";
+import type { ApiSchemas } from "@/lib/api/types";
+import { apiFetch } from "@/lib/apiClient";
+import {
+  auditFilters,
+  metricsFilters,
+  transitionFilters,
+  type DateWindow,
+  type ObservabilityFilters,
+} from "./observabilityDashboard";
+import { requestJson } from "./observabilityRequests";
 
-function escapeCsvCell(value: unknown): string {
-  if (value === null || value === undefined) return "";
-  const str =
-    typeof value === "object" ? JSON.stringify(value) : String(value);
-  if (/[",\n\r]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
+export type ObservabilityExport = ApiSchemas["ObservabilityExport"];
+export type ExportManifest = ApiSchemas["ObservabilityExportManifest"];
+
+/**
+ * The body of `POST /v1/boards/:boardId/observability/export`. CSV exports the log on screen with its filters; the
+ * ISO bundle covers the whole range with the delivery filters.
+ */
+export function exportBody(kind: "csv" | "bundle", filters: ObservabilityFilters, window: DateWindow, canManage: boolean) {
+  if (kind === "bundle") return { format: "json", dataset: "bundle", ...metricsFilters(filters, window) };
+  if (canManage && filters.section === "audit" && filters.tab === "security") {
+    return { format: "csv", dataset: "audit-logs", ...auditFilters(filters, window) };
   }
-  return str;
+  const transitions =
+    filters.section === "audit"
+      ? transitionFilters(filters, window)
+      : {
+          ...(window.startDate ? { startDate: window.startDate } : {}),
+          ...(window.endDate ? { endDate: window.endDate } : {}),
+          ...(filters.epicId ? { epicId: filters.epicId } : {}),
+        };
+  return { format: "csv", dataset: "transitions", ...transitions };
 }
 
-export function formatStateTransitionsCsv(
-  transitions: StateTransitionHistoryEntry[],
-): string {
-  const headers = [
-    "id",
-    "transitionedAt",
-    "boardId",
-    "taskId",
-    "taskTitle",
-    "fromListId",
-    "fromListTitle",
-    "toListId",
-    "toListTitle",
-    "movedById",
-    "movedByName",
-    "assigneeIdAtMove",
-    "assigneeNameAtMove",
-    "storyPointsAtMove",
-    "completedAfterMove",
-    "durationMs",
-  ];
-  const lines = [headers.join(",")];
-  for (const row of transitions) {
-    lines.push(
-      [
-        row.id,
-        row.transitionedAt,
-        row.boardId,
-        row.taskId,
-        row.taskTitle,
-        row.fromListId,
-        row.fromListTitle,
-        row.toListId,
-        row.toListTitle,
-        row.movedById,
-        row.movedByName,
-        row.assigneeIdAtMove,
-        row.assigneeNameAtMove,
-        row.storyPointsAtMove,
-        row.completedAfterMove,
-        row.durationMs,
-      ]
-        .map(escapeCsvCell)
-        .join(","),
-    );
-  }
-  return lines.join("\n");
-}
-
-export function formatSecurityAuditLogsCsv(
-  logs: SecurityAuditLogRecord[],
-): string {
-  const headers = [
-    "id",
-    "createdAt",
-    "boardId",
-    "organizationId",
-    "actorId",
-    "actorEmail",
-    "ipAddress",
-    "userAgent",
-    "action",
-    "entityType",
-    "entityId",
-    "beforeState",
-    "afterState",
-  ];
-  const lines = [headers.join(",")];
-  for (const row of logs) {
-    lines.push(
-      [
-        row.id,
-        row.createdAt,
-        row.boardId,
-        row.organizationId,
-        row.actorId,
-        row.actorEmail,
-        row.ipAddress,
-        row.userAgent,
-        row.action,
-        row.entityType,
-        row.entityId,
-        row.beforeState,
-        row.afterState,
-      ]
-        .map(escapeCsvCell)
-        .join(","),
-    );
-  }
-  return lines.join("\n");
-}
-
-export function formatIsoObservabilityJsonBundle(input: {
-  boardId: string;
-  exportedAt?: string;
-  metrics: BoardMetricsSummary | null;
-  transitions: StateTransitionHistoryEntry[];
-  auditLogs: SecurityAuditLogRecord[];
-}): string {
-  return JSON.stringify(
-    {
-      schemaVersion: "iso-27001-observability/v1",
-      controls: ["ISO/IEC 27001:2022 A.8.15", "ISO/IEC 27001:2022 A.8.16", "ISO/IEC 27001:2022 A.8.32"],
-      boardId: input.boardId,
-      exportedAt: input.exportedAt ?? new Date().toISOString(),
-      metrics: input.metrics,
-      stateTransitions: input.transitions,
-      securityAuditLogs: input.auditLogs,
-    },
-    null,
-    2,
+export function requestObservabilityExport(boardId: string, body: ReturnType<typeof exportBody>, signal?: AbortSignal) {
+  return requestJson<ObservabilityExport>(
+    `/api/boards/${boardId}/observability/export`,
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal },
+    apiFetch,
   );
+}
+
+export type ManifestDataset = keyof ExportManifest["filters"];
+
+/** The filters the manifest says were applied to each exported dataset. */
+export function manifestFilters(manifest: Pick<ExportManifest, "filters">) {
+  return (["transitions", "auditLogs", "metrics"] as const).flatMap((dataset) => {
+    const applied = manifest.filters[dataset];
+    return applied ? [{ dataset, filters: Object.entries(applied) }] : [];
+  });
+}
+
+export function manifestFilename(filename: string): string {
+  return `${filename.replace(/\.[^.]+$/, "")}.manifest.json`;
+}
+
+export function downloadFile(filename: string, content: string, mimeType: string) {
+  const url = URL.createObjectURL(new Blob([content], { type: mimeType }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 0);
 }

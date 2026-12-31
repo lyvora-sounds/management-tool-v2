@@ -84,7 +84,7 @@ Deletes cascade. Six links use `SetNull`: `Organization.createdById`, `ExternalA
 The app is served by Vercel. It also builds as a container (`Dockerfile`), but nothing deploys that image any more: the Cloud Run copy of the frontend was removed in December 2026 because it cost about 7% of the Cloud Run bill and added nothing over Vercel. The build stays in CI so the image can be used again.
 
 - **Standalone output.** The image build sets `BUILD_STANDALONE=1`, which turns on `output: "standalone"` in `next.config.ts`. Vercel builds do not set it and are unchanged.
-- **No secrets at all.** The app holds no credential besides Clerk's own keys. Only the `NEXT_PUBLIC_*` values are build arguments, because Next inlines them into the browser bundle: `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `NEXT_PUBLIC_API_URL` (without the last one the server pages and `apiFetch` fail). None is secret. `containerConfig.test.ts` fails if the Dockerfile or `image.yml` stop passing them.
+- **No secrets in the image.** The app holds no credential besides Clerk's own keys and the optional `FORWARDED_CLIENT_IP_SECRET`, which is read at runtime. Only the `NEXT_PUBLIC_*` values are build arguments, because Next inlines them into the browser bundle: `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `NEXT_PUBLIC_API_URL` (without the last one the server pages and `apiFetch` fail). None is secret. `containerConfig.test.ts` fails if the Dockerfile or `image.yml` stop passing them.
 - **Migrations are not in the image, nor in this repository's pipeline.** `kiki-api` owns the schema and applies it in its own release step; this app never migrates.
 - **Health check.** `GET /api/health` returns `{"status":"ok"}` without a session and without calling the API. It is excluded from the Clerk middleware matcher in `middleware.ts` so a Clerk outage or a development-instance handshake redirect cannot make the platform restart a healthy container.
 - **CI.** `.github/workflows/image.yml` builds the image on pull requests that touch it and starts it with no secrets, calling the health check.
@@ -114,9 +114,11 @@ The browser calls the API through one helper, `apiFetch` in `lib/apiClient.ts`:
 - Components still name their calls by the older `/api/...` paths; `lib/apiRoutes.ts` maps each, by method and path, to its `/v1/...` route. A call with no route throws, so a missing line fails in development and not silently in production.
 - The call goes to `NEXT_PUBLIC_API_URL` with the Clerk session token as `Authorization: Bearer`. The variable is a build-time value (inlined into the browser bundle) and not a secret. If it is unset, `apiFetch` throws.
 - Clerk's SDK loads a moment after the page, so the first call waits (up to 3 seconds, once per page) for it to finish loading before it asks for a token. With no session (a signed-out visitor behind an invitation link, or Clerk never loaded) the call goes without a token and the API answers 401 for whatever needs one.
+- Each call sends a fresh UUID in `x-request-id`. An error toast raised right after a failed call shows that ID (`RequestIdToaster`, `lib/requestId.ts`), and `requestIdOf` reads it from a response or a thrown error.
 - There is no retry and no fallback: a failed read or write is answered as the API answered it, and a write is never repeated.
 - The API accepts the token only from the frontend origins listed in its `CORS_ORIGINS`.
 - The MCP endpoint and its OAuth server are kiki-api's too, forwarded under this app's public address by `next.config.ts` (`lib/mcpApiRewrites.ts`).
+- With the server-only `FORWARDED_CLIENT_IP_SECRET` set (at least 32 characters, the same value as kiki-api's), `middleware.ts` forwards those paths itself and signs the client's address from `x-vercel-forwarded-for` or `x-real-ip` in `x-kiki-client-ip` and `x-kiki-client-ip-signature` (`lib/forwardedClientIp.ts`). The GitHub relay and `apiServerGet` sign the same way. Without the secret nothing changes.
 
 ### Server-rendered pages read from the API too (KI-00057)
 

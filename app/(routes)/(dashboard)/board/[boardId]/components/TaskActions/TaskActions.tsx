@@ -19,8 +19,7 @@ import { TaskActionsProps } from "./TaskActions.types";
 import { ConfirmModal } from "@/components/Shared/ModalDeleteConfirmation/ModalDeleteConfirmation";
 import { useBoardAccess } from "../BoardAccess";
 import { apiFetch } from "@/lib/apiClient";
-import { enqueueAndSend } from "@/lib/local-first/outbox";
-import { isLocalFirstEnabled } from "@/lib/local-first/flags";
+import { sendTaskOrder, taskOrderPayload } from "@/lib/taskOrder";
 import {
   readApiError,
   requiresAssigneeForList,
@@ -57,35 +56,27 @@ export function TaskActions({ taskId, listId }: TaskActionsProps) {
 
     setLoading(true);
     moveTask(taskId, listId, toListId, toIndex);
+    const revert = () => {
+      moveTask(taskId, toListId, listId, originalIndex);
+      if (task) useBoardStore.getState().updateTask(listId, taskId, { completed: task.completed });
+    };
 
     // El payload se construye desde el estado completo del store y no desde
     // las listas que ve la vista, que pueden venir filtradas: si no, un filtro
     // activo reordenaría las tareas ocultas.
-    const items = useBoardStore
-      .getState()
-      .lists.flatMap((l) =>
-        l.tasks.map((t, i) => ({ id: t.id, order: i, listId: l.id })),
-      );
-
-    const orderPayload = {
-      items,
-      movedTaskId: taskId,
-      fromListId: listId,
-      toListId,
-    };
+    const orderPayload = taskOrderPayload(useBoardStore.getState().lists, taskId, listId, toListId);
+    if (!orderPayload) {
+      revert();
+      setLoading(false);
+      return;
+    }
 
     try {
-      const res = isLocalFirstEnabled()
-        ? await enqueueAndSend({ method: "PATCH", path: "/api/tasks/updateOrder", body: orderPayload })
-        : await apiFetch("/api/tasks/updateOrder", {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(orderPayload),
-          });
+      const res = await sendTaskOrder(orderPayload);
       // null = queued offline; optimistic UI already applied and will flush on reconnect.
       if (res && !res.ok) {
         const errBody = await readApiError(res);
-        moveTask(taskId, toListId, listId, originalIndex);
+        revert();
         toast.error(
           resolveTaskErrorMessage(errBody, {
             assigneeRequired: t("assigneeRequiredForInProgress"),
@@ -96,7 +87,7 @@ export function TaskActions({ taskId, listId }: TaskActionsProps) {
       }
       toast.success(t("movedTo", { title: targetList?.title ?? "" }));
     } catch {
-      moveTask(taskId, toListId, listId, originalIndex);
+      revert();
       toast.error(t("moveError"));
     } finally {
       setLoading(false);

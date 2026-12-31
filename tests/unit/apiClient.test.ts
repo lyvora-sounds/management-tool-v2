@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createApiFetch } from "@/lib/apiClient";
 import { apiPathFor } from "@/lib/apiRoutes";
 import { BOARD_IMPERSONATION_HEADER } from "@/lib/boardImpersonation";
+import { noteFailedRequest, requestIdOf, takeFailedRequestId } from "@/lib/requestId";
 
 function setup(opts: { baseUrl?: string; token?: string | null; respond?: () => Promise<Response> }) {
   const fetchImpl = vi.fn(opts.respond ?? (async () => new Response("{}")));
@@ -134,5 +135,31 @@ describe("apiFetch", () => {
     const { apiFetch, fetchImpl } = setup({ baseUrl: API });
     await expect(apiFetch("/api/boards")).rejects.toThrow("no kiki-api route for GET /api/boards");
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("sends a fresh UUID as x-request-id and remembers it", async () => {
+    const { apiFetch, fetchImpl } = setup({ baseUrl: API });
+    const first = await apiFetch("/api/labels/board_1");
+    await apiFetch("/api/labels/board_1");
+    const sent = fetchImpl.mock.calls.map((call) => new Headers((call as unknown as [string, RequestInit])[1].headers).get("x-request-id"));
+    expect(sent[0]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(sent[1]).not.toBe(sent[0]);
+    expect(requestIdOf(first)).toBe(sent[0]);
+  });
+
+  it("notes the request ID of failed calls for the error message", async () => {
+    const { apiFetch } = setup({ baseUrl: API, respond: async () => new Response("{}", { status: 500, headers: { "x-request-id": "from-api" } }) });
+    expect(requestIdOf(await apiFetch("/api/labels/board_1"))).toBe("from-api");
+    expect(takeFailedRequestId()).toBe("from-api");
+    expect(takeFailedRequestId()).toBeNull();
+
+    const offline = setup({ baseUrl: API, respond: async () => { throw new TypeError("Failed to fetch"); } });
+    const error = await offline.apiFetch("/api/labels/board_1").catch((e: unknown) => e);
+    const id = requestIdOf(error);
+    expect(id).toBeTruthy();
+    expect(takeFailedRequestId()).toBe(id);
+
+    noteFailedRequest("old", 0);
+    expect(takeFailedRequestId(10_000)).toBeNull();
   });
 });

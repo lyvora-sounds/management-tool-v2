@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   const { userId, getToken } = await auth();
   const token = userId ? await getToken() : null;
   if (!token) return NextResponse.redirect(appUrl(request, "/sign-in"));
-  const result = parseRelayedSetup(await callGithubApi(base, token, "/v1/integrations/github/setup", query));
+  const result = parseRelayedSetup(await callGithubApi(base, token, "/v1/integrations/github/setup", query, fetch, request.headers));
   // The API did not answer: the person lands back on the organizations page with no result to show.
   if (!result) return organizationsRedirect(request, null);
 
