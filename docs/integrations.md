@@ -18,7 +18,7 @@ Stored on the board (`slackWebhookUrl`, `discordWebhookUrl`) plus three flags:
 
 The server makes that request, so the address is limited: `https` only, no credentials in it, and the host must be `hooks.slack.com` for Slack or `discord.com`, `discordapp.com`, `canary.discord.com` or `ptb.discord.com` for Discord (`isSlackWebhookUrl`, `isDiscordWebhookUrl`). `PATCH /api/boards/[boardId]/integrations` answers 400 for any other address, and the dispatcher skips (and logs) one that was stored before the check. Redirects are refused, so a Slack or Discord host cannot bounce the request to an internal address.
 
-**Wired today:** `PATCH /v1/tasks/:taskId` fires `task_completed` when `completed` flips to true. The dispatcher also understands created and moved, and the board UI can store those flags, but create/move handlers do not call it yet.
+**When they are sent:** a ticket created (app, Brain Dump, Claude proposals, MCP), moved to another column or completed, each behind its switch. Several tickets created at once send one message.
 
 Admins configure URLs at `/api/boards/[boardId]/integrations`.
 
@@ -46,8 +46,8 @@ Register the app under the Kikiboard GitHub account (Settings → Developer sett
 - Callback URL: `{APP_URL}/api/integrations/github/setup`. Leave **Request user authorization (OAuth) during installation** off. That option removes the Setup URL. Kikiboard starts the user-authorization flow itself after the install redirect.
 - Setup URL: `{APP_URL}/api/integrations/github/setup`. Enable redirect on update.
 - Webhook URL: kiki-api's `POST /v1/webhooks/github` (`https://api-staging.kikiboard.xyz/v1/webhooks/github` for the dev app, `https://api.kikiboard.xyz/v1/webhooks/github` for the production one). Secret: `GITHUB_APP_WEBHOOK_SECRET`, held by kiki-api.
-- Repository permission: Contents, Read-only. Metadata is granted automatically.
-- Subscribe to Installation and Installation repositories.
+- Repository permissions: Contents and Pull requests, Read and write (the Claude agent pushes and opens pull requests). Metadata is granted automatically.
+- Subscribe to Installation, Installation repositories and Pull request (a merged pull request advances its ticket).
 - Installation visibility: Any account. `GITHUB_APP_SLUG` is the slug in `https://github.com/apps/{slug}`.
 
 `OrganizationGithubConnection` stores one installation per Kikiboard organization: GitHub account login and type (`Organization` or `User`), the selected `owner/name` repository, and the selected branch. Organization owners and admins connect and change it. Other members can see the saved account, repository, and branch. The GitHub settings link, which contains the installation id, is returned only to owners and admins.
