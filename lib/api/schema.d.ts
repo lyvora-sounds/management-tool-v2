@@ -7922,6 +7922,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/boards/{boardId}/tasks/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import up to 500 tickets from another tool, creating missing columns and labels; editors of the board */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    boardId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: date
+                         * @description For tickets that bring no date
+                         */
+                        defaultDueDate: string;
+                        items: {
+                            title: string;
+                            /** @description Plain text */
+                            description?: string | null;
+                            /** @description Column name; created if the board has none with it */
+                            list?: string | null;
+                            priority?: string | null;
+                            labels?: string[] | null;
+                            /** @description Assigned only if that person can open the board */
+                            assigneeEmail?: string | null;
+                            completed?: boolean | null;
+                            /** @description YYYY-MM-DD; the default date is used without one */
+                            dueDate?: string | null;
+                            startDate?: string | null;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            created: number;
+                            listsCreated: number;
+                            labelsCreated: number;
+                            unmatchedAssignees: string[];
+                            assignedToImporter: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/tasks/{taskId}/assignee": {
         parameters: {
             query?: never;
@@ -10677,7 +10773,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** GitHub's webhook: an uninstalled app or a removed repository clears the organization's link */
+        /** GitHub's webhook: a merged pull request advances its ticket; an uninstalled app or a removed repository clears the link */
         post: {
             parameters: {
                 query?: never;

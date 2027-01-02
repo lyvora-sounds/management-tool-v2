@@ -176,3 +176,7 @@ journaled across all affected tickets; reverts check nested state for later
 edits. System IDs/timestamps and calendar integration IDs remain read-only.
 See `mcp/README.md` for request shapes, upload limits, retained blobs and client
 tool refresh after deployment.
+
+## Import from CSV
+
+Board menu → Import tickets (editors). The browser reads the file (`lib/importCsv.ts`), the person matches columns, and the rows go to `POST /v1/boards/:boardId/tasks/import`: up to 500 per import, missing columns and labels are created, assignees are matched by email. There is no duplicate detection.

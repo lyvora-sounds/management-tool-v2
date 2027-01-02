@@ -17,6 +17,7 @@ import {
   Link2,
   CalendarRange,
   Bot,
+  Upload,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -38,6 +39,7 @@ import { BoardLinks } from "../BoardLinks/BoardLinks";
 import { BoardPermissions } from "../BoardPermissions/BoardPermissions";
 import { BoardEpicsModal } from "../BoardEpicsModal/BoardEpicsModal";
 import { ArchiveTasksModal } from "../ArchiveTasksModal/ArchiveTasksModal";
+import { ImportTicketsModal } from "../ImportTicketsModal/ImportTicketsModal";
 import { BoardIntegrationsModal } from "../BoardIntegrationsModal/BoardIntegrationsModal";
 import { BoardQuartersModal } from "../BoardQuartersModal/BoardQuartersModal";
 import { BoardClaudeInstructionsModal } from "../BoardClaudeInstructionsModal/BoardClaudeInstructionsModal";
@@ -71,6 +73,7 @@ export function BoardHeader({ boardId, title, isOwner, canManage, canEdit, initi
   const [epicsOpen, setEpicsOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [integrationsOpen, setIntegrationsOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [quartersOpen, setQuartersOpen] = useState(false);
   const [brainDumpOpen, setBrainDumpOpen] = useState(false);
   const [instructionsOpen, setInstructionsOpen] = useState(false);
@@ -190,6 +193,7 @@ export function BoardHeader({ boardId, title, isOwner, canManage, canEdit, initi
         onClose={() => setArchiveOpen(false)}
         onRefreshBoard={() => router.refresh()}
       />
+      {canEdit && <ImportTicketsModal boardId={boardId} open={importOpen} onClose={() => setImportOpen(false)} />}
       <BoardIntegrationsModal
         boardId={boardId}
         canManage={canManage}
@@ -359,6 +363,12 @@ export function BoardHeader({ boardId, title, isOwner, canManage, canEdit, initi
                 <Users size={14} />
                 {t("members")}
               </DropdownMenuItem>
+              {canEdit && (
+                <DropdownMenuItem onClick={() => setImportOpen(true)} className="cursor-pointer">
+                  <Upload size={14} />
+                  {t("importTickets")}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onClick={() => setArchiveOpen(true)} className="cursor-pointer">
                 <Archive size={14} />
                 {t("archive")}
