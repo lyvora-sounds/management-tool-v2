@@ -776,7 +776,8 @@
     "observabilityView": "Observability at ISO 27001 Audit",
     "roadmapView": "Roadmap view",
     "kikiButton": "Kiki",
-    "kikiSuggestDependencies": "Magmungkahi ng dependencies"
+    "kikiSuggestDependencies": "Magmungkahi ng dependencies",
+    "importTickets": "Mag-import ng tickets"
   },
   "help": {
     "title": "Help center",
@@ -2167,7 +2168,8 @@
     "showFewerTickets": "Ipakita ang mas kaunting tickets",
     "agentRunStarted": "Hiniling kay {agent} na gawin ang \"{ticket}\"",
     "agentRunCompleted": "Natapos ni {agent} ang trabaho nito sa \"{ticket}\"",
-    "agentRunFailed": "Hindi natapos ni {agent} ang trabaho nito sa \"{ticket}\""
+    "agentRunFailed": "Hindi natapos ni {agent} ang trabaho nito sa \"{ticket}\"",
+    "ticketsImported": "Nag-import si {actor} ng {count, plural, one {# ticket} other {# tickets}}"
   },
   "notifications": {
     "mentioned": "Binanggit ka ni {actor} sa ticket na \"{ticket}\"",
@@ -3682,6 +3684,37 @@
         "relates_to": "Kaugnay ng “{from}” ang “{to}”",
         "duplicates": "Duplicate ng “{to}” ang “{from}”"
       }
+    }
+  },
+  "importTickets": {
+    "title": "Mag-import ng tickets",
+    "description": "Mula sa CSV file na in-export ng ibang tool. Hanggang {max} tickets bawat beses. Kapag in-import mo nang dalawang beses ang parehong file, dalawang beses din silang gagawin.",
+    "file": "CSV file",
+    "tooBig": "Mas malaki sa 5 MB ang file",
+    "empty": "Walang row na mai-import sa file",
+    "skip": "Huwag i-import",
+    "dateOrder": "Format ng petsa",
+    "dmy": "Araw/Buwan/Taon",
+    "mdy": "Buwan/Araw/Taon",
+    "defaultDueDate": "Petsa para sa mga tickets na walang petsa",
+    "needTitle": "Piliin ang column na may pamagat",
+    "preview": "{count, plural, one {# ticket na i-import} other {# tickets na i-import}}",
+    "tooMany": "Hatiin ang file: hanggang {max} tickets bawat import",
+    "submit": "{count, plural, one {I-import ang # ticket} other {I-import ang # tickets}}",
+    "done": "{count, plural, one {# ticket ang na-import} other {# tickets ang na-import}}",
+    "assignedToYou": "{count, plural, one {# ticket na in progress ang walang assignee at in-assign sa iyo} other {# tickets na in progress ang walang assignee at in-assign sa iyo}}",
+    "unmatched": "Naiwang walang assignee, wala sa board na ito: {emails}",
+    "error": "Hindi na-import ang mga tickets",
+    "fields": {
+      "title": "Pamagat",
+      "description": "Deskripsyon",
+      "list": "Column (status)",
+      "priority": "Priority",
+      "labels": "Labels",
+      "assigneeEmail": "Email ng assignee",
+      "dueDate": "Due date",
+      "startDate": "Petsa ng simula",
+      "completed": "Tapos na"
     }
   }
 }

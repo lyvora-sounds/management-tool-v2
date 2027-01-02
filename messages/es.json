@@ -776,7 +776,8 @@
     "observabilityView": "Observabilidad y Auditoría ISO 27001",
     "roadmapView": "Vista de hoja de ruta",
     "kikiButton": "Kiki",
-    "kikiSuggestDependencies": "Sugerir dependencias"
+    "kikiSuggestDependencies": "Sugerir dependencias",
+    "importTickets": "Importar tickets"
   },
   "help": {
     "title": "Centro de ayuda",
@@ -2167,7 +2168,8 @@
     "showFewerTickets": "Mostrar menos tickets",
     "agentRunStarted": "Se pidió a {agent} que trabajara en \"{ticket}\"",
     "agentRunCompleted": "{agent} terminó su trabajo en \"{ticket}\"",
-    "agentRunFailed": "{agent} no pudo terminar su trabajo en \"{ticket}\""
+    "agentRunFailed": "{agent} no pudo terminar su trabajo en \"{ticket}\"",
+    "ticketsImported": "{actor} importó {count, plural, one {# ticket} other {# tickets}}"
   },
   "notifications": {
     "mentioned": "{actor} te mencionó en el ticket \"{ticket}\"",
@@ -3682,6 +3684,37 @@
         "relates_to": "«{from}» está relacionado con «{to}»",
         "duplicates": "«{from}» duplica a «{to}»"
       }
+    }
+  },
+  "importTickets": {
+    "title": "Importar tickets",
+    "description": "Desde un archivo CSV exportado por otra herramienta. Hasta {max} tickets por vez. Si importas el mismo archivo dos veces, se crean dos veces.",
+    "file": "Archivo CSV",
+    "tooBig": "El archivo pesa más de 5 MB",
+    "empty": "El archivo no tiene filas para importar",
+    "skip": "No importar",
+    "dateOrder": "Formato de fecha",
+    "dmy": "Día/Mes/Año",
+    "mdy": "Mes/Día/Año",
+    "defaultDueDate": "Fecha para los tickets sin fecha",
+    "needTitle": "Elige la columna que tiene el título",
+    "preview": "{count, plural, one {# ticket para importar} other {# tickets para importar}}",
+    "tooMany": "Divide el archivo: máximo {max} tickets por importación",
+    "submit": "{count, plural, one {Importar # ticket} other {Importar # tickets}}",
+    "done": "{count, plural, one {# ticket importado} other {# tickets importados}}",
+    "assignedToYou": "{count, plural, one {# ticket en progreso no tenía asignado y quedó a tu nombre} other {# tickets en progreso no tenían asignado y quedaron a tu nombre}}",
+    "unmatched": "Quedaron sin asignar, no están en este tablero: {emails}",
+    "error": "No se pudieron importar los tickets",
+    "fields": {
+      "title": "Título",
+      "description": "Descripción",
+      "list": "Columna (estado)",
+      "priority": "Prioridad",
+      "labels": "Etiquetas",
+      "assigneeEmail": "Correo del asignado",
+      "dueDate": "Fecha límite",
+      "startDate": "Fecha de inicio",
+      "completed": "Completado"
     }
   }
 }

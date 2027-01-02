@@ -1,3 +1,4 @@
+import { ImportTicketsModal } from "@/app/(routes)/(dashboard)/board/[boardId]/components/ImportTicketsModal/ImportTicketsModal";
 import { BoardMembers } from "@/app/(routes)/(dashboard)/board/[boardId]/components/BoardMembers/BoardMembers";
 import * as React from "react";
 import { NextIntlClientProvider } from "next-intl";
@@ -1110,6 +1111,15 @@ export function ClaudeInstructionsStory() {
     <NextIntlClientProvider locale="en" messages={en}>
       <Toaster />
       <BoardClaudeInstructionsModal boardId="b1" open onClose={() => {}} />
+    </NextIntlClientProvider>
+  );
+}
+
+export function ImportTicketsStory() {
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <Toaster />
+      <ImportTicketsModal boardId="b1" open onClose={() => {}} />
     </NextIntlClientProvider>
   );
 }

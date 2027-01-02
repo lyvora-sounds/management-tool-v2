@@ -117,6 +117,7 @@ const MIGRATED: Route[] = [
   // answer) and applying or undoing Kiki's suggestions.
   { method: "POST", pattern: /^\/api\/tasks\/createTask$/, to: () => "/v1/tasks" },
   { method: "POST", pattern: /^\/api\/boards\/[^/]+\/batchTasks$/, to: (p) => p.replace(/^\/api\/boards\/([^/]+)\/batchTasks$/, "/v1/boards/$1/tasks/batch") },
+  { method: "POST", pattern: /^\/api\/boards\/[^/]+\/importTasks$/, to: (p) => p.replace(/^\/api\/boards\/([^/]+)\/importTasks$/, "/v1/boards/$1/tasks/import") },
   { method: "POST", pattern: /^\/api\/tasks\/[^/]+\/comments$/, to: sameUnderV1 },
   { method: "POST", pattern: /^\/api\/tasks\/[^/]+\/agent-apply$/, to: sameUnderV1 },
   { method: "POST", pattern: /^\/api\/tasks\/[^/]+\/agent-undo$/, to: sameUnderV1 },
